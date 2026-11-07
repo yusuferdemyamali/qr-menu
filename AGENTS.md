@@ -8,14 +8,14 @@ Build a single-repository, modular-monolith QR menu SaaS for restaurants and caf
 
 ## Sources of truth and task selection
 
-1. Read `main_spec.md` first. It is the authoritative source for MVP scope, behavior, data contracts, security, and acceptance criteria (AC-01–AC-20).
-2. Read `qrmenu_phase_plans/README.md` for phase order and dependencies, then `qrmenu_phase_plans/DURUM.md` for the recorded state.
-3. Implement **only the explicitly requested phase** in `qrmenu_phase_plans/phase-XX-*.md`. If no phase is specified, select the earliest `TODO` phase whose prerequisites are `DONE`; initially this is Phase 01. If status and code disagree, inspect and report the discrepancy before proceeding.
+1. Read `docs/main_spec.md` first. It is the authoritative source for MVP scope, behavior, data contracts, security, and acceptance criteria (AC-01–AC-20).
+2. Read the supplied specifications in `docs/phases/` for dependencies, then `docs/phase-execution-report.md` for the recorded state. No `qrmenu_phase_plans/` directory was supplied.
+3. Implement **only the explicitly requested phase(s)** in `docs/phases/phase-XX-*.md`, sequentially. If no phase is specified, select the earliest pending phase whose prerequisites are complete; initially this is Phase 01. If status and code disagree, inspect and report the discrepancy before proceeding.
 4. Phase plans describe implementation, **not additional product requirements**. If a plan contradicts `main_spec.md`, follow `main_spec.md` and report the conflict.
 5. Do not start a later phase before the current phase's exit gate is verified. Do not pre-create future modules, screens, tables, routes, or placeholders. Parallel work is limited to independent tasks within the active phase.
-6. When a phase's acceptance tests and exit gate actually pass, update `qrmenu_phase_plans/DURUM.md` with `DONE` and the test evidence; otherwise record `BLOCKED`/`IN_PROGRESS` and remaining work. Never mark a phase complete from code inspection alone.
+6. When a phase's acceptance tests and exit gate actually pass, update `docs/phase-execution-report.md` with `COMPLETED` and the test evidence; otherwise record `BLOCKED`/`IN_PROGRESS` and remaining work. Record `MERGED` only after successful local merge verification. Never mark a phase complete from code inspection alone.
 
-Phase sequence: 01 Foundation → 02 Tenancy/Auth → 03 Business/Media → 04 Menu/Products → 05 Themes → 06 Pages/CMS → 07 QR Code → 08 Platform Admin → 09 Hardening/Deploy. See `qrmenu_phase_plans/README.md` for dependencies and AC mapping.
+Phase sequence: 01 Foundation → 02 Tenancy/Auth → 03 Business/Media → 04 Menu/Products → 05 Themes → 06 Pages/CMS → 07 QR Code → 08 Platform Admin → 09 Hardening/Deploy. Only Phase 01–03 specifications are currently supplied; do not invent later plans.
 
 ## Explicit MVP boundaries
 
@@ -39,7 +39,7 @@ The only explicit test command in the supplied phase plans is:
 php artisan test
 ```
 
-Source: `qrmenu_phase_plans/phase-01-foundation.md`. Run it **only after** the Laravel application and its test environment are actually present. Inspect `package.json` and CI for the frontend build, lint, and typecheck commands; **none is verified by the supplied source files**, so do not invent them here.
+Source: `docs/phases/phase-01-foundation.md`. Run it **only after** the Laravel application and its test environment are actually present. Inspect `package.json` and CI for the frontend build, lint, and typecheck commands; **none is verified by the supplied source files**, so do not invent them here.
 
 **Default completion verification:** run the actual repository test command(s), the verified frontend production build command, and all phase-specific checks listed in the active phase. If any command is unavailable, fails, or depends on a missing service, report `NOT_VERIFIED`/`BLOCKED` with the reason; do not declare the phase `DONE`.
 
@@ -69,8 +69,14 @@ Source: `qrmenu_phase_plans/phase-01-foundation.md`. Run it **only after** the L
 
 ## Required end-of-phase report
 
-Report: active phase and status; implemented scope; changed files/migrations; exact commands executed and their results; manual checks; applicable AC references; tenant/security regression checks; remaining issues; and whether the phase exit gate is satisfied. Update `qrmenu_phase_plans/DURUM.md` only to reflect verified reality. Do not start the next phase automatically.
+Report: active phase and status; implemented scope; changed files/migrations; exact commands executed and their results; manual checks; applicable AC references; tenant/security regression checks; remaining issues; and whether the phase exit gate is satisfied. Update `docs/phase-execution-report.md` only to reflect verified reality. Do not start the next phase unless explicitly authorized; the current task authorizes Phases 01–03 sequentially after their merge gates.
 
-## Unresolved repository facts
+## Verified Foundation tooling
 
-The supplied documents do not verify a real `composer.json`, `package.json`, lockfiles, CI scripts, formatter, frontend build command, or commit policy. Discover them in the repository rather than inventing commands or rules. Add verified commands to this file after Foundation establishes the actual project.
+- PHP requirement: `^8.4.1` (locked Symfony dependencies); locally verified PHP 8.5.12, Composer 2.11.1, Node 26.12.1, npm 12.2.1. CI targets PHP 8.5 / Node 26.
+- Install locked dependencies with `composer install --no-interaction --prefer-dist` and `npm ci --allow-remote=all`. See README for safe first-time environment/key setup.
+- Start isolated PostgreSQL 18 / Redis 7 local services with `bash scripts/dev-services.sh` (rootless Podman); no production or user databases are managed by this script.
+- Backend checks: `composer validate --strict`, `composer check-platform-reqs`, `composer test` (configuration clear, Pint check, PHPStan with 1 GB limit, then `php artisan test`).
+- Frontend checks: `npm run check` (format/lint), `npm run types:check`, `npm run build` (Vite Plus production build). Only run `npm run check:fix -- <specific paths>` for intentional formatting changes.
+- Tests use PostgreSQL `qrmenu_test`, forced testing configuration and a pre-refresh database safety guard. Never substitute SQLite or aim test refreshes at development/production data. Redis connectivity has a dedicated smoke test.
+- `docs/phase-execution-report.md` owns phase status, review evidence and local Git merge references; do not create a competing legacy tracker.
