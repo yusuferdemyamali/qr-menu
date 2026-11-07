@@ -1,0 +1,95 @@
+name: tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: qrmenu
+          POSTGRES_PASSWORD: qrmenu
+          POSTGRES_DB: qrmenu_test
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U qrmenu -d qrmenu_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 56379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 55432
+      DB_DATABASE: qrmenu_test
+      DB_USERNAME: qrmenu
+      DB_PASSWORD: qrmenu
+      DB_URL: ''
+      REDIS_CLIENT: predis
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 56379
+      REDIS_PASSWORD: ''
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+          extensions: pdo_pgsql, pgsql, mbstring, xml, bcmath, intl, gd, zip, pcntl
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+
+      - name: Install PHP dependencies (locked)
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Install JS dependencies (locked)
+        run: npm ci --allow-remote=all
+
+      - name: Generate app key
+        run: |
+          test -f .env || cp .env.example .env
+          php artisan key:generate
+
+      - name: Migrate test database
+        run: php artisan migrate --force
+
+      - name: Build production assets
+        run: npm run build
+
+      - name: Run CI Checks
+        run: composer ci:check

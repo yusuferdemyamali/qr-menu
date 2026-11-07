@@ -1,0 +1,46 @@
+# Local-only development services for the QR Menu app (Phase 01).
+# Postgres + Redis only. Ports are pinned to loopback addresses that do
+# not clash with system services. Never point these at real data.
+#
+# Usage (Podman):
+#   podman-compose up -d
+# ...or start the equivalent `podman run` commands documented in the
+# phase report (qrmenu-dev-pg on 127.0.0.1:55432, qrmenu-dev-redis on
+# 127.0.0.1:56379).
+
+services:
+    postgres:
+        image: docker.io/library/postgres:18
+        container_name: qrmenu-dev-pg
+        environment:
+            POSTGRES_USER: qrmenu
+            POSTGRES_PASSWORD: qrmenu
+            POSTGRES_DB: qrmenu_dev
+        ports:
+            - '127.0.0.1:55432:5432'
+        volumes:
+            - qrmenu-dev-pgdata:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U qrmenu -d qrmenu_dev']
+            interval: 5s
+            timeout: 3s
+            retries: 10
+
+    redis:
+        image: docker.io/library/redis:7-alpine
+        container_name: qrmenu-dev-redis
+        ports:
+            - '127.0.0.1:56379:6379'
+        volumes:
+            - qrmenu-dev-redisdata:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 5s
+            timeout: 3s
+            retries: 10
+
+volumes:
+    qrmenu-dev-pgdata:
+        name: qrmenu-dev-pgdata
+    qrmenu-dev-redisdata:
+        name: qrmenu-dev-redisdata
