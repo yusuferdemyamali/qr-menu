@@ -37,4 +37,25 @@ final class TenantMediaPath
 
         return (bool) preg_match($pattern, $path);
     }
+
+    /**
+     * Server-owned product image path contract (Phase 04).
+     *
+     * Product files live at tenants/{tenantId}/products/{uuid}.{ext} where
+     * ext is jpg|png|webp (uploads are normalized to jpg, never jpeg). Same
+     * fail-closed semantics as branding: anything else is treated as a
+     * missing reference, never an error leak.
+     */
+    public static function isProductOwnedBy(string $path, int $tenantId): bool
+    {
+        if (str_contains($path, "\0")) {
+            return false;
+        }
+
+        $pattern = '/\Atenants\/'.$tenantId.'\/products\/'
+            .'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+            .'\.(jpg|png|webp)\z/';
+
+        return (bool) preg_match($pattern, $path);
+    }
 }

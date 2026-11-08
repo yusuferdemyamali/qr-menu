@@ -13,5 +13,6 @@ parameters:
         # Tester lane owns BusinessMediaIsolationTest.php (parallel); scope
         # analysis to this lane's file only until handoff.
         - tests/Feature/Business/BusinessSettingsTest.php
+        - tests/Feature/Menu
 
     level: 7

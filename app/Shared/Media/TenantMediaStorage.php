@@ -101,4 +101,101 @@ final class TenantMediaStorage
             return false;
         }
     }
+
+    /**
+     * Ownership predicate for product images (Phase 04 convenience alias).
+     */
+    public static function isProductOwnedBy(string $path, int $tenantId): bool
+    {
+        return TenantMediaPath::isProductOwnedBy($path, $tenantId);
+    }
+
+    /**
+     * Store an already-validated product upload under a fresh UUID path in
+     * tenants/{tenantId}/products/. Same fail-closed contract as branding:
+     * returns the stored path, or null when the IO itself failed.
+     */
+    public static function stageProduct(UploadedFile $file, int $tenantId): ?string
+    {
+        $extension = self::extensionForMime((string) $file->getMimeType());
+
+        // The shared mime map already normalizes image/jpeg to jpg, matching
+        // the products/{uuid}.jpg|png|webp path contract.
+        if ($extension === null) {
+            return null;
+        }
+
+        $path = 'tenants/'.$tenantId.'/products/'.Str::uuid()->toString().'.'.$extension;
+
+        if (! TenantMediaPath::isProductOwnedBy($path, $tenantId)) {
+            return null;
+        }
+
+        try {
+            $stored = self::disk()->putFileAs(
+                'tenants/'.$tenantId.'/products',
+                $file,
+                basename($path)
+            );
+
+            if (! is_string($stored)) {
+                return null;
+            }
+
+            return TenantMediaPath::isProductOwnedBy($stored, $tenantId) ? $stored : null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Delete a stored product reference only when owned by the tenant.
+     * Missing files count as done; IO failures return false.
+     */
+    public static function deleteProductOwned(string $path, int $tenantId): bool
+    {
+        if (! TenantMediaPath::isProductOwnedBy($path, $tenantId)) {
+            return false;
+        }
+
+        try {
+            $disk = self::disk();
+
+            if (! $disk->exists($path)) {
+                return true;
+            }
+
+            return (bool) $disk->delete($path);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Single directory listing of the tenant product folder, keyed as a set.
+     *
+     * Lets readers resolve many image URLs with one listing + membership
+     * instead of N exists() calls. IO failure returns an empty set, which
+     * callers treat as "no image" (null URLs), never an error.
+     *
+     * @return array<string, true>
+     */
+    public static function existingProductPaths(int $tenantId): array
+    {
+        try {
+            $files = self::disk()->files('tenants/'.$tenantId.'/products');
+        } catch (Throwable) {
+            return [];
+        }
+
+        $set = [];
+
+        foreach ($files as $file) {
+            if (TenantMediaPath::isProductOwnedBy((string) $file, $tenantId)) {
+                $set[(string) $file] = true;
+            }
+        }
+
+        return $set;
+    }
 }

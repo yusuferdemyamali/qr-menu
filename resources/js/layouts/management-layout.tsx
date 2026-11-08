@@ -17,6 +17,7 @@ export default function ManagementLayout({
     const { post, processing } = useForm({});
     const { url } = usePage();
     const isSettings = url.startsWith('/yonetim/isletme-ayarlari');
+    const isMenu = url.startsWith('/yonetim/menu');
 
     const logout: FormEventHandler = (event) => {
         event.preventDefault();
@@ -24,7 +25,7 @@ export default function ManagementLayout({
     };
 
     const navLinkClass = (active: boolean) =>
-        `inline-flex min-h-[44px] items-center rounded-sm px-2 text-sm underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none ${
+        `inline-flex min-h-[44px] items-center rounded-sm px-2 text-sm whitespace-nowrap underline-offset-4 hover:underline active:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none ${
             active ? 'font-medium text-foreground' : 'text-muted-foreground'
         }`;
 
@@ -56,13 +57,22 @@ export default function ManagementLayout({
                     </div>
                 </div>
                 <nav aria-label="Yönetim" className="border-t border-border">
-                    <div className="mx-auto flex w-full max-w-3xl gap-1 px-4">
+                    <div className="mx-auto flex w-full max-w-3xl flex-wrap gap-1 px-4">
                         <Link
                             href="/yonetim"
-                            aria-current={isSettings ? undefined : 'page'}
-                            className={navLinkClass(!isSettings)}
+                            aria-current={
+                                isSettings || isMenu ? undefined : 'page'
+                            }
+                            className={navLinkClass(!isSettings && !isMenu)}
                         >
                             Genel Bakış
+                        </Link>
+                        <Link
+                            href="/yonetim/menu"
+                            aria-current={isMenu ? 'page' : undefined}
+                            className={navLinkClass(isMenu)}
+                        >
+                            Menü Yönetimi
                         </Link>
                         <Link
                             href="/yonetim/isletme-ayarlari"

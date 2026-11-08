@@ -6,6 +6,13 @@ use App\Modules\Auth\Http\Middleware\RequiresTenantOwner;
 use App\Modules\Auth\Http\Middleware\TenantGuest;
 use App\Modules\Business\Http\Controllers\BusinessMediaController;
 use App\Modules\Business\Http\Controllers\BusinessSettingsController;
+use App\Modules\Menu\Http\Controllers\MenuCategoryController;
+use App\Modules\Menu\Http\Controllers\MenuController;
+use App\Modules\Menu\Http\Controllers\MenuProductController;
+use App\Modules\Menu\Http\Controllers\MenuProductImageController;
+use App\Modules\Menu\Http\Controllers\PublicMenuController;
+use App\Modules\Menu\Models\Category;
+use App\Modules\Menu\Models\Product;
 use App\Modules\Tenancy\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,20 +22,50 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Every route is served under the tenant resolved from the trusted host by
-| ResolveTenantHost (global). The public menu root stays an explicit 404
-| until Phase 04 — no placeholder menu is rendered.
+| ResolveTenantHost (global). {category} and {product} use tenant-scoped
+| explicit bindings: foreign IDs resolve to 404, never to another tenant's
+| rows. Controllers read the bound model from the request (never from a
+| positional scalar) because the {slug} domain placeholder occupies the
+| first route parameter.
 */
+
+// Tenant-scoped route-model binding (Phase 04): fail closed to 404.
+Route::bind('category', function (string $value): Category {
+    $category = (new Category)->resolveRouteBinding($value);
+
+    if (! $category instanceof Category) {
+        abort(404);
+    }
+
+    return $category;
+});
+
+Route::bind('product', function (string $value): Product {
+    $product = (new Product)->resolveRouteBinding($value);
+
+    if (! $product instanceof Product) {
+        abort(404);
+    }
+
+    return $product;
+});
 
 $baseDomain = (string) config('app.base_domain');
 
 Route::domain('{slug}.'.$baseDomain)->group(function (): void {
-    // Public tenant root: not built until Phase 04.
-    Route::get('/', fn (): never => abort(404));
+    // Public tenant menu root (Phase 04): server-rendered Blade.
+    Route::get('/', [PublicMenuController::class, 'show'])->name('tenant.menu');
 
     // Public branding images: current active host tenant only, no auth.
     Route::get('/medya/{kind}', [BusinessMediaController::class, 'show'])
         ->where('kind', 'logo|cover')
         ->name('tenant.media');
+
+    // Public product images: current tenant only AND visible product in a
+    // visible category, otherwise 404. No auth by design.
+    Route::get('/medya/urun/{product}', [MenuProductImageController::class, 'public'])
+        ->whereNumber('product')
+        ->name('tenant.product-media');
 
     Route::middleware([TenantGuest::class])->group(function (): void {
         Route::get('/yonetim/giris', [TenantLoginController::class, 'show'])->name('tenant.login');
@@ -46,5 +83,23 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         Route::post('/yonetim/cikis', [TenantLoginController::class, 'destroy'])->name('tenant.logout');
         Route::get('/yonetim/isletme-ayarlari', [BusinessSettingsController::class, 'show'])->name('tenant.settings');
         Route::patch('/yonetim/isletme-ayarlari', [BusinessSettingsController::class, 'update']);
+
+        // Menu management (Phase 04). Reorder routes are registered BEFORE
+        // the dynamic {category}/{product} routes so "siralama" is never
+        // captured as an ID.
+        Route::get('/yonetim/menu', [MenuController::class, 'index'])->name('tenant.menu.index');
+
+        Route::post('/yonetim/menu/kategoriler', [MenuCategoryController::class, 'store'])->name('tenant.menu.categories.store');
+        Route::patch('/yonetim/menu/kategoriler/siralama', [MenuCategoryController::class, 'reorder'])->name('tenant.menu.categories.reorder');
+        Route::get('/yonetim/menu/kategoriler/{category}', [MenuCategoryController::class, 'show'])->whereNumber('category')->name('tenant.menu.categories.show');
+        Route::patch('/yonetim/menu/kategoriler/{category}', [MenuCategoryController::class, 'update'])->whereNumber('category')->name('tenant.menu.categories.update');
+        Route::delete('/yonetim/menu/kategoriler/{category}', [MenuCategoryController::class, 'destroy'])->whereNumber('category')->name('tenant.menu.categories.destroy');
+
+        Route::post('/yonetim/menu/urunler', [MenuProductController::class, 'store'])->name('tenant.menu.products.store');
+        Route::patch('/yonetim/menu/urunler/siralama', [MenuProductController::class, 'reorder'])->name('tenant.menu.products.reorder');
+        Route::get('/yonetim/menu/urunler/{product}/gorsel', [MenuProductImageController::class, 'owner'])->whereNumber('product')->name('tenant.menu.products.image');
+        Route::get('/yonetim/menu/urunler/{product}', [MenuProductController::class, 'show'])->whereNumber('product')->name('tenant.menu.products.show');
+        Route::patch('/yonetim/menu/urunler/{product}', [MenuProductController::class, 'update'])->whereNumber('product')->name('tenant.menu.products.update');
+        Route::delete('/yonetim/menu/urunler/{product}', [MenuProductController::class, 'destroy'])->whereNumber('product')->name('tenant.menu.products.destroy');
     });
 });

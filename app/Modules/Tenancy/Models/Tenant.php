@@ -3,6 +3,8 @@
 namespace App\Modules\Tenancy\Models;
 
 use App\Models\User;
+use App\Modules\Menu\Models\Category;
+use App\Modules\Menu\Models\Product;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -86,5 +88,21 @@ class Tenant extends SpatieTenant
     public function owner(): HasOne
     {
         return $this->hasOne(User::class, 'tenant_id')->where('role', User::ROLE_TENANT_OWNER);
+    }
+
+    /**
+     * @return HasMany<Category, $this>
+     */
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class, 'tenant_id');
+    }
+
+    /**
+     * @return HasMany<Product, $this>
+     */
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class, 'tenant_id');
     }
 }
