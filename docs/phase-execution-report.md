@@ -100,7 +100,8 @@
 
 - Specification: `docs/phases/phase-04-menu-products.md`; authoritative scope remains `docs/main_spec.md`.
 - Branch: `phase/04-menu-products`, created from clean local `main` at `9e4d7e5`.
-- Status: COMPLETED (implementation + verification done on branch; local merge pending below).
+- Status: MERGED.
+- Git evidence: implementation `90b67d7`; non-fast-forward local `main` merge `9fcf5c8`. Post-merge `tests/Feature/Menu + TenantIsolationTest` (**138/138 PASS, 1117 assertions**) and `npm run build` PASS; working tree clean. The final merged-code validation above passed before this documentation-only recording update. Phase 05 was not started.
 - Prerequisites: recorded Phase 02/03 merges and their final validation inspected. New phase plans were added at `9e4d7e5`; stale instructions claiming only Phase 01–03 plans exist have been corrected in `AGENTS.md`. No source/status discrepancy identified; application recon completed via explorer + designer audits.
 - Scope delivered: tenant-constrained category/product CRUD and ordering, safe product images, normalized menu read data (`BusinessMenuViewData`/`BusinessMenuReader`), and basic Blade SSR at tenant `/`. No three-theme implementation, no menu cache (deliberate reversible skip, Phase 09), no future modules.
 - Lanes: backend fixer (models/migrations/controllers/reader/media/config + MenuManagement/Media tests + obsolete-404 rewrite + phpstan scope); designer (all frontend: `menu/index`, nav, dashboard links, `public/menu.blade.php`, dialog hardening, category reflow); independent tester (MenuIsolation/PublicMenu/MenuIntegrity hostile + SSR + query-count tests). Orchestrator: docs/README, integrated checks, browser flows, CSRF probe, review-fix-loop, merge.
@@ -114,4 +115,4 @@
 - Applicable AC: AC-06 (category CRUD/guard/order), AC-07 (product CRUD/price/image/visibility/availability/order), AC-11 (hidden rows excluded everywhere incl. image endpoint), AC-12 (guest SSR menu at tenant root, no JS). No production/R2/SMTP/remote-CI claims.
 - Open issues: the 2 pre-existing environmental adversarial failures (fix = align local `.env` hostnames with Phase02 test constants; frozen-phase files intentionally untouched); local `.env` APP_URL port addition is the only environment change.
 - Exit gate: **satisfied** on the branch. Merge refs recorded below after local merge.
-- Git evidence: implementation commit pending; merge pending.
+- Git evidence: implementation `90b67d7`; non-fast-forward local `main` merge `9fcf5c8`. Post-merge `tests/Feature/Menu + TenantIsolationTest` (**138/138 PASS, 1117 assertions**) and `npm run build` PASS; working tree clean.
