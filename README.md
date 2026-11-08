@@ -1,10 +1,10 @@
 # QR Menü
 
-Single-repository QR menu application for restaurants and cafés. One Laravel application, one PostgreSQL shared-schema database, and Redis. Management uses Inertia/React; public menus will use server-rendered Blade in their authorized phase.
+Single-repository QR menu application for restaurants and cafés. One Laravel application, one PostgreSQL shared-schema database, and Redis. Management uses Inertia/React; the basic public menu uses server-rendered Blade.
 
 ## Scope and progress
 
-Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. The current delivery covers phases 01–03 only, gated sequentially. The execution report records verified completion; this README does not imply that unfinished features are available.
+Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–03 are merged; Phase 04 adds category/product management and a basic public menu. The execution report records verification and merge status; this README does not imply that later themes, pages, QR or platform modules are available.
 
 Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production deployment and later menu/theme/page/QR/platform modules are not delivered by Foundation.
 
@@ -65,7 +65,7 @@ The locked Symfony dependencies require PHP **8.4.1 or newer**; the original sta
 
 1. Open `http://qrmenu.localhost:8000/kayit` and register the business name, immutable address slug, owner name, email and password. Slugs are 3–40 lowercase ASCII letters/digits/hyphens, with no leading/trailing hyphen. The displayed normalized address is final. Owner email is globally unique, case-insensitively; passwords require at least 12 characters.
 2. Continue at `http://<slug>.qrmenu.localhost:8000/yonetim/giris`. Registration does not create a shared root-domain login session. Alternatively, `/giris` on the base host asks only for the business slug and redirects to that tenant's login.
-3. After login, `/yonetim` shows the current business/account. Use its logout action to end the session. Tenant public `/` remains 404 until its public-menu phase; the dashboard does not link to unimplemented screens.
+3. After login, `/yonetim` shows the current business/account. Use **Menü Yönetimi** to manage categories/products, or logout to end the session. Tenant public `/` serves the basic menu without requiring a visitor account or JavaScript.
 
 Unknown hosts, deep subdomains and inactive tenants are rejected. Only the validated request host determines the tenant; client `tenant_id`, role or theme input does not grant access. PostgreSQL checks enforce owner/admin role consistency, one owner per tenant and unique slugs. Existing pre-tenancy user rows block the migration instead of being silently promoted or deleted; any such data requires an explicitly reviewed mapping migration.
 
@@ -83,7 +83,17 @@ Open tenant `/yonetim/isletme-ayarlari` from **İşletme Ayarları**. Edit the d
 - Public image requests use the current tenant host's `/medya/logo` or `/medya/cover`, not a client-controlled path or bucket URL. Unknown/inactive tenants and invalid/foreign stored references are rejected. Public viewing does not grant upload/delete access.
 - Replacement writes new files before changing the database reference; old owned files are cleaned only after a successful save. Storage/DB failures must not leave broken current references or remove another tenant's files. Failure to clean an old file may leave a harmless orphan for operations review rather than invalidating the new saved image.
 
-The Phase 03 profile reader prepares shared business data; public menu rendering remains a later phase. Media tests use fake storage, including hostile inputs and failure paths. Live R2 access is not a local test prerequisite and is not claimed as verified.
+The profile reader supplies shared business data to the basic public menu. Media tests use fake storage, including hostile inputs and failure paths. Live R2 access is not a local test prerequisite and is not claimed as verified.
+
+## Categories, products and public menu
+
+1. Open tenant `/yonetim/menu` and create a category. Category names, visibility and order are editable in the same management area as products.
+2. Add a product with its category, name and TRY price. Description and image are optional; visibility controls publication, while availability controls the public **Tükendi** label. Prices use plain digits with at most two decimal places and a dot or comma decimal separator, not thousands separators or currency symbols.
+3. Open tenant `/` to see the published menu. Hidden categories and their products, and hidden individual products, are excluded. An empty menu shows an honest empty state, never sample products. Ordering changes persist; a category containing products cannot be deleted until those products are moved or removed.
+
+Product images accept JPEG/PNG/WebP up to 2 MB and 4096×4096 pixels. They use private `tenants/<id>/products/` UUID paths on the same configured media disk. Public `/medya/urun/<product-id>` serves only a visible product in a visible category belonging to the current active host; the owner-only management image endpoint also supports editing hidden products. Client-supplied storage paths and tenant IDs are not accepted. Replacement/deletion follows the existing staged-write and post-commit cleanup policy.
+
+Public HTML is prepared through normalized menu data with eager-loaded categories/products and Turkish TRY formatting. It does not hydrate a React copy. No menu cache is introduced in Phase 04, so edits are visible on the next request without cache invalidation. The three-theme system belongs to Phase 05 and is not implemented here.
 
 ## Environment and safety
 

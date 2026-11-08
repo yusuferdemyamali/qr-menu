@@ -165,11 +165,16 @@ class TenantIsolationTest extends TestCase
             ->assertInertia(fn ($page) => $page->component('welcome'));
     }
 
-    public function test_tenant_public_root_is_404_until_phase_04(): void
+    public function test_tenant_public_root_serves_menu_after_phase_04(): void
     {
         $this->makeBusiness('acme');
 
-        $this->get($this->tenantHost('acme', '/'))->assertNotFound();
+        // Unknown tenants still 404 on the public root.
+        $this->get('http://unknown.'.config('app.base_domain').'/')->assertNotFound();
+
+        // The Phase 02 placeholder 404 is gone: a known tenant root is
+        // handled by the Phase 04 public menu Blade (UI lane).
+        $this->get($this->tenantHost('acme', '/'))->assertOk();
     }
 
     public function test_find_business_redirects_to_known_tenant_login(): void

@@ -15,7 +15,7 @@ Build a single-repository, modular-monolith QR menu SaaS for restaurants and caf
 5. Do not start a later phase before the current phase's exit gate is verified. Do not pre-create future modules, screens, tables, routes, or placeholders. Parallel work is limited to independent tasks within the active phase.
 6. When a phase's acceptance tests and exit gate actually pass, update `docs/phase-execution-report.md` with `COMPLETED` and the test evidence; otherwise record `BLOCKED`/`IN_PROGRESS` and remaining work. Record `MERGED` only after successful local merge verification. Never mark a phase complete from code inspection alone.
 
-Phase sequence: 01 Foundation → 02 Tenancy/Auth → 03 Business/Media → 04 Menu/Products → 05 Themes → 06 Pages/CMS → 07 QR Code → 08 Platform Admin → 09 Hardening/Deploy. Only Phase 01–03 specifications are currently supplied; do not invent later plans.
+Phase sequence: 01 Foundation → 02 Tenancy/Auth → 03 Business/Media → 04 Menu/Products → 05 Themes → 06 Pages/CMS → 07 QR Code → 08 Platform Admin → 09 Hardening/Deploy. Specifications for Phases 01–09 are now supplied. Their presence does not authorize implementation of later phases.
 
 ## Explicit MVP boundaries
 
@@ -69,7 +69,7 @@ Source: `docs/phases/phase-01-foundation.md`. Run it **only after** the Laravel 
 
 ## Required end-of-phase report
 
-Report: active phase and status; implemented scope; changed files/migrations; exact commands executed and their results; manual checks; applicable AC references; tenant/security regression checks; remaining issues; and whether the phase exit gate is satisfied. Update `docs/phase-execution-report.md` only to reflect verified reality. Do not start the next phase unless explicitly authorized; the current task authorizes Phases 01–03 sequentially after their merge gates.
+Report: active phase and status; implemented scope; changed files/migrations; exact commands executed and their results; manual checks; applicable AC references; tenant/security regression checks; remaining issues; and whether the phase exit gate is satisfied. Update `docs/phase-execution-report.md` only to reflect verified reality. Phases 01–03 are merged; the current task authorizes Phase 04 and its local merge only after verification and a clean review-fix loop. Do not start Phase 05 without explicit authorization.
 
 ## Verified Foundation tooling
 
