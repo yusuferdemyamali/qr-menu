@@ -3,7 +3,7 @@
 ## Execution contract
 
 - Product source: `docs/main_spec.md`; phase sources: `docs/phases/phase-01-foundation.md`, `phase-02-tenancy-auth.md`, `phase-03-business-media.md`.
-- The paths `main_spec.md` and `qrmenu_phase_plans/` referenced by the originally supplied AGENTS.md do not exist. The discovered `docs/` specifications are authoritative. AGENTS.md is being corrected to those real paths; this report is the sole progress tracker.
+- The paths `main_spec.md` and `qrmenu_phase_plans/` referenced by the originally supplied AGENTS.md do not exist. The discovered `docs/` specifications are authoritative. AGENTS.md was corrected to those real paths; this report is the sole progress tracker.
 - Only phases 01–03 are authorized, sequentially, with review and local merge gates. No later modules or payment functionality.
 - Initial Git state: unborn `main`, no tracked files, five supplied untracked documents. Commit `b19bcc3` preserves those documents unchanged as a baseline; no files were discarded or stashed.
 - Required skills `design-taste-frontend` and `review-fix-loop` loaded successfully before implementation. Frontend design belongs to the designer; review/fix is orchestrated with code-reviewer and debug.agent.
@@ -64,7 +64,7 @@
 
 - Specification: `docs/phases/phase-03-business-media.md`.
 - Branch: `phase/03-business-media`, created from verified `main` merge `feedd4a`.
-- Status: COMPLETED.
+- Status: MERGED.
 - Plan: current-tenant business settings, name/description and immutable read-only slug, validated logo/cover upload/removal, private local/S3-compatible storage, tenant-host public image streaming, shared profile read data; preserve authentication and isolation. No new table/migration or later public-menu UI.
 - Architecture advisory: explicit allowed input fields, local/S3-only configured disk, checked write results, unique tenant-prefixed filenames, fresh row locking, staged-file compensation on DB failure and old-file deletion after commit only; public routes resolve current active host and validated stored references, never client paths or tenant IDs.
 - Implementation owners: backend fixer for services/requests/controllers and positive tests; designer for existing-style settings/forms/navigation; independent tester for hostile files, cross-tenant paths and storage/DB failure cases. Orchestrator owns docs, integrated commands, browser checks and final mandatory review/merge.
@@ -80,3 +80,18 @@
 - Mandatory `review-fix-loop`: **2 review rounds, final review clean**. Round 1 checked the staged Phase 03 diff, cross-tenant path/host boundaries, file validation, fresh-row update and failure compensation, public streaming, DTOs and form behavior. Round 2 checked the final shared light-error color correction and confirmed that dark mode/destructive buttons did not regress. No actionable high-confidence security/correctness/regression finding remains. Storage-failure orphan cleanup and production external services remain documented operational limitations, not invented successes. Turkish skill result: `Tur sayısı: 2; Son review: temiz; OpenSpec: yok; Düzeltilen görsel bulgu: açık tema hata özeti; Kalan: yok`.
 - Designer screenshot inspection found one blocking visual defect: destructive error-summary text was invisible on the light transparent surface, despite correct DOM/live-region content and readable inline field errors. All other captures passed. Designer corrected only the light `--destructive-foreground` token; actual button source uses independent `text-white`, so its contrast is unchanged. Parent rebuilt and repeated frontend lint/types/build successfully, recaptured the light error state, and measured **6.58:1 title / 5.16:1 body** contrast against the actual background. Final single-image designer confirmation **PASS**, targeted code re-review **clean**.
 - Exit gate: **satisfied**. Business/profile/media behavior, security/failure regressions, real PostgreSQL test suite, frontend checks/build, responsive light/dark/error-state checks and mandatory review all passed. Ready for the authorized Phase 03 commit and local non-fast-forward merge; Phase 04 will not be started.
+- Git evidence: implementation `1f37964`; non-fast-forward local `main` merge `212fb24`. The final merged-code validation below passed before this documentation-only recording update. Phase 04 was not started.
+
+## Final merged-code verification — 2026-11-08
+
+| Phase | Implementation | Local merge | Review rounds | Result |
+| --- | --- | --- | --- | --- |
+| 01 | `ee51b75` | `20995d6` | 1, clean | MERGED |
+| 02 | `080294e` | `feedd4a` | 2, final clean | MERGED |
+| 03 | `1f37964` | `212fb24` | 2, final clean | MERGED |
+
+- Executed on local `main` at `212fb24`: `composer ci:check` **PASS** (frontend format/lint, TypeScript, configuration clear, Pint, PHPStan, **153 tests / 1274 assertions**); `npm run build` **PASS**; `composer validate --strict` **PASS**; `composer check-platform-reqs` **PASS**; `php artisan migrate:status` **PASS**, all five application migrations applied; `git diff --check` **PASS**; working tree verified clean before this report-only update.
+- No application code changes followed that validation. The final documentation-only commit records the observed merges; exact final `main` HEAD and clean-tree/branch-ancestry checks are supplied in the execution summary.
+- Local PostgreSQL/Redis named-volume services and the loopback application server remain available. Browser verification used only synthetic local data. No remote push, deployment or production infrastructure change occurred.
+- Remaining limitations: real SMTP delivery, live R2, remote GitHub Actions and production wildcard HTTPS/proxy/deployment were not executed. Native reset and fake-S3 behavior are tested. An IO cleanup failure may retain an unreferenced private file rather than break a saved reference; operational cleanup is documented. Public menu/category/product/theme/page/QR/platform/deployment phases are not implemented.
+- Mission outcome: **Phases 01–03 implemented, validated, reviewed and merged sequentially; no unresolved critical/high-severity findings.** This is not a full-MVP completion claim.
