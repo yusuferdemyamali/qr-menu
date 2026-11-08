@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import AlertError from '@/components/alert-error';
+import FormErrorSummary from '@/components/form-error-summary';
 
 type GuestLayoutProps = {
     title: string;
@@ -18,14 +18,6 @@ export default function GuestLayout({
         | Record<string, string>
         | undefined;
     const messages = Object.values(pageErrors ?? {});
-    const signature = messages.join('|');
-    const summaryRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        if (signature) {
-            summaryRef.current?.focus();
-        }
-    }, [signature]);
 
     return (
         <div className="min-h-[100dvh] bg-background text-foreground">
@@ -43,18 +35,9 @@ export default function GuestLayout({
                         {description}
                     </p>
                 ) : null}
-                {messages.length > 0 ? (
-                    <div
-                        ref={summaryRef}
-                        tabIndex={-1}
-                        className="mt-6 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-                    >
-                        <AlertError
-                            errors={messages}
-                            title="Formu gönderemedik."
-                        />
-                    </div>
-                ) : null}
+                <div className="mt-6">
+                    <FormErrorSummary messages={messages} />
+                </div>
                 <div className="mt-6">{children}</div>
             </main>
         </div>

@@ -73,6 +73,18 @@ Password reset starts at tenant `/yonetim/sifremi-unuttum`, and the native Larav
 
 Host-only sessions are enforced in code even if `SESSION_DOMAIN` is misconfigured. Trusted proxies default to none. If a deployment needs proxy trust, supply `TRUSTED_PROXIES` as a real process/container environment variable containing explicit trusted addresses, never `*`; proxy/HTTPS production validation belongs to the later deployment phase.
 
+## Business settings and media
+
+Open tenant `/yonetim/isletme-ayarlari` from **İşletme Ayarları**. Edit the display name/description, upload or remove the logo/optional cover, then save. The subdomain stays read-only. Only the business resolved from the current host can be changed; no client-supplied tenant ID, storage path or theme setting is accepted as authority.
+
+- Names: up to 120 characters; descriptions: up to 1000 characters.
+- Images: actual JPEG/PNG/WebP content **and** an allowed filename extension; no SVG or executable uploads. Logo limit 2 MB, cover limit 5 MB, both at most 4096×4096 pixels. The stored extension is normalized from the detected MIME type; server validation is authoritative.
+- `BUSINESS_MEDIA_DISK=local` stores files privately under `storage/app/private/tenants/<id>/branding/`. For R2, select `s3` and configure the existing `AWS_*` variables; keep the bucket private. No `storage:link` is needed for these files.
+- Public image requests use the current tenant host's `/medya/logo` or `/medya/cover`, not a client-controlled path or bucket URL. Unknown/inactive tenants and invalid/foreign stored references are rejected. Public viewing does not grant upload/delete access.
+- Replacement writes new files before changing the database reference; old owned files are cleaned only after a successful save. Storage/DB failures must not leave broken current references or remove another tenant's files. Failure to clean an old file may leave a harmless orphan for operations review rather than invalidating the new saved image.
+
+The Phase 03 profile reader prepares shared business data; public menu rendering remains a later phase. Media tests use fake storage, including hostile inputs and failure paths. Live R2 access is not a local test prerequisite and is not claimed as verified.
+
 ## Environment and safety
 
 `.env.example` documents configuration; `.env` and secret variants must remain ignored. Never put real credentials in commands committed to this repository, reports, screenshots, or logs. The example database credentials are local-only values for the loopback development services, not production credentials.
