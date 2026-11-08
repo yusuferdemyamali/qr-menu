@@ -61,6 +61,18 @@ The locked Symfony dependencies require PHP **8.4.1 or newer**; the original sta
 
 `compose.yaml` describes the same development services for a Docker-compatible Compose environment. The current machine uses rootless Podman because no Docker daemon is running. Do not delete named volumes or run `compose down -v` to resolve setup errors. No queue worker, Horizon, or application deployment container is started by the service bootstrap.
 
+## Tenant registration and authentication
+
+1. Open `http://qrmenu.localhost:8000/kayit` and register the business name, immutable address slug, owner name, email and password. Slugs are 3–40 lowercase ASCII letters/digits/hyphens, with no leading/trailing hyphen. The displayed normalized address is final. Owner email is globally unique, case-insensitively; passwords require at least 12 characters.
+2. Continue at `http://<slug>.qrmenu.localhost:8000/yonetim/giris`. Registration does not create a shared root-domain login session. Alternatively, `/giris` on the base host asks only for the business slug and redirects to that tenant's login.
+3. After login, `/yonetim` shows the current business/account. Use its logout action to end the session. Tenant public `/` remains 404 until its public-menu phase; the dashboard does not link to unimplemented screens.
+
+Unknown hosts, deep subdomains and inactive tenants are rejected. Only the validated request host determines the tenant; client `tenant_id`, role or theme input does not grant access. PostgreSQL checks enforce owner/admin role consistency, one owner per tenant and unique slugs. Existing pre-tenancy user rows block the migration instead of being silently promoted or deleted; any such data requires an explicitly reviewed mapping migration.
+
+Password reset starts at tenant `/yonetim/sifremi-unuttum`, and the native Laravel broker validates reset tokens only for that tenant's owner. Configure a real SMTP transport through `MAIL_*` for delivery; `.env.example` uses the non-delivering `array` mailer to avoid writing reset tokens into local logs. Do not use the `log` mailer with real credentials/reset tokens. Automated reset tests use notification fakes and prove token/tenant isolation; external SMTP delivery is not claimed as verified.
+
+Host-only sessions are enforced in code even if `SESSION_DOMAIN` is misconfigured. Trusted proxies default to none. If a deployment needs proxy trust, supply `TRUSTED_PROXIES` as a real process/container environment variable containing explicit trusted addresses, never `*`; proxy/HTTPS production validation belongs to the later deployment phase.
+
 ## Environment and safety
 
 `.env.example` documents configuration; `.env` and secret variants must remain ignored. Never put real credentials in commands committed to this repository, reports, screenshots, or logs. The example database credentials are local-only values for the loopback development services, not production credentials.

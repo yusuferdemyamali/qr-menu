@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 import { Button } from '@/components/ui/button';
 
@@ -28,13 +28,22 @@ export default function Welcome() {
                     >
                         QR Menü
                     </a>
-                    <nav aria-label="Sayfa içi">
-                        <a
-                            href="#durum"
-                            className="inline-flex min-h-[44px] items-center rounded-sm px-1 text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                    <nav
+                        aria-label="Sayfa içi"
+                        className="flex items-center gap-1"
+                    >
+                        <Link
+                            href="/giris"
+                            className="inline-flex min-h-[44px] items-center rounded-sm px-2 text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                         >
-                            Durum
-                        </a>
+                            Giriş
+                        </Link>
+                        <Link
+                            href="/kayit"
+                            className="inline-flex min-h-[44px] items-center rounded-sm px-2 text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                        >
+                            Kayıt
+                        </Link>
                     </nav>
                 </header>
                 <main id="icerik" className="mx-auto w-full max-w-3xl px-4">
@@ -49,13 +58,15 @@ export default function Welcome() {
                             Kafe ve restoranlar için sade QR menü temeli
                         </h1>
                         <p className="mt-4 max-w-[65ch] text-base leading-relaxed text-muted-foreground">
-                            QR Menü'nün başlangıç ekranındasınız. Bu sürümde
-                            kayıt ve yönetim ekranları henüz kullanıma açık
-                            değil.
+                            İşletmenizi kaydedin, size ayrılan adresten giriş
+                            yapın.
                         </p>
-                        <div className="mt-6">
+                        <div className="mt-6 flex flex-wrap items-center gap-3">
                             <Button asChild size="lg">
-                                <a href="#nedir">Temel bilgiyi gör</a>
+                                <Link href="/kayit">İşletme oluştur</Link>
+                            </Button>
+                            <Button asChild size="lg" variant="outline">
+                                <Link href="/giris">Giriş yap</Link>
                             </Button>
                         </div>
                     </section>
@@ -68,11 +79,12 @@ export default function Welcome() {
                             id="nedir-baslik"
                             className="text-2xl font-semibold tracking-tight"
                         >
-                            Başlangıç durumu
+                            Nasıl çalışır
                         </h2>
                         <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-muted-foreground">
-                            Temel uygulama, veritabanı ve sayfa iskeleti hazır.
-                            Bu erken sürümde içerik yönetimi henüz açık değil.
+                            Kayıt formu işletmenizi ve size özel adresi
+                            oluşturur. Aynı adresten giriş yapıp yönetim
+                            paneline ulaşırsınız.
                         </p>
                     </section>
                 </main>
