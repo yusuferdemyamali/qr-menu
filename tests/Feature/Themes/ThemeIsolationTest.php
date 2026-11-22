@@ -1,0 +1,205 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Themes;
+
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\TestCase;
+
+/* Phase 05 isolation lane (TEST-ONLY).
+ * Two tenants A/B: saving or previewing a theme on one host never affects
+ * the other and never leaks content across hosts. Guest, foreign-owner,
+ * platform-admin, root-domain, inactive-tenant and unknown-host access to
+ * /yonetim/gorunum and /yonetim/gorunum/onizleme is gated exactly like the
+ * other owner management routes (redirect to tenant login, or 404 where the
+ * tenant cannot resolve). Save and preview leave every category, product
+ * and non-theme tenant field byte-identical. */
+class ThemeIsolationTest extends TestCase
+{
+    use MakesTenantRequests {
+        MakesTenantRequests::setUp as private setUpTenantRequests;
+    }
+    use MakesThemeFixtures;
+
+    protected function setUp(): void
+    {
+        $this->setUpTenantRequests();
+        config(['business.media_disk' => 'local']);
+        Storage::fake('local');
+    }
+
+    public function test_theme_save_is_scoped_to_current_tenant(): void
+    {
+        $this->requireThemeBackend();
+        $madeA = $this->makeBusiness('acme');
+        $madeB = $this->makeBusiness('bcafe');
+
+        $catA = $this->makeCategory($madeA['tenant'], ['name' => 'A Kat']);
+        $this->makeProduct($madeA['tenant'], $catA, ['name' => 'A Özel Ürün']);
+        $catB = $this->makeCategory($madeB['tenant'], ['name' => 'B Kat']);
+        $this->makeProduct($madeB['tenant'], $catB, ['name' => 'B Özel Ürün']);
+
+        ['color' => $color] = $this->appearanceCatalog($madeA['tenant'], $madeA['owner']);
+
+        $this->actingAs($madeA['owner'])->patch($this->appearanceUrl('acme'), [
+            'theme_key' => 'premium',
+            'primary_color' => $color,
+            'font_key' => 'serif',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertSame('premium', $madeA['tenant']->fresh()->theme_key);
+        $this->assertSame('minimal', $madeB['tenant']->fresh()->theme_key, 'B keeps its own theme.');
+
+        $htmlB = (string) $this->publicMenuResponse('bcafe')->assertOk()->getContent();
+        $this->assertStringContainsString('B Özel Ürün', $htmlB);
+        $this->assertStringNotContainsString('A Özel Ürün', $htmlB);
+
+        $htmlA = (string) $this->publicMenuResponse('acme')->assertOk()->getContent();
+        $this->assertStringContainsString('A Özel Ürün', $htmlA);
+        $this->assertStringContainsString('data-theme="premium"', $htmlA);
+
+        $indexB = $this->actingAs($madeB['owner'])->get($this->appearanceUrl('bcafe'))->assertOk();
+        $this->assertSame('minimal', ($this->themeProps($indexB)['current']['theme_key'] ?? null));
+    }
+
+    public function test_cross_host_session_replay_rejected_for_appearance_and_preview(): void
+    {
+        $this->requireThemeBackend();
+        $madeA = $this->makeBusiness('acme');
+        $madeB = $this->makeBusiness('bcafe');
+
+        $catA = $this->makeCategory($madeA['tenant'], ['name' => 'A Kat']);
+        $this->makeProduct($madeA['tenant'], $catA, ['name' => 'A Özel Ürün']);
+
+        ['color' => $color] = $this->appearanceCatalog($madeA['tenant'], $madeA['owner']);
+
+        $this->actingAs($madeB['owner'])->get($this->appearanceUrl('acme'))
+            ->assertRedirect($this->loginUrl('acme'));
+        $this->actingAs($madeB['owner'])->patch($this->appearanceUrl('acme'), [
+            'theme_key' => 'cafe',
+            'primary_color' => $color,
+            'font_key' => 'rounded',
+        ])->assertRedirect($this->loginUrl('acme'));
+        $this->actingAs($madeB['owner'])->get($this->appearancePreviewUrl('acme', ['theme_key' => 'cafe']))
+            ->assertRedirect($this->loginUrl('acme'));
+
+        $this->actingAs($madeA['owner'])->get($this->appearanceUrl('bcafe'))
+            ->assertRedirect($this->loginUrl('bcafe'));
+        $this->actingAs($madeA['owner'])->get($this->appearancePreviewUrl('bcafe', ['theme_key' => 'premium']))
+            ->assertRedirect($this->loginUrl('bcafe'));
+
+        $this->assertSame('minimal', $madeA['tenant']->fresh()->theme_key, 'Replayed sessions must not mutate.');
+        $this->assertSame('minimal', $madeB['tenant']->fresh()->theme_key);
+    }
+
+    public function test_guest_admin_root_and_unknown_hosts_are_gated(): void
+    {
+        $this->requireThemeBackend();
+        $made = $this->makeBusiness('acme');
+        $category = $this->makeCategory($made['tenant'], ['name' => 'Korunan Kat']);
+        $this->makeProduct($made['tenant'], $category, ['name' => 'Korunan Ürün']);
+        $admin = $this->makeAdmin('owner@admin.test');
+
+        ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
+
+        // appearanceCatalog authenticates as the owner; drop back to a real
+        // guest before asserting guest gating — actingAs would otherwise
+        // persist and the "guest" requests would run authenticated.
+        Auth::guard('web')->logout();
+
+        $payload = ['theme_key' => 'premium', 'primary_color' => $color, 'font_key' => 'serif'];
+
+        $this->get($this->appearanceUrl('acme'))->assertRedirect($this->loginUrl('acme'));
+        $this->patch($this->appearanceUrl('acme'), $payload)->assertRedirect($this->loginUrl('acme'));
+        $this->get($this->appearancePreviewUrl('acme', ['theme_key' => 'premium']))
+            ->assertRedirect($this->loginUrl('acme'));
+
+        $this->actingAs($admin)->get($this->appearanceUrl('acme'))->assertRedirect($this->loginUrl('acme'));
+        $this->actingAs($admin)->patch($this->appearanceUrl('acme'), $payload)->assertRedirect($this->loginUrl('acme'));
+        $this->actingAs($admin)->get($this->appearancePreviewUrl('acme', ['theme_key' => 'premium']))
+            ->assertRedirect($this->loginUrl('acme'));
+
+        $this->get($this->baseHost().'/yonetim/gorunum')->assertNotFound();
+        $this->get($this->baseHost().'/yonetim/gorunum/onizleme')->assertNotFound();
+
+        $this->get($this->tenantHost('bilinmeyen', '/'))->assertNotFound();
+        $this->get($this->tenantHost('bilinmeyen', '/yonetim/gorunum'))->assertNotFound();
+
+        $this->assertSame('minimal', $made['tenant']->fresh()->theme_key);
+        $this->assertTrue($category->fresh()->exists);
+    }
+
+    public function test_inactive_tenant_hides_menu_appearance_and_preview(): void
+    {
+        $this->requireThemeBackend();
+        $made = $this->makeBusiness('acme');
+        $category = $this->makeCategory($made['tenant'], ['name' => 'Kahvaltı']);
+        $this->makeProduct($made['tenant'], $category, ['name' => 'Menemen']);
+
+        ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
+        $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
+            'theme_key' => 'cafe',
+            'primary_color' => $color,
+            'font_key' => 'rounded',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $made['tenant']->update(['is_active' => false]);
+
+        $this->publicMenuResponse('acme')->assertNotFound();
+        $this->actingAs($made['owner'])->get($this->appearanceUrl('acme'))->assertNotFound();
+        $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', ['theme_key' => 'cafe']))
+            ->assertNotFound();
+
+        $made['tenant']->update(['is_active' => true]);
+
+        $html = (string) $this->publicMenuResponse('acme')->assertOk()->getContent();
+        $this->assertStringContainsString('Menemen', $html, 'Reactivated tenant keeps its content.');
+        $this->assertSame('cafe', $made['tenant']->fresh()->theme_key, 'Reactivated tenant keeps its theme.');
+    }
+
+    public function test_save_and_preview_leave_all_content_byte_identical(): void
+    {
+        $this->requireThemeBackend();
+        $made = $this->makeBusiness('acme');
+        $this->seedRichMenu($made['tenant']);
+        $this->uploadBranding($made['tenant'], $made['owner']);
+
+        ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
+        $before = $this->snapshotContent($made['tenant']);
+
+        $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
+            'theme_key' => 'premium',
+            'primary_color' => $color,
+            'font_key' => 'serif',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $afterSave = $this->snapshotContent($made['tenant']);
+        $this->assertEquals($before['categories'], $afterSave['categories']);
+        $this->assertEquals($before['products'], $afterSave['products']);
+
+        $beforeProfile = $before['tenant'];
+        $afterProfile = $afterSave['tenant'];
+        unset($beforeProfile['theme_key'], $beforeProfile['theme_settings']);
+        unset($afterProfile['theme_key'], $afterProfile['theme_settings']);
+        $this->assertEquals($beforeProfile, $afterProfile, 'Save must not touch non-theme tenant fields.');
+
+        $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
+            'theme_key' => 'cafe',
+            'primary_color' => $color,
+            'font_key' => 'rounded',
+        ]))->assertOk();
+        $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
+            'theme_key' => 'bozuk',
+            'primary_color' => ['#fff'],
+        ]))->assertOk();
+
+        $this->assertEquals($afterSave, $this->snapshotContent($made['tenant']), 'Preview must not mutate anything.');
+
+        $this->assertFalse(Schema::hasTable('pages'), 'Phase 05 must not create pages (Phase 06 scope).');
+        $this->assertFalse(Schema::hasTable('page_blocks'), 'Phase 05 must not create page_blocks (Phase 06 scope).');
+    }
+}

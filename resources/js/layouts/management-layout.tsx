@@ -18,6 +18,7 @@ export default function ManagementLayout({
     const { url } = usePage();
     const isSettings = url.startsWith('/yonetim/isletme-ayarlari');
     const isMenu = url.startsWith('/yonetim/menu');
+    const isAppearance = url.startsWith('/yonetim/gorunum');
 
     const logout: FormEventHandler = (event) => {
         event.preventDefault();
@@ -61,9 +62,13 @@ export default function ManagementLayout({
                         <Link
                             href="/yonetim"
                             aria-current={
-                                isSettings || isMenu ? undefined : 'page'
+                                isSettings || isMenu || isAppearance
+                                    ? undefined
+                                    : 'page'
                             }
-                            className={navLinkClass(!isSettings && !isMenu)}
+                            className={navLinkClass(
+                                !isSettings && !isMenu && !isAppearance,
+                            )}
                         >
                             Genel Bakış
                         </Link>
@@ -73,6 +78,13 @@ export default function ManagementLayout({
                             className={navLinkClass(isMenu)}
                         >
                             Menü Yönetimi
+                        </Link>
+                        <Link
+                            href="/yonetim/gorunum"
+                            aria-current={isAppearance ? 'page' : undefined}
+                            className={navLinkClass(isAppearance)}
+                        >
+                            Görünüm
                         </Link>
                         <Link
                             href="/yonetim/isletme-ayarlari"
