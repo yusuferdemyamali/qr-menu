@@ -383,17 +383,21 @@ class ThemeRenderTest extends TestCase
         $this->assertEquals($before, $this->snapshotContent($made['tenant']), 'Rejected saves must not mutate anything.');
     }
 
-    public function test_pages_tables_do_not_exist_and_save_preserves_content(): void
+    public function test_saving_themes_preserves_pages_and_blocks(): void
     {
         $this->requireThemeBackend();
+        $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
         $this->seedRichMenu($made['tenant']);
+        $this->seedSimplePage($made['tenant'], $made['owner']);
 
-        $this->assertFalse(Schema::hasTable('pages'), 'Phase 05 must not create pages (Phase 06 scope).');
-        $this->assertFalse(Schema::hasTable('page_blocks'), 'Phase 05 must not create page_blocks (Phase 06 scope).');
+        $this->assertTrue(Schema::hasTable('pages'), 'Phase 06 pages table must exist.');
+        $this->assertTrue(Schema::hasTable('page_blocks'), 'Phase 06 page_blocks table must exist.');
 
         ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
         $before = $this->snapshotContent($made['tenant']);
+        $this->assertNotEmpty($before['pages'] ?? [], 'Seeded page must be snapshotted.');
+        $this->assertNotEmpty($before['blocks'] ?? [], 'Seeded blocks must be snapshotted.');
 
         foreach (['minimal', 'premium', 'cafe'] as $themeKey) {
             $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
@@ -406,17 +410,21 @@ class ThemeRenderTest extends TestCase
 
             $this->assertEquals($before['categories'], $after['categories'], "Saving {$themeKey} must not touch categories.");
             $this->assertEquals($before['products'], $after['products'], "Saving {$themeKey} must not touch products.");
+            $this->assertEquals($before['pages'], $after['pages'], "Saving {$themeKey} must not touch pages.");
+            $this->assertEquals($before['blocks'], $after['blocks'], "Saving {$themeKey} must not touch page blocks.");
 
             $beforeProfile = $before['tenant'];
             $afterProfile = $after['tenant'];
             unset($beforeProfile['theme_key'], $beforeProfile['theme_settings']);
             unset($afterProfile['theme_key'], $afterProfile['theme_settings']);
             $this->assertEquals($beforeProfile, $afterProfile, "Saving {$themeKey} must not touch non-theme tenant fields.");
-
-            $this->assertFalse(Schema::hasTable('pages'), 'Saving a theme must not create pages.');
-            $this->assertFalse(Schema::hasTable('page_blocks'), 'Saving a theme must not create page_blocks.');
         }
 
         $this->assertSame('cafe', $made['tenant']->fresh()->theme_key);
+
+        // The seeded page still renders under the final theme.
+        $pageResponse = $this->get($this->tenantHost('acme', '/hakkimizda'))->assertOk();
+        $pageResponse->assertViewIs('public.page');
+        $this->assertStringContainsString('Hikayemiz', (string) $pageResponse->getContent());
     }
 }

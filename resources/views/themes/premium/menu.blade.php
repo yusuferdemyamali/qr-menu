@@ -41,6 +41,7 @@ body[data-font="rounded"] { font-family: ui-rounded, "SF Pro Rounded", "Segoe UI
 @endif
 </div>
 @include('themes.partials.category-nav', ['menu' => $menu, 'navClass' => 'theme-nav relative border-t border-stone-800/80', 'listClass' => 'mx-auto flex w-full max-w-5xl justify-start gap-2 overflow-x-auto px-4 py-3 sm:justify-center-safe', 'linkClass' => 'theme-focus inline-flex max-h-[44px] min-h-[44px] shrink-0 items-center truncate rounded-full border border-stone-700 px-4 text-sm whitespace-nowrap text-stone-200 hover:border-[var(--theme-primary-ink)] hover:text-white'])
+@include('themes.partials.page-nav', ['navigation' => $navigation ?? [], 'navClass' => 'theme-nav relative border-t border-stone-800/80', 'listClass' => 'mx-auto flex w-full max-w-5xl justify-start gap-2 overflow-x-auto px-4 py-3 sm:justify-center-safe', 'linkClass' => 'theme-focus inline-flex max-h-[44px] min-h-[44px] shrink-0 items-center truncate rounded-full border border-stone-700 px-4 text-sm whitespace-nowrap text-stone-200 hover:border-[var(--theme-primary-ink)] hover:text-white', 'showHome' => false, 'currentSlug' => null])
 </header>
 <main id="icerik" tabindex="-1" class="mx-auto w-full max-w-5xl px-4 py-10">
 @if(($menu['is_empty'] ?? true) || empty($menu['categories']))

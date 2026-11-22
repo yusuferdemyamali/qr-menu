@@ -14,6 +14,7 @@ parameters:
         # analysis to this lane's file only until handoff.
         - tests/Feature/Business/BusinessSettingsTest.php
         - tests/Feature/Menu
+        - tests/Feature/Pages
         - tests/Feature/Themes
 
     level: 7

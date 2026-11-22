@@ -13,6 +13,13 @@ use App\Modules\Menu\Http\Controllers\MenuProductImageController;
 use App\Modules\Menu\Http\Controllers\PublicMenuController;
 use App\Modules\Menu\Models\Category;
 use App\Modules\Menu\Models\Product;
+use App\Modules\Pages\Http\Controllers\PageBlockController;
+use App\Modules\Pages\Http\Controllers\PageBlockImageController;
+use App\Modules\Pages\Http\Controllers\PageController;
+use App\Modules\Pages\Http\Controllers\PublicPageController;
+use App\Modules\Pages\Models\Page;
+use App\Modules\Pages\Models\PageBlock;
+use App\Modules\Pages\PageSlug;
 use App\Modules\Tenancy\Http\Controllers\DashboardController;
 use App\Modules\Themes\Http\Controllers\ThemePreviewController;
 use App\Modules\Themes\Http\Controllers\ThemeSettingsController;
@@ -52,6 +59,27 @@ Route::bind('product', function (string $value): Product {
     return $product;
 });
 
+// Tenant-scoped page/block binding (Phase 06): fail closed to 404.
+Route::bind('page', function (string $value): Page {
+    $page = (new Page)->resolveRouteBinding($value);
+
+    if (! $page instanceof Page) {
+        abort(404);
+    }
+
+    return $page;
+});
+
+Route::bind('block', function (string $value): PageBlock {
+    $block = (new PageBlock)->resolveRouteBinding($value);
+
+    if (! $block instanceof PageBlock) {
+        abort(404);
+    }
+
+    return $block;
+});
+
 $baseDomain = (string) config('app.base_domain');
 
 Route::domain('{slug}.'.$baseDomain)->group(function (): void {
@@ -68,6 +96,12 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
     Route::get('/medya/urun/{product}', [MenuProductImageController::class, 'public'])
         ->whereNumber('product')
         ->name('tenant.product-media');
+
+    // Public page block images (Phase 06): current tenant only AND the
+    // block's page published, otherwise 404. No auth by design.
+    Route::get('/medya/sayfa/{block}/{slot}', [PageBlockImageController::class, 'public'])
+        ->whereNumber(['block', 'slot'])
+        ->name('tenant.page-media');
 
     Route::middleware([TenantGuest::class])->group(function (): void {
         Route::get('/yonetim/giris', [TenantLoginController::class, 'show'])->name('tenant.login');
@@ -109,5 +143,30 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         Route::get('/yonetim/menu/urunler/{product}', [MenuProductController::class, 'show'])->whereNumber('product')->name('tenant.menu.products.show');
         Route::patch('/yonetim/menu/urunler/{product}', [MenuProductController::class, 'update'])->whereNumber('product')->name('tenant.menu.products.update');
         Route::delete('/yonetim/menu/urunler/{product}', [MenuProductController::class, 'destroy'])->whereNumber('product')->name('tenant.menu.products.destroy');
+
+        // Page management (Phase 06). Reorder routes are registered BEFORE
+        // the dynamic {page}/{block} routes so "siralama" is never
+        // captured as an ID.
+        Route::get('/yonetim/sayfalar', [PageController::class, 'index'])->name('tenant.pages.index');
+        Route::post('/yonetim/sayfalar', [PageController::class, 'store'])->name('tenant.pages.store');
+        Route::patch('/yonetim/sayfalar/siralama', [PageController::class, 'reorder'])->name('tenant.pages.reorder');
+        Route::get('/yonetim/sayfalar/{page}', [PageController::class, 'edit'])->whereNumber('page')->name('tenant.pages.edit');
+        Route::patch('/yonetim/sayfalar/{page}', [PageController::class, 'update'])->whereNumber('page')->name('tenant.pages.update');
+        Route::delete('/yonetim/sayfalar/{page}', [PageController::class, 'destroy'])->whereNumber('page')->name('tenant.pages.destroy');
+
+        Route::post('/yonetim/sayfalar/{page}/bloklar', [PageBlockController::class, 'store'])->whereNumber('page')->name('tenant.pages.blocks.store');
+        Route::patch('/yonetim/sayfalar/{page}/bloklar/siralama', [PageBlockController::class, 'reorder'])->whereNumber('page')->name('tenant.pages.blocks.reorder');
+        Route::get('/yonetim/sayfalar/{page}/bloklar/{block}/gorsel/{slot}', [PageBlockImageController::class, 'owner'])->whereNumber(['page', 'block', 'slot'])->name('tenant.pages.blocks.image');
+        Route::patch('/yonetim/sayfalar/{page}/bloklar/{block}', [PageBlockController::class, 'update'])->whereNumber(['page', 'block'])->name('tenant.pages.blocks.update');
+        Route::delete('/yonetim/sayfalar/{page}/bloklar/{block}', [PageBlockController::class, 'destroy'])->whereNumber(['page', 'block'])->name('tenant.pages.blocks.destroy');
     });
+
+    // Public page (Phase 06): published pages only (drafts 404, even for
+    // the owner). Catchall LAST so /yonetim/* and /medya/* win; the menu
+    // root (/) above is unchanged. Reserved/system heads are excluded at
+    // route matching (PageSlug::routePattern) so they keep router-level
+    // 404/405 instead of being swallowed by the catchall.
+    Route::get('/{pageSlug}', [PublicPageController::class, 'show'])
+        ->where('pageSlug', PageSlug::routePattern())
+        ->name('tenant.page');
 });

@@ -69,6 +69,12 @@ export default function Dashboard({ tenant, owner }: DashboardProps) {
                     >
                         Yayınlanan menüyü gör
                     </a>
+                    <Link
+                        href="/yonetim/sayfalar"
+                        className="inline-flex min-h-[44px] items-center rounded-md border border-input bg-background px-4 text-sm font-medium underline-offset-4 shadow-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent"
+                    >
+                        Sayfaları yönet
+                    </Link>
                 </div>
             </section>
 

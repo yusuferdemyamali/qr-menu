@@ -4,7 +4,7 @@ Single-repository QR menu application for restaurants and cafés. One Laravel ap
 
 ## Scope and progress
 
-Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–04 are merged; Phase 05 adds three public themes, appearance settings and a real-renderer preview. The execution report records verification and merge status; pages, QR and platform modules are not yet implemented.
+Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–05 are merged. Phase 06 adds pages and structured content blocks; its current verification status is recorded in the execution report. QR and platform modules are not yet implemented.
 
 Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production deployment is not delivered by these phases.
 
@@ -104,6 +104,27 @@ Public HTML is prepared through normalized menu data with eager-loaded categorie
 Themes and view paths are code-owned in `app/Modules/Themes/ThemeRegistry.php`. Colors must match both six-digit HEX syntax and the catalog; fonts cannot be URLs. Invalid saves are rejected; invalid stored values or preview query fields resolve to safe defaults. Public `/` never accepts query-string appearance overrides. Preview responses are private/no-store, noindex and same-origin framed; guests and foreign tenant sessions cannot use them. No migration or external font dependency is needed.
 
 Focused regression command: `php artisan test tests/Feature/Themes`. Browser checks should cover all themes at 390px, 768px and 1440px with empty menus, long unbroken names and missing images; confirm the actual mobile viewport width, not merely the absence of overflow after viewport inflation.
+
+## Pages and structured content
+
+1. Open tenant `/yonetim/sayfalar` and choose **Yeni sayfa**. Enter a title and a lowercase ASCII address (letters, digits, hyphens; at most 60 characters, no leading/trailing hyphen). Addresses are unique within the business; management, authentication, media and other reserved paths are rejected.
+2. Add **Başlık**, **Metin**, **Görsel** or **Galeri** blocks. Use the up/down controls to change block or page order. Text is plain text, not an HTML editor; uploaded images use the existing private media disk.
+3. Save **Yayınlansın** to make `/{sayfa-adresi}` public. **Navigasyonda gösterilsin** includes a published page in all three themes' navigation. Draft URLs and their public images return 404, including for a signed-in owner. Tenant `/` always remains the separate menu.
+
+The canonical JSON schemas are enforced by `app/Modules/Pages/PageBlockData.php` on writes and checked again on reads. Unknown request/data keys and client-supplied storage paths are rejected. The block type cannot change after creation; replace the block to choose another type.
+
+| Type | Client `data` | Upload |
+| --- | --- | --- |
+| `heading` | `{text, level}`; nonempty text ≤200, level 2 or 3 (default 2) | None |
+| `text` | `{text}`; nonempty text ≤5000 | None |
+| `image` | `{alt, caption}`; alt ≤200, optional/null caption ≤300 | `image` |
+| `gallery` | `{items: [{alt, caption}]}`; 1–12 ordered items | Matching `images[]` |
+
+Image uploads accept actual JPEG/PNG/WebP content and matching allowed extensions, up to 2 MB and 4096×4096 per file. Only the server adds persisted `path` fields under `tenants/<id>/pages/`. Editing metadata without new files preserves stored images; new gallery files replace the **entire** gallery and must match its metadata-item count. Changing that count requires uploading the replacement set. Replaced/deleted files are cleaned after a successful database transaction and only if no remaining block references them. Failed cleanup can retain an unreferenced private file; it must not break a saved reference.
+
+Public images use `/medya/sayfa/<block-id>/<slot>` and are publication-gated with `no-store`; owner-only image routes also support drafts. Missing images render safely without broken `<img>` elements. Public pages use normalized `PageViewData` and code-owned Blade themes, not a React public renderer. No page/menu cache is used, so title/address/publication/navigation/order edits take effect on the next request without cache invalidation.
+
+Migration: `2026_11_09_000001_create_pages_tables.php` creates `pages` and `page_blocks`, including tenant/slug uniqueness, same-tenant composite foreign key, cascading block deletion and type/order checks. Apply with the existing `php artisan migrate` procedure; never refresh a development/user database. Focused regressions: `php artisan test tests/Feature/Pages tests/Feature/Themes`.
 
 ## Environment and safety
 

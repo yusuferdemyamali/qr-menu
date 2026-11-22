@@ -5,6 +5,8 @@ namespace App\Modules\Tenancy\Models;
 use App\Models\User;
 use App\Modules\Menu\Models\Category;
 use App\Modules\Menu\Models\Product;
+use App\Modules\Pages\Models\Page;
+use App\Modules\Pages\Models\PageBlock;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -104,5 +106,21 @@ class Tenant extends SpatieTenant
     public function products(): HasMany
     {
         return $this->hasMany(Product::class, 'tenant_id');
+    }
+
+    /**
+     * @return HasMany<Page, $this>
+     */
+    public function pages(): HasMany
+    {
+        return $this->hasMany(Page::class, 'tenant_id');
+    }
+
+    /**
+     * @return HasMany<PageBlock, $this>
+     */
+    public function pageBlocks(): HasMany
+    {
+        return $this->hasMany(PageBlock::class, 'tenant_id');
     }
 }
