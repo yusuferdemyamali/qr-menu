@@ -20,6 +20,7 @@ use App\Modules\Pages\Http\Controllers\PublicPageController;
 use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Models\PageBlock;
 use App\Modules\Pages\PageSlug;
+use App\Modules\QrCode\Http\Controllers\QrCodeController;
 use App\Modules\Tenancy\Http\Controllers\DashboardController;
 use App\Modules\Themes\Http\Controllers\ThemePreviewController;
 use App\Modules\Themes\Http\Controllers\ThemeSettingsController;
@@ -123,6 +124,12 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         Route::get('/yonetim/gorunum', [ThemeSettingsController::class, 'show'])->name('tenant.theme');
         Route::patch('/yonetim/gorunum', [ThemeSettingsController::class, 'update'])->name('tenant.theme.update');
         Route::get('/yonetim/gorunum/onizleme', [ThemePreviewController::class, 'show'])->name('tenant.theme.preview');
+
+        // QR code (Phase 07): fixed public-menu target, local PNG/SVG only.
+        Route::get('/yonetim/qr-kod', [QrCodeController::class, 'index'])->name('tenant.qr-code');
+        Route::get('/yonetim/qr-kod/onizleme', [QrCodeController::class, 'preview'])->name('tenant.qr-code.preview');
+        Route::get('/yonetim/qr-kod/indir/{format}', [QrCodeController::class, 'download'])->where('format', 'png|svg')->name('tenant.qr-code.download');
+
         Route::get('/yonetim/isletme-ayarlari', [BusinessSettingsController::class, 'show'])->name('tenant.settings');
         Route::patch('/yonetim/isletme-ayarlari', [BusinessSettingsController::class, 'update']);
 

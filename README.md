@@ -4,7 +4,7 @@ Single-repository QR menu application for restaurants and cafés. One Laravel ap
 
 ## Scope and progress
 
-Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–06 are merged, including pages and structured content blocks. Verification and local merge evidence is recorded in the execution report. QR and platform modules are not yet implemented.
+Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–06 are merged, including pages and structured content blocks. Phase 07 QR implementation and automated/browser/decoder checks are complete; its real-phone exit gate remains unverified. Evidence is recorded in the execution report. The platform module is not yet implemented.
 
 Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production deployment is not delivered by these phases.
 
@@ -125,6 +125,16 @@ Image uploads accept actual JPEG/PNG/WebP content and matching allowed extension
 Public images use `/medya/sayfa/<block-id>/<slot>` and are publication-gated with `no-store`; owner-only image routes also support drafts. Missing images render safely without broken `<img>` elements. Public pages use normalized `PageViewData` and code-owned Blade themes, not a React public renderer. No page/menu cache is used, so title/address/publication/navigation/order edits take effect on the next request without cache invalidation.
 
 Migration: `2026_11_09_000001_create_pages_tables.php` creates `pages` and `page_blocks`, including tenant/slug uniqueness, same-tenant composite foreign key, cascading block deletion and type/order checks. Apply with the existing `php artisan migrate` procedure; never refresh a development/user database. Focused regressions: `php artisan test tests/Feature/Pages tests/Feature/Themes`.
+
+## QR code preview and downloads
+
+Open tenant `/yonetim/qr-kod` from **QR Kod**. The panel shows the menu address and a PNG preview; **PNG indir** and **SVG indir** download locally generated files. Preview and download endpoints require the current host's tenant owner; the encoded menu itself remains public.
+
+The encoded address is always exactly `https://<immutable-slug>.<BASE_DOMAIN>/`, irrespective of the incoming host/query or `APP_URL` scheme/port. Product, theme and page edits do not require reprinting. Local HTTP development ports are intentionally **not** encoded: opening the scanned address requires working DNS and HTTPS for that base domain. Do not turn this into an arbitrary-URL generator to accommodate local development.
+
+Generation uses the already locked `bacon/bacon-qr-code` 3.1.1, promoted to a direct dependency. PHP needs GD with PNG support and XMLWriter (declared platform requirements); no paid QR service, redirect/tracking URL, uploaded SVG or QR-design editor is involved. Outputs are generated on demand without database tables, migrations or persisted QR files.
+
+Focused automated checks: `PATH=/usr/bin:$PATH php artisan test tests/Feature/QrCode`. For independent decoding with existing local tools, run `zbarimg --quiet --raw <download.png>`; rasterize SVG with `rsvg-convert -w 1200 <download.svg> -o <svg-check.png>`, then decode that PNG. These tools are verification aids, not application dependencies. Final acceptance additionally requires a real phone scan opening the correct HTTPS menu; automated decoding does not substitute for that manual gate.
 
 ## Environment and safety
 
