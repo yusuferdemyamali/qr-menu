@@ -14,6 +14,8 @@ use App\Modules\Menu\Http\Controllers\PublicMenuController;
 use App\Modules\Menu\Models\Category;
 use App\Modules\Menu\Models\Product;
 use App\Modules\Tenancy\Http\Controllers\DashboardController;
+use App\Modules\Themes\Http\Controllers\ThemePreviewController;
+use App\Modules\Themes\Http\Controllers\ThemeSettingsController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -81,6 +83,12 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
     Route::middleware([RequiresTenantOwner::class])->group(function (): void {
         Route::get('/yonetim', [DashboardController::class, 'show'])->name('tenant.dashboard');
         Route::post('/yonetim/cikis', [TenantLoginController::class, 'destroy'])->name('tenant.logout');
+
+        // Appearance (Phase 05): theme + color/font settings with a
+        // read-only live preview through the real public renderer.
+        Route::get('/yonetim/gorunum', [ThemeSettingsController::class, 'show'])->name('tenant.theme');
+        Route::patch('/yonetim/gorunum', [ThemeSettingsController::class, 'update'])->name('tenant.theme.update');
+        Route::get('/yonetim/gorunum/onizleme', [ThemePreviewController::class, 'show'])->name('tenant.theme.preview');
         Route::get('/yonetim/isletme-ayarlari', [BusinessSettingsController::class, 'show'])->name('tenant.settings');
         Route::patch('/yonetim/isletme-ayarlari', [BusinessSettingsController::class, 'update']);
 

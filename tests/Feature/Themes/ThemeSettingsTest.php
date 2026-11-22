@@ -1,0 +1,387 @@
+<?php
+
+namespace Tests\Feature\Themes;
+
+use App\Modules\Menu\Models\Category;
+use App\Modules\Menu\Models\Product;
+use App\Modules\Tenancy\Models\Tenant;
+use Illuminate\Support\Facades\Storage;
+use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\TestCase;
+
+/* Phase 05 owner-appearance lane (TEST-ONLY, backend focus).
+ * Contract: GET/PATCH /yonetim/gorunum (tenant.theme, tenant.theme.update)
+ * + GET /yonetim/gorunum/onizleme (tenant.theme.preview), all behind
+ * RequiresTenantOwner. GET renders Inertia 'themes/index' with
+ * tenant{name,slug}, owner{name,email}, themes, fonts, colors, current,
+ * preview_url and status. PATCH takes the FLAT {theme_key,primary_color,
+ * font_key}, validates against strict allowlists, writes only
+ * theme_key+theme_settings on the current tenant, answers 303 with a
+ * Turkish flash. Preview renders the real public Blade entry with
+ * per-field fallback, persists nothing, and sends no-store headers. */
+class ThemeSettingsTest extends TestCase
+{
+    use MakesTenantRequests {
+        setUp as protected traitSetUp;
+    }
+
+    protected function setUp(): void
+    {
+        $this->traitSetUp();
+
+        config(['business.media_disk' => 'local']);
+        Storage::fake('local');
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function makeCategory(Tenant $tenant, array $overrides = []): Category
+    {
+        $tenant->makeCurrent();
+
+        try {
+            /** @var Category $category */
+            $category = Category::query()->create(array_merge([
+                'name' => 'Kategori',
+                'sort_order' => 0,
+                'is_visible' => true,
+            ], $overrides));
+
+            return $category;
+        } finally {
+            Tenant::forgetCurrent();
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function makeProduct(Tenant $tenant, Category $category, array $overrides = []): Product
+    {
+        $tenant->makeCurrent();
+
+        try {
+            /** @var Product $product */
+            $product = Product::query()->create(array_merge([
+                'category_id' => $category->getKey(),
+                'name' => 'Ürün',
+                'description' => null,
+                'price' => '10.00',
+                'sort_order' => 0,
+                'is_visible' => true,
+                'is_available' => true,
+            ], $overrides));
+
+            return $product;
+        } finally {
+            Tenant::forgetCurrent();
+        }
+    }
+
+    private function seedMenu(Tenant $tenant): void
+    {
+        $cat = $this->makeCategory($tenant, ['name' => 'Kahvaltı']);
+        $this->makeProduct($tenant, $cat, ['name' => 'Menemen', 'price' => '1250.00']);
+    }
+
+    /**
+     * @return array{categories: int, products: int}
+     */
+    private function menuCounts(Tenant $tenant): array
+    {
+        $tenant->makeCurrent();
+
+        try {
+            return [
+                'categories' => Category::query()->count(),
+                'products' => Product::query()->count(),
+            ];
+        } finally {
+            Tenant::forgetCurrent();
+        }
+    }
+
+    public function test_guest_and_foreign_owner_cannot_open_or_update_appearance(): void
+    {
+        $this->makeBusiness('acme');
+        $madeB = $this->makeBusiness('bcafe');
+        $login = 'http://acme.'.config('app.base_domain').'/yonetim/giris';
+
+        foreach (['/yonetim/gorunum', '/yonetim/gorunum/onizleme'] as $path) {
+            $this->get($this->tenantHost('acme', $path))->assertRedirect($login);
+            $this->actingAs($madeB['owner'])->get($this->tenantHost('acme', $path))->assertRedirect($login);
+        }
+
+        $this->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
+            'theme_key' => 'cafe',
+            'primary_color' => '#92400E',
+            'font_key' => 'rounded',
+        ])->assertRedirect($login);
+
+        $this->actingAs($madeB['owner'])->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
+            'theme_key' => 'cafe',
+            'primary_color' => '#92400E',
+            'font_key' => 'rounded',
+        ])->assertRedirect($login);
+
+        $this->assertSame('minimal', $this->tenantBySlug('acme')->theme_key);
+    }
+
+    public function test_index_renders_contract_props(): void
+    {
+        $made = $this->makeBusiness('acme');
+
+        // NOTE: ->component('themes/index') file check is the designer's
+        // lane (resources/js/Pages). Props are asserted here; the file
+        // check runs once the designer ships the page.
+        $this->actingAs($made['owner'])
+            ->get($this->tenantHost('acme', '/yonetim/gorunum'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('tenant.slug', 'acme')
+                ->where('owner.email', $made['owner']->email)
+                ->has('themes', 3)
+                ->where('themes.0.key', 'minimal')
+                ->where('themes.1.key', 'premium')
+                ->where('themes.2.key', 'cafe')
+                ->has('fonts', 3)
+                ->has('colors', 6)
+                ->where('current.theme_key', 'minimal')
+                ->where('preview_url', '/yonetim/gorunum/onizleme')
+                ->where('status', null));
+    }
+
+    public function test_owner_saves_theme_with_303_and_turkish_flash(): void
+    {
+        $made = $this->makeBusiness('acme');
+        $other = $this->makeBusiness('bcafe');
+        $this->seedMenu($made['tenant']);
+        $before = $this->menuCounts($made['tenant']);
+
+        $response = $this->actingAs($made['owner'])
+            ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
+                'theme_key' => 'cafe',
+                'primary_color' => '#92400E',
+                'font_key' => 'rounded',
+            ]);
+
+        $response->assertStatus(303);
+        $response->assertRedirect('/yonetim/gorunum');
+        $response->assertSessionHas('status', 'Görünüm kaydedildi.');
+
+        $fresh = $this->tenantBySlug('acme');
+        $this->assertSame('cafe', $fresh->theme_key);
+        // jsonb normalizes key order — compare order-insensitively.
+        $this->assertEquals(['primary_color' => '#92400E', 'font_key' => 'rounded'], $fresh->theme_settings);
+
+        // Other tenant untouched; menu content preserved.
+        $this->assertSame('minimal', $this->tenantBySlug('bcafe')->theme_key);
+        $this->assertSame([], $other['tenant']->fresh()->theme_settings);
+        $this->assertSame($before, $this->menuCounts($made['tenant']));
+    }
+
+    public function test_lowercase_color_is_accepted_and_stored_canonical(): void
+    {
+        $made = $this->makeBusiness('acme');
+
+        $this->actingAs($made['owner'])
+            ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
+                'theme_key' => 'premium',
+                'primary_color' => '#1d4ed8',
+                'font_key' => 'serif',
+            ])
+            ->assertStatus(303);
+
+        $fresh = $this->tenantBySlug('acme');
+        $this->assertEquals(['primary_color' => '#1D4ED8', 'font_key' => 'serif'], $fresh->theme_settings);
+    }
+
+    public function test_invalid_theme_font_and_color_are_rejected_atomically(): void
+    {
+        $made = $this->makeBusiness('acme');
+
+        foreach ([
+            ['theme_key' => 'dark', 'primary_color' => '#92400E', 'font_key' => 'rounded'],
+            ['theme_key' => 'cafe', 'primary_color' => '#92400E', 'font_key' => 'comic'],
+            ['theme_key' => 'cafe', 'primary_color' => '#FF0000', 'font_key' => 'rounded'],
+            ['theme_key' => 'cafe', 'primary_color' => 'red', 'font_key' => 'rounded'],
+            ['theme_key' => 'cafe', 'primary_color' => '#FFF', 'font_key' => 'rounded'],
+        ] as $payload) {
+            $this->actingAs($made['owner'])
+                ->patch($this->tenantHost('acme', '/yonetim/gorunum'), $payload)
+                ->assertSessionHasErrors();
+        }
+
+        $fresh = $this->tenantBySlug('acme');
+        $this->assertSame('minimal', $fresh->theme_key);
+        $this->assertSame([], $fresh->theme_settings);
+    }
+
+    public function test_forged_server_owned_fields_are_rejected(): void
+    {
+        $made = $this->makeBusiness('acme');
+        $other = $this->makeBusiness('bcafe');
+
+        $response = $this->actingAs($made['owner'])
+            ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
+                'theme_key' => 'cafe',
+                'primary_color' => '#92400E',
+                'font_key' => 'rounded',
+                'tenant_id' => $other['tenant']->getKey(),
+                'slug' => 'stolen',
+                'theme_settings' => ['primary_color' => '#BE123C', 'font_key' => 'serif', 'evil' => 1],
+                'is_active' => false,
+                'role' => 'platform_admin',
+                'custom_css' => 'body{display:none}',
+            ]);
+
+        $response->assertSessionHasErrors(['tenant_id', 'slug', 'theme_settings', 'is_active', 'role', 'custom_css']);
+
+        $fresh = $this->tenantBySlug('acme');
+        $this->assertSame('minimal', $fresh->theme_key);
+        $this->assertSame([], $fresh->theme_settings);
+        $this->assertSame('acme', $fresh->slug);
+        $this->assertTrue((bool) $fresh->is_active);
+    }
+
+    public function test_theme_change_preserves_profile_and_content(): void
+    {
+        $made = $this->makeBusiness('acme');
+        $made['tenant']->update(['name' => 'Acme Kafe', 'description' => 'Sıcak servis']);
+        $this->seedMenu($made['tenant']);
+
+        $this->actingAs($made['owner'])
+            ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
+                'theme_key' => 'premium',
+                'primary_color' => '#1D4ED8',
+                'font_key' => 'serif',
+            ])
+            ->assertStatus(303);
+
+        $fresh = $this->tenantBySlug('acme');
+        $this->assertSame('premium', $fresh->theme_key);
+        $this->assertSame('Acme Kafe', $fresh->name);
+        $this->assertSame('Sıcak servis', $fresh->description);
+        $this->assertSame(['categories' => 1, 'products' => 1], $this->menuCounts($made['tenant']));
+    }
+
+    public function test_public_menu_carries_theme_payload_and_falls_back_safely(): void
+    {
+        $made = $this->makeBusiness('acme');
+        $this->seedMenu($made['tenant']);
+
+        $this->get($this->tenantHost('acme', '/'))
+            ->assertOk()
+            ->assertViewIs('public.menu')
+            ->assertViewHas('theme', function (array $theme): bool {
+                $this->assertSame('minimal', $theme['key'] ?? null);
+                $this->assertSame('themes.minimal.menu', $theme['view'] ?? null);
+                $this->assertArrayHasKey('font_stack', $theme);
+                $this->assertArrayHasKey('primary_color', $theme);
+                $this->assertFalse((bool) ($theme['is_preview'] ?? true));
+
+                return true;
+            });
+
+        // Corrupt stored values fall back to the safe default — still 200.
+        $made['tenant']->update(['theme_key' => 'nope', 'theme_settings' => ['primary_color' => 'x', 'font_key' => 'y']]);
+
+        $this->get($this->tenantHost('acme', '/'))
+            ->assertOk()
+            ->assertViewHas('theme', function (array $theme): bool {
+                $this->assertSame('minimal', $theme['key'] ?? null);
+                $this->assertSame('themes.minimal.menu', $theme['view'] ?? null);
+
+                return true;
+            });
+    }
+
+    public function test_preview_overrides_without_persisting_and_sends_safe_headers(): void
+    {
+        $made = $this->makeBusiness('acme');
+        $this->seedMenu($made['tenant']);
+
+        // The View itself is the response content, so the shared renderer
+        // entry (same view + normalized reader as the public menu) is
+        // asserted directly. Override correctness per field is covered at
+        // unit level (ThemeRegistryTest::forPreview); the Blade surfacing
+        // of $theme is the designer's lane.
+        $response = $this->actingAs($made['owner'])
+            ->get($this->tenantHost('acme', '/yonetim/gorunum/onizleme?theme_key=cafe&primary_color=%23BE123C&font_key=serif'));
+
+        $response->assertOk();
+        $response->assertViewIs('public.menu');
+        $response->assertViewHas('theme', function (array $theme): bool {
+            $this->assertSame('cafe', $theme['key'] ?? null);
+            $this->assertSame('#BE123C', $theme['primary_color'] ?? null);
+            $this->assertSame('serif', $theme['font_key'] ?? null);
+            $this->assertSame('themes.cafe.menu', $theme['view'] ?? null);
+            $this->assertTrue((bool) ($theme['is_preview'] ?? false));
+
+            return true;
+        });
+        $response->assertViewHas('menu', function (array $menu): bool {
+            /** @var array<int, array<string, mixed>> $categories */
+            $categories = $menu['categories'] ?? [];
+            $this->assertCount(1, $categories);
+            $this->assertSame('Kahvaltı', $categories[0]['name'] ?? null);
+
+            return true;
+        });
+        // Symfony normalizes directive order — assert both are present.
+        $cacheControl = (string) $response->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringContainsString('private', $cacheControl);
+        $response->assertHeader('X-Robots-Tag', 'noindex');
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertSessionHasNoErrors();
+
+        $html = (string) $response->getContent();
+        $this->assertStringContainsString('Menemen', $html);
+        $this->assertStringContainsString('1.250,00 ₺', $html);
+
+        // Read-only: nothing persisted, public menu unchanged.
+        $fresh = $this->tenantBySlug('acme');
+        $this->assertSame('minimal', $fresh->theme_key);
+        $this->assertSame([], $fresh->theme_settings);
+
+        $this->get($this->tenantHost('acme', '/'))
+            ->assertOk()
+            ->assertViewHas('theme', fn (array $theme): bool => ($theme['key'] ?? null) === 'minimal');
+    }
+
+    public function test_preview_with_bad_query_falls_back_per_field_without_errors(): void
+    {
+        $made = $this->makeBusiness('acme');
+        $this->seedMenu($made['tenant']);
+
+        $response = $this->actingAs($made['owner'])
+            ->get($this->tenantHost('acme', '/yonetim/gorunum/onizleme?theme_key=evil&primary_color=%3Cscript%3E&font_key%5B%5D=sans'));
+
+        $response->assertOk();
+        $response->assertViewIs('public.menu');
+        $response->assertSessionHasNoErrors();
+        $response->assertViewHas('theme', function (array $theme): bool {
+            // Hostile query falls back per field to the saved values.
+            $this->assertSame('minimal', $theme['key'] ?? null);
+            $this->assertTrue((bool) ($theme['is_preview'] ?? false));
+
+            return true;
+        });
+        $cacheControl = (string) $response->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-store', $cacheControl);
+
+        $html = (string) $response->getContent();
+        $this->assertStringContainsString('Menemen', $html);
+        $this->assertStringNotContainsString('<script>', $html);
+    }
+
+    private function tenantBySlug(string $slug): Tenant
+    {
+        /** @var Tenant $tenant */
+        $tenant = Tenant::query()->where('slug', $slug)->firstOrFail();
+
+        return $tenant;
+    }
+}

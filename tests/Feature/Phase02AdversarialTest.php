@@ -232,7 +232,7 @@ class Phase02AdversarialTest extends TestCase
             $probeBubbled = false;
             try {
                 $response = $this->withServerVariables(['HTTP_HOST' => self::HOST])
-                    ->postJson('/kayit', [
+                    ->postJson('http://'.self::HOST.'/kayit', [
                         'business_name' => 'Rollback Probe '.$token,
                         'slug' => $slug,
                         'name' => 'Rollback Owner',
@@ -449,6 +449,7 @@ class Phase02AdversarialTest extends TestCase
             'APP_ENV' => 'testing',
             'APP_DEBUG' => 'false',
             'APP_URL' => 'http://'.self::HOST,
+            'BASE_DOMAIN' => 'qrmenu.localhost',
             'APP_MAINTENANCE_DRIVER' => 'file',
             'BCRYPT_ROUNDS' => '4',
             'CACHE_STORE' => 'array',

@@ -4,9 +4,9 @@ Single-repository QR menu application for restaurants and cafés. One Laravel ap
 
 ## Scope and progress
 
-Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–03 are merged; Phase 04 adds category/product management and a basic public menu. The execution report records verification and merge status; this README does not imply that later themes, pages, QR or platform modules are available.
+Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–04 are merged; Phase 05 adds three public themes, appearance settings and a real-renderer preview. The execution report records verification and merge status; pages, QR and platform modules are not yet implemented.
 
-Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production deployment and later menu/theme/page/QR/platform modules are not delivered by Foundation.
+Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production deployment is not delivered by these phases.
 
 ## Toolchain
 
@@ -93,7 +93,17 @@ The profile reader supplies shared business data to the basic public menu. Media
 
 Product images accept JPEG/PNG/WebP up to 2 MB and 4096×4096 pixels. They use private `tenants/<id>/products/` UUID paths on the same configured media disk. Public `/medya/urun/<product-id>` serves only a visible product in a visible category belonging to the current active host; the owner-only management image endpoint also supports editing hidden products. Client-supplied storage paths and tenant IDs are not accepted. Replacement/deletion follows the existing staged-write and post-commit cleanup policy.
 
-Public HTML is prepared through normalized menu data with eager-loaded categories/products and Turkish TRY formatting. It does not hydrate a React copy. No menu cache is introduced in Phase 04, so edits are visible on the next request without cache invalidation. The three-theme system belongs to Phase 05 and is not implemented here.
+Public HTML is prepared through normalized menu data with eager-loaded categories/products and Turkish TRY formatting. It does not hydrate a React copy. No menu cache is introduced, so edits are visible on the next request without cache invalidation.
+
+## Themes and appearance preview
+
+1. Open tenant `/yonetim/gorunum` from **Görünüm**. The **Yayında** badge identifies the saved theme: `minimal` (light list), `premium` (dark card grid), or `cafe` (warm, large-image layout).
+2. Select a theme, one of six predefined accent colors, and a system font (`sans`, `serif`, `rounded`). The iframe uses the real Blade menu renderer at the owner-only `/yonetim/gorunum/onizleme`; it shows the current selection without changing the public menu. The theme-defaults button also changes only the unsaved selection.
+3. Select **Görünümü kaydet** to publish. Theme changes update only the current business's appearance fields, never category/product content or media. Leaving with unsaved changes requires confirmation.
+
+Themes and view paths are code-owned in `app/Modules/Themes/ThemeRegistry.php`. Colors must match both six-digit HEX syntax and the catalog; fonts cannot be URLs. Invalid saves are rejected; invalid stored values or preview query fields resolve to safe defaults. Public `/` never accepts query-string appearance overrides. Preview responses are private/no-store, noindex and same-origin framed; guests and foreign tenant sessions cannot use them. No migration or external font dependency is needed.
+
+Focused regression command: `php artisan test tests/Feature/Themes`. Browser checks should cover all themes at 390px, 768px and 1440px with empty menus, long unbroken names and missing images; confirm the actual mobile viewport width, not merely the absence of overflow after viewport inflation.
 
 ## Environment and safety
 
@@ -112,6 +122,8 @@ Use Laravel conventions and PSR-4 `App\\` namespaces. Add `app/Modules/<ActiveMo
 ## Validation commands
 
 These scripts exist in the scaffold. Phase evidence and any failures are recorded in `docs/phase-execution-report.md`.
+
+If `php` resolves to an unconfigured local runtime shim, use `PATH=/usr/bin:$PATH` for the commands below; do not change global PHP settings or local environment files just to run the checks. The adversarial subprocess tests explicitly pin their host and absolute request URL, independently of local development hostname overrides.
 
 ```sh
 composer check-platform-reqs
