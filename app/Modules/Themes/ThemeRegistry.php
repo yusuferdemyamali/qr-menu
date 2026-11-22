@@ -138,6 +138,17 @@ final class ThemeRegistry
         return self::THEMES[$themeKey]['view'] ?? self::THEMES[self::THEME_MINIMAL]['view'];
     }
 
+    /**
+     * Code-owned public page view for a theme key (Phase 06). Same
+     * allowlist as the menu view: only backend-mapped Blade paths.
+     */
+    public static function pageViewFor(string $themeKey): string
+    {
+        $key = self::isTheme($themeKey) ? $themeKey : self::THEME_MINIMAL;
+
+        return 'themes.'.$key.'.page';
+    }
+
     public static function labelFor(string $themeKey): string
     {
         return self::THEMES[$themeKey]['label'] ?? self::THEMES[self::THEME_MINIMAL]['label'];

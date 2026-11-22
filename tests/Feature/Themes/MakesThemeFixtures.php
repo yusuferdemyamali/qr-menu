@@ -8,8 +8,11 @@ use App\Models\User;
 use App\Modules\Menu\BusinessMenuReader;
 use App\Modules\Menu\Models\Category;
 use App\Modules\Menu\Models\Product;
+use App\Modules\Pages\Models\Page;
+use App\Modules\Pages\Models\PageBlock;
 use App\Modules\Tenancy\Models\Tenant;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -27,7 +30,9 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
  * {key,label,primary_color,font_key,font_stack,view,is_preview}, views
  * themes.{minimal,premium,cafe}.menu. The six-color allowlist is discovered
  * from the server catalog (GET index props), never hardcoded. Fonts are the
- * locked sans/serif/rounded set. Pages/page_blocks do not exist in Phase 05.
+ * locked sans/serif/rounded set. Phase 06 page/block snapshots ride along
+ * in snapshotContent (when the tables exist) so save/preview preservation
+ * covers pages too.
  */
 trait MakesThemeFixtures
 {
@@ -339,8 +344,10 @@ trait MakesThemeFixtures
     /**
      * Full content snapshot: every tenant column (appearance updated_at
      * exempt — saving a theme legitimately touches it) plus every column
-     * of every category and product row (ids, image_path, visibility,
-     * sort orders, timestamps). Proves save/preview never mutates content.
+     * of every category, product, page and page_block row (ids, image
+     * paths, visibility, sort orders, timestamps). Pages ride along only
+     * when the Phase 06 tables exist. Proves save/preview never mutates
+     * content.
      *
      * @return array<string, mixed>
      */
@@ -363,11 +370,69 @@ trait MakesThemeFixtures
         $profile = $tenant->fresh()->getAttributes();
         unset($profile['updated_at']);
 
-        return [
+        $snapshot = [
             'tenant' => $profile,
             'categories' => $categories,
             'products' => $products,
         ];
+
+        if (Schema::hasTable('pages') && Schema::hasTable('page_blocks')) {
+            $tenantId = (int) $tenant->getKey();
+            $snapshot['pages'] = DB::table('pages')->where('tenant_id', $tenantId)->orderBy('id')->get()
+                ->map(fn ($row): array => (array) $row)->all();
+            $snapshot['blocks'] = DB::table('page_blocks')->where('tenant_id', $tenantId)->orderBy('id')->get()
+                ->map(fn ($row): array => (array) $row)->all();
+        }
+
+        return $snapshot;
+    }
+
+    /**
+     * Phase 06 guard + minimal page seed (HTTP only, no model coupling).
+     */
+    private function requirePageBackend(): void
+    {
+        $this->assertTrue(class_exists(Page::class), 'Page model is missing.');
+        $this->assertTrue(class_exists(PageBlock::class), 'PageBlock model is missing.');
+        $this->assertTrue(
+            Schema::hasTable('pages') && Schema::hasTable('page_blocks'),
+            'pages/page_blocks tables are not migrated.'
+        );
+    }
+
+    /**
+     * Seeds one published navigation page with heading + text blocks via
+     * HTTP (exercises the real Phase 06 contract).
+     */
+    private function seedSimplePage(Tenant $tenant, User $owner): void
+    {
+        $this->actingAs($owner)->post($this->tenantHost($tenant->slug, '/yonetim/sayfalar'), [
+            'title' => 'Hakkımızda',
+            'slug' => 'hakkimizda',
+            'is_published' => true,
+            'show_in_navigation' => true,
+            'sort_order' => 0,
+        ])->assertRedirect();
+
+        $tenant->makeCurrent();
+
+        try {
+            $pageId = (int) DB::table('pages')->where('tenant_id', $tenant->getKey())->where('slug', 'hakkimizda')->value('id');
+        } finally {
+            Tenant::forgetCurrent();
+        }
+
+        $this->assertGreaterThan(0, $pageId, 'Seeded page must exist.');
+
+        $this->actingAs($owner)->post($this->tenantHost($tenant->slug, '/yonetim/sayfalar/'.$pageId.'/bloklar'), [
+            'type' => 'heading',
+            'data' => ['text' => 'Hikayemiz', 'level' => 2],
+        ])->assertRedirect();
+
+        $this->actingAs($owner)->post($this->tenantHost($tenant->slug, '/yonetim/sayfalar/'.$pageId.'/bloklar'), [
+            'type' => 'text',
+            'data' => ['text' => '2010 yılından beri hizmet veriyoruz.'],
+        ])->assertRedirect();
     }
 
     /**

@@ -164,12 +164,16 @@ class ThemeIsolationTest extends TestCase
     public function test_save_and_preview_leave_all_content_byte_identical(): void
     {
         $this->requireThemeBackend();
+        $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
         $this->seedRichMenu($made['tenant']);
+        $this->seedSimplePage($made['tenant'], $made['owner']);
         $this->uploadBranding($made['tenant'], $made['owner']);
 
         ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
         $before = $this->snapshotContent($made['tenant']);
+        $this->assertNotEmpty($before['pages'] ?? [], 'Seeded page must be snapshotted.');
+        $this->assertNotEmpty($before['blocks'] ?? [], 'Seeded blocks must be snapshotted.');
 
         $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
             'theme_key' => 'premium',
@@ -199,7 +203,13 @@ class ThemeIsolationTest extends TestCase
 
         $this->assertEquals($afterSave, $this->snapshotContent($made['tenant']), 'Preview must not mutate anything.');
 
-        $this->assertFalse(Schema::hasTable('pages'), 'Phase 05 must not create pages (Phase 06 scope).');
-        $this->assertFalse(Schema::hasTable('page_blocks'), 'Phase 05 must not create page_blocks (Phase 06 scope).');
+        $this->assertTrue(Schema::hasTable('pages'), 'Phase 06 pages table must exist.');
+        $this->assertTrue(Schema::hasTable('page_blocks'), 'Phase 06 page_blocks table must exist.');
+
+        // Previews must not touch page content and the seeded page still
+        // renders with its blocks under the saved theme.
+        $pageResponse = $this->get($this->tenantHost('acme', '/hakkimizda'))->assertOk();
+        $pageResponse->assertViewIs('public.page');
+        $this->assertStringContainsString('Hikayemiz', (string) $pageResponse->getContent());
     }
 }

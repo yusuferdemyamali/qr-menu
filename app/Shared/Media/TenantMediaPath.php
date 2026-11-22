@@ -58,4 +58,24 @@ final class TenantMediaPath
 
         return (bool) preg_match($pattern, $path);
     }
+
+    /**
+     * Server-owned page block image contract (Phase 06, additive).
+     *
+     * Block files live at tenants/{tenantId}/pages/{uuid}.{ext} where ext
+     * is jpg|png|webp. Same fail-closed semantics as branding/products:
+     * anything else is treated as a missing reference, never an error leak.
+     */
+    public static function isPageOwnedBy(string $path, int $tenantId): bool
+    {
+        if (str_contains($path, "\0")) {
+            return false;
+        }
+
+        $pattern = '/\Atenants\/'.$tenantId.'\/pages\/'
+            .'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+            .'\.(jpg|png|webp)\z/';
+
+        return (bool) preg_match($pattern, $path);
+    }
 }

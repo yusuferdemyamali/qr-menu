@@ -198,4 +198,100 @@ final class TenantMediaStorage
 
         return $set;
     }
+
+    /**
+     * Ownership predicate for page block images (Phase 06 convenience alias).
+     */
+    public static function isPageOwnedBy(string $path, int $tenantId): bool
+    {
+        return TenantMediaPath::isPageOwnedBy($path, $tenantId);
+    }
+
+    /**
+     * Store an already-validated page block upload under a fresh UUID path
+     * in tenants/{tenantId}/pages/. Same fail-closed contract as
+     * branding/products: returns the stored path, or null when the IO
+     * itself failed.
+     */
+    public static function stagePage(UploadedFile $file, int $tenantId): ?string
+    {
+        $extension = self::extensionForMime((string) $file->getMimeType());
+
+        if ($extension === null) {
+            return null;
+        }
+
+        $filename = Str::uuid()->toString().'.'.$extension;
+
+        if (! TenantMediaPath::isPageOwnedBy('tenants/'.$tenantId.'/pages/'.$filename, $tenantId)) {
+            return null;
+        }
+
+        try {
+            $stored = self::disk()->putFileAs(
+                'tenants/'.$tenantId.'/pages',
+                $file,
+                $filename
+            );
+
+            if (! is_string($stored)) {
+                return null;
+            }
+
+            return TenantMediaPath::isPageOwnedBy($stored, $tenantId) ? $stored : null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Delete a stored page block reference only when owned by the tenant.
+     * Missing files count as done; IO failures return false.
+     */
+    public static function deletePageOwned(string $path, int $tenantId): bool
+    {
+        if (! TenantMediaPath::isPageOwnedBy($path, $tenantId)) {
+            return false;
+        }
+
+        try {
+            $disk = self::disk();
+
+            if (! $disk->exists($path)) {
+                return true;
+            }
+
+            return (bool) $disk->delete($path);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Single directory listing of the tenant page folder, keyed as a set.
+     *
+     * Lets readers resolve many block image URLs with one listing +
+     * membership instead of N exists() calls. IO failure returns an empty
+     * set, which callers treat as "no image" (null URLs), never an error.
+     *
+     * @return array<string, true>
+     */
+    public static function existingPagePaths(int $tenantId): array
+    {
+        try {
+            $files = self::disk()->files('tenants/'.$tenantId.'/pages');
+        } catch (Throwable) {
+            return [];
+        }
+
+        $set = [];
+
+        foreach ($files as $file) {
+            if (TenantMediaPath::isPageOwnedBy((string) $file, $tenantId)) {
+                $set[(string) $file] = true;
+            }
+        }
+
+        return $set;
+    }
 }
