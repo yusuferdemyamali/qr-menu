@@ -20,6 +20,7 @@ export default function ManagementLayout({
     const isMenu = url.startsWith('/yonetim/menu');
     const isAppearance = url.startsWith('/yonetim/gorunum');
     const isPages = url.startsWith('/yonetim/sayfalar');
+    const isQr = url.startsWith('/yonetim/qr-kod');
 
     const logout: FormEventHandler = (event) => {
         event.preventDefault();
@@ -63,7 +64,11 @@ export default function ManagementLayout({
                         <Link
                             href="/yonetim"
                             aria-current={
-                                isSettings || isMenu || isAppearance || isPages
+                                isSettings ||
+                                isMenu ||
+                                isAppearance ||
+                                isPages ||
+                                isQr
                                     ? undefined
                                     : 'page'
                             }
@@ -71,7 +76,8 @@ export default function ManagementLayout({
                                 !isSettings &&
                                     !isMenu &&
                                     !isAppearance &&
-                                    !isPages,
+                                    !isPages &&
+                                    !isQr,
                             )}
                         >
                             Genel Bakış
@@ -96,6 +102,13 @@ export default function ManagementLayout({
                             className={navLinkClass(isAppearance)}
                         >
                             Görünüm
+                        </Link>
+                        <Link
+                            href="/yonetim/qr-kod"
+                            aria-current={isQr ? 'page' : undefined}
+                            className={navLinkClass(isQr)}
+                        >
+                            QR Kod
                         </Link>
                         <Link
                             href="/yonetim/isletme-ayarlari"

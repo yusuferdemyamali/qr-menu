@@ -15,6 +15,7 @@ parameters:
         - tests/Feature/Business/BusinessSettingsTest.php
         - tests/Feature/Menu
         - tests/Feature/Pages
+        - tests/Feature/QrCode
         - tests/Feature/Themes
 
     level: 7
