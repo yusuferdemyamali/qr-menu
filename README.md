@@ -4,7 +4,7 @@ Single-repository QR menu application for restaurants and cafés. One Laravel ap
 
 ## Scope and progress
 
-Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–05 are merged. Phase 06 adds pages and structured content blocks; its current verification status is recorded in the execution report. QR and platform modules are not yet implemented.
+Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–06 are merged, including pages and structured content blocks. Verification and local merge evidence is recorded in the execution report. QR and platform modules are not yet implemented.
 
 Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production deployment is not delivered by these phases.
 
