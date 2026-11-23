@@ -13,8 +13,9 @@ use Illuminate\Http\Request;
  * Server-rendered Blade through the shared reader plus the resolved theme
  * payload — same contract as the public menu. Draft pages resolve to null
  * and answer 404 even for the signed-in owner: publication state is the
- * only gate, never the session. Unknown or inactive hosts 404 in
- * ResolveTenantHost before this runs. No caching by deliberate choice
+ * only gate, never the session. Unknown hosts 404 and known inactive
+ * tenants 503 (neutral unavailable screen) in ResolveTenantHost before
+ * this runs. No caching by deliberate choice
  * (revisited in Phase 09).
  */
 class PublicPageController

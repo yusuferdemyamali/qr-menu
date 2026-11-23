@@ -166,7 +166,7 @@ class BusinessMediaIsolationTest extends TestCase
         $this->assertSame($bytes, $public->streamedContent());
     }
 
-    public function test_public_media_route_matrix_returns_404(): void
+    public function test_public_media_route_matrix_returns_404_or_503(): void
     {
         $made = $this->makeBusiness('acme');
         $this->makeBusiness('bcafe');
@@ -183,7 +183,7 @@ class BusinessMediaIsolationTest extends TestCase
         }
 
         $made['tenant']->update(['is_active' => false]);
-        $this->get($host('acme', '/medya/logo'))->assertNotFound();
+        $this->get($host('acme', '/medya/logo'))->assertServiceUnavailable();
     }
 
     /**

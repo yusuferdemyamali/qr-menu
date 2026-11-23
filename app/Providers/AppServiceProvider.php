@@ -83,5 +83,16 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('find-business', function (Request $request): Limit {
             return Limit::perMinute(20)->by((string) $request->ip());
         });
+
+        RateLimiter::for('admin-login', function (Request $request): Limit {
+            $email = $request->input('email');
+
+            $key = implode('|', [
+                mb_strtolower(trim(is_string($email) ? $email : '')),
+                (string) $request->ip(),
+            ]);
+
+            return Limit::perMinute(5)->by($key);
+        });
     }
 }

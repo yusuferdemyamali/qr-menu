@@ -150,6 +150,14 @@ class MenuMediaTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'image/png')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        // Phase 08: public product media is private,no-store (never the
+        // prior year-long public/immutable cache).
+        $publicCache = (string) $this->get($this->publicImageUrl($product))
+            ->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-store', $publicCache, 'Public product media must be no-store.');
+        $this->assertStringContainsString('private', $publicCache, 'Public product media must be private.');
+        $this->assertStringNotContainsString('immutable', $publicCache, 'Public product media must not be immutable.');
     }
 
     public function test_hidden_product_image_serves_to_owner_but_404s_publicly(): void

@@ -14,10 +14,15 @@ use Throwable;
  * Public tenant branding images (Phase 03).
  *
  * No auth by design — these are the already-public business visuals. The
- * tenant comes only from the active host context (inactive/unknown hosts
- * 404 in Phase 02 middleware before this runs). The stored DB reference is
- * re-read fresh per request, ownership/UUID/extension re-validated, and a
+ * tenant comes only from the active host context (unknown hosts 404,
+ * known inactive tenants 503 in Phase 08 middleware before this runs).
+ * The stored DB reference is re-read fresh per request, ownership/UUID/extension re-validated, and a
  * poisoned, missing or foreign reference answers 404 without leaking.
+ *
+ * Phase 08: served as private,no-store (never a long-lived public/
+ * immutable cache) so a status or content change cannot be bypassed by a
+ * browser/CDN copy. Bytes already downloaded or cached elsewhere cannot
+ * be revoked; this only stops NEW responses from being retained.
  */
 class BusinessMediaController
 {
@@ -80,7 +85,7 @@ class BusinessMediaController
             'Content-Length' => (string) $size,
             'Content-Disposition' => 'inline',
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 }
