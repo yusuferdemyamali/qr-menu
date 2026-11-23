@@ -4,7 +4,7 @@ Single-repository QR menu application for restaurants and cafés. One Laravel ap
 
 ## Scope and progress
 
-Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–06 are merged, including pages and structured content blocks. Phase 07 QR code is also merged into local `main`, with passing automated/browser/decoder checks and a clean review; its real-phone exit gate remains unverified. Phase 08 adds root-domain platform administration and business activation controls on `phase/08-platform-admin`; it is not merged. The user explicitly permitted this progression while deferring the phone check. Evidence and outstanding gates are recorded in the execution report; no full-MVP or production-readiness claim is made.
+Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–06 are merged, including pages and structured content blocks. Phase 07 QR code is also merged into local `main`, with passing automated/browser/decoder checks and a clean review; its real-phone exit gate remains unverified. Phase 08 root-domain platform administration and business activation controls are merged into local `main` after a clean review-fix-loop and successful merged-code checks. The user explicitly permitted this progression while deferring the phone check. Evidence and outstanding gates are recorded in the execution report; no full-MVP or production-readiness claim is made.
 
 Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production deployment is not delivered by these phases.
 
