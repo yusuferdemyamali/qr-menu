@@ -175,11 +175,19 @@ class BusinessSettingsTest extends TestCase
         ])->assertStatus(303);
 
         // v is ignored for lookup; no auth needed because these are public visuals.
-        $this->get($this->tenantHost('acme', '/medya/logo?v=stale'))
+        $media = $this->get($this->tenantHost('acme', '/medya/logo?v=stale'));
+        $media
             ->assertOk()
             ->assertHeader('Content-Type', 'image/png')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Content-Disposition', 'inline');
+
+        // Phase 08: public branding is private,no-store (never the prior
+        // year-long public/immutable cache).
+        $brandingCache = (string) $media->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-store', $brandingCache, 'Public branding must be no-store.');
+        $this->assertStringContainsString('private', $brandingCache, 'Public branding must be private.');
+        $this->assertStringNotContainsString('immutable', $brandingCache, 'Public branding must not be immutable.');
 
         // Cross-tenant host never serves another tenant's file.
         $this->makeBusiness('bcafe');
@@ -306,13 +314,13 @@ class BusinessSettingsTest extends TestCase
             ->assertRedirect('http://bcafe.'.config('app.base_domain').'/yonetim/giris');
     }
 
-    public function test_inactive_tenant_settings_and_media_are_404(): void
+    public function test_inactive_tenant_settings_and_media_are_503(): void
     {
         $made = $this->businessWithPassword('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
         $made['tenant']->update(['is_active' => false]);
 
-        $this->get($this->tenantHost('acme', '/yonetim/isletme-ayarlari'))->assertNotFound();
-        $this->get($this->tenantHost('acme', '/medya/logo'))->assertNotFound();
+        $this->get($this->tenantHost('acme', '/yonetim/isletme-ayarlari'))->assertServiceUnavailable();
+        $this->get($this->tenantHost('acme', '/medya/logo'))->assertServiceUnavailable();
     }
 }

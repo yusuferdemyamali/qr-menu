@@ -4,7 +4,7 @@ Single-repository QR menu application for restaurants and cafés. One Laravel ap
 
 ## Scope and progress
 
-Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–06 are merged, including pages and structured content blocks. Phase 07 QR code is also merged into local `main`, with passing automated/browser/decoder checks and a clean review; its real-phone exit gate remains unverified. Evidence is recorded in the execution report. The platform module is not yet implemented.
+Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–06 are merged, including pages and structured content blocks. Phase 07 QR code is also merged into local `main`, with passing automated/browser/decoder checks and a clean review; its real-phone exit gate remains unverified. Phase 08 adds root-domain platform administration and business activation controls on `phase/08-platform-admin`; it is not merged. The user explicitly permitted this progression while deferring the phone check. Evidence and outstanding gates are recorded in the execution report; no full-MVP or production-readiness claim is made.
 
 Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production deployment is not delivered by these phases.
 
@@ -67,7 +67,7 @@ The locked Symfony dependencies require PHP **8.4.1 or newer**; the original sta
 2. Continue at `http://<slug>.qrmenu.localhost:8000/yonetim/giris`. Registration does not create a shared root-domain login session. Alternatively, `/giris` on the base host asks only for the business slug and redirects to that tenant's login.
 3. After login, `/yonetim` shows the current business/account. Use **Menü Yönetimi** to manage categories/products, or logout to end the session. Tenant public `/` serves the basic menu without requiring a visitor account or JavaScript.
 
-Unknown hosts, deep subdomains and inactive tenants are rejected. Only the validated request host determines the tenant; client `tenant_id`, role or theme input does not grant access. PostgreSQL checks enforce owner/admin role consistency, one owner per tenant and unique slugs. Existing pre-tenancy user rows block the migration instead of being silently promoted or deleted; any such data requires an explicitly reviewed mapping migration.
+Unknown hosts, unknown tenants and deep subdomains return 404. Known inactive tenants return a neutral 503 response before public content, owner authentication, management, previews, QR downloads or media are served. Only the validated request host determines the tenant; client `tenant_id`, role or theme input does not grant access. PostgreSQL checks enforce owner/admin role consistency, one owner per tenant and unique slugs. Existing pre-tenancy user rows block the migration instead of being silently promoted or deleted; any such data requires an explicitly reviewed mapping migration.
 
 Password reset starts at tenant `/yonetim/sifremi-unuttum`, and the native Laravel broker validates reset tokens only for that tenant's owner. Configure a real SMTP transport through `MAIL_*` for delivery; `.env.example` uses the non-delivering `array` mailer to avoid writing reset tokens into local logs. Do not use the `log` mailer with real credentials/reset tokens. Automated reset tests use notification fakes and prove token/tenant isolation; external SMTP delivery is not claimed as verified.
 
@@ -80,7 +80,7 @@ Open tenant `/yonetim/isletme-ayarlari` from **İşletme Ayarları**. Edit the d
 - Names: up to 120 characters; descriptions: up to 1000 characters.
 - Images: actual JPEG/PNG/WebP content **and** an allowed filename extension; no SVG or executable uploads. Logo limit 2 MB, cover limit 5 MB, both at most 4096×4096 pixels. The stored extension is normalized from the detected MIME type; server validation is authoritative.
 - `BUSINESS_MEDIA_DISK=local` stores files privately under `storage/app/private/tenants/<id>/branding/`. For R2, select `s3` and configure the existing `AWS_*` variables; keep the bucket private. No `storage:link` is needed for these files.
-- Public image requests use the current tenant host's `/medya/logo` or `/medya/cover`, not a client-controlled path or bucket URL. Unknown/inactive tenants and invalid/foreign stored references are rejected. Public viewing does not grant upload/delete access.
+- Public image requests use the current tenant host's `/medya/logo` or `/medya/cover`, not a client-controlled path or bucket URL. Unknown tenants and invalid/foreign stored references return 404; inactive tenants return the neutral 503 response. Public viewing does not grant upload/delete access.
 - Replacement writes new files before changing the database reference; old owned files are cleaned only after a successful save. Storage/DB failures must not leave broken current references or remove another tenant's files. Failure to clean an old file may leave a harmless orphan for operations review rather than invalidating the new saved image.
 
 The profile reader supplies shared business data to the basic public menu. Media tests use fake storage, including hostile inputs and failure paths. Live R2 access is not a local test prerequisite and is not claimed as verified.
@@ -135,6 +135,22 @@ The encoded address is always exactly `https://<immutable-slug>.<BASE_DOMAIN>/`,
 Generation uses the already locked `bacon/bacon-qr-code` 3.1.1, promoted to a direct dependency. PHP needs GD with PNG support and XMLWriter (declared platform requirements); no paid QR service, redirect/tracking URL, uploaded SVG or QR-design editor is involved. Outputs are generated on demand without database tables, migrations or persisted QR files.
 
 Focused automated checks: `PATH=/usr/bin:$PATH php artisan test tests/Feature/QrCode`. For independent decoding with existing local tools, run `zbarimg --quiet --raw <download.png>`; rasterize SVG with `rsvg-convert -w 1200 <download.svg> -o <svg-check.png>`, then decode that PNG. These tools are verification aids, not application dependencies. Final acceptance additionally requires a real phone scan opening the correct HTTPS menu; automated decoding does not substitute for that manual gate.
+
+## Platform administration
+
+Platform administrators use the **base domain** `/admin`; guests are directed to `/admin/giris`. Owner credentials cannot sign in there, and platform administrators cannot enter tenant management or edit its content. The platform UI contains only the business list, business details/public-menu link and activation status control.
+
+Provision an administrator from a trusted application-server shell, not a public registration form:
+
+```sh
+php artisan platform:admin:create admin@example.com --name="Platform Yöneticisi"
+```
+
+The command asks for the password and confirmation using hidden prompts. Use at least 12 characters. There is no password command-line option, default account or public admin registration. Non-interactive execution and an email already assigned to any account are refused; existing owners are never promoted or overwritten. Keep access to this shell restricted.
+
+On a business detail screen, **Pasif yap** stops public menus/pages and owner access, including existing owner sessions, writes, previews, QR and media requests. The tenant host returns a brand-neutral 503 with `no-store` and `noindex`; unknown tenants still return 404. The root platform panel remains available so an administrator can reactivate the business. Status changes preserve the slug, content, theme and media references/files. No tenant menu/page cache is currently used; keep the fresh host/status gate ahead of any cache introduced later. Content already downloaded by a visitor cannot be remotely revoked.
+
+Focused regressions: `php artisan test tests/Feature/PlatformAdmin tests/Feature/Tenancy/InactiveTenantGateTest.php`. No migration or new package is required by this module. Verification results and the deferred Phase 07 phone check remain in `docs/phase-execution-report.md`; that deferred check is not a completed acceptance test.
 
 ## Environment and safety
 

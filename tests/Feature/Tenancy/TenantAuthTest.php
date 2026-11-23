@@ -96,8 +96,8 @@ class TenantAuthTest extends TestCase
         $made = $this->makeBusiness('acme');
         $made['tenant']->update(['is_active' => false]);
 
-        $this->get($this->tenantHost('acme', '/yonetim/giris'))->assertNotFound();
-        $this->get($this->tenantHost('acme', '/yonetim'))->assertNotFound();
+        $this->get($this->tenantHost('acme', '/yonetim/giris'))->assertServiceUnavailable();
+        $this->get($this->tenantHost('acme', '/yonetim'))->assertServiceUnavailable();
         $this->assertGuest();
     }
 

@@ -16,6 +16,12 @@ use Throwable;
  * client-controlled paths. The owner route serves any owned image
  * (including hidden ones); the public route serves only images of visible
  * products in visible categories of the current host tenant.
+ *
+ * Phase 08: the PUBLIC route is private,no-store (never a long-lived
+ * public/immutable cache) so deactivation or hiding cannot be bypassed by
+ * a retained copy. Previously downloaded/cached bytes cannot be revoked;
+ * this only stops NEW public responses from being retained. The owner
+ * route stays private + short-lived.
  */
 class MenuProductImageController
 {
@@ -122,7 +128,7 @@ class MenuProductImageController
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => $private
                 ? 'private, max-age=3600'
-                : 'public, max-age=31536000, immutable',
+                : 'private, no-store',
         ]);
     }
 }

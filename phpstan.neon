@@ -17,5 +17,6 @@ parameters:
         - tests/Feature/Pages
         - tests/Feature/QrCode
         - tests/Feature/Themes
+        - tests/Feature/PlatformAdmin
 
     level: 7

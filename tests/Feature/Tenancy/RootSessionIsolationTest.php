@@ -80,7 +80,7 @@ class RootSessionIsolationTest extends TestCase
 
         $made['tenant']->update(['is_active' => false]);
 
-        $this->get($this->tenantHost('acme', '/yonetim/giris'))->assertNotFound();
+        $this->get($this->tenantHost('acme', '/yonetim/giris'))->assertServiceUnavailable();
         $this->assertNull(Tenant::current());
 
         // The process is still usable for a healthy tenant afterwards.

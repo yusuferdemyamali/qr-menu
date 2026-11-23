@@ -13,10 +13,11 @@ use Tests\TestCase;
 /* Phase 05 isolation lane (TEST-ONLY).
  * Two tenants A/B: saving or previewing a theme on one host never affects
  * the other and never leaks content across hosts. Guest, foreign-owner,
- * platform-admin, root-domain, inactive-tenant and unknown-host access to
+ * platform-admin, root-domain and unknown-host access to
  * /yonetim/gorunum and /yonetim/gorunum/onizleme is gated exactly like the
  * other owner management routes (redirect to tenant login, or 404 where the
- * tenant cannot resolve). Save and preview leave every category, product
+ * tenant cannot resolve); inactive tenants answer 503 via ResolveTenantHost
+ * before any owner check. Save and preview leave every category, product
  * and non-theme tenant field byte-identical. */
 class ThemeIsolationTest extends TestCase
 {
@@ -149,10 +150,10 @@ class ThemeIsolationTest extends TestCase
 
         $made['tenant']->update(['is_active' => false]);
 
-        $this->publicMenuResponse('acme')->assertNotFound();
-        $this->actingAs($made['owner'])->get($this->appearanceUrl('acme'))->assertNotFound();
+        $this->publicMenuResponse('acme')->assertServiceUnavailable();
+        $this->actingAs($made['owner'])->get($this->appearanceUrl('acme'))->assertServiceUnavailable();
         $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', ['theme_key' => 'cafe']))
-            ->assertNotFound();
+            ->assertServiceUnavailable();
 
         $made['tenant']->update(['is_active' => true]);
 

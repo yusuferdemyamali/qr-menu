@@ -335,9 +335,9 @@ class PublicPageTest extends TestCase
 
         $made['tenant']->update(['is_active' => false]);
 
-        $this->get($this->publicPageUrl('acme', 'hakkimizda'))->assertNotFound();
-        $this->get($this->tenantHost('acme', '/'))->assertNotFound();
-        $this->actingAs($made['owner'])->get($this->pagesUrl('acme'))->assertNotFound();
+        $this->get($this->publicPageUrl('acme', 'hakkimizda'))->assertServiceUnavailable();
+        $this->get($this->tenantHost('acme', '/'))->assertServiceUnavailable();
+        $this->actingAs($made['owner'])->get($this->pagesUrl('acme'))->assertServiceUnavailable();
 
         $made['tenant']->update(['is_active' => true]);
 

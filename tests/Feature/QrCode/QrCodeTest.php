@@ -301,7 +301,7 @@ class QrCodeTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_unknown_base_and_inactive_hosts_404_including_preview(): void
+    public function test_unknown_base_hosts_404_and_inactive_hosts_503_including_preview(): void
     {
         $made = $this->makeBusiness('acme');
 
@@ -315,11 +315,11 @@ class QrCodeTest extends TestCase
             ->get($this->baseHost().'/yonetim/qr-kod')
             ->assertNotFound();
 
-        // Inactive tenant is indistinguishable from unknown (404 everywhere).
+        // Inactive tenant is gated 503 everywhere (not 404 like unknown).
         $made['tenant']->update(['is_active' => false]);
 
         foreach (['/yonetim/qr-kod', '/yonetim/qr-kod/onizleme', '/yonetim/qr-kod/indir/png', '/yonetim/qr-kod/indir/svg'] as $path) {
-            $this->actingAs($made['owner'])->get($this->tenantHost('acme', $path))->assertNotFound();
+            $this->actingAs($made['owner'])->get($this->tenantHost('acme', $path))->assertServiceUnavailable();
         }
     }
 
