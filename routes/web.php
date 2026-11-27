@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Route;
 $baseDomain = (string) config('app.base_domain');
 
 Route::domain($baseDomain)->group(function (): void {
-    Route::inertia('/', 'welcome')->name('home');
+    Route::view('/', 'platform.landing')->name('home');
 
     Route::get('/kayit', [RegistrationController::class, 'show'])->name('register');
     Route::post('/kayit', [RegistrationController::class, 'store'])->middleware('throttle:registration');

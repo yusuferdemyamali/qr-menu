@@ -2,19 +2,24 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class LandingTest extends TestCase
 {
-    use RefreshDatabase;
-
-    public function test_home_page_renders_welcome_component(): void
+    public function test_platform_home_renders_brand_and_existing_auth_links_without_javascript(): void
     {
+        $this->withoutVite();
+
         $response = $this->get(route('home'));
 
-        $response->assertOk();
-        $response->assertInertia(fn (Assert $page) => $page->component('welcome'));
+        $response->assertOk()
+            ->assertViewIs('platform.landing')
+            ->assertSee('lang="tr"', false)
+            ->assertSee('İşletmenize özel QR menü')
+            ->assertSee('Yeni nesil menü')
+            ->assertSee('href="'.route('register').'"', false)
+            ->assertSee('href="'.route('find-business').'"', false)
+            ->assertSee('/logo/favicon.svg')
+            ->assertDontSee('<script', false);
     }
 }

@@ -29,10 +29,9 @@ class RootSessionIsolationTest extends TestCase
         // Manual replay of the tenant session cookie onto BASE_DOMAIN.
         $root = $this->withCookie($cookieName, (string) $cookie->getValue())->get($this->baseHost().'/');
 
-        $root->assertOk();
-        $root->assertInertia(fn ($page) => $page
-            ->component('welcome')
-            ->where('auth.user', null));
+        $root->assertOk()
+            ->assertViewIs('platform.landing')
+            ->assertDontSee('owner@acme.test');
         $this->assertGuest();
 
         // The replayed session was destroyed server-side: even the tenant

@@ -162,7 +162,7 @@ class TenantIsolationTest extends TestCase
     {
         $this->get($this->baseHost().'/', ['X-Forwarded-Host' => 'acme.'.config('app.base_domain')])
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->component('welcome'));
+            ->assertViewIs('platform.landing');
     }
 
     public function test_tenant_public_root_serves_menu_after_phase_04(): void
