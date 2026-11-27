@@ -82,6 +82,7 @@
 .mv-landing p {
     margin: 0;
     max-width: 68ch;
+    text-wrap: pretty;
 }
 
 .mv-landing img {
@@ -363,6 +364,17 @@
     }
 }
 
+.mv-landing .mv-stage-frame {
+    position: relative;
+    padding: 12px;
+}
+
+@media (min-width: 900px) {
+    .mv-landing .mv-stage-frame {
+        padding: 16px;
+    }
+}
+
 .mv-landing .mv-corner {
     position: absolute;
     width: 22px;
@@ -372,29 +384,29 @@
 }
 
 .mv-landing .mv-corner-tl {
-    top: 12px;
-    left: 12px;
+    top: 0;
+    left: 0;
     border-top-width: 2px;
     border-left-width: 2px;
 }
 
 .mv-landing .mv-corner-tr {
-    top: 12px;
-    right: 12px;
+    top: 0;
+    right: 0;
     border-top-width: 2px;
     border-right-width: 2px;
 }
 
 .mv-landing .mv-corner-bl {
-    bottom: 12px;
-    left: 12px;
+    bottom: 0;
+    left: 0;
     border-bottom-width: 2px;
     border-left-width: 2px;
 }
 
 .mv-landing .mv-corner-br {
-    bottom: 12px;
-    right: 12px;
+    bottom: 0;
+    right: 0;
     border-bottom-width: 2px;
     border-right-width: 2px;
 }
@@ -415,6 +427,7 @@
 
 .mv-landing .mv-qr-card {
     min-width: 0;
+    grid-column: 1;
     background: var(--mv-white);
     border-radius: var(--mv-r-lg);
     padding: 12px;
@@ -432,8 +445,6 @@
     align-items: center;
     gap: 8px;
     margin-bottom: 10px;
-    font-size: 13px;
-    font-weight: 600;
     line-height: 1.35;
     color: var(--mv-forest);
 }
@@ -442,6 +453,21 @@
     width: 24px;
     height: 24px;
     flex: none;
+}
+
+.mv-landing .mv-qr-head strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.mv-landing .mv-qr-head small {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--mv-sage);
 }
 
 .mv-landing .mv-qr-code {
@@ -454,11 +480,13 @@
 .mv-landing .mv-handoff {
     width: 100%;
     height: auto;
+    grid-column: 2;
     color: var(--mv-lime);
 }
 
 .mv-landing .mv-menu-shot {
     min-width: 0;
+    grid-column: 3;
     background: var(--mv-white);
     border-radius: var(--mv-r-lg);
     overflow: hidden;
@@ -474,8 +502,93 @@
 
 .mv-landing .mv-stage-legend {
     margin-top: 14px;
+    padding-inline: 12px;
     font-size: 13px;
     color: var(--mv-inverse-muted);
+}
+
+@media (min-width: 900px) {
+    .mv-landing .mv-stage-legend {
+        padding-inline: 16px;
+    }
+}
+
+/* 320–375: daha küçük QR kâğıdı, önizlemeye daha çok yer */
+
+@media (max-width: 379.98px) {
+    .mv-landing .mv-stage {
+        padding: 16px 16px 12px;
+    }
+
+    .mv-landing .mv-stage-frame {
+        padding: 10px;
+    }
+
+    .mv-landing .mv-stage-body {
+        grid-template-columns: minmax(96px, 2fr) 14px minmax(0, 3fr);
+        gap: 8px;
+    }
+
+    .mv-landing .mv-qr-card {
+        padding: 10px;
+    }
+
+    .mv-landing .mv-qr-head {
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .mv-landing .mv-qr-head img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .mv-landing .mv-qr-head strong {
+        font-size: 12px;
+    }
+
+    .mv-landing .mv-stage-legend {
+        padding-inline: 10px;
+    }
+}
+
+/* Yalnızca 320 bandı: bilet yatay, ok aşağı, önizleme tam boy */
+
+@media (max-width: 359.98px) {
+    .mv-landing .mv-stage-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mv-landing .mv-qr-card,
+    .mv-landing .mv-handoff,
+    .mv-landing .mv-menu-shot {
+        grid-column: 1;
+    }
+
+    .mv-landing .mv-qr-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .mv-landing .mv-qr-head {
+        flex: 1;
+        min-width: 0;
+        margin-bottom: 0;
+    }
+
+    .mv-landing .mv-qr-code {
+        order: -1;
+        flex: none;
+        width: 64px;
+    }
+
+    .mv-landing .mv-handoff {
+        width: 28px;
+        justify-self: center;
+        margin-block: 2px;
+        transform: rotate(90deg);
+    }
 }
 
 /* ---- Beyaz ritim: nasıl çalışır ---- */
@@ -831,8 +944,11 @@
         border: 1px solid ButtonText;
     }
 
-    .mv-landing .mv-corner,
-    .mv-landing .mv-handoff {
+    .mv-landing .mv-corner {
         display: none;
+    }
+
+    .mv-landing .mv-handoff {
+        visibility: hidden;
     }
 }

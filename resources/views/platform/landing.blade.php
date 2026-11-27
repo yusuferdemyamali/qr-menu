@@ -57,6 +57,7 @@
           </div>
         </div>
         <figure class="mv-stage" aria-labelledby="mv-stage-legend">
+          <div class="mv-stage-frame">
           <span class="mv-corner mv-corner-tl" aria-hidden="true"></span>
           <span class="mv-corner mv-corner-tr" aria-hidden="true"></span>
           <span class="mv-corner mv-corner-bl" aria-hidden="true"></span>
@@ -65,7 +66,7 @@
             <div class="mv-qr-card">
               <p class="mv-qr-head">
                 <img src="{{ asset('logo/icon-digital-scan.svg') }}" alt="" width="24" height="24" loading="eager" decoding="async">
-                <span>Örnek QR kodu</span>
+                <span><strong>Örnek QR kodu</strong><small>Canlı menüye yönlendirmez</small></span>
               </p>
               <img class="mv-qr-code" src="{{ asset('landing/demo-qr.svg') }}" alt="" width="160" height="160" loading="eager" decoding="async">
             </div>
@@ -75,6 +76,7 @@
             <div class="mv-menu-shot">
               <img src="{{ asset('landing/menu-hero.webp') }}" alt="Örnek Cafe teması (cafe): üst bölümde işletme fotoğrafı ve ürün listesi" width="720" height="1060" loading="eager" fetchpriority="high" decoding="async">
             </div>
+          </div>
           </div>
           <figcaption class="mv-stage-legend" id="mv-stage-legend">Örnek menü • Avlu</figcaption>
         </figure>
