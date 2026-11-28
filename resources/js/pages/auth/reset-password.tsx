@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
@@ -82,10 +82,7 @@ export default function ResetPassword({
                         }
                         required
                     />
-                    <p
-                        id="password-help"
-                        className="text-sm text-muted-foreground"
-                    >
+                    <p id="password-help" className="mv-field-hint">
                         En az 12 karakter.
                     </p>
                     <InputError message={errors.password} id="password-error" />
@@ -120,6 +117,15 @@ export default function ResetPassword({
                 <Button type="submit" size="lg" disabled={processing}>
                     {processing ? 'Kaydediliyor' : 'Şifreyi güncelle'}
                 </Button>
+
+                <p className="text-center text-sm text-muted-foreground">
+                    <Link
+                        href="/yonetim/giris"
+                        className="text-foreground underline underline-offset-4"
+                    >
+                        Girişe dön
+                    </Link>
+                </p>
             </form>
         </GuestLayout>
     );

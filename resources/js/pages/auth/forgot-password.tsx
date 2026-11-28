@@ -2,6 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
+import { StatusNote } from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -36,12 +37,12 @@ export default function ForgotPassword({
             description={`${tenant.name} hesabınız için sıfırlama bağlantısı alın.`}
         >
             <Head title="Şifremi unuttum" />
-            {status ? (
-                <p role="status" className="mb-5 text-sm text-muted-foreground">
-                    {status}
-                </p>
-            ) : null}
-            <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+            {status ? <StatusNote>{status}</StatusNote> : null}
+            <form
+                onSubmit={submit}
+                className="mt-5 flex flex-col gap-5"
+                noValidate
+            >
                 <div className="flex flex-col gap-2">
                     <Label htmlFor="email">E-posta</Label>
                     <Input
@@ -61,7 +62,12 @@ export default function ForgotPassword({
                     <InputError message={errors.email} id="email-error" />
                 </div>
 
-                <Button type="submit" size="lg" disabled={processing}>
+                <Button
+                    type="submit"
+                    size="lg"
+                    disabled={processing}
+                    className="w-full"
+                >
                     {processing
                         ? 'Gönderiliyor'
                         : 'Sıfırlama bağlantısı gönder'}

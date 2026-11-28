@@ -1,6 +1,10 @@
 import { Head } from '@inertiajs/react';
+import { Check, Copy, Download, ExternalLink, Printer } from 'lucide-react';
 import { useState } from 'react';
 
+import { PageHeader, SectionCard } from '@/components/panel';
+import { Button } from '@/components/ui/button';
+import { useClipboard } from '@/hooks/use-clipboard';
 import ManagementLayout from '@/layouts/management-layout';
 
 type QrCodeProps = {
@@ -14,40 +18,54 @@ type QrCodeProps = {
     };
 };
 
-const ACTION_LINK_CLASS =
-    'inline-flex min-h-[44px] items-center rounded-md border border-input bg-background px-4 text-sm font-medium underline-offset-4 shadow-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent';
-
 export default function QrCodeIndex({ tenant, owner, qrCode }: QrCodeProps) {
     const [previewFailed, setPreviewFailed] = useState(false);
+    const [copiedText, copy] = useClipboard();
+    const copied = copiedText === qrCode.public_url;
 
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
             <Head title="QR Kod" />
-            <h1 className="text-3xl font-semibold tracking-tight">QR Kod</h1>
-            <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-muted-foreground">
-                Müşterilerinizin menüyü açacağı adres için QR kodu görüntüleyin
-                ve indirin.
-            </p>
+            <PageHeader
+                eyebrow="Yönetim"
+                title="QR Kod"
+                description="Müşterilerinizin menüyü açacağı adres için QR kodu görüntüleyin ve indirin."
+                actions={
+                    <>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => {
+                                void copy(qrCode.public_url);
+                            }}
+                            aria-live="polite"
+                        >
+                            {copied ? <Check /> : <Copy />}
+                            {copied ? 'Kopyalandı' : 'Adresi kopyala'}
+                        </Button>
+                        <Button variant="secondary" asChild>
+                            <a href={qrCode.png_url}>
+                                <Download />
+                                PNG indir
+                            </a>
+                        </Button>
+                    </>
+                }
+            />
 
-            <section
-                aria-labelledby="qr-onizleme-baslik"
-                className="mt-8 border-t border-border pt-6"
-            >
-                <h2
-                    id="qr-onizleme-baslik"
-                    className="text-lg font-semibold tracking-tight"
+            <div className="mt-6 grid items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+                <SectionCard
+                    title="Önizleme"
+                    description="Bastırmadan önce kodun okunur olduğunu gözle kontrol edin."
                 >
-                    Önizleme
-                </h2>
-                <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start">
-                    <div className="inline-block self-start rounded-lg border border-border bg-white p-4">
+                    <div className="inline-block rounded-[16px] border border-border bg-white p-4 print:border-black print:shadow-none">
                         {previewFailed ? (
                             <p
                                 role="alert"
-                                className="max-w-[280px] text-sm leading-relaxed text-stone-700"
+                                className="max-w-[280px] text-sm leading-relaxed text-foreground"
                             >
-                                Önizleme yüklenemedi. PNG indirerek kontrol
-                                edin.
+                                Önizleme yüklenemedi. Bağlantınızı kontrol edin
+                                ve PNG dosyasını indirerek devam edin.
                             </p>
                         ) : (
                             <img
@@ -61,46 +79,48 @@ export default function QrCodeIndex({ tenant, owner, qrCode }: QrCodeProps) {
                             />
                         )}
                     </div>
-                    <div className="min-w-0 flex-1">
-                        <dl className="flex flex-col gap-3">
-                            <div>
-                                <dt className="text-sm text-muted-foreground">
-                                    Menü adresi
-                                </dt>
-                                <dd className="mt-0.5 text-base break-all">
-                                    {qrCode.public_url}
-                                </dd>
-                            </div>
-                        </dl>
-                        <p className="mt-3">
-                            <a
-                                href={qrCode.public_url}
-                                className="underline underline-offset-4 active:opacity-70"
-                            >
+                </SectionCard>
+
+                <SectionCard
+                    title="Menü adresi"
+                    description="İçerik, tema veya sayfa değişikliklerinde bu adres değişmez; bastığınız QR kod geçerli kalır."
+                >
+                    <p
+                        aria-label="Menü adresi"
+                        className="rounded-[12px] border border-border bg-muted px-3.5 py-3 text-[15px] break-all tabular-nums select-all"
+                    >
+                        {qrCode.public_url}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2.5">
+                        <Button variant="outline" asChild>
+                            <a href={qrCode.public_url}>
+                                <ExternalLink />
                                 Yayınlanan menüyü aç
                             </a>
-                        </p>
-                        <div className="mt-4 flex flex-wrap gap-3">
-                            <a
-                                href={qrCode.png_url}
-                                className={ACTION_LINK_CLASS}
-                            >
+                        </Button>
+                        <Button variant="outline" asChild>
+                            <a href={qrCode.png_url}>
+                                <Download />
                                 PNG indir
                             </a>
-                            <a
-                                href={qrCode.svg_url}
-                                className={ACTION_LINK_CLASS}
-                            >
+                        </Button>
+                        <Button variant="outline" asChild>
+                            <a href={qrCode.svg_url}>
+                                <Download />
                                 SVG indir
                             </a>
-                        </div>
-                        <p className="mt-4 max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
-                            İçerik, tema veya sayfa değişikliklerinde bu adres
-                            değişmez; bastığınız QR kod geçerli kalır.
-                        </p>
+                        </Button>
                     </div>
-                </div>
-            </section>
+                    <p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
+                        <Printer
+                            aria-hidden="true"
+                            className="mt-0.5 size-4 shrink-0"
+                        />
+                        Yazdırma ipucu: PNG dosyasını indirip beyaz zeminde, en
+                        az 3×3 cm boyutunda yazdırın.
+                    </p>
+                </SectionCard>
+            </div>
         </ManagementLayout>
     );
 }

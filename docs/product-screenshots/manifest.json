@@ -1,0 +1,90 @@
+{
+  "note": "Gerçek uygulamadan alınmış demo ekranları (hayalî Avlu Kahve içeriği, gerçek müşteri verisi yok). Sonraki landing çalışması içindir; landing'e entegre edilmedi.",
+  "captured": "2026-11-28",
+  "shots": [
+    {
+      "file": "product-screenshots/panel-overview-desktop.png",
+      "url": "http://avlu-demo.qr-menu.test/yonetim",
+      "viewport": 1440,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/menu-yonetimi-desktop.png",
+      "url": "http://avlu-demo.qr-menu.test/yonetim/menu",
+      "viewport": 1440,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/urun-olustur-desktop.png",
+      "url": "http://avlu-demo.qr-menu.test/yonetim/menu",
+      "viewport": 1440,
+      "dialog": true
+    },
+    {
+      "file": "product-screenshots/tema-secimi-desktop.png",
+      "url": "http://avlu-demo.qr-menu.test/yonetim/gorunum",
+      "viewport": 1440,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/qr-kod-desktop.png",
+      "url": "http://avlu-demo.qr-menu.test/yonetim/qr-kod",
+      "viewport": 1440,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/panel-overview-mobile.png",
+      "url": "http://avlu-demo.qr-menu.test/yonetim",
+      "viewport": 390,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/menu-yonetimi-mobile.png",
+      "url": "http://avlu-demo.qr-menu.test/yonetim/menu",
+      "viewport": 390,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/urun-olustur-mobile.png",
+      "url": "http://avlu-demo.qr-menu.test/yonetim/menu",
+      "viewport": 390,
+      "dialog": true
+    },
+    {
+      "file": "product-screenshots/tema-secimi-mobile.png",
+      "url": "http://avlu-demo.qr-menu.test/yonetim/gorunum",
+      "viewport": 390,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/qr-kod-mobile.png",
+      "url": "http://avlu-demo.qr-menu.test/yonetim/qr-kod",
+      "viewport": 390,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/kayit-desktop.png",
+      "url": "http://qr-menu.test/kayit",
+      "viewport": 1440,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/ziyaretci-minimal-desktop.png",
+      "url": "http://avlu-demo.qr-menu.test/",
+      "viewport": 1440,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/ziyaretci-premium-desktop.png",
+      "url": "http://avlu-premium-demo.qr-menu.test/",
+      "viewport": 1440,
+      "dialog": false
+    },
+    {
+      "file": "product-screenshots/ziyaretci-cafe-desktop.png",
+      "url": "http://avlu-cafe-demo.qr-menu.test/",
+      "viewport": 1440,
+      "dialog": false
+    }
+  ]
+}

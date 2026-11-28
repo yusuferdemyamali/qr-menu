@@ -63,10 +63,7 @@ export default function Register({ baseDomain }: RegisterProps) {
                         }
                         required
                     />
-                    <p
-                        id="business_name-help"
-                        className="text-sm text-muted-foreground"
-                    >
+                    <p id="business_name-help" className="mv-field-hint">
                         Menüde görünecek ad.
                     </p>
                     <InputError
@@ -94,7 +91,7 @@ export default function Register({ baseDomain }: RegisterProps) {
                         }
                         required
                     />
-                    <p id="slug-help" className="text-sm text-muted-foreground">
+                    <p id="slug-help" className="mv-field-hint">
                         3 ile 40 karakter, küçük harf, rakam ve tire. Başta ve
                         sonda tire olmaz. Bu adres sonradan değiştirilemez. Son
                         hali:{' '}
@@ -121,7 +118,7 @@ export default function Register({ baseDomain }: RegisterProps) {
                         }
                         required
                     />
-                    <p id="name-help" className="text-sm text-muted-foreground">
+                    <p id="name-help" className="mv-field-hint">
                         İşletme sahibi olarak kaydolursunuz.
                     </p>
                     <InputError message={errors.name} id="name-error" />
@@ -162,10 +159,7 @@ export default function Register({ baseDomain }: RegisterProps) {
                         }
                         required
                     />
-                    <p
-                        id="password-help"
-                        className="text-sm text-muted-foreground"
-                    >
+                    <p id="password-help" className="mv-field-hint">
                         En az 12 karakter.
                     </p>
                     <InputError message={errors.password} id="password-error" />
@@ -201,7 +195,7 @@ export default function Register({ baseDomain }: RegisterProps) {
                     {processing ? 'Oluşturuluyor' : 'İşletme oluştur'}
                 </Button>
 
-                <p className="text-center text-sm text-muted-foreground">
+                <p className="mv-field-hint text-center">
                     Adresinizi biliyor musunuz?{' '}
                     <Link
                         href="/giris"

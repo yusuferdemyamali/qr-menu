@@ -1,5 +1,5 @@
-import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import {
     useEffect,
     useMemo,
@@ -13,13 +13,6 @@ import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import {
     Dialog,
     DialogContent,
     DialogDescription,
@@ -30,6 +23,12 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import ManagementLayout from '@/layouts/management-layout';
+import {
+    EmptyState,
+    PageHeader,
+    SectionCard,
+    StatusNote,
+} from '@/components/panel';
 
 type PageListItem = {
     id: number;
@@ -493,74 +492,78 @@ export default function PagesIndex({
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
             <Head title="Sayfalar" />
-            <h1 className="text-3xl font-semibold tracking-tight">Sayfalar</h1>
-            <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-muted-foreground">
-                Menüden ayrı tanıtım sayfaları oluşturun. Yayınlanan sayfalar
-                aynı tema ile görünür; taslaklar yalnızca panelde kalır.
-            </p>
+            <PageHeader
+                eyebrow="Yönetim"
+                title="Sayfalar"
+                description="Menüden ayrı tanıtım sayfaları oluşturun. Yayınlanan sayfalar aynı tema ile görünür; taslaklar yalnızca panelde kalır."
+                actions={
+                    <Button
+                        type="button"
+                        onClick={() =>
+                            setPageDialog({ open: true, initial: null })
+                        }
+                        disabled={mutationBusy}
+                        className="active:scale-[0.98]"
+                    >
+                        <Plus />
+                        Yeni sayfa
+                    </Button>
+                }
+            />
 
             {status ? (
-                <p
-                    role="status"
-                    className="mt-6 text-sm font-medium text-foreground"
-                >
-                    {status}
-                </p>
+                <div className="mt-5">
+                    <StatusNote>{status}</StatusNote>
+                </div>
             ) : null}
 
             {anyModalOpen ? null : (
-                <div className="mt-6">
+                <div className="mt-5">
                     <FormErrorSummary messages={messages} />
                 </div>
             )}
 
-            <Card className="mt-6">
-                <CardHeader>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <CardTitle>Sayfa listesi</CardTitle>
-                            <CardDescription>
-                                {sortedPages.length === 0
-                                    ? 'Henüz sayfa yok.'
-                                    : `${sortedPages.length} sayfa. Sıralama yukarı/aşağı ile değişir.`}
-                            </CardDescription>
-                        </div>
-                        <Button
-                            type="button"
-                            size="sm"
-                            onClick={() =>
-                                setPageDialog({ open: true, initial: null })
-                            }
-                            disabled={mutationBusy}
-                            className="min-h-[44px] active:scale-[0.98]"
-                        >
-                            <Plus />
-                            Yeni sayfa
-                        </Button>
-                    </div>
-                </CardHeader>
-                <CardContent>
+            <div className="mt-6">
+                <SectionCard
+                    title="Sayfa listesi"
+                    description={
+                        sortedPages.length === 0
+                            ? 'Henüz sayfa yok.'
+                            : `${sortedPages.length} sayfa. Sıralama yukarı/aşağı ile değişir.`
+                    }
+                >
                     {sortedPages.length === 0 ? (
-                        <p className="text-sm leading-relaxed break-words text-muted-foreground">
-                            Henüz sayfa yok. Yeni sayfa düğmesiyle örneğin
-                            Hakkımızda veya İletişim sayfası oluşturun. İçerik
-                            bloklarını bir sonraki ekranda ekleyeceksiniz.
-                        </p>
+                        <EmptyState
+                            title="Henüz sayfa yok"
+                            description="Örneğin Hakkımızda veya İletişim sayfası oluşturun. İçerik bloklarını düzenleme ekranında ekleyeceksiniz."
+                        >
+                            <Button
+                                type="button"
+                                onClick={() =>
+                                    setPageDialog({ open: true, initial: null })
+                                }
+                                disabled={mutationBusy}
+                                className="active:scale-[0.98]"
+                            >
+                                <Plus />
+                                Yeni sayfa
+                            </Button>
+                        </EmptyState>
                     ) : (
-                        <ul className="flex flex-col gap-2">
+                        <ul className="flex flex-col gap-3">
                             {sortedPages.map((page, position) => (
                                 <li
                                     key={page.id}
-                                    className="flex flex-col gap-1 rounded-md border border-border p-2"
+                                    className="flex flex-col gap-3 rounded-[12px] border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
                                 >
-                                    <div className="flex min-w-0 flex-col gap-1 px-1 py-1">
-                                        <span className="w-full text-sm font-medium break-words">
+                                    <div className="min-w-0 flex-1">
+                                        <p className="text-[15px] font-semibold break-words">
                                             {page.title}
-                                        </span>
-                                        <span className="text-xs break-words text-muted-foreground">
+                                        </p>
+                                        <p className="mt-0.5 text-[13px] break-all text-muted-foreground tabular-nums">
                                             /{page.slug}
-                                        </span>
-                                        <span className="flex flex-wrap items-center gap-1">
+                                        </p>
+                                        <p className="mt-2 flex flex-wrap items-center gap-1.5">
                                             {page.is_published ? (
                                                 <Badge>Yayında</Badge>
                                             ) : (
@@ -573,12 +576,12 @@ export default function PagesIndex({
                                                     Navigasyonda
                                                 </Badge>
                                             ) : null}
-                                            <span className="text-xs text-muted-foreground">
+                                            <span className="text-xs text-muted-foreground tabular-nums">
                                                 {page.blocks_count} blok
                                             </span>
-                                        </span>
+                                        </p>
                                     </div>
-                                    <span className="flex flex-wrap items-center justify-end gap-1 border-t border-border pt-1">
+                                    <span className="flex flex-wrap items-center gap-1 border-t border-border pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
                                         <Button
                                             type="button"
                                             variant="ghost"
@@ -611,19 +614,17 @@ export default function PagesIndex({
                                         </Button>
                                         <Button
                                             type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            aria-label={`${page.title} sayfasını düzenle`}
-                                            onClick={() =>
-                                                setPageDialog({
-                                                    open: true,
-                                                    initial: page,
-                                                })
-                                            }
-                                            disabled={mutationBusy}
-                                            className="min-h-[44px] min-w-[44px] active:scale-[0.92]"
+                                            variant="outline"
+                                            size="sm"
+                                            asChild
+                                            className="min-h-[44px]"
                                         >
-                                            <Pencil />
+                                            <Link
+                                                href={`/yonetim/sayfalar/${page.id}`}
+                                                aria-label={`${page.title} sayfasını düzenle`}
+                                            >
+                                                Düzenle
+                                            </Link>
                                         </Button>
                                         <Button
                                             type="button"
@@ -636,20 +637,13 @@ export default function PagesIndex({
                                         >
                                             <Trash2 />
                                         </Button>
-                                        <a
-                                            href={`/yonetim/sayfalar/${page.id}`}
-                                            aria-label={`${page.title} içeriğini düzenle`}
-                                            className="inline-flex min-h-[44px] items-center rounded-md border border-input bg-background px-3 text-sm font-medium underline-offset-4 shadow-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent"
-                                        >
-                                            İçerik
-                                        </a>
                                     </span>
                                 </li>
                             ))}
                         </ul>
                     )}
-                </CardContent>
-            </Card>
+                </SectionCard>
+            </div>
 
             {pageDialog.open ? (
                 <PageDialog

@@ -55,7 +55,7 @@ export default function FindBusiness({ baseDomain }: FindBusinessProps) {
                         }
                         required
                     />
-                    <p id="slug-help" className="text-sm text-muted-foreground">
+                    <p id="slug-help" className="mv-field-hint">
                         Nokta öncesi bölüm yeterli:{' '}
                         <span className="font-medium break-words text-foreground">
                             {slugPreview}.{baseDomain}

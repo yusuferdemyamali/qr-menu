@@ -1,5 +1,14 @@
 import { Head, Link } from '@inertiajs/react';
+import {
+    ArrowUpRight,
+    FileText,
+    Palette,
+    QrCode,
+    UtensilsCrossed,
+} from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
+import { PageHeader, SectionCard } from '@/components/panel';
 import ManagementLayout from '@/layouts/management-layout';
 
 type DashboardProps = {
@@ -7,112 +16,148 @@ type DashboardProps = {
     owner: { name: string; email: string };
 };
 
+const QUICK_ACTIONS = [
+    {
+        href: '/yonetim/menu',
+        label: 'Menüyü yönet',
+        description: 'Kategori, ürün, fiyat ve görünürlük',
+        icon: UtensilsCrossed,
+    },
+    {
+        href: '/yonetim/sayfalar',
+        label: 'Sayfaları yönet',
+        description: 'Tanıtım sayfaları ve içerik blokları',
+        icon: FileText,
+    },
+    {
+        href: '/yonetim/gorunum',
+        label: 'Görünümü düzenle',
+        description: 'Tema, renk ve yazı tipi',
+        icon: Palette,
+    },
+    {
+        href: '/yonetim/qr-kod',
+        label: 'QR kodu indir',
+        description: 'PNG ve SVG baskı dosyaları',
+        icon: QrCode,
+    },
+] as const;
+
 export default function Dashboard({ tenant, owner }: DashboardProps) {
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
             <Head title="Genel Bakış" />
-            <h1 className="text-3xl font-semibold tracking-tight">
-                Genel Bakış
-            </h1>
-            <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-muted-foreground">
-                İşletmenizin güncel bilgileri burada görünür.
-            </p>
+            <PageHeader
+                eyebrow="İşletme paneli"
+                title="Genel Bakış"
+                description="Menünüzü güncel tutmak için buradan başlayın. Yayınlanan menünüz her zaman aynı adreste kalır."
+                actions={
+                    <Button asChild>
+                        <a href="/">
+                            Yayınlanan menüyü gör
+                            <ArrowUpRight
+                                className="size-4"
+                                aria-hidden="true"
+                            />
+                        </a>
+                    </Button>
+                }
+            />
 
-            <section
-                aria-labelledby="isletme-baslik"
-                className="mt-8 border-t border-border pt-6"
-            >
-                <h2
-                    id="isletme-baslik"
-                    className="text-lg font-semibold tracking-tight"
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <SectionCard
+                    labelledBy="isletme-baslik"
+                    title="İşletme"
+                    description="Ziyaretçilerin gördüğü ad ve adres."
                 >
-                    İşletme
-                </h2>
-                <dl className="mt-3 flex flex-col gap-3">
-                    <div>
-                        <dt className="text-sm text-muted-foreground">Adı</dt>
-                        <dd className="mt-0.5 text-base break-words">
-                            {tenant.name}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt className="text-sm text-muted-foreground">
-                            İnternet adresi
-                        </dt>
-                        <dd className="mt-0.5 text-base break-words">
-                            {tenant.slug}
-                        </dd>
-                    </div>
-                </dl>
-            </section>
+                    <dl className="flex flex-col gap-3">
+                        <div>
+                            <dt id="isletme-baslik" className="mv-eyebrow">
+                                Adı
+                            </dt>
+                            <dd className="mt-1 text-[15px] font-medium break-words">
+                                {tenant.name}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="mv-eyebrow">İnternet adresi</dt>
+                            <dd className="mt-1 text-[15px] font-medium break-all tabular-nums">
+                                {tenant.slug}
+                            </dd>
+                        </div>
+                        <div>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/yonetim/isletme-ayarlari">
+                                    İşletme ayarları
+                                </Link>
+                            </Button>
+                        </div>
+                    </dl>
+                </SectionCard>
 
-            <section
-                aria-labelledby="menu-baslik"
-                className="mt-8 border-t border-border pt-6"
-            >
-                <h2
-                    id="menu-baslik"
-                    className="text-lg font-semibold tracking-tight"
+                <SectionCard
+                    labelledBy="hesap-baslik"
+                    title="Hesap"
+                    description="Bu panele giriş yapan sahip."
                 >
-                    Menü
-                </h2>
-                <div className="mt-3 flex flex-wrap gap-3">
-                    <Link
-                        href="/yonetim/menu"
-                        className="inline-flex min-h-[44px] items-center rounded-md border border-input bg-background px-4 text-sm font-medium underline-offset-4 shadow-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent"
-                    >
-                        Menüyü yönet
-                    </Link>
-                    <Link
-                        href="/yonetim/qr-kod"
-                        className="inline-flex min-h-[44px] items-center rounded-md border border-input bg-background px-4 text-sm font-medium underline-offset-4 shadow-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent"
-                    >
-                        QR kodu indir
-                    </Link>
-                    <a
-                        href="/"
-                        className="inline-flex min-h-[44px] items-center rounded-md border border-input bg-background px-4 text-sm font-medium underline-offset-4 shadow-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent"
-                    >
-                        Yayınlanan menüyü gör
-                    </a>
-                    <Link
-                        href="/yonetim/sayfalar"
-                        className="inline-flex min-h-[44px] items-center rounded-md border border-input bg-background px-4 text-sm font-medium underline-offset-4 shadow-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent"
-                    >
-                        Sayfaları yönet
-                    </Link>
-                </div>
-            </section>
+                    <dl className="flex flex-col gap-3">
+                        <div>
+                            <dt id="hesap-baslik" className="mv-eyebrow">
+                                Adınız
+                            </dt>
+                            <dd className="mt-1 text-[15px] font-medium break-words">
+                                {owner.name}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="mv-eyebrow">E-posta</dt>
+                            <dd className="mt-1 text-[15px] font-medium break-all">
+                                {owner.email}
+                            </dd>
+                        </div>
+                    </dl>
+                </SectionCard>
+            </div>
 
-            <section
-                aria-labelledby="hesap-baslik"
-                className="mt-8 border-t border-border pt-6"
+            <SectionCard
+                labelledBy="hizli-islemler"
+                title="Hızlı işlemler"
+                description="Günlük işlerin çoğu bu dört alandan birinde biter."
+                className="mt-4"
             >
-                <h2
-                    id="hesap-baslik"
-                    className="text-lg font-semibold tracking-tight"
-                >
-                    Hesap
-                </h2>
-                <dl className="mt-3 flex flex-col gap-3">
-                    <div>
-                        <dt className="text-sm text-muted-foreground">
-                            Adınız
-                        </dt>
-                        <dd className="mt-0.5 text-base break-words">
-                            {owner.name}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt className="text-sm text-muted-foreground">
-                            E-posta
-                        </dt>
-                        <dd className="mt-0.5 text-base break-words">
-                            {owner.email}
-                        </dd>
-                    </div>
-                </dl>
-            </section>
+                <ul id="hizli-islemler" className="grid gap-3 sm:grid-cols-2">
+                    {QUICK_ACTIONS.map((action) => {
+                        const Icon = action.icon;
+                        return (
+                            <li key={action.href}>
+                                <Link
+                                    href={action.href}
+                                    className="group flex items-start gap-3 rounded-[12px] border border-border bg-background p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-ring/50 hover:shadow-[0_2px_8px_rgb(24_37_28/0.08)] motion-reduce:hover:translate-y-0"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-brand-forest text-brand-lime"
+                                    >
+                                        <Icon className="size-5" />
+                                    </span>
+                                    <span className="min-w-0">
+                                        <span className="flex items-center gap-1 font-brand-display text-[15px] font-bold">
+                                            {action.label}
+                                            <ArrowUpRight
+                                                className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                        <span className="mt-0.5 block text-sm text-muted-foreground">
+                                            {action.description}
+                                        </span>
+                                    </span>
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </SectionCard>
         </ManagementLayout>
     );
 }

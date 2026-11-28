@@ -1,14 +1,13 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 
 import FormErrorSummary from '@/components/form-error-summary';
-import { Badge } from '@/components/ui/badge';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+    EmptyState,
+    PageHeader,
+    SectionCard,
+    StatusNote,
+} from '@/components/panel';
+import { Badge } from '@/components/ui/badge';
 import AdminLayout from '@/layouts/admin-layout';
 import type { AdminBusinessSummary, PlatformAdmin } from '@/types/platform';
 
@@ -47,88 +46,77 @@ export default function AdminBusinessesIndex({
     return (
         <AdminLayout admin={admin}>
             <Head title="İşletmeler" />
-            <h1 className="text-3xl font-semibold tracking-tight">
-                İşletmeler
-            </h1>
-            <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-muted-foreground">
-                Kayıtlı işletmeleri görüntüleyin ve durumlarını yönetin.
-            </p>
+            <PageHeader
+                eyebrow="Platform"
+                title="İşletmeler"
+                description="Kayıtlı işletmeleri görüntüleyin ve durumlarını yönetin."
+            />
 
-            {status ? (
-                <p
-                    role="status"
-                    className="mt-6 text-sm font-medium text-foreground"
-                >
-                    {status}
-                </p>
-            ) : null}
+            {status ? <StatusNote>{status}</StatusNote> : null}
 
             <div className="mt-6">
                 <FormErrorSummary messages={messages} />
             </div>
 
-            <Card className="mt-6">
-                <CardHeader>
-                    <CardTitle>İşletme listesi</CardTitle>
-                    <CardDescription>
-                        {businesses.length === 0
+            <div className="mt-6">
+                <SectionCard
+                    title="İşletme listesi"
+                    description={
+                        businesses.length === 0
                             ? 'Henüz kayıtlı işletme yok.'
-                            : `${businesses.length} işletme.`}
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
+                            : `${businesses.length} işletme.`
+                    }
+                >
                     {businesses.length === 0 ? (
-                        <p className="text-sm leading-relaxed break-words text-muted-foreground">
-                            Henüz kayıtlı işletme yok. Yeni işletmeler ana
-                            domain üzerindeki kayıt formundan oluşur.
-                        </p>
+                        <EmptyState
+                            title="Henüz kayıtlı işletme yok."
+                            description="Yeni işletmeler ana domain üzerindeki kayıt formundan oluşur."
+                        />
                     ) : (
-                        <ul className="flex flex-col gap-2">
+                        <ul className="flex flex-col gap-2.5">
                             {businesses.map((business) => (
                                 <li
                                     key={business.id}
-                                    className="flex flex-col gap-1 rounded-md border border-border p-2"
+                                    className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[12px] border border-border bg-background px-4 py-3.5"
                                 >
-                                    <div className="flex min-w-0 flex-col gap-1 px-1 py-1">
-                                        <span className="w-full text-sm font-medium break-words">
+                                    <div className="min-w-0 flex-1 basis-48">
+                                        <p className="truncate text-[15px] font-semibold">
                                             {business.name}
-                                        </span>
-                                        <span className="text-xs break-all text-muted-foreground">
+                                        </p>
+                                        <p className="mt-0.5 text-[13px] break-all text-muted-foreground">
                                             {business.slug}
-                                        </span>
-                                        <span className="flex flex-wrap items-center gap-1">
-                                            {business.is_active ? (
-                                                <Badge>Aktif</Badge>
-                                            ) : (
-                                                <Badge variant="secondary">
-                                                    Pasif
-                                                </Badge>
-                                            )}
-                                            <time
-                                                dateTime={business.created_at}
-                                                className="text-xs break-words text-muted-foreground"
-                                            >
-                                                {formatDateTime(
-                                                    business.created_at,
-                                                )}
-                                            </time>
-                                        </span>
+                                        </p>
                                     </div>
-                                    <span className="flex items-center justify-end border-t border-border pt-1">
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                                        {business.is_active ? (
+                                            <Badge>Aktif</Badge>
+                                        ) : (
+                                            <Badge variant="secondary">
+                                                Pasif
+                                            </Badge>
+                                        )}
+                                        <time
+                                            dateTime={business.created_at}
+                                            className="mv-price text-xs whitespace-nowrap text-muted-foreground"
+                                        >
+                                            {formatDateTime(
+                                                business.created_at,
+                                            )}
+                                        </time>
                                         <Link
                                             href={`/admin/isletmeler/${business.id}`}
                                             aria-label={`${business.name} detayını aç`}
-                                            className="inline-flex min-h-[44px] items-center rounded-md border border-input bg-background px-3 text-sm font-medium underline-offset-4 shadow-xs hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-accent"
+                                            className="inline-flex min-h-[44px] items-center rounded-[12px] border border-input bg-card px-4 text-sm font-medium underline-offset-4 shadow-xs hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-muted"
                                         >
                                             Detay
                                         </Link>
-                                    </span>
+                                    </div>
                                 </li>
                             ))}
                         </ul>
                     )}
-                </CardContent>
-            </Card>
+                </SectionCard>
+            </div>
         </AdminLayout>
     );
 }

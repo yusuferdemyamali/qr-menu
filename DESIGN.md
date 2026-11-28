@@ -96,3 +96,39 @@ Temel köşe ölçeği 12/16/24 px; landing eylemleri referanstaki gibi pill for
 - Doğrudan, doğal Türkçe kullan; QR kodun misafire ve işletmeye ne sağladığını somutlaştır.
 - Ana sayfanın stillerini `.mv-landing` altında tut. Tenant temalarının ve yönetim panellerinin renklerini, fontlarını veya bileşenlerini geçersiz kılma.
 - Henüz müşteri kanıtı, gerçek işletme verisi, dekoratif hareket ya da etkileşimli demo ekleme. Örnek içeriği örnek olarak işaretle.
+
+---
+
+## Uygulama panelleri (Operate)
+
+Bu bölüm platform yönetim arayüzlerinin (işletme paneli, platform admin, auth) ortak tasarım sistemini belgeler. Marka kararları değişmez; [kılavuz](docs/brand-guidelines.md) üstündür. Ziyaretçi temaları (`resources/views/themes/*`) bu sistemin dışındadır ve bilerek değiştirilmez.
+
+### Token'lar
+
+`resources/css/app.css` içindeki `@theme` tek kaynaktır: `brand-forest/lime/ivory/sage/white`, `accent-hover/active`, `border`, `control-border`, `muted-surface`, `inverse-muted`, semantik `success/warning/danger` ve yüzeyleri, `font-brand-display` (Manrope) + `font-brand-body` (Inter), `radius-brand-sm/md/lg/xl` (6/12/16/24), `shadow-brand-card/demo`, `ease-brand`. shadcn semantik token'ları (`background`, `primary`, `muted`, `border`, `input`, `ring`, `sidebar`…) bu değerlere eşlenir; açık tema Ivory zemin/Forest metin, koyu tema Forest zemin/Ivory metindir. Yardımcı sınıflar: `.mv-app` (panel kapsamı), `.mv-eyebrow`, `.mv-price` (`tabular-nums`), `.mv-surface-card`, `.mv-field-hint`, `.mv-status-success/warning/danger`.
+
+### Layout kuralları
+
+- İşletme paneli: masaüstünde sol Forest sidebar (gerçek SVG wordmark, 6 ikonlu nav, aktif sayfada Lime zemin), üstte ince context bar; içerik `max-w-6xl`, Ivory zemin. Tablette ve mobilde sidebar çekmeceye (Sheet) kapanır; 44px dokunma hedefleri korunur.
+- Platform admin: rol ayrımı için açık header + `PLATFORM` rozeti, tek bağlantılı nav; tenant paneliyle aynı token'lar, farklı kabuk.
+- Auth: Forest marka paneli (gerçek logo, değer önerisi, 3 madde) + Ivory form kartı; mobilde marka bandı üste iner. Tüm formlarda görünür etiket, `aria-describedby` ipucu/hata bağı, korunmuş autocomplete ve throttle davranışları.
+
+### Panel tasarım dili
+
+Kısıtlı (Restrained) Operate dili: nötr yüzeyler, tek vurgu (Lime yalnızca birincil aksiyon/seçili durum), Forest başlıklar (Manrope 800), Inter gövde, 12px kontroller, 16px kartlar, ince border + hafif gölge. Jenerik dashboard istatistik kartı, uydurma metrik, gradient/glassmorphism ve iç içe kartlar yasaktır. Birincil görev (menü CRUD) iki sütunlu kategori/ürün düzeninde kalır; sıralama okları + `sort_order`, görünürlük ve `Tükendi` rozetleri birebir korunur. Fiyatlar panelde de `1.234,50 ₺` biçiminde (`lib/format.ts`, backend `PriceInput::formatTr` ile aynı algoritma).
+
+### Form standartları
+
+44–48px yükseklik, 12px köşe, Sage işlevsel sınır, Forest focus + 3px offset; hata metni `destructive` renkte ve ilgili alanın altında; sunucu hataları `FormErrorSummary` ile ve ilk hataya odaklanarak duyurulur. Kaydedilmemiş değişiklikte `router.before` + `beforeunload` koruması ve çift gönderim kilidi korunur. Yıkıcı işlemler onay diyaloğundan geçer; silme kuralları (ürünlü kategori vb.) değişmez.
+
+### Responsive yaklaşım
+
+Kesme noktaları: mobil çekmece nav, tek sütun kartlar; tablet iki sütun; masaüstü sidebar + geniş içerik. Tablolar ve yoğun listeler mobilde kart satırlarına dönüşür (mekanik küçültme yok); tema önizleme masaüstünde yapışkan, mobilde alta iner. 320/390/768/1440 px ve %200 zoom hedeflenir; yatay taşma yoktur (320px'te uzun CTA metinleri sarar).
+
+### Erişilebilirlik
+
+Tek `h1`, `aria-current` aktif nav, görünür focus, 4.5:1 metin kontrastı (Sage/Ivory 4.62:1), 3:1 focus/göstergeler, klavye ile kapanan diyaloglar, `prefers-reduced-motion` desteği, 44px hedefler. Renk tek başına anlam taşımaz (Gizli/Tükendi/Aktif rozetleri metinlidir).
+
+### Tema izolasyonu
+
+Ziyaretçi menüleri `themes/*` Blade + satır-içi `<style>` ile kendi kimliğini korur; `app.css` yalnızca token ve Tailwind yardımcıları sağlar, tema stillerini ezmez. Panel stilleri `.mv-app`/`.mv-landing` kapsamında tutulur; `body` tabanı nötr Ivory'dir ve temaların açık `bg-*` sınıfları onu ezer.

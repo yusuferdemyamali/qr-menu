@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEventHandler } from 'react';
 
 import FormErrorSummary from '@/components/form-error-summary';
 import InputError from '@/components/input-error';
+import { PageHeader, SectionCard, StatusNote } from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -158,23 +159,19 @@ export default function Settings({
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
             <Head title="İşletme Ayarları" />
-            <h1 className="text-3xl font-semibold tracking-tight">
-                İşletme Ayarları
-            </h1>
-            <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-muted-foreground">
-                İşletme adını, açıklamasını ve görsellerini düzenleyin.
-            </p>
+            <PageHeader
+                eyebrow="Yönetim"
+                title="İşletme Ayarları"
+                description="İşletme adını, açıklamasını ve görsellerini düzenleyin."
+            />
 
             {status ? (
-                <p
-                    role="status"
-                    className="mt-6 text-sm font-medium text-foreground"
-                >
-                    {status}
-                </p>
+                <div className="mt-5">
+                    <StatusNote>{status}</StatusNote>
+                </div>
             ) : null}
 
-            <div className="mt-6">
+            <div className="mt-5">
                 <FormErrorSummary messages={messages} />
             </div>
 
@@ -183,215 +180,258 @@ export default function Settings({
                 className="mt-6 flex min-w-0 flex-col gap-6"
                 noValidate
             >
-                <div className="flex min-w-0 flex-col gap-2">
-                    <Label htmlFor="name">İşletme adı</Label>
-                    <Input
-                        id="name"
-                        type="text"
-                        autoComplete="organization"
-                        maxLength={120}
-                        value={data.name}
-                        onChange={(event) =>
-                            setData('name', event.target.value)
-                        }
-                        aria-invalid={Boolean(errors.name)}
-                        aria-describedby={
-                            errors.name ? 'name-error' : 'name-help'
-                        }
-                        disabled={processing}
-                        required
-                    />
-                    <p id="name-help" className="text-sm text-muted-foreground">
-                        En fazla 120 karakter.
-                    </p>
-                    <InputError message={errors.name} id="name-error" />
-                </div>
-
-                <div className="flex min-w-0 flex-col gap-2">
-                    <Label htmlFor="description">Açıklama</Label>
-                    <textarea
-                        id="description"
-                        rows={4}
-                        maxLength={1000}
-                        value={data.description}
-                        onChange={(event) =>
-                            setData('description', event.target.value)
-                        }
-                        aria-invalid={Boolean(errors.description)}
-                        aria-describedby={
-                            errors.description
-                                ? 'description-error'
-                                : 'description-help'
-                        }
-                        disabled={processing}
-                        className="flex min-h-[96px] w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-                    />
-                    <p
-                        id="description-help"
-                        className="text-sm text-muted-foreground"
-                    >
-                        İsteğe bağlı, en fazla 1000 karakter. (
-                        {data.description.length}/1000)
-                    </p>
-                    <InputError
-                        message={errors.description}
-                        id="description-error"
-                    />
-                </div>
-
-                <div className="flex min-w-0 flex-col gap-2">
-                    <Label htmlFor="slug">İnternet adresi (subdomain)</Label>
-                    <Input
-                        id="slug"
-                        type="text"
-                        value={profile.slug}
-                        readOnly
-                        aria-describedby="slug-help"
-                        className="bg-muted"
-                    />
-                    <p id="slug-help" className="text-sm text-muted-foreground">
-                        Bu adres değiştirilemez.
-                    </p>
-                </div>
-
-                <div className="flex min-w-0 flex-col gap-2">
-                    <Label htmlFor="logo">Logo</Label>
-                    {logoPreview ? (
-                        <img
-                            src={logoPreview}
-                            alt="Seçilen yeni logo önizlemesi"
-                            className="h-20 w-20 rounded-md border border-border object-cover"
-                        />
-                    ) : profile.logo_url ? (
-                        <img
-                            src={profile.logo_url}
-                            alt="Kayıtlı işletme logosu"
-                            className="h-20 w-20 rounded-md border border-border object-cover"
-                        />
-                    ) : (
-                        <p className="text-sm break-words text-muted-foreground">
-                            Henüz logo eklenmedi.
-                        </p>
-                    )}
-                    <Input
-                        id="logo"
-                        ref={logoInputRef}
-                        type="file"
-                        accept={FILE_ACCEPT}
-                        onChange={(event) => {
-                            const file = event.target.files?.[0] ?? null;
-                            setData('logo', file);
-                            if (file) {
-                                setData('remove_logo', false);
+                <SectionCard
+                    title="Temel bilgiler"
+                    description="Ad ve açıklama yayınlanan menüde görünür; adres değiştirilemez."
+                >
+                    <div className="flex min-w-0 flex-col gap-2">
+                        <Label htmlFor="name">İşletme adı</Label>
+                        <Input
+                            id="name"
+                            type="text"
+                            autoComplete="organization"
+                            maxLength={120}
+                            value={data.name}
+                            onChange={(event) =>
+                                setData('name', event.target.value)
                             }
-                        }}
-                        aria-invalid={Boolean(errors.logo)}
-                        aria-describedby={
-                            errors.logo ? 'logo-error' : 'logo-help'
-                        }
-                        disabled={processing}
-                    />
-                    <p id="logo-help" className="text-sm text-muted-foreground">
-                        JPG, PNG veya WebP. En fazla 2 MB, en fazla 4096x4096
-                        piksel.
-                    </p>
-                    <InputError message={errors.logo} id="logo-error" />
-                    {profile.logo_url ? (
-                        <div className="flex min-h-[44px] items-center gap-2">
-                            <input
-                                id="remove_logo"
-                                type="checkbox"
-                                checked={data.remove_logo}
+                            aria-invalid={Boolean(errors.name)}
+                            aria-describedby={
+                                errors.name ? 'name-error' : 'name-help'
+                            }
+                            disabled={processing}
+                            required
+                        />
+                        <p
+                            id="name-help"
+                            className="text-sm text-muted-foreground"
+                        >
+                            En fazla 120 karakter.
+                        </p>
+                        <InputError message={errors.name} id="name-error" />
+                    </div>
+
+                    <div className="flex min-w-0 flex-col gap-2">
+                        <Label htmlFor="description">Açıklama</Label>
+                        <textarea
+                            id="description"
+                            rows={4}
+                            maxLength={1000}
+                            value={data.description}
+                            onChange={(event) =>
+                                setData('description', event.target.value)
+                            }
+                            aria-invalid={Boolean(errors.description)}
+                            aria-describedby={
+                                errors.description
+                                    ? 'description-error'
+                                    : 'description-help'
+                            }
+                            disabled={processing}
+                            className="flex min-h-[96px] w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                        />
+                        <p
+                            id="description-help"
+                            className="text-sm text-muted-foreground"
+                        >
+                            İsteğe bağlı, en fazla 1000 karakter. (
+                            {data.description.length}/1000)
+                        </p>
+                        <InputError
+                            message={errors.description}
+                            id="description-error"
+                        />
+                    </div>
+
+                    <div className="flex min-w-0 flex-col gap-2">
+                        <Label htmlFor="slug">
+                            İnternet adresi (subdomain)
+                        </Label>
+                        <Input
+                            id="slug"
+                            type="text"
+                            value={profile.slug}
+                            readOnly
+                            aria-describedby="slug-help"
+                            className="bg-muted"
+                        />
+                        <p
+                            id="slug-help"
+                            className="text-sm text-muted-foreground"
+                        >
+                            Bu adres değiştirilemez.
+                        </p>
+                    </div>
+                </SectionCard>
+
+                <SectionCard
+                    title="Logo"
+                    description="Menü başlığında görünür. JPG, PNG veya WebP; en fazla 2 MB."
+                >
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                        <div className="shrink-0">
+                            {logoPreview ? (
+                                <img
+                                    src={logoPreview}
+                                    alt="Seçilen yeni logo önizlemesi"
+                                    className="h-20 w-20 rounded-[12px] border border-border object-cover"
+                                />
+                            ) : profile.logo_url ? (
+                                <img
+                                    src={profile.logo_url}
+                                    alt="Kayıtlı işletme logosu"
+                                    className="h-20 w-20 rounded-[12px] border border-border object-cover"
+                                />
+                            ) : (
+                                <p className="text-sm break-words text-muted-foreground">
+                                    Henüz logo eklenmedi.
+                                </p>
+                            )}
+                        </div>
+                        <div className="flex min-w-0 flex-1 flex-col gap-2">
+                            <Label htmlFor="logo">Logo dosyası</Label>
+                            <Input
+                                id="logo"
+                                ref={logoInputRef}
+                                type="file"
+                                accept={FILE_ACCEPT}
                                 onChange={(event) => {
-                                    const checked = event.target.checked;
-                                    setData('remove_logo', checked);
-                                    if (checked) {
-                                        setData('logo', null);
-                                        if (logoInputRef.current) {
-                                            logoInputRef.current.value = '';
-                                        }
+                                    const file =
+                                        event.target.files?.[0] ?? null;
+                                    setData('logo', file);
+                                    if (file) {
+                                        setData('remove_logo', false);
                                     }
                                 }}
+                                aria-invalid={Boolean(errors.logo)}
+                                aria-describedby={
+                                    errors.logo ? 'logo-error' : 'logo-help'
+                                }
                                 disabled={processing}
-                                className="size-4 shrink-0 accent-primary"
                             />
-                            <Label htmlFor="remove_logo">
-                                Mevcut logoyu kaldır
-                            </Label>
+                            <p
+                                id="logo-help"
+                                className="text-sm text-muted-foreground"
+                            >
+                                JPG, PNG veya WebP. En fazla 2 MB, en fazla
+                                4096x4096 piksel.
+                            </p>
+                            <InputError message={errors.logo} id="logo-error" />
+                            {profile.logo_url ? (
+                                <div className="flex min-h-[44px] items-center gap-2">
+                                    <input
+                                        id="remove_logo"
+                                        type="checkbox"
+                                        checked={data.remove_logo}
+                                        onChange={(event) => {
+                                            const checked =
+                                                event.target.checked;
+                                            setData('remove_logo', checked);
+                                            if (checked) {
+                                                setData('logo', null);
+                                                if (logoInputRef.current) {
+                                                    logoInputRef.current.value =
+                                                        '';
+                                                }
+                                            }
+                                        }}
+                                        disabled={processing}
+                                        className="size-4 shrink-0 accent-primary"
+                                    />
+                                    <Label htmlFor="remove_logo">
+                                        Mevcut logoyu kaldır
+                                    </Label>
+                                </div>
+                            ) : null}
                         </div>
-                    ) : null}
-                </div>
+                    </div>
+                </SectionCard>
 
-                <div className="flex min-w-0 flex-col gap-2">
-                    <Label htmlFor="cover">Kapak görseli</Label>
-                    {coverPreview ? (
-                        <img
-                            src={coverPreview}
-                            alt="Seçilen yeni kapak önizlemesi"
-                            className="h-28 w-full rounded-md border border-border object-cover"
-                        />
-                    ) : profile.cover_url ? (
-                        <img
-                            src={profile.cover_url}
-                            alt="Kayıtlı kapak görseli"
-                            className="h-28 w-full rounded-md border border-border object-cover"
-                        />
-                    ) : (
-                        <p className="text-sm break-words text-muted-foreground">
-                            Henüz kapak görseli eklenmedi.
-                        </p>
-                    )}
-                    <Input
-                        id="cover"
-                        ref={coverInputRef}
-                        type="file"
-                        accept={FILE_ACCEPT}
-                        onChange={(event) => {
-                            const file = event.target.files?.[0] ?? null;
-                            setData('cover', file);
-                            if (file) {
-                                setData('remove_cover', false);
-                            }
-                        }}
-                        aria-invalid={Boolean(errors.cover)}
-                        aria-describedby={
-                            errors.cover ? 'cover-error' : 'cover-help'
-                        }
-                        disabled={processing}
-                    />
-                    <p
-                        id="cover-help"
-                        className="text-sm text-muted-foreground"
-                    >
-                        JPG, PNG veya WebP. En fazla 5 MB, en fazla 4096x4096
-                        piksel.
-                    </p>
-                    <InputError message={errors.cover} id="cover-error" />
-                    {profile.cover_url ? (
-                        <div className="flex min-h-[44px] items-center gap-2">
-                            <input
-                                id="remove_cover"
-                                type="checkbox"
-                                checked={data.remove_cover}
+                <SectionCard
+                    title="Kapak görseli"
+                    description="Menü başlığının üstünde geniş banner olarak görünür. JPG, PNG veya WebP; en fazla 5 MB."
+                >
+                    <div className="flex flex-col gap-4">
+                        <div>
+                            {coverPreview ? (
+                                <img
+                                    src={coverPreview}
+                                    alt="Seçilen yeni kapak önizlemesi"
+                                    className="h-28 w-full rounded-[12px] border border-border object-cover"
+                                />
+                            ) : profile.cover_url ? (
+                                <img
+                                    src={profile.cover_url}
+                                    alt="Kayıtlı kapak görseli"
+                                    className="h-28 w-full rounded-[12px] border border-border object-cover"
+                                />
+                            ) : (
+                                <p className="text-sm break-words text-muted-foreground">
+                                    Henüz kapak görseli eklenmedi.
+                                </p>
+                            )}
+                        </div>
+                        <div className="flex min-w-0 flex-col gap-2">
+                            <Label htmlFor="cover">Kapak dosyası</Label>
+                            <Input
+                                id="cover"
+                                ref={coverInputRef}
+                                type="file"
+                                accept={FILE_ACCEPT}
                                 onChange={(event) => {
-                                    const checked = event.target.checked;
-                                    setData('remove_cover', checked);
-                                    if (checked) {
-                                        setData('cover', null);
-                                        if (coverInputRef.current) {
-                                            coverInputRef.current.value = '';
-                                        }
+                                    const file =
+                                        event.target.files?.[0] ?? null;
+                                    setData('cover', file);
+                                    if (file) {
+                                        setData('remove_cover', false);
                                     }
                                 }}
+                                aria-invalid={Boolean(errors.cover)}
+                                aria-describedby={
+                                    errors.cover ? 'cover-error' : 'cover-help'
+                                }
                                 disabled={processing}
-                                className="size-4 shrink-0 accent-primary"
                             />
-                            <Label htmlFor="remove_cover">
-                                Mevcut kapağı kaldır
-                            </Label>
+                            <p
+                                id="cover-help"
+                                className="text-sm text-muted-foreground"
+                            >
+                                JPG, PNG veya WebP. En fazla 5 MB, en fazla
+                                4096x4096 piksel.
+                            </p>
+                            <InputError
+                                message={errors.cover}
+                                id="cover-error"
+                            />
+                            {profile.cover_url ? (
+                                <div className="flex min-h-[44px] items-center gap-2">
+                                    <input
+                                        id="remove_cover"
+                                        type="checkbox"
+                                        checked={data.remove_cover}
+                                        onChange={(event) => {
+                                            const checked =
+                                                event.target.checked;
+                                            setData('remove_cover', checked);
+                                            if (checked) {
+                                                setData('cover', null);
+                                                if (coverInputRef.current) {
+                                                    coverInputRef.current.value =
+                                                        '';
+                                                }
+                                            }
+                                        }}
+                                        disabled={processing}
+                                        className="size-4 shrink-0 accent-primary"
+                                    />
+                                    <Label htmlFor="remove_cover">
+                                        Mevcut kapağı kaldır
+                                    </Label>
+                                </div>
+                            ) : null}
                         </div>
-                    ) : null}
-                </div>
+                    </div>
+                </SectionCard>
 
                 {progress ? (
                     <p role="status" className="text-sm text-muted-foreground">

@@ -2,6 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
+import { StatusNote } from '@/components/panel';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,12 +38,12 @@ export default function Login({ tenant, status }: LoginProps) {
             description="Yönetim panelinize bu adresten giriş yapın."
         >
             <Head title={`${tenant.name} girişi`} />
-            {status ? (
-                <p role="status" className="mb-5 text-sm text-muted-foreground">
-                    {status}
-                </p>
-            ) : null}
-            <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+            {status ? <StatusNote>{status}</StatusNote> : null}
+            <form
+                onSubmit={submit}
+                className="mt-5 flex flex-col gap-5"
+                noValidate
+            >
                 <div className="flex flex-col gap-2">
                     <Label htmlFor="email">E-posta</Label>
                     <Input

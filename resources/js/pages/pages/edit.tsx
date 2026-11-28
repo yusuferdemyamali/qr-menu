@@ -1,5 +1,13 @@
-import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import {
+    ArrowLeft,
+    ChevronDown,
+    ChevronUp,
+    ExternalLink,
+    Pencil,
+    Plus,
+    Trash2,
+} from 'lucide-react';
 import {
     useEffect,
     useMemo,
@@ -12,13 +20,8 @@ import FormErrorSummary from '@/components/form-error-summary';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import ManagementLayout from '@/layouts/management-layout';
+import { PageHeader, SectionCard, StatusNote } from '@/components/panel';
 import {
     Dialog,
     DialogContent,
@@ -29,7 +32,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import ManagementLayout from '@/layouts/management-layout';
 
 type BlockType = 'heading' | 'text' | 'image' | 'gallery';
 
@@ -1153,53 +1155,49 @@ export default function PageEdit({
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
             <Head title={`${page.title} — Sayfa düzenle`} />
-            <a
-                href="/yonetim/sayfalar"
-                className="inline-flex min-h-[44px] items-center text-sm underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:opacity-70"
-            >
-                ← Sayfa listesine dön
-            </a>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight break-words">
-                {page.title}
-            </h1>
-            <p className="mt-2 max-w-[65ch] text-base leading-relaxed break-words text-muted-foreground">
-                /{page.slug}{' '}
-                {page.is_published ? (
+            <PageHeader
+                eyebrow="Yönetim"
+                title={page.title}
+                description={
+                    page.is_published
+                        ? `/${page.slug} adresinde yayında.`
+                        : `/${page.slug} — taslak, yayınlanınca bu adreste görünür.`
+                }
+                actions={
                     <>
-                        Yayında.{' '}
-                        <a
-                            href={`/${page.slug}`}
-                            className="underline underline-offset-4 active:opacity-70"
-                        >
-                            Yayınlanan sayfayı gör
-                        </a>
+                        <Button variant="outline" asChild>
+                            <Link href="/yonetim/sayfalar">
+                                <ArrowLeft />
+                                Listeye dön
+                            </Link>
+                        </Button>
+                        {page.is_published ? (
+                            <Button variant="secondary" asChild>
+                                <a href={`/${page.slug}`}>
+                                    <ExternalLink />
+                                    Yayınlanan sayfayı gör
+                                </a>
+                            </Button>
+                        ) : null}
                     </>
-                ) : (
-                    'Taslak — yayınlanınca bu adreste görünür.'
-                )}
-            </p>
+                }
+            />
 
             {status ? (
-                <p
-                    role="status"
-                    className="mt-6 text-sm font-medium text-foreground"
-                >
-                    {status}
-                </p>
+                <div className="mt-5">
+                    <StatusNote>{status}</StatusNote>
+                </div>
             ) : null}
 
             <div className="mt-6">
                 <FormErrorSummary messages={metaMessages} />
             </div>
 
-            <Card className="mt-6">
-                <CardHeader>
-                    <CardTitle>Sayfa bilgileri</CardTitle>
-                    <CardDescription>
-                        Başlık ve adres yayınlanan sayfada görünür.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
+            <div className="mt-6">
+                <SectionCard
+                    title="Sayfa bilgileri"
+                    description="Başlık ve adres yayınlanan sayfada görünür."
+                >
                     <form
                         onSubmit={submitMeta}
                         className="flex flex-col gap-4"
@@ -1335,69 +1333,61 @@ export default function PageEdit({
                             <Button
                                 type="submit"
                                 disabled={mutationBusy || !meta.isDirty}
-                                className="min-h-[44px] active:scale-[0.98]"
+                                className="active:scale-[0.98]"
                             >
                                 {meta.processing
                                     ? 'Kaydediliyor'
                                     : 'Sayfa bilgisini kaydet'}
                             </Button>
-                            <Button
-                                type="button"
-                                variant="destructive"
-                                onClick={() => setConfirmDeletePage(true)}
-                                disabled={mutationBusy}
-                                className="min-h-[44px]"
-                            >
-                                Sayfayı sil
-                            </Button>
                         </div>
                     </form>
-                </CardContent>
-            </Card>
+                </SectionCard>
+            </div>
 
-            <Card className="mt-6">
-                <CardHeader>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <CardTitle>İçerik blokları</CardTitle>
-                            <CardDescription>
-                                {sortedBlocks.length === 0
-                                    ? 'Henüz blok yok.'
-                                    : `${sortedBlocks.length} blok. Sıralama yukarı/aşağı ile değişir.`}
-                            </CardDescription>
+            <div className="mt-6">
+                <SectionCard
+                    title="İçerik blokları"
+                    description={
+                        sortedBlocks.length === 0
+                            ? 'Henüz blok yok.'
+                            : `${sortedBlocks.length} blok. Sıralama yukarı/aşağı ile değişir.`
+                    }
+                    actions={
+                        <div
+                            role="group"
+                            aria-label="Blok ekle"
+                            className="flex flex-wrap gap-2"
+                        >
+                            {(
+                                [
+                                    'heading',
+                                    'text',
+                                    'image',
+                                    'gallery',
+                                ] as BlockType[]
+                            ).map((type) => (
+                                <Button
+                                    key={type}
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        setBlockDialog({
+                                            open: true,
+                                            initial: null,
+                                            defaultType: type,
+                                        })
+                                    }
+                                    disabled={mutationBusy}
+                                    className="min-h-[44px] active:scale-[0.98]"
+                                >
+                                    <Plus />
+                                    {BLOCK_LABELS[type]} ekle
+                                </Button>
+                            ))}
                         </div>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                        {(
-                            [
-                                'heading',
-                                'text',
-                                'image',
-                                'gallery',
-                            ] as BlockType[]
-                        ).map((type) => (
-                            <Button
-                                key={type}
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    setBlockDialog({
-                                        open: true,
-                                        initial: null,
-                                        defaultType: type,
-                                    })
-                                }
-                                disabled={mutationBusy}
-                                className="min-h-[44px] active:scale-[0.98]"
-                            >
-                                <Plus />
-                                {BLOCK_LABELS[type]} ekle
-                            </Button>
-                        ))}
-                    </div>
-                </CardHeader>
-                <CardContent>
+                    }
+                >
                     {sortedBlocks.length === 0 ? (
                         <p className="text-sm leading-relaxed break-words text-muted-foreground">
                             Henüz blok yok. Yukarıdaki düğmelerle başlık, metin,
@@ -1405,11 +1395,11 @@ export default function PageEdit({
                             aynı sırada yayınlanır.
                         </p>
                     ) : (
-                        <ul className="flex flex-col gap-2">
+                        <ul className="flex flex-col gap-3">
                             {sortedBlocks.map((block, position) => (
                                 <li
                                     key={block.id}
-                                    className="flex flex-col gap-2 rounded-md border border-border p-2"
+                                    className="flex flex-col gap-2 rounded-[12px] border border-border bg-card p-3"
                                 >
                                     <div className="flex min-w-0 items-center gap-2 px-1">
                                         {block.image_urls[0] ? (
@@ -1505,8 +1495,26 @@ export default function PageEdit({
                             ))}
                         </ul>
                     )}
-                </CardContent>
-            </Card>
+                </SectionCard>
+            </div>
+
+            <div className="mt-6">
+                <SectionCard
+                    title="Tehlikeli bölge"
+                    description="Sayfa ve tüm bloklar kalıcı olarak silinir. Bu işlem geri alınamaz."
+                >
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        onClick={() => setConfirmDeletePage(true)}
+                        disabled={mutationBusy}
+                        className="min-h-[44px]"
+                    >
+                        <Trash2 />
+                        Sayfayı sil
+                    </Button>
+                </SectionCard>
+            </div>
 
             {blockDialog.open ? (
                 <BlockDialog

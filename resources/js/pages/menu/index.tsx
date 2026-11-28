@@ -10,6 +10,7 @@ import {
 
 import FormErrorSummary from '@/components/form-error-summary';
 import InputError from '@/components/input-error';
+import { PageHeader } from '@/components/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,6 +30,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { formatPriceTr } from '@/lib/format';
 import ManagementLayout from '@/layouts/management-layout';
 
 type Category = {
@@ -97,10 +99,10 @@ const PRODUCT_ERROR_KEYS = [
 ];
 
 const SELECT_CLASS =
-    'flex min-h-[44px] w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
+    'flex min-h-[44px] w-full min-w-0 rounded-[12px] border border-input bg-card px-3.5 py-2.5 text-[15px] shadow-[0_2px_8px_rgb(24_37_28/0.04)] transition-all duration-150 outline-none hover:border-ring/60 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
 
 const TEXTAREA_CLASS =
-    'flex min-h-[96px] w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
+    'flex min-h-[96px] w-full min-w-0 rounded-[12px] border border-input bg-card px-3.5 py-2.5 text-[15px] shadow-[0_2px_8px_rgb(24_37_28/0.04)] transition-all duration-150 outline-none placeholder:text-muted-foreground hover:border-ring/60 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
 
 function useDirtyGuard(
     isDirty: boolean,
@@ -805,7 +807,7 @@ function DeleteConfirm({
                 {serverMessage ? (
                     <p
                         role="alert"
-                        className="text-sm text-red-600 dark:text-red-400"
+                        className="rounded-[12px] border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm font-medium text-destructive"
                     >
                         {serverMessage}
                     </p>
@@ -977,20 +979,16 @@ export default function MenuIndex({
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
             <Head title="Menü Yönetimi" />
-            <h1 className="text-3xl font-semibold tracking-tight">
-                Menü Yönetimi
-            </h1>
-            <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-muted-foreground">
-                Kategorileri ve ürünleri aynı alanda yönetin. Yayınlanan menüyü
-                görmek için{' '}
-                <a
-                    href="/"
-                    className="underline underline-offset-4 active:opacity-70"
-                >
-                    menüyü açın
-                </a>
-                .
-            </p>
+            <PageHeader
+                eyebrow="Menü yönetimi"
+                title="Menü Yönetimi"
+                description="Kategorileri ve ürünleri aynı alanda yönetin. Gizli öğeler ve tükenen ürünler yayında doğru görünür."
+                actions={
+                    <Button asChild variant="outline">
+                        <a href="/">Yayınlanan menüyü gör ↗</a>
+                    </Button>
+                }
+            />
 
             {status ? (
                 <p
@@ -1007,9 +1005,9 @@ export default function MenuIndex({
                 </div>
             )}
 
-            <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-                <Card>
-                    <CardHeader>
+            <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+                <Card className="overflow-hidden">
+                    <CardHeader className="border-b border-border bg-muted/40">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <CardTitle>Kategoriler</CardTitle>
@@ -1165,8 +1163,8 @@ export default function MenuIndex({
                     </CardContent>
                 </Card>
 
-                <Card>
-                    <CardHeader>
+                <Card className="overflow-hidden">
+                    <CardHeader className="border-b border-border bg-muted/40">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <CardTitle>Ürünler</CardTitle>
@@ -1230,9 +1228,11 @@ export default function MenuIndex({
                                                 <span className="truncate text-sm font-medium">
                                                     {product.name}
                                                 </span>
-                                                <span className="flex flex-wrap items-center gap-1">
-                                                    <span className="text-sm text-muted-foreground">
-                                                        {product.price} ₺
+                                                <span className="flex flex-wrap items-center gap-1.5">
+                                                    <span className="mv-price text-sm font-semibold tabular-nums">
+                                                        {formatPriceTr(
+                                                            product.price,
+                                                        )}
                                                     </span>
                                                     {!product.is_visible ? (
                                                         <Badge variant="secondary">
