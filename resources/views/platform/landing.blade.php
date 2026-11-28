@@ -22,7 +22,7 @@
 <link rel="icon" href="{{ asset('logo/favicon-32x32.png') }}" type="image/png" sizes="32x32">
 <link rel="icon" href="{{ asset('logo/favicon-48x48.png') }}" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="{{ asset('logo/apple-touch-icon.png') }}">
-@vite('resources/css/app.css')
+@vite(['resources/css/app.css', 'resources/js/landing-motion.ts'])
 </head>
 <body class="mv-landing" id="top">
 <a class="mv-skip" href="#icerik">İçeriğe atla</a>
@@ -34,7 +34,7 @@
   </defs>
 </svg>
 
-<header class="mv-header">
+<header class="mv-header" data-hero="header">
   <div class="mv-head">
     <a class="mv-logo" href="{{ route('home') }}" aria-label="menuvilla — Ana sayfa">
       <img src="{{ asset('logo/logo-wordmark.svg') }}" alt="" width="148" height="34">
@@ -58,18 +58,18 @@
 <main id="icerik" tabindex="-1">
   <section class="mv-hero" aria-labelledby="mv-h1">
     <div class="mv-hero-copy">
-      <h1 id="mv-h1">Masadan<br>ekrana.</h1>
-      <svg class="mv-underline" viewBox="0 0 320 24" aria-hidden="true" focusable="false">
+      <h1 id="mv-h1"><span class="mv-hero-line" data-hero="line1">Masadan</span><span class="mv-hero-line" data-hero="line2">ekrana.</span></h1>
+      <svg class="mv-underline" data-hero="underline" viewBox="0 0 320 24" aria-hidden="true" focusable="false">
         <path d="M6 15 C 90 7, 230 7, 314 13" fill="none" stroke="#C5F36B" stroke-width="9" stroke-linecap="round"/>
       </svg>
-      <p class="mv-lead">Kafe ve restoranlar için modern, işletmenize özel dijital menü.</p>
-      <div class="mv-hero-cta">
+      <p class="mv-lead" data-hero="lead">Kafe ve restoranlar için modern, işletmenize özel dijital menü.</p>
+      <div class="mv-hero-cta" data-hero="cta">
         <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">Menünüzü oluşturun
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="mv-btn mv-btn-outline mv-btn-lg" href="#nasil-calisir">Nasıl çalışır?</a>
       </div>
-      <ul class="mv-micro">
+      <ul class="mv-micro" data-hero="micro">
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>Basılı kod aynı kalır</li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Panelden güncellenir</li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Üç hazır tema</li>
@@ -78,7 +78,7 @@
     <div class="mv-hero-photo">
       <picture>
         <source media="(max-width: 899px)" srcset="{{ asset('landing/approved/hero-small.webp') }}">
-        <img src="{{ asset('landing/approved/hero.webp') }}" alt="Örnek kafe masası düzeni — QR kod canlı menüye yönlendirmez" width="1600" height="923" sizes="(min-width: 900px) 60vw, 100vw" loading="eager" fetchpriority="high" decoding="async">
+        <img src="{{ asset('landing/approved/hero.webp') }}" data-hero="photo" alt="Örnek kafe masası düzeni — QR kod canlı menüye yönlendirmez" width="1600" height="923" sizes="(min-width: 900px) 60vw, 100vw" loading="eager" fetchpriority="high" decoding="async">
       </picture>
       <p class="mv-demo-tag">Örnek düzen</p>
     </div>
@@ -86,12 +86,12 @@
 
   <section class="mv-steps" id="nasil-calisir" aria-labelledby="mv-h2-nasil">
     <div class="mv-steps-grid">
-      <div class="mv-steps-intro">
+      <div class="mv-steps-intro" data-mv-reveal="block">
         <p class="mv-eyebrow">Nasıl çalışır?</p>
         <h2 id="mv-h2-nasil">Üç adımda menünüz hazır.</h2>
         <p>Kaydınızı oluşturun, menünüzü girin, QR kodunuzu yerleştirin.</p>
       </div>
-      <ol class="mv-step-cards">
+      <ol class="mv-step-cards" data-mv-reveal="steps">
         <li class="mv-step">
           <span class="mv-step-arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="mv-step-media">
@@ -131,7 +131,7 @@
   <section class="mv-showcase" aria-labelledby="mv-h2-panel">
     <div class="mv-band">
       <div class="mv-band-grid">
-        <div class="mv-band-copy">
+        <div class="mv-band-copy" data-mv-reveal="block">
           <p class="mv-eyebrow mv-eyebrow-dark">İşletme paneli</p>
           <h2 id="mv-h2-panel">Menünüz sizin kontrolünüzde.</h2>
           <svg class="mv-underline mv-underline-sm" viewBox="0 0 320 24" aria-hidden="true" focusable="false">
@@ -146,7 +146,7 @@
             <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>QR kodu</strong> — PNG ya da SVG olarak indirin.</span></li>
           </ul>
         </div>
-        <div class="mv-device">
+        <div class="mv-device" data-mv-reveal="device">
           <svg class="mv-arc" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
             <g fill="none" stroke="#C5F36B" stroke-linecap="round">
               <path d="M 8 200 A 192 192 0 0 1 200 8" stroke-width="10" opacity="0.10"/>
@@ -170,14 +170,14 @@
 
   <section class="mv-themes" id="temalar" aria-labelledby="mv-h2-tema">
     <div class="mv-themes-grid">
-      <div class="mv-themes-copy">
+      <div class="mv-themes-copy" data-mv-reveal="block">
         <p class="mv-eyebrow">Tema seçimi</p>
         <h2 id="mv-h2-tema">İşletmenizin tarzına uygun tema.</h2>
         <p>Aynı menü, üç ayrı görünüm. İçeriğiniz değişmez.</p>
         <p class="mv-demo-note">Görseller, örnek “Avlu” menüsünün gerçek ekranlarıdır.</p>
         <a class="mv-btn mv-btn-outline" href="#tema-ornekleri">Temaları inceleyin</a>
       </div>
-      <div class="mv-tiles" id="tema-ornekleri" tabindex="-1">
+      <div class="mv-tiles" id="tema-ornekleri" data-mv-reveal="tiles" tabindex="-1">
         <figure class="mv-tile mv-tile-minimal">
           <span class="mv-phone-frame"><span class="mv-notch" aria-hidden="true"></span><img src="{{ asset('landing/real/theme-minimal.webp') }}" srcset="{{ asset('landing/real/theme-minimal-small.webp') }} 440w, {{ asset('landing/real/theme-minimal.webp') }} 640w" sizes="(min-width: 900px) 225px, (min-width: 700px) 250px, 278px" alt="Örnek Minimal tema: örnek Avlu menüsünün gerçek ekranı" width="640" height="960" loading="lazy" decoding="async"></span>
           <figcaption><span>Minimal</span></figcaption>
@@ -196,7 +196,7 @@
 
   <section class="mv-benefits" id="ozellikler" aria-label="Öne çıkan özellikler">
     <h2 class="mv-sr" id="mv-h2-ozellik">Öne çıkan özellikler</h2>
-    <ul class="mv-benefit-row">
+    <ul class="mv-benefit-row" data-mv-reveal="benefits">
       <li>
         <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>
         <div><h3>Her masada erişim.</h3><p>Misafir QR kodu okutur, menü anında açılır.</p></div>
@@ -217,7 +217,7 @@
   </section>
 
   <section class="mv-cta" aria-labelledby="mv-h2-cta">
-    <div class="mv-cta-band">
+    <div class="mv-cta-band" data-mv-reveal="cta">
       <div class="mv-cta-media" aria-hidden="true">
         <img src="{{ asset('landing/approved/food.webp') }}" alt="" width="600" height="600" loading="lazy" decoding="async">
       </div>

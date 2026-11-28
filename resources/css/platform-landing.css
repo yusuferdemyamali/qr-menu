@@ -1291,3 +1291,565 @@
         display: none;
     }
 }
+
+/* ---- Motion layer — modern, rafine, akıcı (landing only) ----
+   Kapsam: kesinlikle .mv-landing altında; tenant temalarına, admin'e,
+   auth'a sızmaz. Motion with purpose: yönlendirme + geri bildirim.
+   Token'lar: --mv-ease aynen korunur; süre token'ları eklendi:
+     --mv-dur-micro 150ms · --mv-dur-comp 220ms
+     --mv-dur-section 400ms · --mv-dur-hero 600ms
+   Kılavuz: brand-guidelines §8 + §11 (ease + 120-180/180-250/300-450).
+   Hero girişi toplam ~950 ms; kaydırma geçişleri tek tetik (once).
+   QR kararı: hero'da tarama çizgisi YOK (raster + S-eğrisi clip-path +
+   yeniden kırpma = hizalama riski; doğruluk kuralı taranabilir izlenimi
+   yasaklar). Tarama metaforu yalnızca final CTA köşe tik'indedir. */
+
+.mv-landing {
+    --mv-dur-micro: 150ms;
+    --mv-dur-comp: 220ms;
+    --mv-dur-section: 400ms;
+    --mv-dur-hero: 600ms;
+    --mv-t-block: 400ms;
+    --mv-t-steps: 400ms;
+    --mv-t-tablet: 450ms;
+    --mv-t-tile: 380ms;
+    --mv-t-benefits: 350ms;
+    --mv-t-cta: 400ms;
+}
+
+@keyframes mv-rise {
+    from {
+        opacity: 0;
+        transform: translateY(var(--mv-y, 12px));
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes mv-tick {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* will-change yalnızca animasyon sürerken (.is-animating). */
+.mv-landing .is-animating {
+    will-change: opacity, transform;
+}
+
+/* ---- 1. Hero girişi (JS kapılı: .mv-js yoksa bugünkü görünüm) ---- */
+
+.mv-landing .mv-hero-line {
+    display: block;
+}
+
+.mv-landing.mv-js .mv-hero-photo {
+    overflow: hidden;
+}
+
+/* Not: giriş gecikmeleri bitiş durumunda (`transition-delay`) tutulur.
+   Böylece gizli başlangıç CSS uygulanır uygulanmaz geçerli olur; tersi
+   olsaydı gecikme, başlangıç gizlenmeden bitişe döndürür ve koreografi
+   sessizce atlanırdı. */
+
+.mv-landing.mv-js [data-hero='header'] {
+    opacity: 0;
+    transition: opacity 300ms var(--mv-ease) 0ms;
+}
+
+.mv-landing.mv-js [data-hero='line1'] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity 600ms var(--mv-ease) 0ms,
+        transform 600ms var(--mv-ease) 0ms;
+}
+
+.mv-landing.mv-js [data-hero='line2'] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity 600ms var(--mv-ease) 0ms,
+        transform 600ms var(--mv-ease) 0ms;
+}
+
+.mv-landing.mv-js [data-hero='underline'] {
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition:
+        opacity 400ms var(--mv-ease) 0ms,
+        transform 400ms var(--mv-ease) 0ms;
+}
+
+.mv-landing.mv-js [data-hero='lead'] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity 520ms var(--mv-ease) 0ms,
+        transform 520ms var(--mv-ease) 0ms;
+}
+
+.mv-landing.mv-js [data-hero='cta'] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity 520ms var(--mv-ease) 0ms,
+        transform 520ms var(--mv-ease) 0ms;
+}
+
+.mv-landing.mv-js [data-hero='micro'] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity 520ms var(--mv-ease) 0ms,
+        transform 520ms var(--mv-ease) 0ms;
+}
+
+.mv-landing.mv-js [data-hero='photo'] {
+    transform: scale(1.05);
+    transition: transform 1000ms var(--mv-ease) 0ms;
+}
+
+.mv-landing.mv-js.mv-hero-in [data-hero='header'] {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0ms;
+}
+
+.mv-landing.mv-js.mv-hero-in [data-hero='line1'],
+.mv-landing.mv-js.mv-hero-in [data-hero='line2'],
+.mv-landing.mv-js.mv-hero-in [data-hero='lead'],
+.mv-landing.mv-js.mv-hero-in [data-hero='cta'],
+.mv-landing.mv-js.mv-hero-in [data-hero='micro'] {
+    opacity: 1;
+    transform: none;
+}
+
+.mv-landing.mv-js.mv-hero-in [data-hero='line1'] {
+    transition-delay: 50ms;
+}
+
+.mv-landing.mv-js.mv-hero-in [data-hero='line2'] {
+    transition-delay: 130ms;
+}
+
+.mv-landing.mv-js.mv-hero-in [data-hero='lead'] {
+    transition-delay: 450ms;
+}
+
+.mv-landing.mv-js.mv-hero-in [data-hero='cta'] {
+    transition-delay: 510ms;
+}
+
+.mv-landing.mv-js.mv-hero-in [data-hero='micro'] {
+    transition-delay: 570ms;
+}
+
+.mv-landing.mv-js.mv-hero-in [data-hero='underline'] {
+    opacity: 1;
+    transform: scaleX(1);
+    transition-delay: 400ms;
+}
+
+.mv-landing.mv-js.mv-hero-in [data-hero='photo'] {
+    transform: scale(1);
+}
+
+/* ---- 2+3. Marka geometrisi + kaydırma yerleşmesi (tek tetik) ---- */
+
+/* Varsayılan bloklar: steps-intro, band-copy, themes-copy. */
+.mv-landing.mv-js [data-mv-reveal='block'] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity var(--mv-t-block) var(--mv-ease),
+        transform var(--mv-t-block) var(--mv-ease);
+}
+
+.mv-landing.mv-js [data-mv-reveal='block'].is-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* Adım kartları: x3 kademeli (0/60/120ms), animasyon bitince iz bırakmaz. */
+.mv-landing.mv-js [data-mv-reveal='steps'] > li {
+    opacity: 0;
+}
+
+.mv-landing.mv-js [data-mv-reveal='steps'].is-in > li {
+    opacity: 1;
+    animation: mv-rise var(--mv-t-steps) var(--mv-ease) backwards;
+}
+
+.mv-landing.mv-js [data-mv-reveal='steps'].is-in > li:nth-child(1) {
+    animation-delay: 0ms;
+}
+
+.mv-landing.mv-js [data-mv-reveal='steps'].is-in > li:nth-child(2) {
+    animation-delay: 60ms;
+}
+
+.mv-landing.mv-js [data-mv-reveal='steps'].is-in > li:nth-child(3) {
+    animation-delay: 120ms;
+}
+
+/* Vitrin tableti: kopyadan 80ms sonra, 16px yükselme. */
+.mv-landing.mv-js [data-mv-reveal='device'] .mv-tablet {
+    opacity: 0;
+    transform: translateY(16px) rotate(-2deg);
+    transition:
+        opacity var(--mv-t-tablet) var(--mv-ease) 0ms,
+        transform var(--mv-t-tablet) var(--mv-ease) 0ms;
+}
+
+.mv-landing.mv-js [data-mv-reveal='device'].is-in .mv-tablet {
+    opacity: 1;
+    transform: rotate(-2deg);
+    transition-delay: 80ms;
+}
+
+@media (max-width: 1119.98px) {
+    .mv-landing.mv-js [data-mv-reveal='device'] .mv-tablet {
+        transform: translateY(16px) rotate(-1deg);
+    }
+
+    .mv-landing.mv-js [data-mv-reveal='device'].is-in .mv-tablet {
+        transform: rotate(-1deg);
+    }
+}
+
+/* Yay ve ışınlar: cihaz girdikten sonra 100/180ms sönümlü belirme. */
+.mv-landing.mv-js [data-mv-reveal='device'] .mv-arc,
+.mv-landing.mv-js [data-mv-reveal='device'] .mv-rays {
+    opacity: 0;
+}
+
+.mv-landing.mv-js [data-mv-reveal='device'].is-in .mv-arc {
+    opacity: 1;
+    transition: opacity 450ms var(--mv-ease) 100ms;
+}
+
+.mv-landing.mv-js [data-mv-reveal='device'].is-in .mv-rays {
+    opacity: 1;
+    transition: opacity 450ms var(--mv-ease) 180ms;
+}
+
+/* Tema kutuları: özdeş olmayan (0/70/140ms + 10/12/14px), iç zoom yok. */
+.mv-landing.mv-js [data-mv-reveal='tiles'] > figure {
+    opacity: 0;
+}
+
+.mv-landing.mv-js [data-mv-reveal='tiles'].is-in > figure {
+    opacity: 1;
+    animation: mv-rise var(--mv-t-tile) var(--mv-ease) backwards;
+}
+
+.mv-landing.mv-js [data-mv-reveal='tiles'].is-in > figure:nth-child(1) {
+    --mv-y: 10px;
+    animation-delay: 0ms;
+}
+
+.mv-landing.mv-js [data-mv-reveal='tiles'].is-in > figure:nth-child(2) {
+    --mv-y: 12px;
+    animation-delay: 70ms;
+}
+
+.mv-landing.mv-js [data-mv-reveal='tiles'].is-in > figure:nth-child(3) {
+    --mv-y: 14px;
+    animation-delay: 140ms;
+}
+
+/* Fayda şeridi: tek seferde, kademesiz. */
+.mv-landing.mv-js [data-mv-reveal='benefits'] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity var(--mv-t-benefits) var(--mv-ease),
+        transform var(--mv-t-benefits) var(--mv-ease);
+}
+
+.mv-landing.mv-js [data-mv-reveal='benefits'].is-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* Final CTA bandı + köşe tik'i (bant yerleştikten sonra tek tik). */
+.mv-landing.mv-js [data-mv-reveal='cta'] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+        opacity var(--mv-t-cta) var(--mv-ease),
+        transform var(--mv-t-cta) var(--mv-ease);
+}
+
+.mv-landing.mv-js [data-mv-reveal='cta'].is-in {
+    opacity: 1;
+    transform: none;
+}
+
+.mv-landing.mv-js [data-mv-reveal='cta'] .mv-scan-corner {
+    opacity: 0;
+    transform: scale(0.92);
+}
+
+.mv-landing.mv-js [data-mv-reveal='cta'].is-in .mv-scan-corner {
+    opacity: 1;
+    animation: mv-tick 220ms var(--mv-ease) backwards;
+}
+
+.mv-landing.mv-js [data-mv-reveal='cta'].is-in .mv-sc-tl {
+    transform-origin: top left;
+    animation-delay: 250ms;
+}
+
+.mv-landing.mv-js [data-mv-reveal='cta'].is-in .mv-sc-tr {
+    transform-origin: top right;
+    animation-delay: 310ms;
+}
+
+.mv-landing.mv-js [data-mv-reveal='cta'].is-in .mv-sc-bl {
+    transform-origin: bottom left;
+    animation-delay: 370ms;
+}
+
+.mv-landing.mv-js [data-mv-reveal='cta'].is-in .mv-sc-br {
+    transform-origin: bottom right;
+    animation-delay: 430ms;
+}
+
+/* Kaydırma süreleri mobilde -50ms (gecikmeler korunur). */
+@media (max-width: 699.98px) {
+    .mv-landing {
+        --mv-t-block: 350ms;
+        --mv-t-steps: 350ms;
+        --mv-t-tablet: 400ms;
+        --mv-t-tile: 330ms;
+        --mv-t-benefits: 300ms;
+        --mv-t-cta: 350ms;
+    }
+}
+
+/* ---- 4. Mikro etkileşimler ---- */
+
+/* Çıkış süreleri (hover yokken): giriş süreleri :hover içinde ezilir. */
+.mv-landing .mv-btn-primary,
+.mv-landing .mv-btn-login,
+.mv-landing .mv-btn-outline {
+    transition:
+        background-color 120ms var(--mv-ease),
+        border-color 120ms var(--mv-ease),
+        transform 90ms var(--mv-ease);
+}
+
+.mv-landing .mv-btn-primary:focus-visible {
+    background: var(--mv-accent-hover);
+}
+
+.mv-landing .mv-btn-primary:active {
+    background: var(--mv-accent-active);
+    transform: translateY(1px) scale(0.985);
+}
+
+.mv-landing .mv-btn-login:focus-visible,
+.mv-landing .mv-btn-outline:focus-visible {
+    background: var(--mv-white);
+    transform: translateY(-1px);
+}
+
+.mv-landing .mv-btn-lg.mv-btn-login:focus-visible,
+.mv-landing .mv-btn-lg.mv-btn-outline:focus-visible {
+    transform: translateY(-2px);
+}
+
+.mv-landing .mv-btn-primary svg {
+    transition: transform 120ms var(--mv-ease);
+}
+
+.mv-landing .mv-btn-primary:focus-visible svg {
+    transform: translateX(3px);
+}
+
+/* Nav alt çizgisi: soldan sağa wipe (pseudo-element, transform only). */
+.mv-landing .mv-bar-link {
+    position: relative;
+}
+
+.mv-landing .mv-bar-link::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 9px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 120ms var(--mv-ease);
+}
+
+.mv-landing .mv-bar-link:focus-visible::after {
+    transform: scaleX(1);
+}
+
+.mv-landing .mv-footer-links a {
+    position: relative;
+}
+
+.mv-landing .mv-footer-links a::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 120ms var(--mv-ease);
+}
+
+.mv-landing .mv-footer-links a:focus-visible::after {
+    transform: scaleX(1);
+}
+
+/* Tema kutusu: 2px yükselme + hafif gölge; iç foto 1.025x (600/400ms). */
+.mv-landing .mv-tile {
+    transition:
+        transform 120ms var(--mv-ease),
+        box-shadow 120ms var(--mv-ease);
+}
+
+.mv-landing .mv-phone-frame img {
+    transition: transform 400ms var(--mv-ease);
+}
+
+@media (hover: hover) {
+    .mv-landing .mv-btn-primary:hover {
+        transition-duration: 160ms, 160ms, 90ms;
+    }
+
+    .mv-landing .mv-btn-login:hover,
+    .mv-landing .mv-btn-outline:hover {
+        background: var(--mv-white);
+        transform: translateY(-1px);
+        transition-duration: 150ms, 150ms, 120ms;
+    }
+
+    .mv-landing .mv-btn-lg.mv-btn-login:hover,
+    .mv-landing .mv-btn-lg.mv-btn-outline:hover {
+        transform: translateY(-2px);
+    }
+
+    .mv-landing .mv-btn-primary:hover svg {
+        transform: translateX(3px);
+        transition-duration: 150ms;
+    }
+
+    .mv-landing .mv-bar-link:hover {
+        text-decoration: none;
+    }
+
+    .mv-landing .mv-bar-link:hover::after {
+        transform: scaleX(1);
+        transition-duration: 150ms;
+    }
+
+    .mv-landing .mv-footer-links a:hover {
+        text-decoration: none;
+    }
+
+    .mv-landing .mv-footer-links a:hover::after {
+        transform: scaleX(1);
+        transition-duration: 150ms;
+    }
+
+    .mv-landing .mv-tile:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgb(24 37 28 / 0.1);
+        transition-duration: 180ms, 180ms;
+    }
+
+    .mv-landing .mv-tile:hover .mv-phone-frame img {
+        transform: scale(1.025);
+        transition-duration: 600ms;
+    }
+}
+
+/* ---- 6. Azaltılmış hareket: translate/scale/wipe yok, anlık renk ---- */
+
+@media (prefers-reduced-motion: reduce) {
+    .mv-landing .mv-btn,
+    .mv-landing .mv-btn svg,
+    .mv-landing .mv-tile,
+    .mv-landing .mv-phone-frame img {
+        transition: none;
+    }
+
+    .mv-landing .mv-btn:hover,
+    .mv-landing .mv-btn:focus-visible,
+    .mv-landing .mv-btn:active,
+    .mv-landing .mv-tile:hover,
+    .mv-landing .mv-tile:hover .mv-phone-frame img {
+        transform: none;
+    }
+
+    .mv-landing.mv-js [data-hero],
+    .mv-landing.mv-js [data-mv-reveal='block'],
+    .mv-landing.mv-js [data-mv-reveal='steps'] > li,
+    .mv-landing.mv-js [data-mv-reveal='tiles'] > figure,
+    .mv-landing.mv-js [data-mv-reveal='benefits'],
+    .mv-landing.mv-js [data-mv-reveal='cta'],
+    .mv-landing.mv-js [data-mv-reveal='device'] .mv-arc,
+    .mv-landing.mv-js [data-mv-reveal='device'] .mv-rays {
+        animation: none;
+        transition: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .mv-landing.mv-js [data-hero='underline'] {
+        transform: scaleX(1);
+    }
+
+    .mv-landing.mv-js [data-mv-reveal='device'] .mv-tablet {
+        animation: none;
+        transition: none;
+        opacity: 1;
+        transform: rotate(-2deg);
+    }
+
+    .mv-landing.mv-js [data-mv-reveal='cta'] .mv-scan-corner {
+        animation: none;
+        transition: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .mv-landing .mv-bar-link::after,
+    .mv-landing .mv-footer-links a::after {
+        content: none;
+    }
+
+    .mv-landing .mv-bar-link:hover,
+    .mv-landing .mv-footer-links a:hover {
+        text-decoration: underline;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 1119.98px) {
+    .mv-landing.mv-js [data-mv-reveal='device'] .mv-tablet {
+        transform: rotate(-1deg);
+    }
+}
