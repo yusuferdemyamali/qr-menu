@@ -1,0 +1,6 @@
+{
+    "source": "OpenCode image generation (opencode/gemini-nano-banana-2.1), job image_221a9087f001mnp29ZBWxUrT15",
+    "createdAt": "2026-11-28",
+    "prompt": "Generate a distinct horizontal wide editorial cafe photo for a 2:1 small instructional card. A gorgeous pale ivory blank A-frame restaurant menu tent on sunlit dark walnut tabletop, left quarter a softly blurred small houseplant in an olive pot, atmospheric dark Istanbul coffeehouse bokeh behind, focused on the paper tent, perspective slightly from right. The front rectangular face of the paper tent angles only a little from camera and occupies right half of canvas, fully visible from a bit below top to bottom, broad enough for a print texture overlay. Behind there may be a muted white cup well to the left, no phones or screens. Intense distinct window sunlight, expensive warm natural magazine color grading and rich contrast. Blank unprinted face, no typography, no logos, no pattern, no QR. Full edge to edge photo.",
+    "postProcessing": "Demo label, plain-text demo-qr.svg and existing logo-wordmark.svg perspective-composited on the blank tent, then reduced to WebP."
+}

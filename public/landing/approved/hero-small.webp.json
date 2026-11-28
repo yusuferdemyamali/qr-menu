@@ -1,0 +1,5 @@
+{
+    "source": "Mobile crop from the same original and compositing as hero.webp; see hero.webp.json",
+    "createdAt": "2026-11-28",
+    "prompt": "Art-directed mobile crop of the generated cafe scene documented in hero.webp.json. Crop to keep the labeled tabletop QR card and actual Cafe theme phone screen together; no new generation."
+}

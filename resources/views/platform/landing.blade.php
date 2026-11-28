@@ -12,6 +12,10 @@
 <meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="menuvilla — İşletmenize özel QR menü">
 <meta property="og:description" content="Dijital menünüzü oluşturun, tarzınıza uygun temayı seçin, misafirlerinize QR kodla sunun.">
+<meta property="og:image" content="{{ url('landing/approved/hero.webp') }}">
+<meta property="og:image:width" content="1144">
+<meta property="og:image:height" content="660">
+<meta property="og:image:alt" content="Örnek kafe masası düzeni">
 <link rel="icon" href="{{ asset('logo/favicon.ico') }}" sizes="any">
 <link rel="icon" href="{{ asset('logo/favicon.svg') }}" type="image/svg+xml">
 <link rel="icon" href="{{ asset('logo/favicon-16x16.png') }}" type="image/png" sizes="16x16">
@@ -22,9 +26,16 @@
 </head>
 <body class="mv-landing" id="top">
 <a class="mv-skip" href="#icerik">İçeriğe atla</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="mvHeroClip" clipPathUnits="objectBoundingBox">
+      <path d="M 0.41 0 C 0.30 0.12 0.17 0.28 0.135 0.45 C 0.11 0.60 0.14 0.78 0.195 0.90 C 0.22 0.95 0.24 0.98 0.26 1 L 1 1 L 1 0 Z"/>
+    </clipPath>
+  </defs>
+</svg>
 
 <header class="mv-header">
-  <div class="mv-wrap wrap mv-head">
+  <div class="mv-head">
     <a class="mv-logo" href="{{ route('home') }}" aria-label="menuvilla — Ana sayfa">
       <img src="{{ asset('logo/logo-wordmark.svg') }}" alt="" width="148" height="34">
     </a>
@@ -37,7 +48,7 @@
     </nav>
     <nav class="mv-actions" aria-label="Hesap işlemleri">
       <ul>
-        <li><a class="mv-btn mv-btn-ghost mv-btn-compact" href="{{ route('find-business') }}">Giriş yap</a></li>
+        <li><a class="mv-btn mv-btn-login mv-btn-compact" href="{{ route('find-business') }}">Giriş yap</a></li>
         <li><a class="mv-btn mv-btn-primary mv-btn-compact" href="{{ route('register') }}">Kayıt ol</a></li>
       </ul>
     </nav>
@@ -45,169 +56,209 @@
 </header>
 
 <main id="icerik" tabindex="-1">
-  <section class="mv-mast" aria-labelledby="mv-h1">
-    <div class="mv-wrap wrap">
-      <h1 id="mv-h1">Masadan ekrana.</h1>
-      <div class="mv-mast-row">
-        <div class="mv-mast-lead">
-          <p class="mv-lead">Kafe ve restoranlar için QR menü. Menünüzü panelden güncelleyin, aynı kodla sunun.</p>
-        </div>
-        <div class="mv-mast-cta">
-          <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">Menünüzü oluşturun</a>
-          <a class="mv-btn mv-btn-quiet" href="#temalar">Örnek menüleri inceleyin</a>
-        </div>
+  <section class="mv-hero" aria-labelledby="mv-h1">
+    <div class="mv-hero-copy">
+      <h1 id="mv-h1">Masadan<br>ekrana.</h1>
+      <svg class="mv-underline" viewBox="0 0 320 24" aria-hidden="true" focusable="false">
+        <path d="M6 15 C 90 7, 230 7, 314 13" fill="none" stroke="#C5F36B" stroke-width="9" stroke-linecap="round"/>
+      </svg>
+      <p class="mv-lead">Kafe ve restoranlar için modern, işletmenize özel dijital menü.</p>
+      <div class="mv-hero-cta">
+        <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">Menünüzü oluşturun
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="mv-btn mv-btn-outline mv-btn-lg" href="#nasil-calisir">Nasıl çalışır?</a>
       </div>
+      <ul class="mv-micro">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>Basılı kod aynı kalır</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Panelden güncellenir</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Üç hazır tema</li>
+      </ul>
+    </div>
+    <div class="mv-hero-photo">
+      <picture>
+        <source media="(max-width: 899px)" srcset="{{ asset('landing/approved/hero-small.webp') }}">
+        <img src="{{ asset('landing/approved/hero.webp') }}" alt="Örnek kafe masası düzeni — QR kod canlı menüye yönlendirmez" width="1144" height="660" sizes="(min-width: 900px) 60vw, 100vw" loading="eager" fetchpriority="high" decoding="async">
+      </picture>
+      <p class="mv-demo-tag">Örnek düzen</p>
     </div>
   </section>
 
-  <section class="mv-stage-sec" aria-label="Masadaki QR koddan açılan örnek menü">
-    <figure class="mv-stage" aria-labelledby="mv-stage-legend">
-      <span class="mv-corner mv-corner-tl" aria-hidden="true"></span>
-      <span class="mv-corner mv-corner-tr" aria-hidden="true"></span>
-      <span class="mv-corner mv-corner-bl" aria-hidden="true"></span>
-      <span class="mv-corner mv-corner-br" aria-hidden="true"></span>
-      <div class="mv-stage-photo">
-        <img src="{{ asset('landing/masa-fotograf.webp') }}" alt="Ahşap kafe masasında kahve ve kruvasan" width="600" height="600" loading="eager" fetchpriority="high" decoding="async">
-        <div class="mv-print">
-          <img class="mv-print-qr" src="{{ asset('landing/demo-qr.svg') }}" alt="" width="148" height="148" loading="eager" decoding="async">
-          <p><strong>Örnek QR kodu</strong><small>Canlı menüye yönlendirmez</small></p>
-        </div>
+  <section class="mv-steps" id="nasil-calisir" aria-labelledby="mv-h2-nasil">
+    <div class="mv-steps-grid">
+      <div class="mv-steps-intro">
+        <p class="mv-eyebrow">Nasıl çalışır?</p>
+        <h2 id="mv-h2-nasil">Üç adımda menünüz hazır.</h2>
+        <p>Kaydınızı oluşturun, menünüzü girin, QR kodunuzu yerleştirin.</p>
       </div>
-      <div class="mv-stage-menu">
-        <div class="mv-phone">
-          <img src="{{ asset('landing/menu-hero.webp') }}" alt="Örnek Cafe teması (cafe): üst bölümde işletme fotoğrafı ve ürün listesi" width="720" height="1060" loading="eager" decoding="async">
-        </div>
-        <div class="mv-stage-note" id="mv-stage-legend">
-          <span class="mv-rule" aria-hidden="true"></span>
-          <p class="mv-note-title">Okut, menü açılsın.</p>
-          <p class="mv-note-text">Örnek Cafe teması — hayalî “Avlu” işletmesinin menüsü. Kod ve menü yalnızca görseldir.</p>
-        </div>
-      </div>
-    </figure>
-  </section>
-
-  <section class="mv-duo-sec" id="nasil-calisir" aria-labelledby="mv-h2-nasil">
-    <div class="mv-wrap wrap">
-      <h2 id="mv-h2-nasil">Basılı kod aynı kalır, menü değişir</h2>
-      <p class="mv-section-lead">QR kodu bir kez yazdırırsınız; fiyat, fotoğraf ve “tükendi” durumunu panelden güncellersiniz. Menü değişse bile masadaki kod çalışır.</p>
-      <div class="mv-duo">
-        <div class="mv-duo-static">
-          <img src="{{ asset('landing/demo-qr.svg') }}" alt="" width="160" height="160" loading="lazy" decoding="async">
-          <h3>Aynı kod</h3>
-          <p>Masa, giriş ve vitrinde kalır. PNG ya da SVG olarak indirirsiniz.</p>
-        </div>
-        <svg class="mv-duo-arrow" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M6 16 H26 M20 10 L26 16 L20 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div class="mv-duo-live">
-          <ul class="mv-duo-lines" aria-label="Örnek Avlu menüsünden iki satır.">
-            <li><span class="mv-dish">Flat white</span><span class="mv-price">₺140,00</span></li>
-            <li><span class="mv-dish">Filtre kahve</span><span class="mv-price">₺115,00</span><em class="mv-soldout">Tükendi</em></li>
-          </ul>
-          <h3>Değişen içerik</h3>
-          <p>Fiyat ve “tükendi” durumu panelden güncellenir.</p>
-        </div>
-      </div>
-      <ol class="mv-start">
-        <li>
-          <h3>İşletmenizi oluşturun</h3>
-          <p>Adınızı ve size özel adresinizi belirleyin; kaydınız tamamlanınca yayına başlayın.</p>
+      <ol class="mv-step-cards">
+        <li class="mv-step">
+          <span class="mv-step-arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="mv-step-media">
+            <div class="mv-minitablet" aria-hidden="true">
+              <p class="mv-minitablet-title">İşletme kaydı</p>
+              <span class="mv-mockfield"><span>İşletme adı</span><em></em></span>
+              <span class="mv-mockfield"><span>E-posta</span><em></em></span>
+              <span class="mv-mockbtn">Devam et</span>
+            </div>
+            <span class="mv-num" aria-hidden="true">1</span>
+          </div>
+          <div class="mv-step-body">
+            <h3>İşletmenizi kaydedin.</h3>
+            <p>Adınızı ve size özel adresinizi oluşturun; kaydınız tamamlanınca paneliniz açılır.</p>
+          </div>
         </li>
-        <li>
-          <h3>Menünüzü düzenleyin</h3>
-          <p>Kendi adresinizden giriş yapın; kategori, ürün, fotoğraf, fiyat ve “tükendi” durumunu dilediğinizde güncelleyin.</p>
+        <li class="mv-step">
+          <span class="mv-step-arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="mv-step-media">
+            <img class="mv-step-photo" src="{{ asset('landing/approved/coffee.webp') }}" alt="Örnek kahve fotoğrafı" width="620" height="416" loading="lazy" decoding="async">
+            <div class="mv-float" aria-hidden="true">
+              <span class="mv-float-row"><span>Flat white</span><b>₺140,00</b></span>
+              <span class="mv-float-row"><span>Filtre kahve</span><b>₺115,00</b><i>Tükendi</i></span>
+            </div>
+            <span class="mv-num" aria-hidden="true">2</span>
+          </div>
+          <div class="mv-step-body">
+            <h3>Menünüzü oluşturun.</h3>
+            <p>Kategori, ürün, fotoğraf, fiyat ve “Tükendi” durumunu panelden düzenleyin.</p>
+          </div>
         </li>
-        <li>
-          <h3>QR kodunuzu paylaşın</h3>
-          <p>Yazdırıp masa, giriş ve vitrine yerleştirin.</p>
+        <li class="mv-step">
+          <div class="mv-step-media">
+            <img class="mv-step-photo" src="{{ asset('landing/approved/qr-step.webp') }}" srcset="{{ asset('landing/approved/qr-step-small.webp') }} 480w, {{ asset('landing/approved/qr-step.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="Örnek QR kodu — canlı menüye yönlendirmez" width="680" height="336" loading="lazy" decoding="async">
+            <span class="mv-num" aria-hidden="true">3</span>
+          </div>
+          <div class="mv-step-body">
+            <h3>QR kodunuzu paylaşın.</h3>
+            <p>Kodunuzu PNG ya da SVG olarak indirip masaya ve girişe yerleştirin.</p>
+          </div>
         </li>
       </ol>
     </div>
   </section>
 
-  <section class="mv-themes" id="temalar" aria-labelledby="mv-h2-tema">
-    <div class="mv-wrap wrap">
-      <h2 id="mv-h2-tema">Aynı menü, üç ayrı karakter</h2>
-      <p class="mv-section-lead">Üç hazır temadan birini seçin; menü içeriğiniz değişmez, görünümü değişir. Görseller hayalî “Avlu” işletmesinin gerçek tema ekranlarıdır, müşteri örneği değildir.</p>
-      <div class="mv-exhibit">
-        <article class="mv-ex-main" aria-label="Örnek Cafe tema (cafe)">
-          <div class="mv-ex-cap">
-            <h3>Fotoğraflı — Cafe</h3>
-            <p>Günlük menü ve sıcak sunum için; fotoğraflar önde.</p>
+  <section class="mv-showcase" aria-labelledby="mv-h2-panel">
+    <div class="mv-band">
+      <div class="mv-band-grid">
+        <div class="mv-band-copy">
+          <p class="mv-eyebrow mv-eyebrow-dark">İşletme paneli</p>
+          <h2 id="mv-h2-panel">Menünüz sizin kontrolünüzde.</h2>
+          <svg class="mv-underline mv-underline-sm" viewBox="0 0 320 24" aria-hidden="true" focusable="false">
+            <path d="M6 15 C 90 7, 230 7, 314 13" fill="none" stroke="#C5F36B" stroke-width="9" stroke-linecap="round"/>
+          </svg>
+          <p>Fiyat, fotoğraf ve durum değişir; masadaki kod değişmez.</p>
+          <ul class="mv-checks">
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Ürün ve kategori</strong> — ürün ve kategorileri panelden yönetin.</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Fiyat ve “Tükendi”</strong> — durumu anında güncellenir.</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Ürün fotoğrafları</strong> — her ürüne görsel ekleyin.</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Profil ve sayfalar</strong> — işletme profili ve tanıtım sayfaları.</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>QR kodu</strong> — PNG ya da SVG olarak indirin.</span></li>
+          </ul>
+        </div>
+        <div class="mv-device">
+          <svg class="mv-arc" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="#C5F36B" stroke-linecap="round">
+              <path d="M 8 200 A 192 192 0 0 1 200 8" stroke-width="10" opacity="0.10"/>
+              <path d="M 48 200 A 152 152 0 0 1 200 48" stroke-width="10" opacity="0.16"/>
+              <path d="M 88 200 A 112 112 0 0 1 200 88" stroke-width="10" opacity="0.24"/>
+            </g>
+          </svg>
+          <svg class="mv-rays" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+            <g stroke="#C5F36B" stroke-width="7" stroke-linecap="round">
+              <line x1="18" y1="30" x2="46" y2="22"/><line x1="12" y1="52" x2="44" y2="48"/>
+              <line x1="20" y1="74" x2="50" y2="72"/>
+            </g>
+          </svg>
+          <div class="mv-tablet" role="img" aria-label="Örnek yönetim paneli: ürünler, fiyatlar ve Tükendi durumu">
+            <img src="{{ asset('landing/approved/panel.webp') }}" srcset="{{ asset('landing/approved/panel-small.webp') }} 560w, {{ asset('landing/approved/panel.webp') }} 900w" sizes="(min-width: 1120px) 850px, (min-width: 700px) calc(100vw - 100px), 320px" alt="" width="900" height="520" loading="lazy" decoding="async">
           </div>
-          <img src="{{ asset('landing/themes/cafe.webp') }}" alt="Örnek Cafe tema görünümü (cafe): fotoğraflı sıcak ürün kartları" width="640" height="960" loading="lazy" decoding="async">
-        </article>
-        <div class="mv-ex-side">
-          <article class="mv-ex-dark" aria-label="Örnek Şık tema (premium)">
-            <div class="mv-ex-cap">
-              <h3>Koyu vitrin — Şık</h3>
-              <p>Özenli akşam sunumu için.</p>
-            </div>
-            <img src="{{ asset('landing/themes/premium.webp') }}" alt="Örnek Şık tema görünümü (premium): koyu zeminli ürün kartları" width="640" height="960" loading="lazy" decoding="async">
-          </article>
-          <article class="mv-ex-plain" aria-label="Örnek Sade tema (minimal)">
-            <div class="mv-ex-cap">
-              <h3>Hızlı liste — Sade</h3>
-              <p>Yoğun menülerde hızlı okunur.</p>
-            </div>
-            <img src="{{ asset('landing/themes/minimal.webp') }}" alt="Örnek Sade tema görünümü (minimal): sade ürün listesi" width="640" height="960" loading="lazy" decoding="async">
-          </article>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="mv-feats" id="ozellikler" aria-labelledby="mv-h2-ozellik">
-    <div class="mv-wrap wrap">
-      <h2 id="mv-h2-ozellik">Tek panelde yönetin</h2>
-      <p class="mv-section-lead">Menü, profil, sayfa ve QR kodu — hepsi kendi adresinizdeki panelde. <a href="#nasil-calisir">Nasıl çalıştığını yukarıda görün.</a></p>
-      <dl class="mv-rows">
-        <div>
-          <dt>Menü yönetimi</dt>
-          <dd>Kategori ve ürün ekleyin; fotoğraf, fiyat ve “tükendi” durumunu dilediğinizde güncelleyin.</dd>
-        </div>
-        <div>
-          <dt>Tema seçimi</dt>
-          <dd>Sade, Şık ve Cafe arasından işletmenize uyan görünümü seçin; menü içeriğiniz değişmez.</dd>
-        </div>
-        <div>
-          <dt>İşletme profili ve adresi</dt>
-          <dd>Adınız, açıklamanız ve size özel adresiniz tek sayfada yayınlanır.</dd>
-        </div>
-        <div>
-          <dt>Tanıtım sayfaları</dt>
-          <dd>Hikâyenizi ve duyurularınızı ayrı sayfalarda toplayın, menüye bağlayın.</dd>
-        </div>
-        <div>
-          <dt>QR kodu</dt>
-          <dd>Menünüze özel kodu PNG ya da SVG olarak indirin, yazdırıp dilediğiniz yere koyun.</dd>
-        </div>
-      </dl>
+  <section class="mv-themes" id="temalar" aria-labelledby="mv-h2-tema">
+    <div class="mv-themes-grid">
+      <div class="mv-themes-copy">
+        <p class="mv-eyebrow">Tema seçimi</p>
+        <h2 id="mv-h2-tema">İşletmenizin tarzına uygun tema.</h2>
+        <p>Aynı menü, üç ayrı görünüm. İçeriğiniz değişmez.</p>
+        <p class="mv-demo-note">Görseller, örnek “Avlu” menüsünün gerçek ekranlarıdır.</p>
+        <a class="mv-btn mv-btn-outline" href="#tema-ornekleri">Temaları inceleyin</a>
+      </div>
+      <div class="mv-tiles" id="tema-ornekleri" tabindex="-1">
+        <figure class="mv-tile mv-tile-minimal">
+          <span class="mv-phone-frame"><span class="mv-notch" aria-hidden="true"></span><img src="{{ asset('landing/themes/minimal.webp') }}" srcset="{{ asset('landing/approved/theme-minimal-small.webp') }} 440w, {{ asset('landing/themes/minimal.webp') }} 640w" sizes="(min-width: 900px) 225px, (min-width: 700px) 250px, 278px" alt="Örnek Minimal tema görünümü (minimal): sade ürün listesi" width="640" height="960" loading="lazy" decoding="async"></span>
+          <figcaption><span>Minimal</span></figcaption>
+        </figure>
+        <figure class="mv-tile mv-tile-premium">
+          <span class="mv-phone-frame"><span class="mv-notch" aria-hidden="true"></span><img src="{{ asset('landing/themes/premium.webp') }}" srcset="{{ asset('landing/approved/theme-premium-small.webp') }} 440w, {{ asset('landing/themes/premium.webp') }} 640w" sizes="(min-width: 900px) 225px, (min-width: 700px) 250px, 278px" alt="Örnek Premium tema görünümü (premium): koyu zeminli ürün kartları" width="640" height="960" loading="lazy" decoding="async"></span>
+          <figcaption class="mv-tag-lime"><span>Premium</span></figcaption>
+        </figure>
+        <figure class="mv-tile mv-tile-cafe">
+          <span class="mv-phone-frame"><span class="mv-notch" aria-hidden="true"></span><img src="{{ asset('landing/themes/cafe.webp') }}" srcset="{{ asset('landing/approved/theme-cafe-small.webp') }} 440w, {{ asset('landing/themes/cafe.webp') }} 640w" sizes="(min-width: 900px) 225px, (min-width: 700px) 250px, 278px" alt="Örnek Cafe tema görünümü (cafe): fotoğraflı sıcak ürün kartları" width="640" height="960" loading="lazy" decoding="async"></span>
+          <figcaption><span>Cafe</span></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
-  <section class="mv-closer" aria-labelledby="mv-h2-cta">
-    <div class="mv-wrap wrap">
-      <h2 id="mv-h2-cta">Menünüzü yayına alın</h2>
-      <p>Kaydınızı oluşturun, menünüzü girin, QR kodunuzu yerleştirin. Bugün okutulan kod, yarın da aynı kalır.</p>
-      <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">Kayıt ol</a>
+  <section class="mv-benefits" id="ozellikler" aria-label="Öne çıkan özellikler">
+    <h2 class="mv-sr" id="mv-h2-ozellik">Öne çıkan özellikler</h2>
+    <ul class="mv-benefit-row">
+      <li>
+        <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>
+        <div><h3>Her masada erişim.</h3><p>Misafir QR kodu okutur, menü anında açılır.</p></div>
+      </li>
+      <li>
+        <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 4.9L19 9l-3.6 3.4.9 5.1-4.3-2.5-4.3 2.5.9-5.1L4 9l4.8-1.1z"/></svg></span>
+        <div><h3>Kendi tarzınız.</h3><p>Üç hazır temadan size uyanı seçin.</p></div>
+      </li>
+      <li>
+        <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></span>
+        <div><h3>Daima güncel.</h3><p>Fiyat ve durumu panelden değiştirin.</p></div>
+      </li>
+      <li>
+        <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="13" height="9" rx="1.5"/><path d="M6 17.5h8M9 13.5v4M17 9.5l3 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z"/></svg></span>
+        <div><h3>Tüm cihazlarda.</h3><p>Menü telefonda ve bilgisayarda okunur.</p></div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="mv-cta" aria-labelledby="mv-h2-cta">
+    <div class="mv-cta-band">
+      <div class="mv-cta-media" aria-hidden="true">
+        <img src="{{ asset('landing/approved/food.webp') }}" alt="" width="600" height="600" loading="lazy" decoding="async">
+      </div>
+      <div class="mv-cta-copy">
+        <h2 id="mv-h2-cta">Menünüzü bugün dijitale taşıyın.</h2>
+        <p>Kaydınızı oluşturun, menünüzü girin, QR kodunuzu yerleştirin.</p>
+      </div>
+      <div class="mv-scan">
+        <span class="mv-scan-corner mv-sc-tl" aria-hidden="true"></span>
+        <span class="mv-scan-corner mv-sc-tr" aria-hidden="true"></span>
+        <span class="mv-scan-corner mv-sc-bl" aria-hidden="true"></span>
+        <span class="mv-scan-corner mv-sc-br" aria-hidden="true"></span>
+        <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">Hemen kayıt ol
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="mv-footer">
-  <div class="mv-wrap wrap mv-footer-inner">
-    <a class="mv-footer-brand" href="#top" aria-label="Menuvilla — Yeni nesil menü, başa dön">
-      <img src="{{ asset('logo/logo-primary-dark.svg') }}" alt="" width="180" height="70">
+  <div class="mv-footer-inner">
+    <a class="mv-footer-brand" href="#top" aria-label="menuvilla — Yeni nesil menü, başa dön">
+      <img src="{{ asset('logo/logo-primary.svg') }}" alt="" width="180" height="68" loading="lazy" decoding="async">
     </a>
-    <p>Kafe ve restoranlar için QR menü.</p>
-    <p>© {{ now()->year }} menuvilla — Yeni nesil menü</p>
-    <p class="mv-credit">Masa fotoğrafı: <a href="https://unsplash.com/photos/a-cup-of-coffee-and-a-croissant-on-a-wooden-table-fCUHx-iVGBE">Fajar Imani Firdaus</a> — Unsplash Lisansı. Örnek menüler hayalî “Avlu” işletmesinindir.</p>
+    <p class="mv-footer-desc">Kafe ve restoranlar için QR menü.</p>
     <ul class="mv-footer-links">
-      <li><a href="{{ route('register') }}">Kayıt ol</a></li>
-      <li><a href="{{ route('find-business') }}">Giriş yap</a></li>
-      <li><a href="#top">Başa dön</a></li>
+      <li><a href="#nasil-calisir">Nasıl çalışır</a></li>
+      <li><a href="#temalar">Temalar</a></li>
+      <li><a href="#ozellikler">Özellikler</a></li>
     </ul>
+    <p class="mv-footer-year">© {{ now()->year }} menuvilla — Yeni nesil menü</p>
   </div>
 </footer>
 </body>

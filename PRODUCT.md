@@ -32,7 +32,7 @@ Marka adı **Menuvilla**, görsel yazımı **menuvilla**, sloganı **Yeni nesil 
 
 ## Evidence on Hand
 
-Marka varlıkları `public/logo/` dizinindedir. Ana sayfadaki Sade (`minimal`), Şık (`premium`) ve Cafe (`cafe`) örnekleri gerçek Blade temalarından, hayalî Avlu işletmesinin örnek verisiyle alınmıştır. Masadaki temsili QR kodu canlı bir menü adresi içermez. Açılıştaki lisanslı masa fotoğrafı kullanım ortamını gösterir; Avlu’ya veya bir Menuvilla müşterisine ait değildir. Ölçülmemiş sonuç, müşteri yorumu veya kullanım rakamı üretilmez.
+Marka varlıkları `public/logo/` dizinindedir. Ana sayfadaki Minimal, Premium ve Cafe örnekleri gerçek Blade temalarından; panel vitrini gerçek Inertia ürün yönetimi ekranından, hayalî Avlu işletmesinin örnek verisiyle alınmıştır. QR baskısı temsili bir metin kodlar; canlı bir menü adresi içermez. Üretilmiş kafe ve yemek görselleri kullanım ortamını gösterir; gerçek işletme veya müşteri fotoğrafı değildir. Ölçülmemiş sonuç, müşteri yorumu veya kullanım rakamı üretilmez.
 
 ## Product Principles
 

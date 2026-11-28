@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "generatedAt": "2026-11-28T09:12:31Z",
+    "generatedAt": "2026-11-28T10:24:00Z",
     "title": "Design System: Menuvilla",
     "extensions": {
         "colorMeta": {
@@ -16,15 +16,15 @@
             "body": {"displayName": "Inter", "purpose": "Gövde, menü bağlantıları ve kontroller."}
         },
         "shadows": [
-            {"name": "stage", "value": "0 32px 80px rgb(24 37 28 / 0.28)", "purpose": "Forest tarama sahnesini Ivory zeminden ayırır."}
+            {"name": "step-card", "value": "0 2px 8px rgb(24 37 28 / 0.06)", "purpose": "Üç adımın açık kartlarını Ivory zeminden ayırır."}
         ],
         "motion": [
-            {"name": "state-change", "value": "160ms cubic-bezier(0.2, 0.8, 0.2, 1)", "purpose": "Yalnızca butonun zemin ve kenarlık geçişi; açılış veya kaydırma animasyonu yok."}
+            {"name": "state-change", "value": "160ms cubic-bezier(0.2, 0.8, 0.2, 1)", "purpose": "Buton zemin ve kenarlık geçişi. Açılış ve kaydırma animasyonu yok."}
         ],
         "breakpoints": [
-            {"name": "inline-actions", "value": "560px"},
-            {"name": "footer-row", "value": "800px"},
-            {"name": "desktop-layout", "value": "900px"}
+            {"name": "full-width-phone-actions", "value": "420px"},
+            {"name": "stacked-workflow-and-themes", "value": "700px"},
+            {"name": "overlaid-header-and-hero-split", "value": "1120px"}
         ]
     },
     "components": [
@@ -33,21 +33,21 @@
             "kind": "button",
             "refersTo": "button-primary",
             "description": "Kayıt sayfasına götüren birincil bağlantı.",
-            "html": "<button class=\"ds-cta\" type=\"button\">Menünüzü oluşturun</button>",
-            "css": ".ds-cta { border:1px solid transparent; border-radius:12px; min-height:48px; padding:12px 24px; background:#c5f36b; color:#18251c; font:600 15px/1.45 Inter,system-ui,sans-serif; } .ds-cta:hover { background:#b5e655; } .ds-cta:active { background:#a8d94d; } .ds-cta:focus-visible { outline:2px solid #18251c; outline-offset:3px; }"
+            "html": "<a class=\"ds-cta\" href=\"/kayit\">Menünüzü oluşturun</a>",
+            "css": ".ds-cta { display:inline-flex; align-items:center; box-sizing:border-box; border:1px solid transparent; border-radius:9999px; min-height:48px; padding:12px 24px; background:#c5f36b; color:#18251c; font:600 15px/1.45 Inter,system-ui,sans-serif; text-decoration:none; } .ds-cta:hover { background:#b5e655; } .ds-cta:active { background:#a8d94d; } .ds-cta:focus-visible { outline:2px solid #18251c; outline-offset:3px; }"
         },
         {
             "name": "İkincil bağlantı",
             "kind": "button",
             "description": "Ana aksiyonun yanında sayfa içi gezinti.",
-            "html": "<button class=\"ds-quiet\" type=\"button\">Örnek menüleri inceleyin</button>",
-            "css": ".ds-quiet { border:1px solid transparent; border-radius:12px; min-height:44px; padding:10px 8px; background:transparent; color:#18251c; font:600 15px/1.45 Inter,system-ui,sans-serif; } .ds-quiet:hover { text-decoration:underline; text-underline-offset:4px; } .ds-quiet:focus-visible { outline:2px solid #18251c; outline-offset:3px; }"
+            "html": "<a class=\"ds-quiet\" href=\"#nasil-calisir\">Nasıl çalışır?</a>",
+            "css": ".ds-quiet { display:inline-flex; align-items:center; box-sizing:border-box; border:1px solid #18251c; border-radius:9999px; min-height:48px; padding:12px 24px; background:transparent; color:#18251c; font:600 15px/1.45 Inter,system-ui,sans-serif; text-decoration:none; } .ds-quiet:hover { background:#fff; } .ds-quiet:focus-visible { outline:2px solid #18251c; outline-offset:3px; }"
         }
     ],
     "narrative": {
         "northStar": "Fresh Tech — Masadan Ekrana",
         "overview": "Bu alan platform ana sayfasını belgeler. Marka kararlarında docs/brand-guidelines.md yetkilidir.",
-        "keyCharacteristics": ["Editoryal manşet", "Gerçek masa ve menü aynı sahnede", "Digital Scan köşeleriyle işaretlenen tarama anı"],
+        "keyCharacteristics": ["İki satırlı manşet ve organik fotoğraf sınırı", "Temsili masa kartı ile gerçek Cafe ekranı", "Forest panel vitrini ve üç gerçek tema"],
         "rules": [
             {"name": "Koyu yüzey ikincil metni", "body": "Forest üzerinde Sage yerine inverse-muted kullan.", "section": "colors"}
         ],

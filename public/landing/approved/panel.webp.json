@@ -1,0 +1,13 @@
+{
+    "commands": [
+        "/usr/bin/php /tmp/opencode/render-cafe-avlu.php > public/__tmp-cafe-phone-avlu-7f3a.html",
+        "python3 /tmp/opencode/shot-cafe.py",
+        "python3 /tmp/opencode/gen-panel.py",
+        "python3 /tmp/opencode/shot-panel.py",
+        "python3 -c \"from PIL import Image; Image.open('/tmp/opencode/panel-composed-900x520.png').save('public/landing/approved/panel.webp','WEBP',quality=90,method=6)\""
+    ],
+    "createdAt": "2026-11-28T10:24:11.000Z",
+    "fixtures": "Wholly fictional Avlu data only (tenant Avlu/avlu, owner name Avlu with empty email string so no demo address renders; logout retained). Prices aligned to Avlu assets: Flat White 140.00 (panel exact app rendering '140.00 ₺'; phone '140,00 ₺'), Filtre Kahve 115.00. Second row is_available:false so the native destructive 'Tükendi' badge renders. Thumbs are temporary synthetic stills removed after shoot: row 1 /tmp coffee close-up, row 2 240px overhead-cup crop of landing/menu-hero.webp cover strip (0,0,720,386). No real login, db rows, tokens or personal data.",
+    "prompt": "Chromium screenshot composition of the actual owner panel UI (resources/js/pages/menu/index.tsx + resources/js/layouts/management-layout.tsx) rendered through the real built Inertia bundle on http://qr-menu.test (Yerd, PHP 8.5). 900x520 canvas composited exclusively from real rendered pixels with full-width slices (x alignment native): header/nav strip + h1 slice + Urunler card crop (Flat White 140.00 with photo thumb; Filtre Kahve 115.00 with warm overhead-cup thumb and native Tükendi badge). No email in frame, no invented sidebar/toggles; UI text preserved. Designer owns tablet/device framing.",
+    "source": "resources/js/pages/menu/index.tsx; resources/js/layouts/management-layout.tsx; public/build manifest (css app-BqY0Xhr1.css at capture, js app-CyGAAvXu.js); temp shells public/__tmp-panel-avlu-4d8f.html and /tmp/opencode/panel-full-900.png (removed after shoot). Phone companion re-shot identically at 390x845 with 140,00/115,00."
+}

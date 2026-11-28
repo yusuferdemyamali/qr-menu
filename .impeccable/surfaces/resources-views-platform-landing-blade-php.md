@@ -13,20 +13,18 @@ Ziyaretçi işletme sahibi veya yöneticisidir. İlk işi hizmeti anlamak ve mev
 
 ## Direction contract
 
-**THESIS:** Masadan Ekrana, kafe masasını misafirin gördüğü gerçek menüyle tek geniş kadrajda birleştirir. Metnin yanındaki küçük demo kartı yerine, menünün açıldığı an sayfanın ana görselidir.
+**THESIS:** Masadan Ekrana, basılı QR kartıyla misafirin gördüğü menüyü tek kafe fotoğrafında buluşturur. Onaylı görsel bu yüzeyin kompozisyon hedefidir; marka değerlerinde kılavuz üstündür.
 
-**OWN-WORLD:** Ivory, Forest ve Lime ayrı roller üstlenir: okunur editoryal zemin, ürün sahnesi ve tarama vurgusu. Fotoğraf, teknolojinin kullanıldığı fiziksel ortamı gösterir. Manrope başlıkları, Inter açıklamaları taşır.
+**OWN-WORLD:** Ivory metin alanı organik bir kıvrımla sıcak kafe fotoğrafına açılır. Forest vitrin ve kapanışı, Lime tarama geometrileri ve eylemleri taşır. Manrope ve Inter ile mevcut SVG logo dosyaları kullanılır.
 
-**STORY:** Menü masada QR ile açılır → panelde içerik değişir, basılı kod kalır → aynı örneğin üç görünümü vardır → işletmenizi kaydedin.
+**STORY:** Masada QR → görselli üç adım → gerçek yönetim ekranı → üç temada aynı örnek menü → dört kısa fayda → fotoğraflı kayıt çağrısı.
 
-**FIRST VIEWPORT:** Yatay açılışta Manrope manşet, QR menü açıklaması ve mevcut kayıt bağlantısı; altında sahneyi kaplayan masa fotoğrafı, örnek baskı ve büyük Cafe tema ekranı. Mobilde önce açıklama ve aksiyon, hemen ardından aynı QR–menü ilişkisini koruyan dikey kadraj.
+**FIRST VIEWPORT:** Sol tarafta iki satırlı büyük manşet, kavisli lime çizgi, açıklama ve iki bağlantı; sağda üst kenardan başlayan geniş fotoğraf. Masa üzerinde örnek QR baskısı, Cafe ekranlı telefon, kahve ve kruvasan okunur. Mobilde önce metin ve aksiyonlar, sonra ayrı kadrajlı ürün fotoğrafı.
 
-**FORM:** Code-first editoryal vitrin; Design Taste Product Stage çekilişindeki yatay manşet ve büyük ürün sahnesi, Menuvilla’nın fiziksel QR–dijital menü eşleşmesine uyarlandı. Etkileşim yok; vurgu kadraj, ölçek ve renk alanlarından gelir.
+**FORM:** Kullanıcının onayladığı kompozisyon, ayrı görsel materyaller, semantik Blade ve landing’e kapsamlanmış CSS ile kurulur. Mockup’lar statiktir, navigasyon ve CTA’lar gerçek bağlantılardır. Kompozisyon başka bir konseptle değiştirilmez.
 
 **FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-## Tasarım araştırmasından alınan ilkeler
+## Referans ölçüleri
 
-- [Linear](https://linear.app/): Ürün ekranını dar bir kutuya sığdırmak yerine sahnenin baskın öğesi yap.
-- [SevenRooms](https://sevenrooms.com/): Koyu sahneyle açık içerik arasında renk alanlarıyla tempo kur.
-- [Gjelina](https://gjelina.com/menu): Ürün adı, fiyat ve durumun kolay tarandığı bir menü düzeni göster.
+1024 × 1536 onay görselinde açılış ilk 464 px’i kaplar; kıvrım en sol noktasına yaklaşık x=395’te ulaşır. Ardından 3 adım (y≈489), Forest panel (y≈688), 3 telefon (y≈1018), fayda şeridi (y≈1240), fotoğraflı CTA (y≈1325) ve kompakt footer gelir. Bunlar oran ve görsel ritim için kontrol noktalarıdır; mobilde metin ve dokunma hedefleri için dikey akış kullanılır. Referansın pikselleri sayfaya taşınmaz.
