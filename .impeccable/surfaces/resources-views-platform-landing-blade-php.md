@@ -13,14 +13,20 @@ Ziyaretçi işletme sahibi veya yöneticisidir. İlk işi hizmeti anlamak ve mev
 
 ## Direction contract
 
-**THESIS:** Tarama Anı aynı sahnede basılan kodu ve misafirin gördüğü gerçek menüyü eşleştirir. Dekoratif bir telefon yerine iki uçtan oluşan bir kullanım anı gösterilir.
+**THESIS:** Masadan Ekrana, kafe masasını misafirin gördüğü gerçek menüyle tek geniş kadrajda birleştirir. Metnin yanındaki küçük demo kartı yerine, menünün açıldığı an sayfanın ana görselidir.
 
-**OWN-WORLD:** Ivory ve White ana zeminlerdir. Forest tarama tablasıyla kapanışı tutar, Lime oku ve aksiyonları işaretler. Manrope belirgin başlıkları, Inter açıklamaları taşır.
+**OWN-WORLD:** Ivory, Forest ve Lime ayrı roller üstlenir: okunur editoryal zemin, ürün sahnesi ve tarama vurgusu. Fotoğraf, teknolojinin kullanıldığı fiziksel ortamı gösterir. Manrope başlıkları, Inter açıklamaları taşır.
 
-**STORY:** QR menünün ne olduğunu görün → kayıt, düzenleme ve paylaşma adımlarını anlayın → aynı örneğin üç temasını karşılaştırın → işletmenizi kaydedin.
+**STORY:** Menü masada QR ile açılır → panelde içerik değişir, basılı kod kalır → aynı örneğin üç görünümü vardır → işletmenizi kaydedin.
 
-**FIRST VIEWPORT:** Önce doğrudan QR menü başlığı ve kayıt bağlantısı. Aynı ekranda örnek QR bileti, ok ve Cafe teması kesiti. Telefonda metin üstte, iki görsel birbirini örtmeden yan yana.
+**FIRST VIEWPORT:** Yatay açılışta Manrope manşet, QR menü açıklaması ve mevcut kayıt bağlantısı; altında sahneyi kaplayan masa fotoğrafı, örnek baskı ve büyük Cafe tema ekranı. Mobilde önce açıklama ve aksiyon, hemen ardından aynı QR–menü ilişkisini koruyan dikey kadraj.
 
-**FORM:** Tarama Anı, Menü Masası ve Koyu Vitrin yönleri arasından ürün akışını en açık gösterdiği için seçildi. `seed: none (unavailable)`; kurulu araç önceden PRODUCT.md istedi, teslim talimatı ise init’i görsel doğrulama sonrasına bıraktı.
+**FORM:** Code-first editoryal vitrin; Design Taste Product Stage çekilişindeki yatay manşet ve büyük ürün sahnesi, Menuvilla’nın fiziksel QR–dijital menü eşleşmesine uyarlandı. Etkileşim yok; vurgu kadraj, ölçek ve renk alanlarından gelir.
 
 **FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Tasarım araştırmasından alınan ilkeler
+
+- [Linear](https://linear.app/): Ürün ekranını dar bir kutuya sığdırmak yerine sahnenin baskın öğesi yap.
+- [SevenRooms](https://sevenrooms.com/): Koyu sahneyle açık içerik arasında renk alanlarıyla tempo kur.
+- [Gjelina](https://gjelina.com/menu): Ürün adı, fiyat ve durumun kolay tarandığı bir menü düzeni göster.

@@ -8,16 +8,23 @@ colors:
     sage: '#68736C'
     white: '#FFFFFF'
     border: '#DCE2D8'
+    muted: '#EDF1E7'
     inverse-muted: '#D1DAD0'
     accent-hover: '#B5E655'
     accent-active: '#A8D94D'
 typography:
     display:
         fontFamily: 'Manrope, ui-sans-serif, system-ui, sans-serif'
-        fontSize: '64px'
+        fontSize: '76px'
         fontWeight: 800
-        lineHeight: 1.05
-        letterSpacing: '-0.035em'
+        lineHeight: 1
+        letterSpacing: '-0.04em'
+    display-compact:
+        fontFamily: 'Manrope, ui-sans-serif, system-ui, sans-serif'
+        fontSize: '36px'
+        fontWeight: 800
+        lineHeight: 1
+        letterSpacing: '-0.04em'
     body:
         fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
         fontSize: '16px'
@@ -26,6 +33,7 @@ typography:
 rounded:
     control: '12px'
     frame: '16px'
+    device: '20px'
     stage: '24px'
 spacing:
     sm: '12px'
@@ -53,33 +61,35 @@ components:
 
 ## Overview
 
-Bu dosya [marka kılavuzunun](docs/brand-guidelines.md) platform ana sayfasındaki uygulamasını belgeler; kılavuzun yerine geçmez. Fresh Tech’in açık yüzeyleri ve belirgin başlıkları ürünü anlaşılır kılar. Forest, tarama vitriniyle kapanışı belirginleştirir; Lime, aksiyonları ve tarama işaretlerini vurgular.
+Bu dosya [marka kılavuzunun](docs/brand-guidelines.md) platform ana sayfasındaki uygulamasını belgeler; kılavuzun yerine geçmez. **Masadan Ekrana** yönü, fiziksel QR biletini ve misafirin gördüğü dijital menüyü tek kadrajda bir araya getirir. Geniş tipografik manşet ile gerçek masa fotoğrafı, teknolojiyi kullanıldığı ortamda gösterir.
 
 ## Colors
 
-Ivory ana zemin, White alternatif içerik yüzeyidir. Forest ana metin, Sage ise Ivory ve White üzerindeki ikincil metindir. Sage metnin opaklığını düşürme. Forest yüzey üzerindeki ikincil metin `inverse-muted`, Lime zemin üzerindeki metin Forest olmalıdır. İnce sınırlar dekoratiftir; gerekli kontrol sınırlarını ve odağı yalnızca soluk bir çizgiyle belirtme.
+Ivory akışı taşır; Forest tarama sahnesini ve kapanışı ayırır. `muted` tema sergisinin zemini, White baskı bileti ve örnek menü satırlarının yüzeyidir. Lime, kayıt çağrısına ve tarama işaretlerine ayrılır. Forest üzerinde ikincil metin için Sage değil `inverse-muted` kullan. Sage, Ivory ve White üzerinde okunur; `muted` zemin üzerindeki metin Forest olmalıdır.
 
 ## Typography
 
-Başlıklar Manrope; gövde, bağlantı ve kontroller Inter. Açılış başlığı dar ekranda 40 px, geniş ekranda 64 px’dir. Fontlar Latin ve Latin Extended WOFF2 olarak yerelde sunulur; `font-display: swap` ve sistem yazı tipi yığını korunur. Logoyu yazıyla ya da bir fontla yeniden üretme.
+Başlıklar Manrope; gövde, bağlantı ve kontroller Inter. Açılış manşeti 36–76 px aralığında akışkan ölçeklenir; bölüm başlıkları daha küçük, fiyatlar tabular rakamlarla hizalıdır. Fontlar Latin ve Latin Extended WOFF2 olarak yerelde sunulur; `font-display: swap` ve sistem yazı tipi yığını korunur. Logoyu yazıyla ya da bir fontla yeniden üretme.
 
 ## Layout
 
-Ortak sargı ve esnek yatay boşluklar, üst menü ile içerik bölümlerini hizalar. Ana içerik dar ekranda tek sütuna iner. QR biletiyle menü görüntüsünün eşleşmesi korunur, ancak hiçbiri diğerini örtmez. Giriş ve kayıt üst barda her genişlikte görünür kalır. Bölümler içerik yüksekliğine göre büyür.
+Ortak içerik sargısı metin hizasını kurar; fotoğraflı açılış sahnesi bu sargıdan daha geniştir. Geniş ekranda fotoğraf ve Forest iki görsel düzlem oluşturur, menü ekranı birleşim noktasında durur. Dar ekranda metin ve kayıt çağrısı önce gelir; fotoğraf, basılı kod ve dijital menü üst üste akan tek sahne oluşturur. QR bileti menü verisini kapatmamalıdır. Tema sergisi masaüstünde asimetrik, dar ekranda tek sütundur. Giriş ve kayıt her genişlikte erişilebilir kalır.
 
 ## Elevation & Depth
 
-Açık zemin üzerine oturan tarama vitrini, baskı bileti ve menü örneği için yalnızca yumuşak gölgeler kullanılır. Diğer bölümlerde yüzey rengi, hizalama ve boşluk yeterlidir.
+Gölge öncelikle tarama sahnesinde QR bileti ile menü ekranının katmanlarını ayırır. Takip eden bölümlerde ritmi zemin değişimi, geniş ürün kesitleri, kılavuz çizgileri ve ölçülü boşluk kurar.
 
 ## Shapes
 
-Kontroller 12 px; menü ve QR örneği çerçeveleri 16 px; tarama vitrini 24 px köşelidir. Lime tarama köşeleri tablonun işlevini anlatır. Bunları genel dekorasyon ya da logo yerine kullanma.
+Kontroller 12 px, tema çerçeveleri 16 px, telefon ve kod–menü diyagramı 20 px, geniş tarama sahnesi 24 px köşelidir. Digital Scan’den türetilen lime köşeler, yalnızca QR’dan menüye geçişi gösteren sahneyi işaretler. Bunları yan şeritli kartlara veya logo yerine dönüşecek bir motife çevirme.
 
 ## Components
 
 - **CTA:** Lime üzerinde Forest; ikincil bağlantı daha sessizdir. Odakta açık yüzeyde Forest, koyuda Lime çizgi kullanılır.
 - **Marka:** Üst barda mevcut slogansız SVG; kapanışta koyu zemine uygun sloganlı SVG. Digital Scan, favicon ve küçük işaretlerde kaynak dosyadan kullanılır.
-- **Tema örnekleri:** Aynı hayalî menünün üç Blade görünümünden alınır. Bir temayı değiştirmek için platform stillerini tenant sayfasına taşımak gerekmez.
+- **Ürün sahnesi:** Lisanslı ortam fotoğrafının üzerinde temsili QR baskısı ve gerçek Cafe tema ekranı birlikte görülür. Fotoğraf kaynağı alt bilgide ve görselin yanındaki kaynak kaydındadır.
+- **Değişmeyen kod:** Basılı kod ile güncellenebilen menü satırlarını aynı görsel akışta eşleştir. Örnek satırları panel arayüzü gibi sunma.
+- **Tema sergisi:** Aynı hayalî Avlu menüsünün üç Blade görünümünü sergile. Ürün listesi ve fotoğraf düzeni arasındaki farkı görünür tut; platform stillerini tenant sayfasına taşıma.
 
 ## Do's and Don'ts
 
