@@ -165,16 +165,23 @@
           </div>
         </div>
       </div>
+      @include('platform.landing._live')
     </div>
   </section>
 
-  <section class="mv-themes" id="temalar" aria-labelledby="mv-h2-tema">
+  <section class="mv-themes" id="temalar" data-mv-themes aria-labelledby="mv-h2-tema">
     <div class="mv-themes-grid">
       <div class="mv-themes-copy" data-mv-reveal="block">
         <p class="mv-eyebrow">Tema seçimi</p>
         <h2 id="mv-h2-tema">İşletmenizin tarzına uygun tema.</h2>
         <p>Aynı menü, üç ayrı görünüm. İçeriğiniz değişmez.</p>
         <p class="mv-demo-note">Görseller, örnek “Avlu” menüsünün gerçek ekranlarıdır.</p>
+        <fieldset class="mv-pick-group" data-mv-theme-controls hidden>
+          <legend class="mv-sr">Tema seçin — aynı Avlu içeriği</legend>
+          <label class="mv-pick"><input type="radio" name="mv-theme" value="minimal" data-mv-theme-choice checked><span>Minimal</span></label>
+          <label class="mv-pick"><input type="radio" name="mv-theme" value="premium" data-mv-theme-choice><span>Premium</span></label>
+          <label class="mv-pick"><input type="radio" name="mv-theme" value="cafe" data-mv-theme-choice><span>Cafe</span></label>
+        </fieldset>
         <a class="mv-btn mv-btn-outline" href="#tema-ornekleri">Temaları inceleyin</a>
       </div>
       <div class="mv-tiles" id="tema-ornekleri" data-mv-reveal="tiles" tabindex="-1">
@@ -191,6 +198,7 @@
           <figcaption><span>Cafe</span></figcaption>
         </figure>
       </div>
+      @include('platform.landing._theme-detail')
     </div>
   </section>
 

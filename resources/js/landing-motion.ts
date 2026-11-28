@@ -11,6 +11,8 @@
  * `--mv-ease: cubic-bezier(0.2, 0.8, 0.2, 1)`.
  */
 
+import './landing-demos';
+
 const body: HTMLElement | null = document.body;
 
 if (body !== null && body.classList.contains('mv-landing')) {

@@ -1,0 +1,629 @@
+/* Menuvilla landing demoları — canlı fiyat/stok + tema seçimi
+   Kapsam: yalnızca .mv-landing altında. Mevcut vitrin aynen korunur;
+   canlı blok Forest bandın devamıdır, tema detayı üç telefonun altındadır.
+   Tokenlar platform-landing.css içinden gelir: --mv-ease, --mv-dur-*.
+   Nabız animasyonu TS tarafında WAAPI ile (--mv-dur-comp + --mv-ease)
+   çalışır; hedef [data-mv-guest-price] iç spanıdır (satır içi blok,
+   transform-origin merkez). Bu dosya resources/js/landing-demos.ts
+   içinden import edilir; JS kapalıysa aşağıdaki kapsamlı [hidden] kuralı
+   demo kontrollerini gizli tutar (yazar flex stilleri UA gizlemeyi ezer). */
+
+/* Demo progressive-enhancement: [hidden] yazar stillerini ezer. */
+.mv-landing [data-mv-live-controls][hidden],
+.mv-landing [data-mv-theme-controls][hidden],
+.mv-landing [data-mv-theme-detail][hidden],
+.mv-landing [data-mv-guest-sold][hidden],
+.mv-landing [data-mv-price-error][hidden] {
+    display: none !important;
+}
+
+/* ---- Canlı blok (Forest devamı) ---- */
+
+.mv-landing .mv-live {
+    position: relative;
+    z-index: 2;
+    padding: 56px clamp(20px, 3vw, 44px) 36px;
+}
+
+.mv-landing .mv-live-head {
+    margin: 0;
+    align-self: center;
+}
+
+.mv-landing .mv-live-title {
+    margin-top: 0;
+    font-size: clamp(1.25rem, 1.1rem + 1vw, 1.6rem);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--mv-white);
+}
+
+.mv-landing .mv-live-sub {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--mv-inverse-muted);
+}
+
+.mv-landing .mv-live-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 300px) minmax(0, 220px);
+    gap: 24px;
+    align-items: center;
+    border-top: 1px solid rgb(209 218 208 / 0.22);
+    padding-top: 20px;
+}
+
+.mv-landing .mv-live-panel {
+    min-width: 0;
+    border-radius: var(--mv-r-lg);
+    background: var(--mv-ivory);
+    color: var(--mv-forest);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 0.22);
+    padding: 16px;
+}
+
+.mv-landing .mv-live-fallback-title,
+.mv-landing .mv-editor-title {
+    font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+
+.mv-landing .mv-editor-title span {
+    font-weight: 600;
+    color: var(--mv-sage);
+}
+
+.mv-landing .mv-live-fallback-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--mv-white);
+    border: 1px solid var(--mv-border);
+    font-size: 14px;
+}
+
+.mv-landing .mv-live-fallback-note {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--mv-sage);
+}
+
+.mv-landing .mv-field {
+    margin-top: 12px;
+}
+
+.mv-landing .mv-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.mv-landing .mv-field input[type='text'] {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--mv-sage);
+    background: var(--mv-white);
+    color: var(--mv-forest);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.mv-landing .mv-field input[type='text'][aria-invalid='true'] {
+    border-color: #b42318;
+    box-shadow: 0 0 0 1px #b42318;
+}
+
+.mv-landing .mv-field-help {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--mv-sage);
+}
+
+.mv-landing .mv-field-error {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #b42318;
+}
+
+/* Aynı yuva: yardım ve hata aynı ayrılmış yükseklikte; geçersizken
+   yalnızca hata görünür (ilişkiler aynen korunur), kayma olmaz. */
+.mv-landing .mv-feedback {
+    margin-top: 6px;
+    min-height: 6.4em;
+    font-size: 13px;
+}
+
+.mv-landing .mv-field input[aria-invalid='true'] ~ .mv-feedback .mv-field-help {
+    display: none;
+}
+
+.mv-landing .mv-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mv-landing .mv-check input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--mv-forest);
+    flex: none;
+}
+
+.mv-landing .mv-editor-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.mv-landing .mv-live-reset {
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 9999px;
+    border: 1px solid var(--mv-forest);
+    background: transparent;
+    color: var(--mv-forest);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background-color 120ms var(--mv-ease),
+        transform 90ms var(--mv-ease);
+}
+
+.mv-landing .mv-live-reset:hover {
+    background: var(--mv-white);
+}
+
+.mv-landing .mv-live-reset:active {
+    transform: translateY(1px) scale(0.985);
+}
+
+.mv-landing .mv-editor-note {
+    font-size: 12px;
+    color: var(--mv-sage);
+}
+
+/* Odak: Fildişi panel orman bandının içindedir; bant kuralındaki Limon
+   halka burada kontrastı karşılamaz. Fiyat/kutu/sıfırla için Orman halka. */
+.mv-landing .mv-live-panel [data-mv-price-input]:focus-visible,
+.mv-landing .mv-live-panel [data-mv-available]:focus-visible,
+.mv-landing .mv-live-panel [data-mv-reset]:focus-visible {
+    outline: 2px solid var(--mv-forest);
+    outline-offset: 3px;
+}
+
+/* Misafir mini telefon — kontrollerle yakın, kompakt. */
+
+.mv-landing .mv-guest-label {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mv-inverse-muted);
+}
+
+.mv-landing .mv-guest-phone {
+    position: relative;
+    width: 210px;
+    margin-top: 8px;
+    /* Üst güvenli alan: çentik bu şeritte durur, fotoğraf alttan başlar;
+       Tükendi rozeti fotoğrafın sol üstünde çentikle çakışmaz. */
+    padding-top: 26px;
+    border-radius: 28px;
+    border: 5px solid var(--mv-ivory);
+    background: var(--mv-white);
+    box-shadow: 0 16px 36px rgb(0 0 0 / 0.3);
+    overflow: hidden;
+}
+
+.mv-landing .mv-guest-notch {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    width: 64px;
+    height: 16px;
+    border-radius: 9999px;
+    background: var(--mv-forest);
+}
+
+.mv-landing .mv-guest-card {
+    color: var(--mv-forest);
+}
+
+.mv-landing .mv-guest-photo {
+    position: relative;
+}
+
+.mv-landing .mv-guest-photo img {
+    width: 100%;
+    height: 108px;
+    object-fit: cover;
+    object-position: 18% 50%;
+}
+
+.mv-landing .mv-guest-sold {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    margin: 0;
+}
+
+.mv-landing .mv-guest-sold span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 9999px;
+    /* Masif zemin: beyaz zemin ve nabız anındaki %72 opaklıkta da 4.5:1 korunur. */
+    background: #1c1917;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.mv-landing .mv-guest-sold i {
+    font-style: normal;
+    font-size: 10px;
+}
+
+.mv-landing .mv-guest-body {
+    padding: 12px 12px 14px;
+}
+
+.mv-landing .mv-guest-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mv-landing .mv-guest-row h4 {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mv-landing .mv-guest-price {
+    margin: 0;
+}
+
+.mv-landing .mv-guest-price span {
+    display: inline-block;
+    transform-origin: center;
+    padding: 7px 12px;
+    border-radius: 9999px;
+    background: #92400e;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.mv-landing .mv-guest-desc {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--mv-sage);
+}
+
+/* ---- Tema seçimi: aynı üç telefon, görünür seçim + yakından görünüm ---- */
+
+.mv-landing .mv-pick-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.mv-landing .mv-pick {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 18px 10px 14px;
+    border-radius: 9999px;
+    border: 1px solid var(--mv-forest);
+    background: transparent;
+    color: var(--mv-forest);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background-color 120ms var(--mv-ease),
+        color 120ms var(--mv-ease);
+}
+
+.mv-landing .mv-pick input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex: none;
+    accent-color: var(--mv-forest);
+}
+
+.mv-landing .mv-pick span {
+    display: inline;
+    line-height: 1.4;
+}
+
+.mv-landing .mv-pick:has(input:checked) {
+    background: var(--mv-forest);
+    color: var(--mv-ivory);
+}
+
+.mv-landing .mv-pick:has(input:checked) input {
+    accent-color: var(--mv-ivory);
+}
+
+/* Halka hapın tamamında: seçili hap Orman dolgulu olduğundan 2px Orman
+   halka hapın dışında durmalı (Orman üstüne Orman görünmez). */
+.mv-landing .mv-pick:has(input:focus-visible) {
+    outline: 2px solid var(--mv-forest);
+    outline-offset: 3px;
+}
+
+.mv-landing .mv-pick:has(input:focus-visible) input:focus-visible {
+    outline: none;
+}
+
+/* Yedek: :has desteklenmeyen tarayıcıda yerel halka görünür kalır. */
+.mv-landing .mv-pick input:focus-visible {
+    outline: 2px solid var(--mv-forest);
+    outline-offset: 3px;
+}
+
+/* Klavye odağı perde açılmadan haplara ulaşabilir: yalnızca klavye
+   odağında (focus-visible) bu kopya hemen görünür olur.
+   İşaretçi devinimi değişmez. */
+.mv-landing .mv-themes-copy[data-mv-reveal='block']:has(input:focus-visible) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+
+.mv-landing .mv-tile {
+    transition:
+        transform 180ms var(--mv-ease),
+        box-shadow 180ms var(--mv-ease),
+        border-color 120ms var(--mv-ease);
+}
+
+.mv-landing [data-mv-active-theme='minimal'] .mv-tile-minimal,
+.mv-landing [data-mv-active-theme='premium'] .mv-tile-premium,
+.mv-landing [data-mv-active-theme='cafe'] .mv-tile-cafe {
+    transform: translateY(-4px);
+    border-color: var(--mv-forest);
+    box-shadow: 0 18px 36px rgb(24 37 28 / 0.16);
+}
+
+.mv-landing [data-mv-active-theme='minimal'] .mv-tile-minimal figcaption span,
+.mv-landing [data-mv-active-theme='premium'] .mv-tile-premium figcaption span,
+.mv-landing [data-mv-active-theme='cafe'] .mv-tile-cafe figcaption span {
+    background: var(--mv-forest);
+    color: var(--mv-ivory);
+    border-color: var(--mv-forest);
+}
+
+.mv-landing .mv-theme-detail-wrap {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+}
+
+.mv-landing .mv-theme-detail {
+    display: grid;
+    width: min(100%, 460px);
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--mv-border);
+    border-radius: var(--mv-r-lg);
+    background: var(--mv-white);
+    box-shadow: 0 2px 8px rgb(24 37 28 / 0.06);
+}
+
+.mv-landing .mv-detail-media {
+    display: block;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--mv-border);
+    background: var(--mv-muted);
+}
+
+.mv-landing .mv-detail-media img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    object-position: center 56%;
+}
+
+/* Yakın görünüm her temada Flat White bölümüne ortalanır (aynı URL,
+   türe göre kırpma): Minimal satır ~%51, Premium kart ~%62,
+   Cafe kart ~%77 — kapak oranıyla 250 px pencerede üst/alt dengesi. */
+.mv-landing [data-mv-theme-detail='minimal'] .mv-detail-media img {
+    object-position: center 56%;
+}
+
+.mv-landing [data-mv-theme-detail='premium'] .mv-detail-media img {
+    object-position: center 100%;
+}
+
+.mv-landing [data-mv-theme-detail='cafe'] .mv-detail-media img {
+    object-position: center 100%;
+}
+
+.mv-landing .mv-theme-detail figcaption strong {
+    display: block;
+    font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.mv-landing .mv-theme-detail figcaption span {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--mv-sage);
+}
+
+/* ---- Responsive: yığın ama yakın ---- */
+
+@media (max-width: 1119.98px) {
+    .mv-landing .mv-live {
+        padding-top: 40px;
+    }
+
+    .mv-landing .mv-live-head {
+        grid-column: 1 / -1;
+        align-self: auto;
+    }
+
+    .mv-landing .mv-live-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
+        gap: 20px;
+        align-items: start;
+    }
+}
+
+@media (max-width: 699.98px) {
+    .mv-landing .mv-live {
+        padding: 40px 16px 28px;
+    }
+
+    .mv-landing .mv-live-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .mv-landing .mv-guest-wrap {
+        max-width: 280px;
+    }
+
+    .mv-landing .mv-guest-phone {
+        width: 200px;
+    }
+
+    .mv-landing .mv-theme-detail {
+        grid-template-columns: 96px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .mv-landing .mv-detail-media img {
+        height: 132px;
+    }
+
+    /* Mobil yakınlık: seçili yakın görünüm radyoların hemen altında,
+       üç statik telefonun üstünde. Yalnızca görsel sıra;
+       DOM, klavye sırası, çapa ve masaüstü yerleşim aynen korunur. */
+    .mv-landing .mv-theme-detail-wrap {
+        order: 1;
+        margin-top: 0;
+    }
+
+    .mv-landing .mv-tiles {
+        order: 2;
+    }
+}
+
+/* Odak kayması: uygulama genelindeki yumuşak kaydırma, klavye odağı demo
+   denetimlerine inerken odağı 0.3–0.45 sn geciktirir. Demo odağı varken
+   kökte anlık kaydırma kullanılır; odak gidince eski davranış döner. */
+html:has(
+    .mv-landing [data-mv-live] :focus-visible,
+    .mv-landing [data-mv-theme-choice]:focus-visible
+) {
+    scroll-behavior: auto;
+}
+
+/* ---- Azaltılmış hareket + zorla renk ---- */
+
+@media (prefers-reduced-motion: reduce) {
+    .mv-landing .mv-live-reset,
+    .mv-landing .mv-pick,
+    .mv-landing .mv-tile {
+        transition: none;
+    }
+
+    .mv-landing [data-mv-active-theme] .mv-tile {
+        transform: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .mv-landing .mv-live-panel,
+    .mv-landing .mv-guest-phone,
+    .mv-landing .mv-theme-detail,
+    .mv-landing .mv-detail-media {
+        border: 1px solid CanvasText;
+    }
+
+    .mv-landing .mv-guest-price span,
+    .mv-landing .mv-guest-sold span {
+        forced-color-adjust: none;
+        background: ButtonText;
+        color: ButtonFace;
+        border: 1px solid ButtonText;
+    }
+
+    .mv-landing .mv-live-panel [data-mv-price-input]:focus-visible,
+    .mv-landing .mv-live-panel [data-mv-available]:focus-visible,
+    .mv-landing .mv-live-panel [data-mv-reset]:focus-visible {
+        outline: 2px solid CanvasText;
+        outline-offset: 3px;
+    }
+
+    .mv-landing .mv-pick {
+        border: 1px solid ButtonText;
+    }
+
+    .mv-landing .mv-pick:has(input:checked) {
+        forced-color-adjust: none;
+        background: ButtonText;
+        color: ButtonFace;
+    }
+
+    .mv-landing .mv-pick input:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 3px;
+    }
+
+    .mv-landing .mv-pick:has(input:focus-visible) {
+        outline: 2px solid Highlight;
+        outline-offset: 3px;
+    }
+}

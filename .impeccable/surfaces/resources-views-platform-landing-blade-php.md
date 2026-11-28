@@ -2,7 +2,7 @@
 version: 1
 slug: "resources-views-platform-landing-blade-php"
 primary_target: "resources/views/platform/landing.blade.php"
-related_targets: ["resources/css/platform-landing.css"]
+related_targets: ["resources/css/platform-landing.css", "resources/css/landing-demos.css", "resources/views/platform/landing", "resources/js/landing-demos.ts"]
 ---
 
 # Platform ana sayfası
@@ -17,11 +17,11 @@ Ziyaretçi işletme sahibi veya yöneticisidir. İlk işi hizmeti anlamak ve mev
 
 **OWN-WORLD:** Ivory metin alanı organik bir kıvrımla sıcak kafe fotoğrafına açılır. Forest vitrin ve kapanışı, Lime tarama geometrileri ve eylemleri taşır. Manrope ve Inter ile mevcut SVG logo dosyaları kullanılır.
 
-**STORY:** Masada QR → görselli üç adım → gerçek yönetim ekranı → üç temada aynı örnek menü → dört kısa fayda → fotoğraflı kayıt çağrısı.
+**STORY:** Masada QR → görselli üç adım → gerçek yönetim ekranı ve örnek ürün güncellemesi → aynı Avlu menüsünün üç tema görünümü → dört kısa fayda → fotoğraflı kayıt çağrısı.
 
 **FIRST VIEWPORT:** Sol tarafta iki satırlı büyük manşet, kavisli lime çizgi, açıklama ve iki bağlantı; sağda üst kenardan başlayan geniş fotoğraf. Masa üzerinde örnek QR baskısı, Cafe ekranlı telefon, kahve ve kruvasan okunur. Mobilde önce metin ve aksiyonlar, sonra ayrı kadrajlı ürün fotoğrafı.
 
-**FORM:** Kullanıcının onayladığı kompozisyon, ayrı görsel materyaller, semantik Blade ve landing’e kapsamlanmış CSS ile kurulur. Mockup’lar statiktir, navigasyon ve CTA’lar gerçek bağlantılardır. Kompozisyon başka bir konseptle değiştirilmez.
+**FORM:** Onaylı kompozisyon semantik Blade ve landing’e kapsamlanmış CSS ile korunur. Mevcut panel ekranı değişmez; yanındaki Flat White deneyimi, güncellemenin misafir menüsünü nasıl etkilediğini yalnızca örnek veriyle gösterir. Üç telefon mevcut tema çekimlerini kullanır; tema seçimi aynı içeriği yakından inceletir. Navigasyon ve CTA’lar gerçek bağlantılardır; QR görseli dekoratiftir.
 
 **FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 

@@ -89,17 +89,21 @@ Temel köşe ölçeği 12/16/24 px; landing eylemleri referanstaki gibi pill for
 - **CTA:** Lime üzerinde Forest; ikincil sayfa içi bağlantı Forest konturludur. Odakta açık yüzeyde Forest, koyu Forest bandında Lime çizgi kullanılır.
 - **Marka:** Üst barda mevcut slogansız, açık footer’da mevcut sloganlı SVG. Favicon kaynak dizindeki özgün dosyadır.
 - **Ürün sahnesi:** Üretilmiş kafe fotoğrafında temsili QR baskısı ve gerçek Cafe ekranı; Forest bantta gerçek ürün yönetimi ekranı. Örnek QR yalnızca düz metin kodlar ve menü açmaz. Kaynaklar `public/landing/approved/*.webp.json` dosyalarında kayıtlıdır. Adım/panel/tema yuvalarındaki gerçek ürün kırpıntıları `public/landing/real/*.webp` (+ `*.webp.json` kaynak notları) altındadır; `docs/product-screenshots/` ham çekimlerden türetilir.
-- **Tema sergisi:** Aynı hayalî Avlu menüsünün üç mevcut Blade görünümünü üç statik cihazda sergile. Tema değiştirme ya da mockup içinde çalışan denetim yoktur.
+- **Canlı ürün demosu:** Forest vitrinin devamında, gerçek yönetim paneli ekranı değişmeden kalır. Altındaki örnek Flat White düzenleyicisinde fiyat ve “Stokta var” durumu değiştirilir; karşısındaki Cafe tarzı telefon son geçerli fiyatı gösterir. “Tükendi”, gerçek Cafe temasındaki gibi fotoğraf üzerinde görünür; ürün ve fiyat menüden kaybolmaz. Dar ekranda düzenleyici ve misafir görünümü alt alta gelir. Demo gerçek kaydetme adımını taklit etmez.
+- **Tema sergisi:** Üç orijinal telefon aynı hayalî Avlu menüsünün gerçek Blade tema çekimlerini göstermeye devam eder. Minimal, Premium ve Cafe yerel radio kontrolleriyle seçilir; seçim ilgili telefonu ve Flat White yakın görünümünü değiştirir, menü içeriğini değiştirmez. Mobilde yakın görünüm seçime bitişiktir; üç telefon altında korunur. Premium bir tema adıdır, paket veya abonelik değildir.
+- **Demo sınırı:** Fiyat ve stok bu sayfanın belleğinde kalır; sıfırlama veya yenileme varsayılanları getirir. Demo hiçbir uygulama isteği göndermez, depolama kullanmaz ve tenant verisi okumaz. JavaScript olmadan üç tema ve örnek ürün görünür, çalışmayan kontroller gizli kalır. QR anlatımı dekoratiftir; canlı demo adresi veya tarama aksiyonu sunmaz.
+- **Örnek fiyat:** Alan ondalık virgül veya nokta kabul eder; misafir fiyatı `1.234,50 ₺` biçimindedir. Bu örnekte aralık `0–99.999,99 ₺` ile sınırlıdır. Boş ya da geçersiz girişte son geçerli fiyat korunur; hata alan terk edildiğinde veya Enter ile tamamlandığında görünür ve alanla ilişkilendirilir.
 
 ## Motion (landing)
 
 Kılavuz ([brand-guidelines §8+§11](docs/brand-guidelines.md)) üstündür; burası yalnızca iniş sayfasındaki uygulamayı belgeler. Motion with purpose: yönlendirme ve geri bildirim; dekorasyon yok, redesign yok.
 
-- **Kapsam:** Tüm hareket `resources/css/platform-landing.css` sonundaki motion katmanında, kesinlikle `.mv-landing` altında. Koreografi `resources/js/landing-motion.ts` (küçük, izole, bağımlılıksız) ile kapılanır; JS yoksa sayfa bugünkü haliyle görünür.
+- **Kapsam:** Hareket `.mv-landing` ile sınırlıdır. Koreografi `resources/js/landing-motion.ts` ile; demo geri bildirimi ve stilleri onun yüklediği `resources/js/landing-demos.ts` ve `resources/css/landing-demos.css` ile çalışır. Demo varlıkları yönetim veya tenant sayfalarına yüklenmez; JavaScript yoksa ana içerik görünür.
 - **Süre token'ları:** `--mv-ease` aynen (`cubic-bezier(0.2, 0.8, 0.2, 1)`); `--mv-dur-micro: 150ms`, `--mv-dur-comp: 220ms`, `--mv-dur-section: 400ms`, `--mv-dur-hero: 600ms`.
 - **Hero girişi (~950 ms, bir kez):** header fade; `h1` satırları `12px + opacity` (50/130 ms); alt çizgi `scaleX` wipe (400 ms); lead/CTA/micro kademeli; hero foto `1.05 → 1` (1000 ms). Satırlar sunucuda span ile ayrılır (`data-hero`).
 - **Kaydırma yerleşmesi (IO, `once:true`, eşik 0.2, tek tetik):** bloklar `12px + opacity`; adımlar 0/60/120 ms; tablet `16px` (+80 ms) ardından yay/ışınlar 100/180 ms; tema kutuları özdeşsiz (0/70/140 ms + 10/12/14 px, iç zoom yok); fayda şeridi kademesiz; final CTA bandı + köşe tik'i (220 ms, 0/60/120/180 ms). Mobilde süreler −50 ms. Scroll listener/scroll-jacking yok.
 - **Mikro (`hover:hover` + `focus-visible` paritesi):** primary `#B5E655`, basma `#A8D94D + 1px + .985`; ikincil beyaza + 1 px (büyükte 2 px); ok `3px`; nav/footer çizgisi soldan wipe; kutu `2px` + gölge `≤24px/%10`, iç foto `1.025x`.
+- **Demo geri bildirimi:** Geçerli fiyat ve stok değişiklikleri DOM'a hemen yansır. `--mv-dur-comp` ve `--mv-ease` ile kısa bir fiyat/rozet vurgusu yapılır; yeni işlem önceki vurguyu iptal eder. Tema seçimi mevcut telefon odağını ve yakın görünümü aynı hareket diliyle günceller. Azaltılmış harekette seçim, fiyat, hata ve stok göstergeleri hareket olmadan çalışır.
 - **QR kararı:** Hero'da tarama çizgisi yok (raster + S-eğrisi `clip-path` hizalama riski; örnek QR taranabilir izlenimi vermez). Tarama metaforu yalnızca final CTA köşe tik'i.
 - **Erişilebilirlik/performans:** `prefers-reduced-motion` translate/scale/wipe'ı kapatır, anlık renk/opacity korunur; yalnızca `transform`/`opacity`; `will-change` sadece `.is-animating` süresince; `forced-colors` bloğu korunur.
 
@@ -107,7 +111,7 @@ Kılavuz ([brand-guidelines §8+§11](docs/brand-guidelines.md)) üstündür; bu
 
 - Doğrudan, doğal Türkçe kullan; QR kodun misafire ve işletmeye ne sağladığını somutlaştır.
 - Ana sayfanın stillerini `.mv-landing` altında tut. Tenant temalarının ve yönetim panellerinin renklerini, fontlarını veya bileşenlerini geçersiz kılma.
-- Henüz müşteri kanıtı, gerçek işletme verisi, dekoratif hareket ya da etkileşimli demo ekleme. Örnek içeriği örnek olarak işaretle.
+- Müşteri kanıtı, gerçek işletme verisi veya gereksiz dekoratif hareket ekleme. Örnek içeriği örnek olarak işaretle; landing demosunu gerçek tenant veya ürün yazma yollarına bağlama.
 
 ---
 

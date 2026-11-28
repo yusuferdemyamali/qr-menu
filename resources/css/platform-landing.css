@@ -1809,6 +1809,7 @@
     .mv-landing.mv-js [data-mv-reveal='block'],
     .mv-landing.mv-js [data-mv-reveal='steps'] > li,
     .mv-landing.mv-js [data-mv-reveal='tiles'] > figure,
+    .mv-landing.mv-js [data-mv-reveal='tiles'].is-in > figure,
     .mv-landing.mv-js [data-mv-reveal='benefits'],
     .mv-landing.mv-js [data-mv-reveal='cta'],
     .mv-landing.mv-js [data-mv-reveal='device'] .mv-arc,

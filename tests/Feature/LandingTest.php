@@ -67,6 +67,7 @@ class LandingTest extends TestCase
             'real/step-qr-small.webp',
             'real/showcase-panel.webp',
             'real/showcase-panel-small.webp',
+            'real/flat-white.webp',
             'real/theme-minimal.webp',
             'real/theme-minimal-small.webp',
             'real/theme-premium.webp',
@@ -77,5 +78,21 @@ class LandingTest extends TestCase
             $response->assertSee('/landing/'.$image);
             $this->assertFileExists(public_path('landing/'.$image));
         }
+    }
+
+    public function test_platform_product_demos_render_a_static_example_without_a_submission_form(): void
+    {
+        $this->withoutVite();
+
+        $response = $this->get(route('home'))->assertOk()
+            ->assertSee('data-mv-live', false)
+            ->assertSee('data-mv-themes', false)
+            ->assertSeeText('Flat White')
+            ->assertDontSee('<form', false)
+            ->assertDontSee('avlu-demo.qr-menu.test')
+            ->assertDontSee('<script', false);
+
+        $text = html_entity_decode(strip_tags((string) $response->getContent()), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $this->assertStringContainsString('140,00 ₺', str_replace("\u{00A0}", ' ', $text));
     }
 }
