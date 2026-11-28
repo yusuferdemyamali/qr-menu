@@ -13,8 +13,8 @@
 <meta property="og:title" content="menuvilla — İşletmenize özel QR menü">
 <meta property="og:description" content="Dijital menünüzü oluşturun, tarzınıza uygun temayı seçin, misafirlerinize QR kodla sunun.">
 <meta property="og:image" content="{{ url('landing/approved/hero.webp') }}">
-<meta property="og:image:width" content="1144">
-<meta property="og:image:height" content="660">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="923">
 <meta property="og:image:alt" content="Örnek kafe masası düzeni">
 <link rel="icon" href="{{ asset('logo/favicon.ico') }}" sizes="any">
 <link rel="icon" href="{{ asset('logo/favicon.svg') }}" type="image/svg+xml">
@@ -78,7 +78,7 @@
     <div class="mv-hero-photo">
       <picture>
         <source media="(max-width: 899px)" srcset="{{ asset('landing/approved/hero-small.webp') }}">
-        <img src="{{ asset('landing/approved/hero.webp') }}" alt="Örnek kafe masası düzeni — QR kod canlı menüye yönlendirmez" width="1144" height="660" sizes="(min-width: 900px) 60vw, 100vw" loading="eager" fetchpriority="high" decoding="async">
+        <img src="{{ asset('landing/approved/hero.webp') }}" alt="Örnek kafe masası düzeni — QR kod canlı menüye yönlendirmez" width="1600" height="923" sizes="(min-width: 900px) 60vw, 100vw" loading="eager" fetchpriority="high" decoding="async">
       </picture>
       <p class="mv-demo-tag">Örnek düzen</p>
     </div>
