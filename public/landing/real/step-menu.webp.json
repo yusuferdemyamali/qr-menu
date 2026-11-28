@@ -1,0 +1,15 @@
+{
+ "source": "docs/product-screenshots/menu-yonetimi-desktop.png",
+ "crop": [
+  500,
+  240,
+  1180,
+  580
+ ],
+ "size": [
+  680,
+  340
+ ],
+ "quality": 82,
+ "note": "Avlu demo (hayali isletme, gercek musteri verisi yok). Landing gercek ekranlar."
+}

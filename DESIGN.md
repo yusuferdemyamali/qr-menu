@@ -88,7 +88,7 @@ Temel köşe ölçeği 12/16/24 px; landing eylemleri referanstaki gibi pill for
 
 - **CTA:** Lime üzerinde Forest; ikincil sayfa içi bağlantı Forest konturludur. Odakta açık yüzeyde Forest, koyu Forest bandında Lime çizgi kullanılır.
 - **Marka:** Üst barda mevcut slogansız, açık footer’da mevcut sloganlı SVG. Favicon kaynak dizindeki özgün dosyadır.
-- **Ürün sahnesi:** Üretilmiş kafe fotoğrafında temsili QR baskısı ve gerçek Cafe ekranı; Forest bantta gerçek ürün yönetimi ekranı. Örnek QR yalnızca düz metin kodlar ve menü açmaz. Kaynaklar `public/landing/approved/*.webp.json` dosyalarında kayıtlıdır.
+- **Ürün sahnesi:** Üretilmiş kafe fotoğrafında temsili QR baskısı ve gerçek Cafe ekranı; Forest bantta gerçek ürün yönetimi ekranı. Örnek QR yalnızca düz metin kodlar ve menü açmaz. Kaynaklar `public/landing/approved/*.webp.json` dosyalarında kayıtlıdır. Adım/panel/tema yuvalarındaki gerçek ürün kırpıntıları `public/landing/real/*.webp` (+ `*.webp.json` kaynak notları) altındadır; `docs/product-screenshots/` ham çekimlerden türetilir.
 - **Tema sergisi:** Aynı hayalî Avlu menüsünün üç mevcut Blade görünümünü üç statik cihazda sergile. Tema değiştirme ya da mockup içinde çalışan denetim yoktur.
 
 ## Do's and Don'ts

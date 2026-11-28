@@ -1,0 +1,15 @@
+{
+ "source": "docs/product-screenshots/qr-kod-desktop.png",
+ "crop": [
+  310,
+  280,
+  990,
+  620
+ ],
+ "size": [
+  680,
+  340
+ ],
+ "quality": 82,
+ "note": "Avlu demo (hayali isletme, gercek musteri verisi yok). Landing gercek ekranlar."
+}

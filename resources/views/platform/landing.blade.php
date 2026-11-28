@@ -95,12 +95,7 @@
         <li class="mv-step">
           <span class="mv-step-arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="mv-step-media">
-            <div class="mv-minitablet" aria-hidden="true">
-              <p class="mv-minitablet-title">İşletme kaydı</p>
-              <span class="mv-mockfield"><span>İşletme adı</span><em></em></span>
-              <span class="mv-mockfield"><span>E-posta</span><em></em></span>
-              <span class="mv-mockbtn">Devam et</span>
-            </div>
+            <img class="mv-step-photo" src="{{ asset('landing/real/step-kayit.webp') }}" srcset="{{ asset('landing/real/step-kayit-small.webp') }} 480w, {{ asset('landing/real/step-kayit.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="Örnek işletme kayıt ekranı: İşletme oluştur formu" width="680" height="340" loading="lazy" decoding="async">
             <span class="mv-num" aria-hidden="true">1</span>
           </div>
           <div class="mv-step-body">
@@ -111,11 +106,7 @@
         <li class="mv-step">
           <span class="mv-step-arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="mv-step-media">
-            <img class="mv-step-photo" src="{{ asset('landing/approved/coffee.webp') }}" alt="Örnek kahve fotoğrafı" width="620" height="416" loading="lazy" decoding="async">
-            <div class="mv-float" aria-hidden="true">
-              <span class="mv-float-row"><span>Flat white</span><b>₺140,00</b></span>
-              <span class="mv-float-row"><span>Filtre kahve</span><b>₺115,00</b><i>Tükendi</i></span>
-            </div>
+            <img class="mv-step-photo" src="{{ asset('landing/real/step-menu.webp') }}" srcset="{{ asset('landing/real/step-menu-small.webp') }} 480w, {{ asset('landing/real/step-menu.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="Örnek menü yönetimi ekranı: ürün, fiyat ve Tükendi durumu" width="680" height="340" loading="lazy" decoding="async">
             <span class="mv-num" aria-hidden="true">2</span>
           </div>
           <div class="mv-step-body">
@@ -125,7 +116,7 @@
         </li>
         <li class="mv-step">
           <div class="mv-step-media">
-            <img class="mv-step-photo" src="{{ asset('landing/approved/qr-step.webp') }}" srcset="{{ asset('landing/approved/qr-step-small.webp') }} 480w, {{ asset('landing/approved/qr-step.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="Örnek QR kodu — canlı menüye yönlendirmez" width="680" height="336" loading="lazy" decoding="async">
+            <img class="mv-step-photo" src="{{ asset('landing/real/step-qr.webp') }}" srcset="{{ asset('landing/real/step-qr-small.webp') }} 480w, {{ asset('landing/real/step-qr.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="Örnek QR kodu ekranı: menü adresi ve indirilebilir kod" width="680" height="340" loading="lazy" decoding="async">
             <span class="mv-num" aria-hidden="true">3</span>
           </div>
           <div class="mv-step-body">
@@ -169,8 +160,8 @@
               <line x1="20" y1="74" x2="50" y2="72"/>
             </g>
           </svg>
-          <div class="mv-tablet" role="img" aria-label="Örnek yönetim paneli: ürünler, fiyatlar ve Tükendi durumu">
-            <img src="{{ asset('landing/approved/panel.webp') }}" srcset="{{ asset('landing/approved/panel-small.webp') }} 560w, {{ asset('landing/approved/panel.webp') }} 900w" sizes="(min-width: 1120px) 850px, (min-width: 700px) calc(100vw - 100px), 320px" alt="" width="900" height="520" loading="lazy" decoding="async">
+          <div class="mv-tablet" role="img" aria-label="Örnek yönetim paneli: menü yönetimi, ürünler, fiyatlar ve Tükendi durumu">
+            <img src="{{ asset('landing/real/showcase-panel.webp') }}" srcset="{{ asset('landing/real/showcase-panel-small.webp') }} 640w, {{ asset('landing/real/showcase-panel.webp') }} 1280w" sizes="(min-width: 1120px) 850px, (min-width: 700px) calc(100vw - 100px), 320px" alt="" width="1280" height="889" loading="lazy" decoding="async">
           </div>
         </div>
       </div>
@@ -188,15 +179,15 @@
       </div>
       <div class="mv-tiles" id="tema-ornekleri" tabindex="-1">
         <figure class="mv-tile mv-tile-minimal">
-          <span class="mv-phone-frame"><span class="mv-notch" aria-hidden="true"></span><img src="{{ asset('landing/themes/minimal.webp') }}" srcset="{{ asset('landing/approved/theme-minimal-small.webp') }} 440w, {{ asset('landing/themes/minimal.webp') }} 640w" sizes="(min-width: 900px) 225px, (min-width: 700px) 250px, 278px" alt="Örnek Minimal tema görünümü (minimal): sade ürün listesi" width="640" height="960" loading="lazy" decoding="async"></span>
+          <span class="mv-phone-frame"><span class="mv-notch" aria-hidden="true"></span><img src="{{ asset('landing/real/theme-minimal.webp') }}" srcset="{{ asset('landing/real/theme-minimal-small.webp') }} 440w, {{ asset('landing/real/theme-minimal.webp') }} 640w" sizes="(min-width: 900px) 225px, (min-width: 700px) 250px, 278px" alt="Örnek Minimal tema: örnek Avlu menüsünün gerçek ekranı" width="640" height="960" loading="lazy" decoding="async"></span>
           <figcaption><span>Minimal</span></figcaption>
         </figure>
         <figure class="mv-tile mv-tile-premium">
-          <span class="mv-phone-frame"><span class="mv-notch" aria-hidden="true"></span><img src="{{ asset('landing/themes/premium.webp') }}" srcset="{{ asset('landing/approved/theme-premium-small.webp') }} 440w, {{ asset('landing/themes/premium.webp') }} 640w" sizes="(min-width: 900px) 225px, (min-width: 700px) 250px, 278px" alt="Örnek Premium tema görünümü (premium): koyu zeminli ürün kartları" width="640" height="960" loading="lazy" decoding="async"></span>
-          <figcaption class="mv-tag-lime"><span>Premium</span></figcaption>
+          <span class="mv-phone-frame"><span class="mv-notch" aria-hidden="true"></span><img src="{{ asset('landing/real/theme-premium.webp') }}" srcset="{{ asset('landing/real/theme-premium-small.webp') }} 440w, {{ asset('landing/real/theme-premium.webp') }} 640w" sizes="(min-width: 900px) 225px, (min-width: 700px) 250px, 278px" alt="Örnek Premium tema: örnek Avlu menüsünün gerçek ekranı" width="640" height="960" loading="lazy" decoding="async"></span>
+          <figcaption><span>Premium</span></figcaption>
         </figure>
         <figure class="mv-tile mv-tile-cafe">
-          <span class="mv-phone-frame"><span class="mv-notch" aria-hidden="true"></span><img src="{{ asset('landing/themes/cafe.webp') }}" srcset="{{ asset('landing/approved/theme-cafe-small.webp') }} 440w, {{ asset('landing/themes/cafe.webp') }} 640w" sizes="(min-width: 900px) 225px, (min-width: 700px) 250px, 278px" alt="Örnek Cafe tema görünümü (cafe): fotoğraflı sıcak ürün kartları" width="640" height="960" loading="lazy" decoding="async"></span>
+          <span class="mv-phone-frame"><span class="mv-notch" aria-hidden="true"></span><img src="{{ asset('landing/real/theme-cafe.webp') }}" srcset="{{ asset('landing/real/theme-cafe-small.webp') }} 440w, {{ asset('landing/real/theme-cafe.webp') }} 640w" sizes="(min-width: 900px) 225px, (min-width: 700px) 250px, 278px" alt="Örnek Cafe tema: örnek Avlu menüsünün gerçek ekranı" width="640" height="960" loading="lazy" decoding="async"></span>
           <figcaption><span>Cafe</span></figcaption>
         </figure>
       </div>

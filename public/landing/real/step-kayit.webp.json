@@ -1,0 +1,15 @@
+{
+ "source": "docs/product-screenshots/kayit-desktop.png",
+ "crop": [
+  720,
+  120,
+  1400,
+  460
+ ],
+ "size": [
+  680,
+  340
+ ],
+ "quality": 82,
+ "note": "Avlu demo (hayali isletme, gercek musteri verisi yok). Landing gercek ekranlar."
+}

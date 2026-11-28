@@ -1,0 +1,15 @@
+{
+ "source": "docs/product-screenshots/ziyaretci-cafe-desktop.png",
+ "crop": [
+  340,
+  0,
+  1030,
+  1000
+ ],
+ "size": [
+  640,
+  960
+ ],
+ "quality": 82,
+ "note": "Avlu demo (hayali isletme, gercek musteri verisi yok). Landing gercek ekranlar."
+}
