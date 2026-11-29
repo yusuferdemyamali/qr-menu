@@ -1,0 +1,61 @@
+{
+    "origin": "Avlu Mutfak (sentetik yerel test işletmesi), gerçek /yonetim/gorunum/onizleme Blade çıktısı",
+    "capture": "Chromium 157, 390 CSS px, temanın varsayılan renk/yazı tipi, ilk ürünün fiyatını içeren 390×520 px kesit",
+    "art": {
+        "cover": "public/landing/approved/coffee.webp ve yanındaki provenance",
+        "logo": "Test için oluşturulan A monogramı",
+        "products": "Üretilmiş dört kafe ürün fotoğrafı; OpenCode generate_image job image_227041790001ZAne6Z6yVWF9OG; gerçek işletme veya müşteri verisi içermez."
+    },
+    "files": {
+        "azure.webp": {
+            "variant": "azure",
+            "sha256": "7ad6ae9c4bd7fb08f136cdd6b55e37aa3783ceabe970e2e02219129c74a0fed8",
+            "bytes": 19670
+        },
+        "bistro.webp": {
+            "variant": "bistro",
+            "sha256": "341ccac6b4957cb3681d00e4105f77277899da7664a5114776806c15926efb4c",
+            "bytes": 11186
+        },
+        "botanica.webp": {
+            "variant": "botanica",
+            "sha256": "6eb0bd91fe6f6137aafeb826762b191111371232c84f56d7bd49f0a7e721f547",
+            "bytes": 15482
+        },
+        "canvas.webp": {
+            "variant": "canvas",
+            "sha256": "676db94b52b6b7daf45f1266cf9275d027feaf8a2bab2d812330aa84d16c8926",
+            "bytes": 17198
+        },
+        "espresso.webp": {
+            "variant": "espresso",
+            "sha256": "63ab5b566fbb58a76d404d3a7b3180d7a2102d8678afb2aa070550de8be940ba",
+            "bytes": 22158
+        },
+        "noir.webp": {
+            "variant": "noir",
+            "sha256": "ee9ce51f66aa5cd44e1d95203d8d0792fe2920fdd842946dd821af4a5ab35d81",
+            "bytes": 11866
+        },
+        "patisserie.webp": {
+            "variant": "patisserie",
+            "sha256": "c3844dc37076ee0a2e641132816361f04cce4d9fe47a608877dcba2fbb7d0dca",
+            "bytes": 11132
+        },
+        "riviera.webp": {
+            "variant": "riviera",
+            "sha256": "ab353fc553646b8194e722204a067467f842c8beac8788fd74ad07bc676120be",
+            "bytes": 12546
+        },
+        "sakura.webp": {
+            "variant": "sakura",
+            "sha256": "5fb8103bbc69608b3ad8cc527665780eb237c9c14a1b9b8a6b47bdc582ee40cf",
+            "bytes": 18732
+        },
+        "street.webp": {
+            "variant": "street",
+            "sha256": "37f77b4893be04f379b5183292b2c55bea187a3c951c91a3ff84040f1130bc77",
+            "bytes": 20246
+        }
+    }
+}

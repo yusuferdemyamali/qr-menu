@@ -1,0 +1,358 @@
+@import 'tailwindcss' source(none);
+
+@source "../../views/themes/**/*.blade.php";
+@source "../../views/public/*.blade.php";
+
+/* Menuvilla public menu — common scaffold.
+   Tokens live per variant; this file owns structure, rhythm,
+   focus, image boxes and CMS block defaults. No shadows, no gradients. */
+
+.mv-menu {
+    min-height: 100svh;
+    background: var(--menu-bg, #fafaf7);
+    color: var(--menu-text, #20201e);
+    font-family: var(--menu-body, system-ui, sans-serif);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.mv-menu *,
+.mv-menu *::before,
+.mv-menu *::after {
+    box-sizing: border-box;
+}
+
+.mv-skip {
+    position: absolute;
+    top: -999px;
+    left: 12px;
+    z-index: 60;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--menu-text, #20201e);
+    color: var(--menu-bg, #fff);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mv-skip:focus-visible {
+    top: 12px;
+    outline: 3px solid var(--menu-focus, var(--menu-primary, #4e5948));
+    outline-offset: 2px;
+}
+
+.mv-menu :where(a, button):focus-visible {
+    outline: 3px solid var(--menu-focus, var(--menu-primary, #4e5948));
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.mv-wrap {
+    width: 100%;
+    max-width: var(--menu-max, 42rem);
+    margin-inline: auto;
+    padding-inline: 16px;
+}
+
+.mv-header {
+    background: var(--menu-bg, transparent);
+}
+
+.mv-cover {
+    margin: 0;
+    overflow: hidden;
+    background: var(--menu-secondary, #dde2d8);
+}
+
+.mv-cover-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mv-identity {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.mv-logo {
+    flex-shrink: 0;
+    object-fit: cover;
+    background: var(--menu-surface, #fff);
+}
+
+.mv-titles {
+    min-width: 0;
+    flex: 1;
+}
+
+.mv-kicker {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--menu-muted, inherit);
+}
+
+.mv-name {
+    margin: 0;
+    font-family: var(--menu-display, inherit);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.mv-desc {
+    margin: 6px 0 0;
+    max-width: 65ch;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    color: var(--menu-muted, inherit);
+}
+
+/* Harness anchors — never remove. */
+.menu-category-nav {
+    display: block;
+}
+
+.menu-section {
+    scroll-margin-top: 12px;
+}
+
+.menu-product {
+    min-width: 0;
+}
+
+.menu-price {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+    white-space: nowrap;
+}
+
+.menu-product-image {
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--menu-secondary, #eee);
+}
+
+.menu-product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mv-cats-row,
+.mv-pages-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block: 10px;
+    scrollbar-width: thin;
+    scroll-padding-inline: 16px;
+}
+
+.mv-cat-link,
+.mv-page-link {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 70vw;
+    padding-inline: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-decoration: none;
+    color: inherit;
+}
+
+.mv-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.mv-row {
+    min-width: 0;
+}
+
+.menu-price {
+    flex-shrink: 0;
+}
+
+.mv-products > * {
+    min-width: 0;
+}
+
+/* Static font-key overrides (single definition; beats variant defaults). */
+.mv-menu[data-variant][data-font='sans'] {
+    --menu-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --menu-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.mv-menu[data-variant][data-font='serif'] {
+    --menu-display: Georgia, 'Times New Roman', serif;
+    --menu-body: Georgia, 'Times New Roman', serif;
+}
+
+.mv-menu[data-variant][data-font='rounded'] {
+    --menu-display:
+        ui-rounded, 'SF Pro Rounded', 'Segoe UI Rounded', system-ui, sans-serif;
+    --menu-body:
+        ui-rounded, 'SF Pro Rounded', 'Segoe UI Rounded', system-ui, sans-serif;
+}
+
+.mv-main {
+    padding-block: 24px 40px;
+}
+
+.mv-section + .mv-section {
+    margin-top: 32px;
+}
+
+.mv-section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+}
+
+.mv-section-title {
+    margin: 0;
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.mv-count,
+.mv-index {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.mv-products {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+}
+
+.mv-product-name {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mv-product-desc {
+    margin: 6px 0 0;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    color: var(--menu-muted, inherit);
+}
+
+.mv-soldout {
+    margin: 8px 0 0;
+}
+
+.mv-soldout span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.mv-empty {
+    padding: 48px 24px;
+    text-align: center;
+}
+
+.mv-empty h2 {
+    margin: 0;
+    font-family: var(--menu-display, inherit);
+}
+
+.mv-empty p {
+    margin: 8px auto 0;
+    max-width: 60ch;
+    line-height: 1.6;
+    color: var(--menu-muted, inherit);
+}
+
+.mv-footer {
+    padding-block: 20px 32px;
+}
+
+.mv-footer-name {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* CMS page blocks — shared, works with or without utilities. */
+.mv-article h2,
+.mv-article h3 {
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.mv-article p {
+    overflow-wrap: anywhere;
+}
+
+.mv-article figure {
+    margin: 20px 0 0;
+}
+
+.mv-article img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.mv-article figcaption {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--menu-muted, inherit);
+}
+
+.mv-page-title {
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+::selection {
+    background: var(--menu-primary, #4e5948);
+    color: var(--menu-bg, #fff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mv-menu *,
+    .mv-menu *::before,
+    .mv-menu *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .mv-menu {
+        scroll-behavior: auto;
+    }
+}
+
+@media (forced-colors: active) {
+    .mv-menu .mv-card,
+    .mv-menu .menu-product,
+    .mv-menu .mv-cat-link,
+    .mv-menu .mv-page-link {
+        border: 1px solid CanvasText;
+    }
+}

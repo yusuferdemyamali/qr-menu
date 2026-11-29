@@ -16,7 +16,7 @@ Menuvilla, işletmelerin kendi dijital menülerini ve tanıtım sayfalarını ya
 
 ## Positioning
 
-Her işletmenin kendine ait, sabit bir web adresi vardır. Menü içeriği veya görünümü değiştiğinde bu adres ve basılı QR kodunun hedefi değişmez. Üç hazır menü teması aynı içeriği farklı düzenlerle sunar.
+Her işletmenin kendine ait, sabit bir web adresi vardır. Menü içeriği veya görünümü değiştiğinde bu adres ve basılı QR kodunun hedefi değişmez. On hazır menü teması aynı içeriği farklı düzenlerle sunar.
 
 ## Operating Context
 

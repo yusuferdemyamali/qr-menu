@@ -1,0 +1,235 @@
+@import '../theme-fonts/cormorant-garamond.css';
+@import '../theme-fonts/dm-sans.css';
+
+/* Patisserie — soft photo grid. Rounded vitrin, centered serif, blush surfaces. */
+
+.mv-menu[data-variant='patisserie'] {
+    --menu-bg: #faf1ef;
+    --menu-surface: #fffbf8;
+    --menu-text: #462e38;
+    --menu-muted: color-mix(in srgb, var(--menu-text) 80%, var(--menu-bg));
+    --menu-primary: #94445f;
+    --menu-secondary: #eacad3;
+    --menu-border: #eacad3;
+    --menu-focus: #94445f;
+    --menu-ink: color-mix(in srgb, var(--menu-text) 88%, var(--menu-bg));
+    --menu-accent-ink: color-mix(
+        in srgb,
+        var(--theme-primary, #94445f) 45%,
+        var(--menu-text)
+    );
+    --menu-display: 'Cormorant Garamond', Georgia, serif;
+    --menu-body: 'DM Sans', system-ui, sans-serif;
+    --menu-max: 60rem;
+    color-scheme: light;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-header {
+    padding-top: 18px;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-cover {
+    height: 150px;
+    margin-inline: 16px;
+    border: 1px solid var(--menu-border);
+    border-radius: 28px;
+}
+
+@media (min-width: 640px) {
+    .mv-menu[data-variant='patisserie'] .mv-cover {
+        height: 210px;
+    }
+}
+
+.mv-menu[data-variant='patisserie'] .mv-identity {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: -28px;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-logo {
+    width: 60px;
+    height: 60px;
+    border-radius: 999px;
+    border: 3px solid var(--menu-surface);
+    outline: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='patisserie'] .mv-kicker {
+    margin-top: 10px;
+    color: var(--menu-accent-ink);
+}
+
+.mv-menu[data-variant='patisserie'] .mv-name {
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-desc {
+    margin-inline: auto;
+    text-align: center;
+    font-size: 14px;
+    color: var(--menu-ink);
+}
+
+.mv-menu[data-variant='patisserie'] .menu-category-nav {
+    margin-top: 10px;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-cats-row {
+    justify-content: flex-start;
+}
+
+@media (min-width: 640px) {
+    .mv-menu[data-variant='patisserie'] .mv-cats-row {
+        justify-content: safe center;
+    }
+}
+
+.mv-menu[data-variant='patisserie'] .mv-cat-link {
+    border: 1px solid var(--menu-border);
+    border-radius: 999px;
+    background: var(--menu-surface);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-cat-link:hover {
+    border-color: var(--theme-primary, var(--menu-primary));
+}
+
+.mv-menu[data-variant='patisserie'] .mv-page-link {
+    font-size: 13px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='patisserie'] .mv-section-head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-index {
+    display: none;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-section-title {
+    font-family: var(--menu-display);
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-section-title::after {
+    content: '';
+    display: block;
+    width: 72px;
+    height: 1px;
+    margin: 8px auto 0;
+    background: var(--menu-border);
+    box-shadow:
+        0 5px 0 -4px var(--menu-surface),
+        0 5px 0 -3px var(--theme-primary, var(--menu-primary));
+}
+
+.mv-menu[data-variant='patisserie'] .mv-count {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='patisserie'] .mv-products {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+@media (min-width: 640px) {
+    .mv-menu[data-variant='patisserie'] .mv-products {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (min-width: 1024px) {
+    .mv-menu[data-variant='patisserie'] .mv-products {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+}
+
+.mv-menu[data-variant='patisserie'] .mv-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--menu-border);
+    border-radius: 20px;
+    background: var(--menu-surface);
+    text-align: center;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-info {
+    order: -1;
+    padding: 16px 16px 12px;
+}
+
+.mv-menu[data-variant='patisserie'] .menu-product-image {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-top: 1px solid var(--menu-border);
+    border-bottom: 0;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-product-name {
+    font-family: var(--menu-display);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.mv-menu[data-variant='patisserie'] .menu-price {
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--menu-accent-ink);
+}
+
+.mv-menu[data-variant='patisserie'] .mv-product-desc {
+    font-size: 13px;
+    color: var(--menu-ink);
+}
+
+.mv-menu[data-variant='patisserie'] .mv-soldout {
+    display: flex;
+    justify-content: center;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-soldout span {
+    background: var(--menu-text);
+    color: var(--menu-surface);
+}
+
+.mv-menu[data-variant='patisserie'] .mv-footer {
+    text-align: center;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-footer-name {
+    font-family: var(--menu-display);
+    font-size: 20px;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-article {
+    background: var(--menu-surface);
+    border: 1px solid var(--menu-border);
+    border-radius: 28px;
+    padding: 30px 24px;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-page-title {
+    font-family: var(--menu-display);
+    font-size: 36px;
+    font-weight: 600;
+    text-align: center;
+}

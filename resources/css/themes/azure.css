@@ -1,0 +1,218 @@
+@import '../theme-fonts/outfit.css';
+@import '../theme-fonts/dm-sans.css';
+
+/* Azure — open coastal. Wide images, airy rows, left-aligned clarity. */
+
+.mv-menu[data-variant='azure'] {
+    --menu-bg: #f0f5f5;
+    --menu-surface: #ffffff;
+    --menu-text: #183642;
+    --menu-muted: color-mix(in srgb, var(--menu-text) 68%, var(--menu-bg));
+    --menu-primary: #236b85;
+    --menu-secondary: #c2dee5;
+    --menu-border: #c2dee5;
+    --menu-focus: #236b85;
+    --menu-accent-ink: color-mix(
+        in srgb,
+        var(--theme-primary, #236b85) 42%,
+        var(--menu-text)
+    );
+    --menu-display: 'Outfit', system-ui, sans-serif;
+    --menu-body: 'DM Sans', system-ui, sans-serif;
+    --menu-max: 68rem;
+    color-scheme: light;
+}
+
+.mv-menu[data-variant='azure'] .mv-header {
+    background: var(--menu-surface);
+    border-bottom: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='azure'] .mv-cover {
+    height: 170px;
+}
+
+@media (min-width: 768px) {
+    .mv-menu[data-variant='azure'] .mv-cover {
+        height: 250px;
+    }
+}
+
+.mv-menu[data-variant='azure'] .mv-identity {
+    align-items: center;
+    padding-block: 20px;
+}
+
+.mv-menu[data-variant='azure'] .mv-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    border: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='azure'] .mv-kicker {
+    color: var(--menu-accent-ink);
+}
+
+.mv-menu[data-variant='azure'] .mv-name {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.mv-menu[data-variant='azure'] .mv-desc {
+    font-size: 15px;
+}
+
+.mv-menu[data-variant='azure'] .menu-category-nav {
+    border-top: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='azure'] .mv-cats-row {
+    gap: 24px;
+}
+
+.mv-menu[data-variant='azure'] .mv-cat-link {
+    min-height: 44px;
+    padding-inline: 0;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 0;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+}
+
+.mv-menu[data-variant='azure'] .mv-cat-link:hover {
+    text-decoration-color: var(--theme-primary, var(--menu-primary));
+}
+
+.mv-menu[data-variant='azure'] .mv-page-link {
+    font-size: 13px;
+    color: var(--menu-muted);
+    padding-inline: 0;
+}
+
+.mv-menu[data-variant='azure'] .mv-section-head {
+    border-bottom: 2px solid var(--menu-secondary);
+    padding-bottom: 10px;
+}
+
+.mv-menu[data-variant='azure'] .mv-index {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--menu-accent-ink);
+    background: color-mix(
+        in srgb,
+        var(--theme-primary, var(--menu-primary)) 14%,
+        var(--menu-surface)
+    );
+    border: 1px solid var(--theme-primary, var(--menu-primary));
+    border-radius: 8px;
+    padding: 2px 8px;
+}
+
+.mv-menu[data-variant='azure'] .mv-section-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.mv-menu[data-variant='azure'] .mv-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='azure'] .mv-products {
+    display: grid;
+    gap: 20px;
+    margin-top: 18px;
+}
+
+.mv-menu[data-variant='azure'] .mv-card {
+    display: grid;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--menu-border);
+    border-radius: 18px;
+    background: var(--menu-surface);
+}
+
+@media (min-width: 768px) {
+    .mv-menu[data-variant='azure'] .mv-card:has(.menu-product-image) {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    .mv-menu[data-variant='azure'] .menu-product-image {
+        min-height: 100%;
+    }
+}
+
+.mv-menu[data-variant='azure'] .menu-product-image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 768px) {
+    .mv-menu[data-variant='azure'] .menu-product-image {
+        aspect-ratio: 16 / 10;
+    }
+}
+
+.mv-menu[data-variant='azure'] .mv-info {
+    padding: 18px;
+}
+
+.mv-menu[data-variant='azure'] .mv-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.mv-menu[data-variant='azure'] .mv-product-name {
+    flex: 1;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.mv-menu[data-variant='azure'] .menu-price {
+    font-family: var(--menu-body);
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--menu-accent-ink);
+}
+
+.mv-menu[data-variant='azure'] .mv-product-desc {
+    font-size: 14px;
+}
+
+.mv-menu[data-variant='azure'] .mv-soldout span {
+    background: var(--menu-text);
+    color: var(--menu-surface);
+}
+
+.mv-menu[data-variant='azure'] .mv-footer {
+    border-top: 1px solid var(--menu-border);
+    background: var(--menu-surface);
+}
+
+.mv-menu[data-variant='azure'] .mv-footer-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mv-menu[data-variant='azure'] .mv-article {
+    background: var(--menu-surface);
+    border: 1px solid var(--menu-border);
+    border-radius: 18px;
+    padding: 30px 24px;
+}
+
+.mv-menu[data-variant='azure'] .mv-page-title {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}

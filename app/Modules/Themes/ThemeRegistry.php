@@ -3,19 +3,39 @@
 namespace App\Modules\Themes;
 
 /**
- * Code-owned theme catalog (Phase 05).
+ * Code-owned theme catalog.
  *
- * The ONLY accepted theme keys, font keys and primary colors. Blade
- * templates under resources/views/themes/** are the designer's lane; this
- * registry only maps keys to trusted view names — never to user input.
+ * The ONLY accepted theme keys, font keys and primary colors. All themes
+ * share the trusted Blade views 'themes.menu' (menu) and 'themes.page'
+ * (pages) — the registry only maps keys to those explicit view names and to
+ * a design 'variant' slug, never to user input.
+ *
+ * Referential integrity: the legacy keys minimal/cafe/premium are preserved
+ * exactly (existing tenants store them in theme_key). Their display identity
+ * moved in place to Canvas/Espresso/Noir via label + variant; no alias keys
+ * exist and the catalog holds exactly ten entries.
  */
 final class ThemeRegistry
 {
     public const string THEME_MINIMAL = 'minimal';
 
+    public const string THEME_CAFE = 'cafe';
+
     public const string THEME_PREMIUM = 'premium';
 
-    public const string THEME_CAFE = 'cafe';
+    public const string THEME_RIVIERA = 'riviera';
+
+    public const string THEME_BOTANICA = 'botanica';
+
+    public const string THEME_STREET = 'street';
+
+    public const string THEME_SAKURA = 'sakura';
+
+    public const string THEME_PATISSERIE = 'patisserie';
+
+    public const string THEME_AZURE = 'azure';
+
+    public const string THEME_BISTRO = 'bistro';
 
     public const string FONT_SANS = 'sans';
 
@@ -23,33 +43,91 @@ final class ThemeRegistry
 
     public const string FONT_ROUNDED = 'rounded';
 
+    public const string FONT_THEME = 'theme';
+
     /**
-     * @var array<string, array{key: string, label: string, description: string, default_primary_color: string, default_font_key: string, view: string}>
+     * @var array<string, array{key: string, label: string, description: string, default_primary_color: string, default_font_key: string, variant: string}>
      */
     private const array THEMES = [
         'minimal' => [
             'key' => 'minimal',
-            'label' => 'Sade',
-            'description' => 'Açık renkli, liste ağırlıklı sade görünüm.',
-            'default_primary_color' => '#1F2937',
-            'default_font_key' => 'sans',
-            'view' => 'themes.minimal.menu',
-        ],
-        'premium' => [
-            'key' => 'premium',
-            'label' => 'Şık',
-            'description' => 'Koyu renkli, güçlü görsel hiyerarşi.',
-            'default_primary_color' => '#1D4ED8',
-            'default_font_key' => 'serif',
-            'view' => 'themes.premium.menu',
+            'label' => 'Canvas',
+            'description' => 'Doğal tonlarda sade ve hızlı liste görünümü.',
+            'default_primary_color' => '#4E5948',
+            'default_font_key' => 'theme',
+            'variant' => 'canvas',
         ],
         'cafe' => [
             'key' => 'cafe',
-            'label' => 'Cafe',
-            'description' => 'Sıcak renkler ve büyük görseller.',
-            'default_primary_color' => '#92400E',
-            'default_font_key' => 'rounded',
-            'view' => 'themes.cafe.menu',
+            'label' => 'Espresso',
+            'description' => 'Kahve tonlarında sıcak ve samimi kafe görünümü.',
+            'default_primary_color' => '#865A3C',
+            'default_font_key' => 'theme',
+            'variant' => 'espresso',
+        ],
+        'premium' => [
+            'key' => 'premium',
+            'label' => 'Noir',
+            'description' => 'Altın detaylı koyu ve şık akşam görünümü.',
+            'default_primary_color' => '#C9A96E',
+            'default_font_key' => 'theme',
+            'variant' => 'noir',
+        ],
+        'riviera' => [
+            'key' => 'riviera',
+            'label' => 'Riviera',
+            'description' => 'Akdeniz esintili ferah ve canlı yaz görünümü.',
+            'default_primary_color' => '#A44933',
+            'default_font_key' => 'theme',
+            'variant' => 'riviera',
+        ],
+        'botanica' => [
+            'key' => 'botanica',
+            'label' => 'Botanica',
+            'description' => 'Yeşil ağırlıklı doğal ve ferah görünüm.',
+            'default_primary_color' => '#406B48',
+            'default_font_key' => 'theme',
+            'variant' => 'botanica',
+        ],
+        'street' => [
+            'key' => 'street',
+            'label' => 'Street',
+            'description' => 'Cesur renkli enerjik sokak lezzetleri görünümü.',
+            'default_primary_color' => '#C62B24',
+            'default_font_key' => 'theme',
+            'variant' => 'street',
+        ],
+        'sakura' => [
+            'key' => 'sakura',
+            'label' => 'Sakura',
+            'description' => 'Zarif ve dengeli sade uzak doğu görünümü.',
+            'default_primary_color' => '#A62C36',
+            'default_font_key' => 'theme',
+            'variant' => 'sakura',
+        ],
+        'patisserie' => [
+            'key' => 'patisserie',
+            'label' => 'Patisserie',
+            'description' => 'Pastane vitrini gibi tatlı ve zarif görünüm.',
+            'default_primary_color' => '#94445F',
+            'default_font_key' => 'theme',
+            'variant' => 'patisserie',
+        ],
+        'azure' => [
+            'key' => 'azure',
+            'label' => 'Azure',
+            'description' => 'Deniz mavili serin ve modern sahil görünümü.',
+            'default_primary_color' => '#236B85',
+            'default_font_key' => 'theme',
+            'variant' => 'azure',
+        ],
+        'bistro' => [
+            'key' => 'bistro',
+            'label' => 'Bistro',
+            'description' => 'Klasik bistro sıcaklığında derli toplu görünüm.',
+            'default_primary_color' => '#792D3F',
+            'default_font_key' => 'theme',
+            'variant' => 'bistro',
         ],
     ];
 
@@ -57,6 +135,11 @@ final class ThemeRegistry
      * @var array<string, array{key: string, label: string, stack: string}>
      */
     private const array FONTS = [
+        'theme' => [
+            'key' => 'theme',
+            'label' => 'Temanın yazı tipi',
+            'stack' => 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        ],
         'sans' => [
             'key' => 'sans',
             'label' => 'Modern (Sans)',
@@ -77,15 +160,28 @@ final class ThemeRegistry
     /**
      * The ONLY allowed primary colors (canonical uppercase HEX).
      *
-     * @var array<string, string>
+     * The six legacy entries are preserved exactly; the ten theme-specified
+     * defaults are appended in catalog order.
+     *
+     * @var array<string, array{label: string, is_theme_default: bool}>
      */
     private const array COLORS = [
-        '#1F2937' => 'Füme',
-        '#92400E' => 'Kehribar',
-        '#047857' => 'Zümrüt',
-        '#1D4ED8' => 'Çelik Mavi',
-        '#BE123C' => 'Vişne',
-        '#57534E' => 'Taş',
+        '#1F2937' => ['label' => 'Füme', 'is_theme_default' => false],
+        '#92400E' => ['label' => 'Kehribar', 'is_theme_default' => false],
+        '#047857' => ['label' => 'Zümrüt', 'is_theme_default' => false],
+        '#1D4ED8' => ['label' => 'Çelik Mavi', 'is_theme_default' => false],
+        '#BE123C' => ['label' => 'Vişne', 'is_theme_default' => false],
+        '#57534E' => ['label' => 'Taş', 'is_theme_default' => false],
+        '#4E5948' => ['label' => 'Kanvas Yeşili', 'is_theme_default' => true],
+        '#865A3C' => ['label' => 'Espresso', 'is_theme_default' => true],
+        '#C9A96E' => ['label' => 'Antik Altın', 'is_theme_default' => true],
+        '#A44933' => ['label' => 'Kiremit', 'is_theme_default' => true],
+        '#406B48' => ['label' => 'Defne', 'is_theme_default' => true],
+        '#C62B24' => ['label' => 'Afiş Kırmızısı', 'is_theme_default' => true],
+        '#A62C36' => ['label' => 'Kiraz', 'is_theme_default' => true],
+        '#94445F' => ['label' => 'Gül Kurusu', 'is_theme_default' => true],
+        '#236B85' => ['label' => 'Petrol Mavisi', 'is_theme_default' => true],
+        '#792D3F' => ['label' => 'Bordo', 'is_theme_default' => true],
     ];
 
     public static function defaultTheme(): string
@@ -123,6 +219,17 @@ final class ThemeRegistry
         return strtoupper($value);
     }
 
+    /**
+     * Whether the value is one of the ten theme-specified default colors
+     * (as opposed to a legacy palette entry).
+     */
+    public static function isThemeDefaultColor(mixed $value): bool
+    {
+        return is_string($value)
+            && isset(self::COLORS[strtoupper($value)])
+            && self::COLORS[strtoupper($value)]['is_theme_default'];
+    }
+
     public static function defaultPrimaryColor(string $themeKey): string
     {
         return self::THEMES[$themeKey]['default_primary_color'] ?? self::THEMES[self::THEME_MINIMAL]['default_primary_color'];
@@ -133,20 +240,31 @@ final class ThemeRegistry
         return self::THEMES[$themeKey]['default_font_key'] ?? self::THEMES[self::THEME_MINIMAL]['default_font_key'];
     }
 
-    public static function viewFor(string $themeKey): string
+    /**
+     * Explicit backend design-variant slug for a theme key. Legacy keys keep
+     * their stored value: minimal → canvas, cafe → espresso, premium → noir.
+     * Unknown keys fall back to the default theme's variant.
+     */
+    public static function variantFor(string $themeKey): string
     {
-        return self::THEMES[$themeKey]['view'] ?? self::THEMES[self::THEME_MINIMAL]['view'];
+        return self::THEMES[$themeKey]['variant'] ?? self::THEMES[self::THEME_MINIMAL]['variant'];
     }
 
     /**
-     * Code-owned public page view for a theme key (Phase 06). Same
-     * allowlist as the menu view: only backend-mapped Blade paths.
+     * Shared trusted menu view for every theme key. Never user input.
+     */
+    public static function viewFor(string $themeKey): string
+    {
+        return 'themes.menu';
+    }
+
+    /**
+     * Code-owned public page view: a single backend-mapped Blade path for
+     * every theme key — never user input.
      */
     public static function pageViewFor(string $themeKey): string
     {
-        $key = self::isTheme($themeKey) ? $themeKey : self::THEME_MINIMAL;
-
-        return 'themes.'.$key.'.page';
+        return 'themes.page';
     }
 
     public static function labelFor(string $themeKey): string
@@ -156,7 +274,7 @@ final class ThemeRegistry
 
     public static function fontStackFor(string $fontKey): string
     {
-        return self::FONTS[$fontKey]['stack'] ?? self::FONTS[self::FONT_SANS]['stack'];
+        return self::FONTS[$fontKey]['stack'] ?? self::FONTS[self::FONT_THEME]['stack'];
     }
 
     /**
@@ -176,7 +294,7 @@ final class ThemeRegistry
     }
 
     /**
-     * @return array<int, array{key: string, label: string, description: string, default_primary_color: string, default_font_key: string}>
+     * @return array<int, array{key: string, label: string, description: string, default_primary_color: string, default_font_key: string, variant: string, preview_image: string}>
      */
     public static function themes(): array
     {
@@ -187,6 +305,8 @@ final class ThemeRegistry
                 'description' => $theme['description'],
                 'default_primary_color' => $theme['default_primary_color'],
                 'default_font_key' => $theme['default_font_key'],
+                'variant' => $theme['variant'],
+                'preview_image' => '/theme-previews/'.$theme['variant'].'.webp',
             ],
             self::THEMES
         ));
@@ -204,14 +324,14 @@ final class ThemeRegistry
     }
 
     /**
-     * @return array<int, array{value: string, label: string}>
+     * @return array<int, array{value: string, label: string, is_theme_default: bool}>
      */
     public static function colors(): array
     {
         $out = [];
 
-        foreach (self::COLORS as $value => $label) {
-            $out[] = ['value' => $value, 'label' => $label];
+        foreach (self::COLORS as $value => $color) {
+            $out[] = ['value' => $value, 'label' => $color['label'], 'is_theme_default' => $color['is_theme_default']];
         }
 
         return $out;

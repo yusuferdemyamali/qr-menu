@@ -1,0 +1,227 @@
+@import '../theme-fonts/noto-serif.css';
+@import '../theme-fonts/noto-sans.css';
+
+/* Sakura — compact Japanese index. Hairlines, dense rows, red in moderation. */
+
+.mv-menu[data-variant='sakura'] {
+    --menu-bg: #f5f1e8;
+    --menu-surface: #fcfaf5;
+    --menu-text: #252525;
+    --menu-muted: color-mix(in srgb, var(--menu-text) 66%, var(--menu-bg));
+    --menu-primary: #a62c36;
+    --menu-secondary: #d8cfc1;
+    --menu-border: #d8cfc1;
+    --menu-focus: #a62c36;
+    --menu-accent-ink: color-mix(
+        in srgb,
+        var(--theme-primary, #a62c36) 48%,
+        var(--menu-text)
+    );
+    --menu-display: 'Noto Serif', Georgia, serif;
+    --menu-body: 'Noto Sans', system-ui, sans-serif;
+    --menu-max: 40rem;
+    color-scheme: light;
+}
+
+.mv-menu[data-variant='sakura'] .mv-header {
+    background: var(--menu-surface);
+    border-bottom: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='sakura'] .mv-cover {
+    height: 104px;
+}
+
+@media (min-width: 640px) {
+    .mv-menu[data-variant='sakura'] .mv-cover {
+        height: 140px;
+    }
+}
+
+.mv-menu[data-variant='sakura'] .mv-identity {
+    padding-block: 16px;
+    align-items: center;
+}
+
+.mv-menu[data-variant='sakura'] .mv-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='sakura'] .mv-kicker {
+    font-size: 11px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='sakura'] .mv-kicker::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    background: var(--theme-primary, var(--menu-primary));
+}
+
+.mv-menu[data-variant='sakura'] .mv-name {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.mv-menu[data-variant='sakura'] .mv-desc {
+    font-size: 13px;
+}
+
+.mv-menu[data-variant='sakura'] .menu-category-nav {
+    border-top: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='sakura'] .mv-cats-row {
+    gap: 18px;
+    padding-block: 10px;
+}
+
+.mv-menu[data-variant='sakura'] .mv-cat-link {
+    min-height: 44px;
+    padding-inline: 0;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 0;
+    position: relative;
+}
+
+.mv-menu[data-variant='sakura'] .mv-cat-link::before {
+    content: attr(data-num);
+    margin-right: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--menu-accent-ink);
+}
+
+.mv-menu[data-variant='sakura'] .mv-cat-link:hover {
+    color: var(--menu-accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.mv-menu[data-variant='sakura'] .mv-page-link {
+    font-size: 12px;
+    color: var(--menu-muted);
+    min-height: 44px;
+    padding-inline: 0;
+}
+
+.mv-menu[data-variant='sakura'] .mv-section-head {
+    gap: 8px;
+    padding-left: 10px;
+    border-left: 3px solid var(--theme-primary, var(--menu-primary));
+}
+
+.mv-menu[data-variant='sakura'] .mv-index {
+    font-size: 11px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='sakura'] .mv-section-title {
+    font-family: var(--menu-display);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.mv-menu[data-variant='sakura'] .mv-count {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='sakura'] .mv-products {
+    margin-top: 8px;
+    border-top: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='sakura'] .mv-product {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='sakura'] .mv-card {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.mv-menu[data-variant='sakura'] .menu-product-image {
+    width: 56px;
+    height: 42px;
+    border-radius: 4px;
+    border: 1px solid var(--menu-border);
+    aspect-ratio: 4 / 3;
+}
+
+.mv-menu[data-variant='sakura'] .mv-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.mv-menu[data-variant='sakura'] .mv-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.mv-menu[data-variant='sakura'] .mv-product-name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mv-menu[data-variant='sakura'] .menu-price {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--menu-text);
+}
+
+.mv-menu[data-variant='sakura'][data-custom-color='true'] .menu-price {
+    color: var(--menu-accent-ink);
+}
+
+.mv-menu[data-variant='sakura'] .mv-product-desc {
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.mv-menu[data-variant='sakura'] .mv-soldout span {
+    border: 1px solid var(--theme-primary, var(--menu-primary));
+    background: color-mix(
+        in srgb,
+        var(--theme-primary, var(--menu-primary)) 14%,
+        var(--menu-surface)
+    );
+    color: var(--menu-text);
+    font-size: 11px;
+    min-height: 24px;
+}
+
+.mv-menu[data-variant='sakura'] .mv-footer {
+    border-top: 1px solid var(--menu-border);
+    background: var(--menu-surface);
+}
+
+.mv-menu[data-variant='sakura'] .mv-footer-name {
+    font-size: 12px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='sakura'] .mv-article {
+    background: var(--menu-surface);
+    border: 1px solid var(--menu-border);
+    padding: 20px 18px;
+}
+
+.mv-menu[data-variant='sakura'] .mv-page-title {
+    font-family: var(--menu-display);
+    font-size: 22px;
+    font-weight: 700;
+}

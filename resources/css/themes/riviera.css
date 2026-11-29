@@ -1,0 +1,280 @@
+@import '../theme-fonts/lora.css';
+@import '../theme-fonts/dm-sans.css';
+
+/* Riviera — Mediterranean warm asymmetry. Offset editorial grid, arch cover. */
+
+.mv-menu[data-variant='riviera'] {
+    --menu-bg: #f8f3e9;
+    --menu-surface: #fffcf5;
+    --menu-text: #343b2e;
+    --menu-muted: color-mix(in srgb, var(--menu-text) 80%, var(--menu-bg));
+    --menu-primary: #a44933;
+    --menu-secondary: #89936d;
+    --menu-border: color-mix(
+        in srgb,
+        var(--menu-secondary) 42%,
+        var(--menu-bg)
+    );
+    --menu-focus: #a44933;
+    --menu-ink: color-mix(in srgb, var(--menu-text) 88%, var(--menu-bg));
+    --menu-accent-ink: color-mix(
+        in srgb,
+        var(--theme-primary, #a44933) 45%,
+        var(--menu-text)
+    );
+    --menu-display: 'Lora', Georgia, serif;
+    --menu-body: 'DM Sans', system-ui, sans-serif;
+    --menu-max: 68rem;
+    color-scheme: light;
+}
+
+.mv-menu[data-variant='riviera'] .mv-header .mv-wrap:first-child {
+    display: grid;
+    gap: 20px;
+    padding-top: 20px;
+}
+
+@media (min-width: 900px) {
+    .mv-menu[data-variant='riviera'] .mv-header .mv-wrap:first-child {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: end;
+    }
+
+    .mv-menu[data-variant='riviera'] .mv-identity {
+        padding-bottom: 8px;
+    }
+
+    .mv-menu[data-variant='riviera'] .mv-cover {
+        order: 2;
+    }
+}
+
+.mv-menu[data-variant='riviera'] .mv-cover {
+    height: 170px;
+    border: 1px solid var(--menu-border);
+    border-radius: 160px 160px 14px 14px;
+}
+
+@media (min-width: 900px) {
+    .mv-menu[data-variant='riviera'] .mv-cover {
+        height: 300px;
+    }
+}
+
+.mv-menu[data-variant='riviera'] .mv-identity {
+    display: block;
+    padding-block: 18px 6px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    border: 1px solid var(--menu-border);
+    margin-bottom: 12px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-kicker {
+    color: var(--menu-ink);
+    font-size: 12px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-name {
+    font-size: 36px;
+    font-weight: 500;
+    font-style: italic;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+}
+
+@media (min-width: 900px) {
+    .mv-menu[data-variant='riviera'] .mv-name {
+        font-size: 48px;
+    }
+}
+
+.mv-menu[data-variant='riviera'] .mv-desc {
+    font-size: 15px;
+    border-left: 2px solid var(--theme-primary, var(--menu-primary));
+    padding-left: 12px;
+    color: var(--menu-ink);
+}
+
+.mv-menu[data-variant='riviera'] .menu-category-nav {
+    border-top: 1px solid var(--menu-border);
+    background: transparent;
+}
+
+.mv-menu[data-variant='riviera'] .mv-cats-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2px 20px;
+    overflow: visible;
+    padding-block: 10px;
+}
+
+@media (min-width: 900px) {
+    .mv-menu[data-variant='riviera'] .mv-cats-row {
+        display: flex;
+        justify-content: flex-start;
+        gap: 8px 20px;
+        overflow-x: auto;
+    }
+}
+
+.mv-menu[data-variant='riviera'] .mv-cat-link {
+    min-height: 44px;
+    padding-inline: 0;
+    font-family: var(--menu-display);
+    font-size: 16px;
+    font-style: italic;
+    border-radius: 0;
+}
+
+.mv-menu[data-variant='riviera'] .mv-cat-link::before {
+    content: attr(data-num);
+    margin-right: 8px;
+    font-family: var(--menu-body);
+    font-size: 12px;
+    font-style: normal;
+    color: var(--menu-secondary);
+}
+
+.mv-menu[data-variant='riviera'] .mv-cat-link:hover {
+    color: var(--menu-accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-page-link {
+    font-size: 13px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='riviera'] .mv-section-head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-index {
+    font-family: var(--menu-display);
+    font-size: 13px;
+    font-style: italic;
+    color: var(--menu-ink);
+}
+
+.mv-menu[data-variant='riviera'] .mv-section-title {
+    font-family: var(--menu-display);
+    font-size: 26px;
+    font-weight: 500;
+    font-style: italic;
+}
+
+.mv-menu[data-variant='riviera'] .mv-count {
+    font-size: 12px;
+    color: var(--menu-ink);
+    border: 1px solid var(--menu-border);
+    border-radius: 999px;
+    padding: 3px 10px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-products {
+    display: grid;
+    gap: 0;
+    margin-top: 12px;
+    border-top: 1px solid var(--menu-border);
+}
+
+@media (min-width: 900px) {
+    .mv-menu[data-variant='riviera'] .mv-products {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 40px;
+    }
+
+    .mv-menu[data-variant='riviera'] .mv-product:nth-child(even) {
+        transform: translateY(18px);
+    }
+}
+
+.mv-menu[data-variant='riviera'] .mv-card {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--menu-border);
+    align-items: start;
+}
+
+.mv-menu[data-variant='riviera'] .mv-info {
+    min-width: 0;
+}
+
+.mv-menu[data-variant='riviera'] .mv-card > .mv-info:only-child {
+    grid-column: 1 / -1;
+}
+
+.mv-menu[data-variant='riviera'] .menu-product-image {
+    width: 96px;
+    aspect-ratio: 3 / 4;
+    border-radius: 48px 48px 8px 8px;
+    border: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='riviera'] .mv-product-name {
+    font-family: var(--menu-display);
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.mv-menu[data-variant='riviera'] .menu-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--menu-accent-ink);
+}
+
+.mv-menu[data-variant='riviera'] .mv-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-product-name {
+    flex: 1;
+}
+
+.mv-menu[data-variant='riviera'] .mv-product-desc {
+    font-size: 14px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-soldout span {
+    background: var(--menu-text);
+    color: var(--menu-surface);
+}
+
+.mv-menu[data-variant='riviera'] .mv-footer .mv-wrap {
+    display: flex;
+    justify-content: flex-start;
+    border-top: 1px solid var(--menu-border);
+    padding-top: 18px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-footer-name {
+    font-family: var(--menu-display);
+    font-style: italic;
+    font-size: 15px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-article {
+    background: var(--menu-surface);
+    border: 1px solid var(--menu-border);
+    border-radius: 4px 24px 4px 24px;
+    padding: 30px 24px;
+}
+
+.mv-menu[data-variant='riviera'] .mv-page-title {
+    font-family: var(--menu-display);
+    font-style: italic;
+    font-size: 32px;
+}

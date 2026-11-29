@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
 use Tests\TestCase;
 
-/* Phase 05 isolation lane (TEST-ONLY).
+/* Isolation lane (TEST-ONLY).
  * Two tenants A/B: saving or previewing a theme on one host never affects
  * the other and never leaks content across hosts. Guest, foreign-owner,
  * platform-admin, root-domain and unknown-host access to
@@ -47,12 +47,12 @@ class ThemeIsolationTest extends TestCase
         ['color' => $color] = $this->appearanceCatalog($madeA['tenant'], $madeA['owner']);
 
         $this->actingAs($madeA['owner'])->patch($this->appearanceUrl('acme'), [
-            'theme_key' => 'premium',
+            'theme_key' => 'azure',
             'primary_color' => $color,
-            'font_key' => 'serif',
+            'font_key' => 'theme',
         ])->assertRedirect()->assertSessionHasNoErrors();
 
-        $this->assertSame('premium', $madeA['tenant']->fresh()->theme_key);
+        $this->assertSame('azure', $madeA['tenant']->fresh()->theme_key);
         $this->assertSame('minimal', $madeB['tenant']->fresh()->theme_key, 'B keeps its own theme.');
 
         $htmlB = (string) $this->publicMenuResponse('bcafe')->assertOk()->getContent();
@@ -61,7 +61,8 @@ class ThemeIsolationTest extends TestCase
 
         $htmlA = (string) $this->publicMenuResponse('acme')->assertOk()->getContent();
         $this->assertStringContainsString('A Özel Ürün', $htmlA);
-        $this->assertStringContainsString('data-theme="premium"', $htmlA);
+        $this->assertStringContainsString('data-theme="azure"', $htmlA);
+        $this->assertStringContainsString('data-variant="azure"', $htmlA);
 
         $indexB = $this->actingAs($madeB['owner'])->get($this->appearanceUrl('bcafe'))->assertOk();
         $this->assertSame('minimal', ($this->themeProps($indexB)['current']['theme_key'] ?? null));
@@ -81,9 +82,9 @@ class ThemeIsolationTest extends TestCase
         $this->actingAs($madeB['owner'])->get($this->appearanceUrl('acme'))
             ->assertRedirect($this->loginUrl('acme'));
         $this->actingAs($madeB['owner'])->patch($this->appearanceUrl('acme'), [
-            'theme_key' => 'cafe',
+            'theme_key' => 'bistro',
             'primary_color' => $color,
-            'font_key' => 'rounded',
+            'font_key' => 'theme',
         ])->assertRedirect($this->loginUrl('acme'));
         $this->actingAs($madeB['owner'])->get($this->appearancePreviewUrl('acme', ['theme_key' => 'cafe']))
             ->assertRedirect($this->loginUrl('acme'));
@@ -112,7 +113,7 @@ class ThemeIsolationTest extends TestCase
         // persist and the "guest" requests would run authenticated.
         Auth::guard('web')->logout();
 
-        $payload = ['theme_key' => 'premium', 'primary_color' => $color, 'font_key' => 'serif'];
+        $payload = ['theme_key' => 'azure', 'primary_color' => $color, 'font_key' => 'theme'];
 
         $this->get($this->appearanceUrl('acme'))->assertRedirect($this->loginUrl('acme'));
         $this->patch($this->appearanceUrl('acme'), $payload)->assertRedirect($this->loginUrl('acme'));
@@ -143,9 +144,9 @@ class ThemeIsolationTest extends TestCase
 
         ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
         $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
-            'theme_key' => 'cafe',
+            'theme_key' => 'street',
             'primary_color' => $color,
-            'font_key' => 'rounded',
+            'font_key' => 'theme',
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $made['tenant']->update(['is_active' => false]);
@@ -159,7 +160,7 @@ class ThemeIsolationTest extends TestCase
 
         $html = (string) $this->publicMenuResponse('acme')->assertOk()->getContent();
         $this->assertStringContainsString('Menemen', $html, 'Reactivated tenant keeps its content.');
-        $this->assertSame('cafe', $made['tenant']->fresh()->theme_key, 'Reactivated tenant keeps its theme.');
+        $this->assertSame('street', $made['tenant']->fresh()->theme_key, 'Reactivated tenant keeps its theme.');
     }
 
     public function test_save_and_preview_leave_all_content_byte_identical(): void
@@ -177,9 +178,9 @@ class ThemeIsolationTest extends TestCase
         $this->assertNotEmpty($before['blocks'] ?? [], 'Seeded blocks must be snapshotted.');
 
         $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
-            'theme_key' => 'premium',
+            'theme_key' => 'azure',
             'primary_color' => $color,
-            'font_key' => 'serif',
+            'font_key' => 'theme',
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $afterSave = $this->snapshotContent($made['tenant']);
@@ -193,9 +194,9 @@ class ThemeIsolationTest extends TestCase
         $this->assertEquals($beforeProfile, $afterProfile, 'Save must not touch non-theme tenant fields.');
 
         $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
-            'theme_key' => 'cafe',
+            'theme_key' => 'bistro',
             'primary_color' => $color,
-            'font_key' => 'rounded',
+            'font_key' => 'theme',
         ]))->assertOk();
         $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
             'theme_key' => 'bozuk',

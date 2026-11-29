@@ -4,6 +4,7 @@ namespace App\Modules\Menu\Http\Controllers;
 
 use App\Modules\Menu\Models\Product;
 use App\Modules\Tenancy\TenantContext;
+use App\Shared\Media\TenantImageRendition;
 use App\Shared\Media\TenantMediaStorage;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -81,10 +82,10 @@ class MenuProductImageController
             abort(404);
         }
 
-        return $this->stream($path, false);
+        return $this->stream($path, false, TenantImageRendition::requestedEdge($request, ['128', '256', '768']));
     }
 
-    private function stream(string $path, bool $private): StreamedResponse
+    private function stream(string $path, bool $private, ?int $edge = null): StreamedResponse
     {
         try {
             $disk = TenantMediaStorage::disk();
@@ -93,13 +94,8 @@ class MenuProductImageController
                 abort(404);
             }
 
-            $stream = $disk->readStream($path);
             $size = $disk->size($path);
         } catch (Throwable) {
-            abort(404);
-        }
-
-        if (! is_resource($stream)) {
             abort(404);
         }
 
@@ -110,18 +106,16 @@ class MenuProductImageController
         $mime = array_search($extension, $map, true);
 
         if (! is_string($mime)) {
-            fclose($stream);
-
             abort(404);
         }
 
-        return response()->stream(function () use ($stream): void {
-            fpassthru($stream);
+        try {
+            [$send, $size] = TenantImageRendition::open($disk, $path, $size, $mime, $edge);
+        } catch (Throwable) {
+            abort(404);
+        }
 
-            if (is_resource($stream)) {
-                fclose($stream);
-            }
-        }, 200, [
+        return response()->stream($send, 200, [
             'Content-Type' => $mime,
             'Content-Length' => (string) $size,
             'Content-Disposition' => 'inline',
