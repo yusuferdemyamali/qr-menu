@@ -1,0 +1,24 @@
+# FrankenPHP classic per-request mode. The bare `frankenphp` global option
+# initializes the runtime WITHOUT a worker block: worker mode would persist
+# PHP state across requests and risks leaking tenant context between
+# businesses, so it must never be added here.
+{
+	auto_https off
+	admin off
+	frankenphp
+	order php_server before file_server
+}
+
+:8080 {
+	root * /app/public
+
+	encode zstd gzip
+
+	# No access logs (they would record URLs/query strings); errors still
+	# go to stderr via the default error log.
+	log {
+		output discard
+	}
+
+	php_server
+}

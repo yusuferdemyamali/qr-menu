@@ -10,13 +10,17 @@ parameters:
         - database/
         - routes/
         - tests/Feature/Tenancy/
-        # Tester lane owns BusinessMediaIsolationTest.php (parallel); scope
-        # analysis to this lane's file only until handoff.
-        - tests/Feature/Business/BusinessSettingsTest.php
+        # Hardening lane: whole Business dir (incl. media isolation), the new
+        # Hardening tests, plus the parallel-lane adversarial coverage that
+        # must stay type-clean (raw SQL/constraint probes, race worker).
+        - tests/Feature/Business
         - tests/Feature/Menu
         - tests/Feature/Pages
         - tests/Feature/QrCode
         - tests/Feature/Themes
         - tests/Feature/PlatformAdmin
+        - tests/Feature/Hardening
+        - tests/Feature/Phase02AdversarialTest.php
+        - tests/Support
 
     level: 7

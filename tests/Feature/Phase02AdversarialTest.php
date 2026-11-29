@@ -153,7 +153,8 @@ class Phase02AdversarialTest extends TestCase
             $winners = array_values(array_filter(['a', 'b'], fn ($id) => (int) $results[$id]['status'] === 302));
             $this->assertCount(1, $winners, 'Expected exactly one 302 winner, got ('.$this->raceSummary($results).').');
 
-            $winnerId = $winners[0];
+            $winnerId = $winners[0] ?? null;
+            $this->assertNotNull($winnerId, 'Expected exactly one 302 winner, got ('.$this->raceSummary($results).').');
             $loserId = $winnerId === 'a' ? 'b' : 'a';
             $this->assertSame(
                 422, (int) $results[$loserId]['status'],
@@ -164,8 +165,10 @@ class Phase02AdversarialTest extends TestCase
             $this->assertIsArray($loserKeys, 'Loser 422 carries no JSON validation envelope ('.$this->raceSummary($results).').');
             $this->assertContains('slug', $loserKeys, 'Loser 422 must carry a friendly slug error, got keys ['.implode(',', $loserKeys).'].');
             foreach (['SQLSTATE', '23505', 'duplicate key', 'Integrity constraint'] as $leak) {
+                $encodedMessages = json_encode($results[$loserId]['error_messages'] ?? []);
+                $this->assertIsString($encodedMessages, 'Loser error messages must JSON-encode.');
                 $this->assertStringNotContainsString(
-                    $leak, json_encode($results[$loserId]['error_messages'] ?? []),
+                    $leak, $encodedMessages,
                     'Loser response leaks DB detail ('.$leak.').'
                 );
             }
@@ -328,7 +331,7 @@ class Phase02AdversarialTest extends TestCase
         // Model layer: direct assignment + save must not change the slug.
         $modelBlocked = false;
         try {
-            $tenant->slug = 'adv-changed-'.$token;
+            $tenant->setAttribute('slug', 'adv-changed-'.$token);
             $tenant->saveOrFail();
             $modelBlocked = $tenant->fresh()?->getAttribute('slug') === $slug;
         } catch (\Throwable $e) {
@@ -400,7 +403,9 @@ class Phase02AdversarialTest extends TestCase
     private function assertBlockedByDatabase(string $label, callable $attempt, callable $verifyAbsent): void
     {
         try {
-            DB::transaction($attempt);
+            DB::transaction(function () use ($attempt): mixed {
+                return $attempt();
+            });
         } catch (ExpectationFailedException $e) {
             throw $e;
         } catch (QueryException $e) {
@@ -437,6 +442,7 @@ class Phase02AdversarialTest extends TestCase
     }
 
     /**
+     * @param  array<string, string>  $payload
      * @return array<string, string>
      */
     private function raceWorkerEnv(string $barrierDir, string $id, array $payload): array
@@ -507,6 +513,8 @@ class Phase02AdversarialTest extends TestCase
      * Separate PDO connection OUTSIDE the RefreshDatabase parent transaction:
      * worker commits are invisible to its rollback, so fixtures are deleted
      * here with an explicit commit, scoped to this run's fixture token.
+     *
+     * @param  list<string>  $emails
      */
     private function deleteRaceFixtures(string $slug, array $emails): void
     {
@@ -525,7 +533,9 @@ class Phase02AdversarialTest extends TestCase
             'qrmenu',
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
         );
-        $current = $pdo->query('select current_database()')->fetchColumn();
+        $databaseStatement = $pdo->query('select current_database()');
+        $this->assertNotFalse($databaseStatement, 'Cleanup guard: could not confirm current_database.');
+        $current = $databaseStatement->fetchColumn();
         if ($current !== 'qrmenu_test') {
             throw new RuntimeException('Cleanup guard: refusing to delete outside qrmenu_test.');
         }
@@ -543,6 +553,9 @@ class Phase02AdversarialTest extends TestCase
             return;
         }
         foreach ((array) glob($dir.'/*') as $file) {
+            if (! is_string($file)) {
+                continue;
+            }
             if (is_file($file)) {
                 @unlink($file);
             }

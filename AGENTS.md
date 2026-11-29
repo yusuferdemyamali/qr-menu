@@ -12,12 +12,14 @@ Build a single-repository, modular-monolith QR menu SaaS for restaurants and caf
 2. Read the supplied specifications in `docs/phases/` for dependencies, then `docs/phase-execution-report.md` for the recorded state. No `qrmenu_phase_plans/` directory was supplied.
 3. Implement **only the explicitly requested phase(s)** in `docs/phases/phase-XX-*.md`, sequentially. If no phase is specified, select the earliest pending phase whose prerequisites are complete; initially this is Phase 01. If status and code disagree, inspect and report the discrepancy before proceeding.
 4. Phase plans describe implementation, **not additional product requirements**. If a plan contradicts `main_spec.md`, follow `main_spec.md` and report the conflict.
-5. Do not start a later phase before the current phase's exit gate is verified, except for the explicit Phase 07 → 08 exception below. Do not pre-create future modules, screens, tables, routes, or placeholders. Parallel work is limited to independent tasks within the active phase.
+5. Do not start a later phase before the current phase's exit gate is verified, except under the explicit progression exceptions below. Do not pre-create future modules, screens, tables, routes, or placeholders. Parallel work is limited to independent tasks within the active phase.
 6. When a phase's acceptance tests and exit gate actually pass, update `docs/phase-execution-report.md` with `COMPLETED` and the test evidence; otherwise record `BLOCKED`/`IN_PROGRESS` and remaining work. Record `MERGED` only after successful local merge verification. Never mark a phase complete from code inspection alone.
 
 Phase sequence: 01 Foundation → 02 Tenancy/Auth → 03 Business/Media → 04 Menu/Products → 05 Themes → 06 Pages/CMS → 07 QR Code → 08 Platform Admin → 09 Hardening/Deploy. Specifications for Phases 01–09 are now supplied. Their presence does not authorize implementation of later phases.
 
 **Authorized Phase 07 → 08 exception (2026-11-22):** The user explicitly permits Phase 08 implementation while Phase 07's real-phone PNG/SVG scanning and correct HTTPS-menu-opening check is deferred until a phone-reachable HTTPS environment exists. Keep that check `NOT_VERIFIED` and Phase 07's manual exit gate `BLOCKED`; the exception permits progression, not a completion claim. Verify Phase 08's actual prerequisites and all Phase 08 tests normally. This exception does not authorize Phase 09, a commit/merge, remote push or deployment. Record actual phone results before claiming Phase 07 or the full MVP complete.
+
+**Authorized Phase 09 progression exception (2026-11-23):** The subsequent user request permits Phase 09 hardening, local verification and deployment configuration/documentation despite the same deferred Phase 07 phone check. Preserve `NOT_VERIFIED` for that check and for real wildcard edge/origin HTTPS until actual evidence exists. Verify all other Phase 09 requirements normally; consult `docs/phase-execution-report.md` for the full AC matrix and remaining gates. This authorization does not include a commit/merge, remote push or live deployment.
 
 ## Explicit MVP boundaries
 
@@ -71,7 +73,7 @@ Source: `docs/phases/phase-01-foundation.md`. Run it **only after** the Laravel 
 
 ## Required end-of-phase report
 
-Report: active phase and status; implemented scope; changed files/migrations; exact commands executed and their results; manual checks; applicable AC references; tenant/security regression checks; remaining issues; and whether the phase exit gate is satisfied. Update `docs/phase-execution-report.md` only to reflect verified reality. The current request authorizes Phase 08 implementation and verification under the explicit Phase 07 → 08 exception above. Obtain separate authorization for commit/merge, Phase 09, remote push or deployment; consult the report for verified prior-phase status.
+Report: active phase and status; implemented scope; changed files/migrations; exact commands executed and their results; manual checks; applicable AC references; tenant/security regression checks; remaining issues; and whether the phase exit gate is satisfied. Update `docs/phase-execution-report.md` only to reflect verified reality. The current request authorizes Phase 09 implementation/local verification and deployment preparation under the progression exception above. Obtain separate authorization for commit/merge, remote push or live deployment; consult the report for verified prior-phase status.
 
 ## Verified Foundation tooling
 

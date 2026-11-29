@@ -25,7 +25,7 @@ body[data-font="rounded"] { font-family: ui-rounded, "SF Pro Rounded", "Segoe UI
 <a href="#icerik" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-sm focus:font-medium">İçeriğe atla</a>
 <header class="theme-hero relative overflow-hidden border-b border-stone-800">
 @if(!empty($menu['business']['cover_url']))
-<img src="{{ $menu['business']['cover_url'] }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-30">
+<img src="{{ $menu['business']['cover_url'] }}" alt="" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover opacity-30">
 <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-stone-950/40 via-stone-950/70 to-stone-950"></div>
 @else
 <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-stone-900 to-stone-950"></div>

@@ -11,14 +11,10 @@ use App\Modules\Menu\Http\Controllers\MenuController;
 use App\Modules\Menu\Http\Controllers\MenuProductController;
 use App\Modules\Menu\Http\Controllers\MenuProductImageController;
 use App\Modules\Menu\Http\Controllers\PublicMenuController;
-use App\Modules\Menu\Models\Category;
-use App\Modules\Menu\Models\Product;
 use App\Modules\Pages\Http\Controllers\PageBlockController;
 use App\Modules\Pages\Http\Controllers\PageBlockImageController;
 use App\Modules\Pages\Http\Controllers\PageController;
 use App\Modules\Pages\Http\Controllers\PublicPageController;
-use App\Modules\Pages\Models\Page;
-use App\Modules\Pages\Models\PageBlock;
 use App\Modules\Pages\PageSlug;
 use App\Modules\QrCode\Http\Controllers\QrCodeController;
 use App\Modules\Tenancy\Http\Controllers\DashboardController;
@@ -32,54 +28,18 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Every route is served under the tenant resolved from the trusted host by
-| ResolveTenantHost (global). {category} and {product} use tenant-scoped
-| explicit bindings: foreign IDs resolve to 404, never to another tenant's
-| rows. Controllers read the bound model from the request (never from a
-| positional scalar) because the {slug} domain placeholder occupies the
-| first route parameter.
+| ResolveTenantHost (global). {category}, {product}, {page} and {block} use
+| tenant-scoped explicit bindings registered in AppServiceProvider::boot
+| (provider boot always runs; a cached route table never executes this
+| file, so bindings cannot live here): foreign IDs resolve to 404, never
+| to another tenant's rows. Controllers read the bound model from the
+| request (never from a positional scalar) because the {slug} domain
+| placeholder occupies the first route parameter.
 */
 
-// Tenant-scoped route-model binding (Phase 04): fail closed to 404.
-Route::bind('category', function (string $value): Category {
-    $category = (new Category)->resolveRouteBinding($value);
-
-    if (! $category instanceof Category) {
-        abort(404);
-    }
-
-    return $category;
-});
-
-Route::bind('product', function (string $value): Product {
-    $product = (new Product)->resolveRouteBinding($value);
-
-    if (! $product instanceof Product) {
-        abort(404);
-    }
-
-    return $product;
-});
-
-// Tenant-scoped page/block binding (Phase 06): fail closed to 404.
-Route::bind('page', function (string $value): Page {
-    $page = (new Page)->resolveRouteBinding($value);
-
-    if (! $page instanceof Page) {
-        abort(404);
-    }
-
-    return $page;
-});
-
-Route::bind('block', function (string $value): PageBlock {
-    $block = (new PageBlock)->resolveRouteBinding($value);
-
-    if (! $block instanceof PageBlock) {
-        abort(404);
-    }
-
-    return $block;
-});
+// Tenant route-model bindings live in AppServiceProvider::boot (always
+// executed, cached routes included) — never here, where route:cache would
+// silently drop them.
 
 $baseDomain = (string) config('app.base_domain');
 

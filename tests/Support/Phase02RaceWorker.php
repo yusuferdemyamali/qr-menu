@@ -86,9 +86,7 @@ $app = require $basePath.'/bootstrap/app.php';
 // Bootstrap the kernel FIRST so the container, config and connections are
 // fully resolved before any model listener touches them.
 $kernel = $app->make(Kernel::class);
-if (method_exists($kernel, 'bootstrap')) {
-    $kernel->bootstrap();
-}
+$kernel->bootstrap();
 
 // Worker-side guard: never touch the database unless this process really
 // resolved testing / pgsql / qrmenu_test with an empty DB_URL, confirmed by
@@ -98,9 +96,9 @@ if ($app->environment() !== 'testing') {
     $guardReason = 'APP_ENV is ['.$app->environment().'], expected [testing]';
 }
 $config = $app['config'];
-$connection = is_object($config) ? (string) $config->get('database.default') : '';
-$dbName = is_object($config) ? (string) $config->get("database.connections.{$connection}.database") : '';
-$dbUrl = is_object($config) ? $config->get('database.connections.pgsql.url') : null;
+$connection = (string) $config->get('database.default');
+$dbName = (string) $config->get("database.connections.{$connection}.database");
+$dbUrl = $config->get('database.connections.pgsql.url');
 if ($guardReason === null && $connection !== 'pgsql') {
     $guardReason = "database.default is [{$connection}], expected [pgsql]";
 }

@@ -167,11 +167,40 @@ return [
     | to the server if the browser has a HTTPS connection. This will keep
     | the cookie from being sent to you when it can't be done securely.
     |
-    | Production default is true unless SESSION_SECURE_COOKIE overrides it.
+    | Blank (null/"") SESSION_SECURE_COOKIE means true in production and
+    | false elsewhere. Production is ALWAYS Secure — even an explicit
+    | false is ignored there, so a misconfigured env can never leak
+    | session cookies over plaintext in production. Local explicit
+    | true/false/1/0 values are honored verbatim.
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE', env('APP_ENV') === 'production'),
+    'secure' => (function (): bool {
+        // Production is ALWAYS Secure — even an explicit false is ignored
+        // here, so a misconfigured env can never leak session cookies over
+        // plaintext in production.
+        if (env('APP_ENV') === 'production') {
+            return true;
+        }
+
+        $raw = env('SESSION_SECURE_COOKIE');
+
+        if ($raw === null) {
+            return false;
+        }
+
+        if (is_bool($raw)) {
+            return $raw;
+        }
+
+        if (trim($raw) === '') {
+            return false;
+        }
+
+        $parsed = filter_var($raw, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+        return $parsed ?? false;
+    })(),
 
     /*
     |--------------------------------------------------------------------------

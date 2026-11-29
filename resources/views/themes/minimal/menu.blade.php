@@ -23,7 +23,7 @@ body[data-font="rounded"] { font-family: ui-rounded, "SF Pro Rounded", "Segoe UI
 <a href="#icerik" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium">İçeriğe atla</a>
 <header class="border-b border-stone-200 bg-white">
 @if(!empty($menu['business']['cover_url']))
-<img src="{{ $menu['business']['cover_url'] }}" alt="" class="h-36 w-full object-cover sm:h-48">
+<img src="{{ $menu['business']['cover_url'] }}" alt="" fetchpriority="high" class="h-36 w-full object-cover sm:h-48">
 @endif
 <div class="mx-auto flex w-full max-w-2xl items-center gap-4 px-4 py-6">
 @if(!empty($menu['business']['logo_url']))

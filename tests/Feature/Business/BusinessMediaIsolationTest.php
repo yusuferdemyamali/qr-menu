@@ -13,6 +13,7 @@ use Illuminate\Testing\TestResponse;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Tests\Feature\Tenancy\MakesTenantRequests;
 use Tests\TestCase;
 
@@ -47,6 +48,7 @@ class BusinessMediaIsolationTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $payload
+     * @return TestResponse<SymfonyResponse>
      */
     private function patchSettings(User $owner, string $slug, array $payload): TestResponse
     {
@@ -459,13 +461,22 @@ class BusinessMediaIsolationTest extends TestCase
         return new UploadedFile($path, $filename, $mime, null, true);
     }
 
+    /**
+     * @param  positive-int  $width
+     * @param  positive-int  $height
+     */
     private function gdPngBytes(int $width, int $height, int $padTo = 0): string
     {
         if (! function_exists('imagecreatetruecolor')) {
             $this->fail('GD extension is required to craft image fixtures.');
         }
         $image = imagecreatetruecolor($width, $height);
-        imagefill($image, 0, 0, imagecolorallocate($image, 12, 34, 56));
+        $color = imagecolorallocate($image, 12, 34, 56);
+        if ($color === false) {
+            imagedestroy($image);
+            $this->fail('GD failed to allocate the fixture color.');
+        }
+        imagefill($image, 0, 0, $color);
         ob_start();
         imagepng($image);
         $bytes = (string) ob_get_clean();

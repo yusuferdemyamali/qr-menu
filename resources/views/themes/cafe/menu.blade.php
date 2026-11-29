@@ -25,7 +25,7 @@ body[data-font="rounded"] { font-family: ui-rounded, "SF Pro Rounded", "Segoe UI
 <header class="px-4 pt-4">
 <div class="mx-auto w-full max-w-3xl overflow-hidden rounded-3xl border border-orange-200/70 bg-white shadow-sm">
 @if(!empty($menu['business']['cover_url']))
-<img src="{{ $menu['business']['cover_url'] }}" alt="" class="h-44 w-full object-cover sm:h-60">
+<img src="{{ $menu['business']['cover_url'] }}" alt="" fetchpriority="high" class="h-44 w-full object-cover sm:h-60">
 @endif
 <div class="flex min-w-0 items-center gap-4 px-5 py-5 sm:px-7">
 @if(!empty($menu['business']['logo_url']))

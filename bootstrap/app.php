@@ -4,10 +4,12 @@ use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Modules\Auth\Http\Middleware\EnsureNoTenantSessionOnRoot;
 use App\Modules\Tenancy\Http\Middleware\ResolveTenantHost;
+use App\Shared\Http\TrustedProxyParser;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -31,15 +33,23 @@ return Application::configure(basePath: dirname(__DIR__))
         // environment variable (not just a .env file entry — the .env file
         // loads after this closure runs). env()/config() cannot be used here
         // because the container does not exist yet, so the OS environment is
-        // read directly. Default is empty = trust none, which makes
-        // X-Forwarded-Host never authoritative. Never configure '*'.
-        $trusted = array_values(array_filter(array_map(
-            'trim',
-            explode(',', (string) ($_SERVER['TRUSTED_PROXIES'] ?? ''))
-        )));
+        // read directly ($_SERVER, then $_ENV, then getenv). Only valid
+        // explicit IPs/CIDRs are trusted; '*', blanks and invalid values
+        // are dropped fail-closed. Default is empty = trust none, which
+        // makes X-Forwarded-Host never authoritative. Never configure '*'.
+        $trusted = TrustedProxyParser::fromServerEnvironment();
 
         if ($trusted !== []) {
             $middleware->trustProxies(at: $trusted);
+
+            // TrustProxies must run BEFORE tenant resolution on every
+            // request: ResolveTenantHost is prepended (first in the global
+            // stack) while the framework's TrustProxies entry sorts after
+            // prepends, so without this the tenant would resolve from the
+            // direct Host even behind an operator-trusted proxy (and static
+            // trust state could leak across requests). Prepending here puts
+            // TrustProxies first; array_unique keeps its single first slot.
+            $middleware->prepend(TrustProxies::class);
         }
 
         $middleware->web(append: [

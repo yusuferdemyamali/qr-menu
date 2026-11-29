@@ -1,0 +1,186 @@
+# QR Menu production stack for Dokploy (Phase 09).
+#
+# One non-root FrankenPHP app (classic per-request mode) + shared
+# PostgreSQL 18 + Redis 7. No per-tenant containers, no host-published
+# DB/Redis ports, no source bind-mounts.
+#
+# Required operator environment (no defaults, no committed secrets):
+#   APP_KEY, BASE_DOMAIN, DB_PASSWORD, REDIS_PASSWORD, TRUSTED_PROXIES,
+#   TLS_RESOLVER
+# Optional (safe defaults shown below):
+#   APP_IMAGE, APP_NAME, APP_LOCALE, DB_NAME, DB_USERNAME, LOG_LEVEL,
+#   FILESYSTEM_DISK, BUSINESS_MEDIA_DISK, MAIL_* (SMTP, default array),
+#   AWS_* (R2 pass-through), DOKPLOY_NETWORK.
+# Router/service/middleware names are prefixed with
+# ${COMPOSE_PROJECT_NAME:-qrmenu} so duplicate stacks never collide.
+# Rollback: pin APP_IMAGE to an immutable reference, e.g.
+#   APP_IMAGE=registry.example.com/qrmenu-app:1.2.3
+#   APP_IMAGE=registry.example.com/qrmenu-app@sha256:<digest>
+# then `up -d` to roll forward/back without rebuilding.
+#
+# TLS: Traefik terminates HTTPS (DNS-01 via the ${TLS_RESOLVER} resolver,
+# apex + wildcard domains). Cloudflare DNS credentials belong to the
+# Traefik static config — never to this file.
+# Trust: TRUSTED_PROXIES must list explicit proxy IPs/CIDRs from the
+# operator; broad auto-trust is never enabled.
+# Migrations are explicit, never on boot:
+#   docker compose -f compose.dokploy.yaml run --rm app php artisan migrate --force
+# Local health probe (host resolver rejects raw IPs, so send Host):
+#   curl -H "Host: $BASE_DOMAIN" http://127.0.0.1:8080/up
+
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        image: ${APP_IMAGE:-qrmenu-app:latest}
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        environment:
+            APP_NAME: ${APP_NAME:-QR Menu}
+            APP_ENV: production
+            APP_DEBUG: 'false'
+            APP_KEY: ${APP_KEY:?APP_KEY is required}
+            APP_URL: https://${BASE_DOMAIN:?BASE_DOMAIN is required}
+            BASE_DOMAIN: ${BASE_DOMAIN:?BASE_DOMAIN is required}
+            APP_LOCALE: ${APP_LOCALE:-tr}
+            APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE:-en}
+            TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES is required}
+            LOG_CHANNEL: stderr
+            LOG_LEVEL: ${LOG_LEVEL:-warning}
+            DB_CONNECTION: pgsql
+            DB_HOST: postgres
+            DB_PORT: '5432'
+            DB_DATABASE: ${DB_NAME:-qrmenu}
+            DB_USERNAME: ${DB_USERNAME:-qrmenu}
+            DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+            SESSION_DRIVER: database
+            SESSION_SECURE_COOKIE: 'true'
+            CACHE_STORE: redis
+            REDIS_CLIENT: predis
+            REDIS_HOST: redis
+            REDIS_PORT: '6379'
+            REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+            QUEUE_CONNECTION: sync
+            MAIL_MAILER: ${MAIL_MAILER:-array}
+            MAIL_SCHEME: ${MAIL_SCHEME:-}
+            MAIL_HOST: ${MAIL_HOST:-127.0.0.1}
+            MAIL_PORT: ${MAIL_PORT:-2525}
+            MAIL_USERNAME: ${MAIL_USERNAME:-}
+            MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+            MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+            MAIL_FROM_NAME: ${MAIL_FROM_NAME:-QR Menu}
+            FILESYSTEM_DISK: ${FILESYSTEM_DISK:-local}
+            BUSINESS_MEDIA_DISK: ${BUSINESS_MEDIA_DISK:-local}
+            AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+            AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+            AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-auto}
+            AWS_BUCKET: ${AWS_BUCKET:-}
+            AWS_ENDPOINT: ${AWS_ENDPOINT:-}
+            AWS_USE_PATH_STYLE_ENDPOINT: ${AWS_USE_PATH_STYLE_ENDPOINT:-false}
+        volumes:
+            - qrmenu-media:/app/storage/app/private
+        networks:
+            - dokploy-network
+            - qrmenu-internal
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'curl -fsS -m 5 -H "Host: $${BASE_DOMAIN}" http://127.0.0.1:8080/up > /dev/null',
+                ]
+            interval: 15s
+            timeout: 6s
+            retries: 5
+            start_period: 60s
+        restart: unless-stopped
+        labels:
+            - 'traefik.enable=true'
+            - 'traefik.docker.network=${DOKPLOY_NETWORK:-dokploy-network}'
+            - 'traefik.http.middlewares.${COMPOSE_PROJECT_NAME:-qrmenu}-https-redirect.redirectscheme.scheme=https'
+            - 'traefik.http.middlewares.${COMPOSE_PROJECT_NAME:-qrmenu}-https-redirect.redirectscheme.permanent=true'
+            - 'traefik.http.services.${COMPOSE_PROJECT_NAME:-qrmenu}-app.loadbalancer.server.port=8080'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-apex-web.rule=Host(`${BASE_DOMAIN}`)'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-apex-web.entrypoints=web'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-apex-web.middlewares=${COMPOSE_PROJECT_NAME:-qrmenu}-https-redirect@docker'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-wild-web.rule=Host(`*.${BASE_DOMAIN}`)'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-wild-web.entrypoints=web'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-wild-web.middlewares=${COMPOSE_PROJECT_NAME:-qrmenu}-https-redirect@docker'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-apex-websecure.rule=Host(`${BASE_DOMAIN}`)'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-apex-websecure.entrypoints=websecure'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-apex-websecure.tls=true'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-apex-websecure.tls.certresolver=${TLS_RESOLVER:?TLS_RESOLVER is required}'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-apex-websecure.tls.domains[0].main=${BASE_DOMAIN}'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-apex-websecure.tls.domains[0].sans=*.${BASE_DOMAIN}'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-apex-websecure.service=${COMPOSE_PROJECT_NAME:-qrmenu}-app@docker'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-wild-websecure.rule=Host(`*.${BASE_DOMAIN}`)'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-wild-websecure.entrypoints=websecure'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-wild-websecure.tls=true'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-wild-websecure.tls.certresolver=${TLS_RESOLVER}'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-wild-websecure.tls.domains[0].main=${BASE_DOMAIN}'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-wild-websecure.tls.domains[0].sans=*.${BASE_DOMAIN}'
+            - 'traefik.http.routers.${COMPOSE_PROJECT_NAME:-qrmenu}-wild-websecure.service=${COMPOSE_PROJECT_NAME:-qrmenu}-app@docker'
+
+    postgres:
+        image: docker.io/library/postgres:18
+        environment:
+            POSTGRES_USER: ${DB_USERNAME:-qrmenu}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+            POSTGRES_DB: ${DB_NAME:-qrmenu}
+        volumes:
+            - qrmenu-pgdata:/var/lib/postgresql
+        networks:
+            - qrmenu-internal
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"',
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+        restart: unless-stopped
+
+    redis:
+        image: docker.io/library/redis:7-alpine
+        command:
+            [
+                'redis-server',
+                '--requirepass',
+                '${REDIS_PASSWORD:?REDIS_PASSWORD is required}',
+                '--appendonly',
+                'yes',
+            ]
+        # REDISCLI_AUTH feeds the healthcheck below without leaking the
+        # password onto a command line (and out of `ps`/logs).
+        environment:
+            REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+        volumes:
+            - qrmenu-redisdata:/data
+        networks:
+            - qrmenu-internal
+        healthcheck:
+            test:
+                ['CMD-SHELL', 'redis-cli --no-auth-warning ping | grep -q PONG']
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 20s
+        restart: unless-stopped
+
+networks:
+    dokploy-network:
+        external: true
+        name: ${DOKPLOY_NETWORK:-dokploy-network}
+    qrmenu-internal:
+        internal: true
+
+volumes:
+    qrmenu-pgdata:
+    qrmenu-redisdata:
+    qrmenu-media:

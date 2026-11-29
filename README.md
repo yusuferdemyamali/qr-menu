@@ -4,9 +4,9 @@ Single-repository QR menu application for restaurants and cafés. One Laravel ap
 
 ## Scope and progress
 
-Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–06 are merged, including pages and structured content blocks. Phase 07 QR code is also merged into local `main`, with passing automated/browser/decoder checks and a clean review; its real-phone exit gate remains unverified. Phase 08 root-domain platform administration and business activation controls are merged into local `main` after a clean review-fix-loop and successful merged-code checks. The user explicitly permitted this progression while deferring the phone check. Evidence and outstanding gates are recorded in the execution report; no full-MVP or production-readiness claim is made.
+Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–06 and 08 are merged. Phase 07 QR code is also locally merged, with passing automated/browser/decoder checks; its real-phone HTTPS-opening exit gate remains unverified. Phase 09 local hardening and deployment preparation are implemented and verified (503 tests / 6218 assertions, frontend checks/build and 25 production-image HTTP checks). Its final gate remains blocked by AC-13/AC-18: real-phone opening and actual wildcard edge/origin HTTPS. Evidence and the full 20-AC matrix belong to the execution report; there is no full-MVP completion claim.
 
-Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production deployment is not delivered by these phases.
+Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production configuration does not mean a live deployment has been performed.
 
 ## Toolchain
 
@@ -57,7 +57,7 @@ The locked Symfony dependencies require PHP **8.4.1 or newer**; the original sta
    php artisan serve --host=127.0.0.1 --port=8000
    ```
 
-   Open `http://qrmenu.localhost:8000`. For asset hot reload, run `npm run dev` in another terminal. If your browser does not resolve `*.localhost` to loopback, add the specific development hosts to your local resolver; do not change public DNS. Tenant hosts are introduced only by Phase 02.
+    Open `http://qrmenu.localhost:8000`. For asset hot reload, run `npm run dev` in another terminal. If your browser does not resolve `*.localhost` to loopback, add the specific development hosts to your local resolver; do not change public DNS. For example, map both `qrmenu.localhost` and `afirmasi.qrmenu.localhost` to `127.0.0.1`, then register `afirmasi` through the real registration form.
 
 `compose.yaml` describes the same development services for a Docker-compatible Compose environment. The current machine uses rootless Podman because no Docker daemon is running. Do not delete named volumes or run `compose down -v` to resolve setup errors. No queue worker, Horizon, or application deployment container is started by the service bootstrap.
 
@@ -71,7 +71,7 @@ Unknown hosts, unknown tenants and deep subdomains return 404. Known inactive te
 
 Password reset starts at tenant `/yonetim/sifremi-unuttum`, and the native Laravel broker validates reset tokens only for that tenant's owner. Configure a real SMTP transport through `MAIL_*` for delivery; `.env.example` uses the non-delivering `array` mailer to avoid writing reset tokens into local logs. Do not use the `log` mailer with real credentials/reset tokens. Automated reset tests use notification fakes and prove token/tenant isolation; external SMTP delivery is not claimed as verified.
 
-Host-only sessions are enforced in code even if `SESSION_DOMAIN` is misconfigured. Trusted proxies default to none. If a deployment needs proxy trust, supply `TRUSTED_PROXIES` as a real process/container environment variable containing explicit trusted addresses, never `*`; proxy/HTTPS production validation belongs to the later deployment phase.
+Host-only sessions are enforced in code even if `SESSION_DOMAIN` is misconfigured. Trusted proxies default to none. If a deployment needs proxy trust, supply `TRUSTED_PROXIES` as a real process/container environment variable containing explicit trusted addresses, never `*`. Trust only the actual controlled reverse proxy address/network, not arbitrary client networks. Production proxy/HTTPS checks must be performed on the target environment.
 
 ## Business settings and media
 
@@ -173,13 +173,107 @@ These scripts exist in the scaffold. Phase evidence and any failures are recorde
 If `php` resolves to an unconfigured local runtime shim, use `PATH=/usr/bin:$PATH` for the commands below; do not change global PHP settings or local environment files just to run the checks. The adversarial subprocess tests explicitly pin their host and absolute request URL, independently of local development hostname overrides.
 
 ```sh
+composer validate --strict
 composer check-platform-reqs
-php artisan test
-composer lint:check
-composer types:check
-npm run check
-npm run types:check
+composer ci:check
 npm run build
 ```
 
-The test database is disposable and strictly separated from development data. Never run tests or destructive migration commands against an existing user/production database. No deployment, remote push, or production migration is part of these instructions.
+`composer ci:check` runs frontend format/lint, TypeScript, configuration clear, Pint, PHPStan and `php artisan test`. Individual commands remain available as `npm run check`, `npm run types:check`, `composer lint:check`, `composer types:check`, and `php artisan test`.
+
+The test database is disposable and strictly separated from development data. Never run tests or destructive migration commands against an existing user/production database. The deployment instructions below are an operator runbook, not authorization for an agent to deploy, push or migrate production.
+
+## Deployment: one application on Docker/Dokploy
+
+Use **`compose.dokploy.yaml`**, not development `compose.yaml`. The production topology is one application image serving every host, one shared PostgreSQL database and Redis. There is no tenant-specific image, database, service or container. FrankenPHP runs conventional requests, not a persistent Laravel worker; no Inertia SSR process or queue worker is required. Public menus and pages remain Blade SSR.
+
+### Production environment
+
+Store production secrets in Dokploy's protected Environment settings or an operator-managed file outside Git. Compose `${VAR}` interpolation uses that environment; values must reach both Compose and the app container. Never paste expanded `docker compose config` output into tickets: it includes secrets. Use `config -q` for syntax validation.
+
+| Variables | Required production values |
+| --- | --- |
+| `BASE_DOMAIN`, `APP_URL` | Actual ASCII apex domain without scheme/path/port; `APP_URL=https://<BASE_DOMAIN>`. Neither is a custom business domain. |
+| `APP_ENV`, `APP_DEBUG`, `APP_KEY` | `production`, `false`, one stable securely generated Laravel key. Generate once from a trusted shell; store privately. Never regenerate an existing installation's key during a release/rollback. |
+| `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | Compose operator inputs for the shared PostgreSQL database (default name/user `qrmenu`); choose a strong unique password. Compose injects `DB_CONNECTION=pgsql`, internal `postgres:5432` and maps `DB_NAME` to Laravel's `DB_DATABASE`. No published database port. The database bootstrap account can migrate; use separately managed least-privilege runtime credentials when the production operator provisions them. |
+| `REDIS_CLIENT`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `CACHE_STORE` | `predis`, internal `redis:6379`, strong unique password, `redis`. Redis backs shared auth throttles; tenant menu/page content is not cached. No published Redis port. |
+| `SESSION_DRIVER`, `SESSION_DOMAIN`, `SESSION_SECURE_COOKIE`, `SESSION_HTTP_ONLY`, `SESSION_SAME_SITE` | `database`, empty/null (host-only enforced), `true`, `true`, `lax`. Never share sessions via `.BASE_DOMAIN`. |
+| `TRUSTED_PROXIES` | Explicit controlled Traefik IPs/CIDRs, injected as container environment. Inspect the actual proxy network; do not copy an arbitrary private range or use `*`. Keep origin inaccessible to direct Internet clients. |
+| `TLS_RESOLVER`, `DOKPLOY_NETWORK`, `COMPOSE_PROJECT_NAME`, `APP_IMAGE` | Name of the existing Traefik DNS-01 resolver, external proxy network (default `dokploy-network`), stable unique Compose project name, and release image tag/digest. Preserve the project name across releases so database/media volumes are reused. |
+| `QUEUE_CONNECTION`, `LOG_CHANNEL`, `LOG_LEVEL` | `sync`, `stderr`, `warning` or `error`. Current application has no dispatched jobs or queued notifications; do not run a speculative worker. Never use a mail log transport for real reset links. |
+| `BUSINESS_MEDIA_DISK`, `AWS_*` | `local` with the private-media persistent volume, or `s3` with private R2 bucket, endpoint, access key/secret, `AWS_DEFAULT_REGION=auto`; configure path-style only if your endpoint requires it. No public bucket or `storage:link`. |
+| `MAIL_MAILER`, `MAIL_*` | Real authenticated SMTP for password reset. `array` intentionally does not deliver; successful notification-fake tests do not verify SMTP delivery. |
+
+See `.env.example` for remaining variable names and local-only defaults. Do not reuse its local database password in production. Keep private media, database backups and `APP_KEY` together under a restricted backup policy. R2 and SMTP require real connectivity tests before launch.
+
+### Cloudflare, wildcard HTTPS and routing
+
+1. Create proxied apex and `*` DNS records pointing at the Dokploy origin. Remove conflicting AAAA records if IPv6 does not reach that origin. Cloudflare Universal SSL must be active for the apex and first-level subdomains. Do not create per-business DNS records.
+2. Configure Traefik's **DNS-01** certificate resolver using a narrowly scoped Cloudflare DNS API token in the **Traefik service**, never the application environment or image. Request both `BASE_DOMAIN` and `*.BASE_DOMAIN`; HTTP-01 cannot issue a wildcard. Use the resolver name required by the production Compose file. Restrict origin ingress to Cloudflare and trusted administration paths.
+3. Set Cloudflare SSL/TLS to **Full (strict)**. Verify the origin serves a valid certificate matching the apex and wildcard, not Traefik's default self-signed certificate. Edge HTTPS alone does not prove the Cloudflare→origin leg. An uploaded Cloudflare Origin CA certificate is an alternative only after verifying Traefik's certificate-store wiring; browsers do not trust Origin CA directly.
+4. In Dokploy select Compose Path `compose.dokploy.yaml` and connect the app to the external `dokploy-network`. Its HTTP router redirects to HTTPS; its HTTPS router forwards the original host to port8080. Traefik v3.7's `Host(\`*.BASE_DOMAIN\`)` matches exactly one label, with a separate apex matcher; never replace this with an unrestricted catch-all. Confirm the installed Traefik version supports that rule.
+5. Disable Cloudflare edge HTML caching for management/auth/admin paths **and public tenant HTML/media**. No “Cache Everything” rule may retain content after hiding a page/product or deactivating a tenant. Previously downloaded files cannot be revoked. Confirm successful cache bypass and fresh inactive503 responses on the real edge.
+
+For the DNS-01 path, add a **new resolver** to the operator-managed Traefik static configuration without replacing Dokploy's existing routers/resolvers. For example, use these Traefik arguments with `TLS_RESOLVER=cloudflare` in the application Compose environment:
+
+```text
+--certificatesresolvers.cloudflare.acme.email=<operator-email>
+--certificatesresolvers.cloudflare.acme.storage=/letsencrypt/acme.json
+--certificatesresolvers.cloudflare.acme.dnschallenge.provider=cloudflare
+```
+
+Mount that ACME storage persistently in Traefik, with the certificate file restricted to0600. Inject `CF_DNS_API_TOKEN` into **Traefik only**, scoped to the actual zone with Zone:Read and DNS:Edit permissions; do not use a global API key. Match the storage path to the server's real persistent mount. Restart/reload the operator-managed proxy using Dokploy's documented procedure, then verify issuance logs without exposing the token. For SMTP explicitly set the provider's supported `MAIL_SCHEME` (`smtp` with STARTTLS, or `smtps` for implicit TLS) and matching port; do not assume a blank scheme verifies mail delivery.
+
+### Release and migrations
+
+These steps require a reviewed release, backups and separate deployment authorization. Commands run on the trusted production host, with the protected production environment supplied to Compose:
+
+```sh
+# First installation only: build without supplying production secrets.
+docker build -t qrmenu-app:bootstrap .
+# Output is a SECRET: transfer it directly to protected APP_KEY settings;
+# never paste it into logs/issues or regenerate a key for an existing install.
+docker run --rm --entrypoint php qrmenu-app:bootstrap artisan key:generate --show
+# Now supply all required operator environment values (including APP_KEY).
+docker compose -f compose.dokploy.yaml config -q
+docker compose -f compose.dokploy.yaml build app
+# Start only shared data services on a new installation; never delete volumes.
+docker compose -f compose.dokploy.yaml up -d postgres redis
+# Back up PostgreSQL/private media and record the current image digest first.
+docker compose -f compose.dokploy.yaml run --rm app php artisan migrate --force
+docker compose -f compose.dokploy.yaml up -d app
+docker compose -f compose.dokploy.yaml exec app php artisan platform:admin:create admin@example.com --name="Platform Yöneticisi"
+```
+
+The administrator command requires an interactive TTY and hidden password entry; no default admin, seed password or password argument exists. There is no demo tenant seeder: register synthetic businesses through `/kayit`. Application startup prepares runtime caches only after environment injection; never bake a production key, domain or cached routes into the image. Do not run `migrate:fresh`, `db:wipe`, automated down-migrations or `down -v`.
+
+Verify the new release before routing users: base `/`, registration→tenant login, two tenant menus, owner/admin separation, inactive503, private media, reset-email delivery and real PNG/SVG downloads. A container `/up` healthcheck is liveness, not proof of database/R2/SMTP or all application behavior.
+
+### Live DNS/TLS acceptance (AC-18)
+
+Run with the actual domain and known synthetic tenant after deployment; do not use `-k` to claim valid TLS:
+
+```sh
+export BASE_DOMAIN=your-real-domain.example
+dig +short "$BASE_DOMAIN"
+dig +short "afirmasi.$BASE_DOMAIN"
+curl --fail --silent --show-error -I "https://$BASE_DOMAIN/"
+curl --fail --silent --show-error -I "https://afirmasi.$BASE_DOMAIN/"
+curl --silent --show-error -o /dev/null -w '%{http_code}\n' "https://unknown-slug.$BASE_DOMAIN/"
+# Supply the actual origin address through a protected/operator-local variable.
+curl --resolve "$BASE_DOMAIN:443:$ORIGIN_IP" --fail --silent --show-error -I "https://$BASE_DOMAIN/"
+curl --resolve "afirmasi.$BASE_DOMAIN:443:$ORIGIN_IP" --fail --silent --show-error -I "https://afirmasi.$BASE_DOMAIN/"
+```
+
+Expect200 for apex/active tenant,404 for an unknown tenant. For a Cloudflare Origin CA certificate use its official CA trust file with `--cacert`, not `-k`; direct-origin probes need an allowed administration source. Test an unrelated host against the origin with matching SNI/Host using an explicit local TLS trust procedure: it must not receive a tenant menu. Deep subdomains must not route to the app; their absence from a first-level wildcard certificate is not itself an application404 test. Check HTTP→HTTPS redirect, login-cookie `Secure; HttpOnly; SameSite=Lax` with **no Domain**, ignored spoofed forwarded headers from untrusted sources, and root/tenantA/tenantB session separation. Do not capture session-cookie values in reports.
+
+Finally scan **both downloaded PNG and SVG** on a real phone and record the correct tenant HTTPS menu opening. Until actual edge+origin HTTPS, host routing and phone evidence exist, **AC-18 and AC-13 remain NOT_VERIFIED** even if local image/config checks pass.
+
+## Rollback and recovery
+
+1. Before every release record the last good immutable image digest and migration state; verify a PostgreSQL backup and matching private-media/R2 recovery point exist. Protect a separate backup of the stable `APP_KEY` and environment.
+2. For an application-only regression, select the last good image in Dokploy and redeploy the single app, preserving shared database/Redis/media volumes and the existing key. Check that the old image supports the current schema first; an image rollback does not reverse migrations. Set `APP_IMAGE` to the verified immutable tag/digest and use `docker compose -f compose.dokploy.yaml up -d --no-build app`; do not rebuild/tag a digest reference or change `COMPOSE_PROJECT_NAME` during rollback.
+3. For incompatible schema/data changes, stop writes in a reviewed maintenance window and choose a forward fix or a coordinated database/media restore with explicit approval. Never run automatic `migrate:rollback` or restore over live user data as a routine rollback step.
+4. Recheck liveness, apex/two-tenant SSR, login/admin separation, media and inactive503 after recovery. Restarting an unchanged image must not repeat migrations or regenerate keys. Keep logs restricted; do not publish reset URLs, credentials or session data.
+
+References: [FrankenPHP Docker](https://frankenphp.dev/docs/docker/), [Traefik host rules](https://doc.traefik.io/traefik/reference/routing-configuration/http/routing/rules-and-priority/), [Traefik DNS-01](https://doc.traefik.io/traefik/https/acme/#dnschallenge), [Cloudflare wildcard DNS](https://developers.cloudflare.com/dns/manage-dns-records/reference/wildcard-dns-records/), [Cloudflare Full (strict)](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/).
