@@ -1,1 +1,6 @@
-{"createdAt":"2026-11-28","note":"Kullanıcının sağladığı stüdyo render hero.png (1672x941) dosyasının WebP karşılığı; landing hero yuvasında birebir kullanılır.","postProcessing":"PNG kaynaktan cover-crop ile 1144x660 (q82) ve 780x482 small (q80) varyantları üretildi; önceki kafe kompozisyonu git geçmişinde saklıdır.","source":"Kullanıcı tarafından sağlanan hero.png (public/landing/hero.png, harici stüdyo render)"}
+{
+    "createdAt": "2026-11-28",
+    "note": "Kullanıcının sağladığı stüdyo render hero.png (1672x941) dosyasının WebP karşılığı; landing hero yuvasında birebir kullanılır.",
+    "postProcessing": "PNG kaynaktan cover-crop ile 1144x660 (q82) ve 780x482 small (q80) varyantları üretildi; önceki kafe kompozisyonu git geçmişinde saklıdır.",
+    "source": "Kullanıcı tarafından sağlanan hero.png (public/landing/hero.png, harici stüdyo render)"
+}

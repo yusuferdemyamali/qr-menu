@@ -16,8 +16,8 @@ use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
 /**
- * Owner appearance panel (Phase 05): pick one of the three code-owned
- * themes plus a primary color and font from strict allowlists.
+ * Owner appearance panel: pick one of the ten code-owned themes plus a
+ * primary color and font from strict allowlists.
  *
  * Only theme_key + theme_settings{primary_color,font_key} on the server's
  * current tenant are ever written; everything else from the request is

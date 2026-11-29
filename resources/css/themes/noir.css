@@ -1,0 +1,269 @@
+@import '../theme-fonts/playfair-display.css';
+@import '../theme-fonts/inter.css';
+
+/* Noir — fine dining vitrine. Dark flat surfaces, large photos, gold rules. No gradients. */
+
+.mv-menu[data-variant='noir'] {
+    --menu-bg: #151515;
+    --menu-surface: #222222;
+    --menu-text: #f5f0e8;
+    --menu-muted: color-mix(in srgb, var(--menu-text) 68%, var(--menu-bg));
+    --menu-primary: #c9a96e;
+    --menu-secondary: #39352f;
+    --menu-border: #39352f;
+    --menu-focus: #c9a96e;
+    --menu-accent-ink: color-mix(
+        in srgb,
+        var(--theme-primary, #c9a96e) 45%,
+        var(--menu-text)
+    );
+    --menu-display: 'Playfair Display', Georgia, serif;
+    --menu-body: 'Inter', system-ui, sans-serif;
+    --menu-max: 64rem;
+    color-scheme: dark;
+}
+
+.mv-menu[data-variant='noir'] .mv-header {
+    border-bottom: 1px solid var(--menu-border);
+    background: var(--menu-bg);
+}
+
+.mv-menu[data-variant='noir'] .mv-cover {
+    height: 150px;
+    border-bottom: 1px solid var(--menu-border);
+}
+
+@media (min-width: 768px) {
+    .mv-menu[data-variant='noir'] .mv-cover {
+        height: 240px;
+    }
+}
+
+.mv-menu[data-variant='noir'] .mv-identity {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-block: 20px 14px;
+}
+
+.mv-menu[data-variant='noir'] .mv-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    border: 1px solid var(--menu-primary);
+}
+
+.mv-menu[data-variant='noir'] .mv-kicker {
+    margin-top: 14px;
+    color: var(--menu-primary);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+}
+
+.mv-menu[data-variant='noir'] .mv-name {
+    margin-top: 10px;
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+}
+
+@media (min-width: 768px) {
+    .mv-menu[data-variant='noir'] .mv-name {
+        font-size: 52px;
+    }
+}
+
+.mv-menu[data-variant='noir'] .mv-name::after {
+    content: '';
+    display: block;
+    width: 64px;
+    height: 2px;
+    margin: 14px auto 0;
+    background: var(--theme-primary, var(--menu-primary));
+}
+
+.mv-menu[data-variant='noir'] .mv-desc {
+    margin-inline: auto;
+    text-align: center;
+    font-size: 15px;
+}
+
+.mv-menu[data-variant='noir'] .menu-category-nav {
+    border-top: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='noir'] .mv-cats-row {
+    justify-content: flex-start;
+}
+
+@media (min-width: 768px) {
+    .mv-menu[data-variant='noir'] .mv-cats-row {
+        justify-content: safe center;
+    }
+}
+
+.mv-menu[data-variant='noir'] .mv-cat-link {
+    border: 1px solid var(--menu-border);
+    border-radius: 999px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--menu-text);
+}
+
+.mv-menu[data-variant='noir'] .mv-cat-link:hover {
+    border-color: var(--theme-primary, var(--menu-primary));
+}
+
+.mv-menu[data-variant='noir'] .mv-page-link {
+    font-size: 13px;
+    color: var(--menu-muted);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.mv-menu[data-variant='noir'] .mv-section-head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+}
+
+.mv-menu[data-variant='noir'] .mv-index {
+    display: none;
+}
+
+.mv-menu[data-variant='noir'] .mv-section-title {
+    font-family: var(--menu-display);
+    font-size: 28px;
+    font-weight: 600;
+}
+
+@media (min-width: 768px) {
+    .mv-menu[data-variant='noir'] .mv-section-title {
+        font-size: 34px;
+    }
+}
+
+.mv-menu[data-variant='noir'] .mv-count {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='noir'] .mv-products {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+@media (min-width: 640px) {
+    .mv-menu[data-variant='noir'] .mv-products {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.mv-menu[data-variant='noir'] .mv-card {
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--menu-border);
+    border-radius: 14px;
+    background: var(--menu-surface);
+}
+
+.mv-menu[data-variant='noir'] .menu-product-image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-bottom: 1px solid var(--menu-border);
+    background: var(--menu-bg);
+}
+
+.mv-menu[data-variant='noir'] .mv-info {
+    padding: 14px 18px;
+}
+
+.mv-menu[data-variant='noir'] .mv-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 639px) {
+    .mv-menu[data-variant='noir'] .mv-card {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mv-menu[data-variant='noir'] .mv-info {
+        order: -1;
+    }
+
+    .mv-menu[data-variant='noir'] .menu-product-image {
+        order: 2;
+    }
+}
+
+.mv-menu[data-variant='noir'] .mv-product-name {
+    flex: 1;
+    font-family: var(--menu-display);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.mv-menu[data-variant='noir'] .mv-dots {
+    flex: 1;
+    border-bottom: 1px dotted color-mix(in srgb, currentColor 55%, transparent);
+    transform: translateY(-4px);
+}
+
+.mv-menu[data-variant='noir'] .menu-price {
+    font-family: var(--menu-body);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--menu-accent-ink);
+}
+
+.mv-menu[data-variant='noir'] .mv-product-desc {
+    font-size: 14px;
+}
+
+.mv-menu[data-variant='noir'] .mv-soldout span {
+    border: 1px solid var(--menu-primary);
+    color: var(--menu-primary);
+    background: transparent;
+}
+
+.mv-menu[data-variant='noir'] .mv-footer {
+    border-top: 1px solid var(--menu-border);
+    text-align: center;
+}
+
+.mv-menu[data-variant='noir'] .mv-footer-name {
+    font-family: var(--menu-display);
+    font-size: 16px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='noir'] .mv-article {
+    background: var(--menu-surface);
+    border: 1px solid var(--menu-border);
+    border-radius: 14px;
+    padding: 32px 24px;
+}
+
+.mv-menu[data-variant='noir'] .mv-page-title {
+    font-family: var(--menu-display);
+    font-size: 34px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.mv-menu[data-variant='noir'] ::selection {
+    background: var(--menu-primary);
+    color: #151515;
+}

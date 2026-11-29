@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
-/* Phase 05 theme test-lane fixtures (TEST-ONLY).
+/* Theme test-lane fixtures (TEST-ONLY).
  * Shared by ThemeRenderTest, ThemePreviewTest, ThemeIsolationTest.
  * Locked contract under test: GET/PATCH /yonetim/gorunum (owner only),
  * GET /yonetim/gorunum/onizleme (owner only), flat
@@ -27,10 +27,12 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
  * themes/index props (tenant owner themes fonts colors current
  * preview_url status), $menu unchanged BusinessMenuReader array, public and
  * preview assertViewIs('public.menu'), $theme
- * {key,label,primary_color,font_key,font_stack,view,is_preview}, views
- * themes.{minimal,premium,cafe}.menu. The six-color allowlist is discovered
- * from the server catalog (GET index props), never hardcoded. Fonts are the
- * locked sans/serif/rounded set. Phase 06 page/block snapshots ride along
+ * {key,label,variant,primary_color,font_key,font_stack,view,is_preview,
+ * is_custom_color}, shared views themes.menu / themes.page. The color
+ * allowlist is discovered from the server catalog (GET index props): six
+ * legacy entries preserved exactly plus the ten theme defaults flagged
+ * is_theme_default. Fonts are the theme-default + locked
+ * sans/serif/rounded set. Page/block snapshots ride along
  * in snapshotContent (when the tables exist) so save/preview preservation
  * covers pages too.
  */
@@ -141,8 +143,8 @@ trait MakesThemeFixtures
     /**
      * Exact index contract: themes is the ThemeRegistry::themes() list,
      * fonts the ThemeRegistry::fonts() list, colors the
-     * ThemeRegistry::colors() list (six canonical uppercase HEX values),
-     * current the ThemeSettings::resolve() triple.
+     * ThemeRegistry::colors() list (legacy + theme defaults), current the
+     * ThemeSettings::resolve() triple.
      *
      * @param  TestResponse<SymfonyResponse>  $response
      * @return array<string, mixed>
@@ -171,14 +173,27 @@ trait MakesThemeFixtures
 
         foreach ($raw as $entry) {
             $this->assertSame(
-                ['key', 'label', 'description', 'default_primary_color', 'default_font_key'],
+                ['key', 'label', 'description', 'default_primary_color', 'default_font_key', 'variant', 'preview_image'],
                 array_keys($entry),
                 'Each themes entry must carry exactly the registry keys.'
             );
+            $this->assertNotSame('', trim((string) ($entry['label'] ?? '')));
+            $this->assertNotSame('', trim((string) ($entry['description'] ?? '')));
+            $this->assertSame('/theme-previews/'.$entry['variant'].'.webp', $entry['preview_image']);
         }
 
         $keys = array_column($raw, 'key');
-        $this->assertSame(['minimal', 'premium', 'cafe'], $keys, 'Themes catalog must be exactly the three locked themes.');
+        $this->assertSame(
+            ['minimal', 'cafe', 'premium', 'riviera', 'botanica', 'street', 'sakura', 'patisserie', 'azure', 'bistro'],
+            $keys,
+            'Themes catalog must be exactly the ten locked themes.'
+        );
+
+        // Legacy keys survive in place with explicit variant slugs.
+        $variants = array_column($raw, 'variant', 'key');
+        $this->assertSame('canvas', $variants['minimal']);
+        $this->assertSame('espresso', $variants['cafe']);
+        $this->assertSame('noir', $variants['premium']);
 
         return $keys;
     }
@@ -197,15 +212,18 @@ trait MakesThemeFixtures
         }
 
         $keys = array_column($raw, 'key');
-        $this->assertSame(['sans', 'serif', 'rounded'], $keys, 'Fonts catalog must be exactly the three locked fonts.');
+        $this->assertSame(['theme', 'sans', 'serif', 'rounded'], $keys, 'Fonts catalog must be the theme default plus the three locked fonts.');
 
         return $keys;
     }
 
     /**
-     * The color allowlist is designer-owned and discovered from the server
-     * catalog only: exactly six #RRGGBB entries with non-empty labels.
-     * Values are never hardcoded — the palette evolves without test edits.
+     * The color allowlist is discovered from the server catalog only:
+     * #RRGGBB entries with non-empty labels and an is_theme_default flag.
+     * The six legacy values are asserted exactly (never silently dropped);
+     * the ten theme-specified defaults must be flagged true. Values are
+     * never hardcoded beyond the legacy six — the palette evolves without
+     * test edits.
      *
      * @param  array<string, mixed>  $props
      * @return list<string>
@@ -216,7 +234,7 @@ trait MakesThemeFixtures
         $raw = $props['colors'];
 
         foreach ($raw as $entry) {
-            $this->assertSame(['value', 'label'], array_keys($entry), 'Each colors entry must carry exactly value+label.');
+            $this->assertSame(['value', 'label', 'is_theme_default'], array_keys($entry), 'Each colors entry must carry exactly value+label+is_theme_default.');
             $this->assertMatchesRegularExpression(
                 '/^#[0-9A-Fa-f]{6}$/',
                 (string) ($entry['value'] ?? ''),
@@ -224,11 +242,21 @@ trait MakesThemeFixtures
             );
             $this->assertIsString($entry['label']);
             $this->assertNotSame('', trim($entry['label']));
+            $this->assertIsBool($entry['is_theme_default']);
         }
 
         $colors = array_column($raw, 'value');
-        $this->assertCount(6, $colors, 'Colors allowlist must hold exactly six fixed entries.');
+        $this->assertCount(16, $colors, 'Colors allowlist must hold the six legacy plus ten theme-default entries.');
         $this->assertSame($colors, array_values(array_unique($colors)), 'Colors allowlist must not repeat entries.');
+
+        $legacy = array_slice($colors, 0, 6);
+        $this->assertSame(['#1F2937', '#92400E', '#047857', '#1D4ED8', '#BE123C', '#57534E'], $legacy, 'Legacy colors must be preserved in order.');
+        foreach (array_slice($raw, 0, 6) as $entry) {
+            $this->assertFalse($entry['is_theme_default']);
+        }
+
+        $flagged = array_column(array_filter($raw, fn ($c): bool => $c['is_theme_default']), 'value');
+        $this->assertCount(10, $flagged, 'Exactly the ten theme defaults must be flagged.');
 
         return $colors;
     }
@@ -263,6 +291,34 @@ trait MakesThemeFixtures
         $colors = $this->catalogColors($props);
 
         return ['props' => $props, 'color' => $colors[0], 'current' => $this->catalogCurrent($props)];
+    }
+
+    /**
+     * Locked $theme payload contract shared by the public menu, the owner
+     * preview and public pages: exact keys, legacy key preserved,
+     * explicit variant slug, shared trusted view, allowlisted font and
+     * color, canonical raw color with an is_custom_color flag.
+     *
+     * @param  array<string, mixed>  $theme
+     */
+    private function assertThemePayload(array $theme, string $expectedKey, string $expectedVariant, bool $isPreview): void
+    {
+        $this->assertSame(
+            ['key', 'label', 'variant', 'primary_color', 'font_key', 'font_stack', 'view', 'is_preview', 'is_custom_color'],
+            array_keys($theme),
+            '$theme must carry exactly the locked keys.'
+        );
+        $this->assertSame($expectedKey, $theme['key']);
+        $this->assertSame($expectedVariant, $theme['variant']);
+        $this->assertSame('themes.menu', $theme['view']);
+        $this->assertIsString($theme['label']);
+        $this->assertNotSame('', trim($theme['label']));
+        $this->assertContains($theme['font_key'], ['theme', 'sans', 'serif', 'rounded']);
+        $this->assertIsString($theme['font_stack']);
+        $this->assertNotSame('', trim($theme['font_stack']));
+        $this->assertMatchesRegularExpression('/^#[0-9A-F]{6}$/', (string) ($theme['primary_color'] ?? ''));
+        $this->assertIsBool($theme['is_custom_color']);
+        $this->assertSame($isPreview, $theme['is_preview']);
     }
 
     // ------------------------------------------------------------------

@@ -6,6 +6,7 @@ namespace Tests\Feature\Pages;
 
 use App\Models\User;
 use App\Modules\Tenancy\Models\Tenant;
+use App\Modules\Themes\ThemeRegistry;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
@@ -145,9 +146,9 @@ class PublicPageTest extends TestCase
 
         $response->assertViewHas('theme', function (array $theme): bool {
             $this->assertSame(
-                ['key', 'label', 'primary_color', 'font_key', 'font_stack', 'view', 'is_preview'],
+                ['key', 'label', 'variant', 'primary_color', 'font_key', 'font_stack', 'view', 'is_preview', 'is_custom_color'],
                 array_keys($theme),
-                '$theme must carry exactly the existing keys.'
+                '$theme must carry the documented shared renderer keys.'
             );
             $this->assertFalse($theme['is_preview']);
 
@@ -166,7 +167,7 @@ class PublicPageTest extends TestCase
         $this->assertSame('/hakkimizda', $nav[0]['url']);
     }
 
-    public function test_all_four_block_types_render_in_all_three_themes(): void
+    public function test_all_four_block_types_render_in_all_ten_themes(): void
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
@@ -183,7 +184,7 @@ class PublicPageTest extends TestCase
         $imageUrls = $this->blockData($made['tenant'], $image)['path'] ?? null;
         $this->assertIsString($imageUrls);
 
-        foreach (['minimal', 'premium', 'cafe'] as $themeKey) {
+        foreach (ThemeRegistry::themeKeys() as $themeKey) {
             $this->saveTheme($made['tenant'], $made['owner'], $themeKey);
 
             $response = $this->get($this->publicPageUrl('acme', 'turlar'))->assertOk();
@@ -191,6 +192,7 @@ class PublicPageTest extends TestCase
 
             $html = (string) $response->getContent();
             $this->assertStringContainsString('data-theme="'.$themeKey.'"', $html, "Theme {$themeKey} must stamp its marker.");
+            $this->assertStringContainsString('data-variant="'.ThemeRegistry::variantFor($themeKey).'"', $html);
             $this->assertStringContainsString('Günün Başlığı', $html, "Theme {$themeKey} must render the heading.");
             $this->assertStringContainsString('Gövde metni burada.', $html, "Theme {$themeKey} must render the text block.");
             $this->assertStringContainsString('/medya/sayfa/'.$image->getKey().'/0', $html);

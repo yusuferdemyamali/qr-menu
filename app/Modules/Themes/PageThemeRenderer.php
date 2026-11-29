@@ -8,12 +8,12 @@ use App\Modules\Pages\PageViewData;
 use Illuminate\Contracts\View\View;
 
 /**
- * Single renderer entry for public pages (Phase 06).
+ * Single renderer entry for public pages.
  *
  * Same variable contract as the public menu: the normalized public $page
  * array, the $business profile array, the published $navigation entries
- * and the resolved $theme payload. $pageView is the code-owned
- * themes.{key}.page Blade path from the ThemeRegistry allowlist — never
+ * and the resolved $theme payload. $pageView is the code-owned shared
+ * themes.page Blade path from the ThemeRegistry allowlist — never
  * user input. Themes render the same brand identity and navigation as
  * the menu; no separate React SPA replica is created.
  */

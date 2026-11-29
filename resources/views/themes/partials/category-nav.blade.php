@@ -1,12 +1,13 @@
-{{-- Shared in-page category navigation (Phase 05). Structure lives here
-     once; each theme passes its own visual classes. Links are the real
-     category anchors of the current menu — no future-page placeholders.
-     Params: $navClass (nav), $listClass (scroll row), $linkClass (anchor). --}}
+{{-- Shared in-page category navigation. Structure lives here once;
+     each variant passes its own visual classes plus harness anchor
+     .menu-category-nav on the nav. Links are real category anchors —
+     no future-page placeholders. Params: $navClass, $listClass,
+     $linkClass. data-num supports Riviera's numbered index. --}}
 @if(!empty($menu['categories']))
 <nav aria-label="Kategoriler" class="{{ $navClass }}">
 <div class="{{ $listClass }}">
 @foreach($menu['categories'] as $navCategory)
-<a href="#kategori-{{ $navCategory['id'] }}" class="{{ $linkClass }}">{{ $navCategory['name'] }}</a>
+<a href="#kategori-{{ $navCategory['id'] }}" data-num="{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}" class="{{ $linkClass }}">{{ $navCategory['name'] }}</a>
 @endforeach
 </div>
 </nav>

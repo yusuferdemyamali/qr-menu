@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * Read-only live preview (Phase 05) for the owner panel iframe.
+ * Read-only live preview for the owner panel iframe.
  *
  * Same renderer entry, same normalized reader and same top-level Blade
  * view as the public menu — only the $theme payload carries the

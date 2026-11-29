@@ -1,0 +1,215 @@
+@import '../theme-fonts/manrope.css';
+@import '../theme-fonts/inter.css';
+
+/* Canvas — Swiss list. Hairlines, left-aligned, dense horizontal rows. */
+
+.mv-menu[data-variant='canvas'] {
+    --menu-bg: #fafaf7;
+    --menu-surface: #ffffff;
+    --menu-text: #20201e;
+    --menu-muted: color-mix(in srgb, var(--menu-text) 68%, var(--menu-bg));
+    --menu-primary: #4e5948;
+    --menu-secondary: #dde2d8;
+    --menu-border: #dde2d8;
+    --menu-focus: #4e5948;
+    --menu-accent-ink: color-mix(
+        in srgb,
+        var(--theme-primary, #4e5948) 35%,
+        var(--menu-text)
+    );
+    --menu-display: 'Manrope', system-ui, sans-serif;
+    --menu-body: 'Inter', system-ui, sans-serif;
+    --menu-max: 42rem;
+    color-scheme: light;
+}
+
+.mv-menu[data-variant='canvas'] .mv-header {
+    border-bottom: 1px solid var(--menu-border);
+    background: var(--menu-surface);
+}
+
+.mv-menu[data-variant='canvas'] .mv-cover {
+    height: 112px;
+    border-bottom: 1px solid var(--menu-border);
+}
+
+@media (min-width: 640px) {
+    .mv-menu[data-variant='canvas'] .mv-cover {
+        height: 160px;
+    }
+}
+
+.mv-menu[data-variant='canvas'] .mv-identity {
+    padding-block: 20px;
+    align-items: center;
+}
+
+.mv-menu[data-variant='canvas'] .mv-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    border: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='canvas'] .mv-kicker {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--menu-primary);
+}
+
+.mv-menu[data-variant='canvas'] .mv-name {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.mv-menu[data-variant='canvas'] .mv-desc {
+    font-size: 14px;
+}
+
+.mv-menu[data-variant='canvas'] .menu-category-nav {
+    border-top: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='canvas'] .mv-cats-row {
+    padding-block: 8px;
+    gap: 20px;
+}
+
+.mv-menu[data-variant='canvas'] .mv-cat-link {
+    min-height: 44px;
+    padding-inline: 2px;
+    font-size: 14px;
+    font-weight: 600;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+}
+
+.mv-menu[data-variant='canvas'] .mv-cat-link:hover {
+    border-bottom-color: var(--theme-primary, var(--menu-primary));
+}
+
+.mv-menu[data-variant='canvas'] .mv-pages-row {
+    gap: 16px;
+    padding-block: 0 10px;
+}
+
+.mv-menu[data-variant='canvas'] .mv-page-link {
+    min-height: 44px;
+    padding-inline: 2px;
+    font-size: 13px;
+    color: var(--menu-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.mv-menu[data-variant='canvas'] .mv-section-head {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--menu-text);
+}
+
+.mv-menu[data-variant='canvas'] .mv-index {
+    display: none;
+}
+
+.mv-menu[data-variant='canvas'] .mv-section-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.mv-menu[data-variant='canvas'] .mv-count {
+    font-size: 12px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='canvas'] .mv-products {
+    background: var(--menu-surface);
+    border-bottom: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='canvas'] .mv-product {
+    padding: 14px 2px;
+    border-top: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='canvas'] .mv-product:first-child {
+    border-top: 0;
+}
+
+.mv-menu[data-variant='canvas'] .mv-card {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.mv-menu[data-variant='canvas'] .menu-product-image {
+    width: 64px;
+    height: 64px;
+    border-radius: 6px;
+    border: 1px solid var(--menu-border);
+    aspect-ratio: 1 / 1;
+}
+
+.mv-menu[data-variant='canvas'] .mv-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.mv-menu[data-variant='canvas'] .mv-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.mv-menu[data-variant='canvas'] .mv-product-name {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.mv-menu[data-variant='canvas'] .menu-price {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--menu-text);
+}
+
+.mv-menu[data-variant='canvas'][data-custom-color='true'] .menu-price {
+    color: var(--menu-accent-ink);
+}
+
+.mv-menu[data-variant='canvas'] .mv-product-desc {
+    font-size: 14px;
+}
+
+.mv-menu[data-variant='canvas'] .mv-soldout span {
+    border: 1px solid var(--menu-text);
+    color: var(--menu-text);
+    background: transparent;
+}
+
+.mv-menu[data-variant='canvas'] .mv-footer {
+    border-top: 1px solid var(--menu-border);
+    background: var(--menu-surface);
+}
+
+.mv-menu[data-variant='canvas'] .mv-footer-name {
+    font-size: 13px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='canvas'] .mv-article {
+    background: var(--menu-surface);
+    border: 1px solid var(--menu-border);
+    border-radius: 10px;
+    padding: 24px 20px;
+}
+
+.mv-menu[data-variant='canvas'] .mv-page-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}

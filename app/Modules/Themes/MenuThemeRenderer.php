@@ -8,11 +8,11 @@ use App\Modules\Tenancy\TenantContext;
 use Illuminate\Contracts\View\View;
 
 /**
- * Single renderer entry for the public menu AND the owner preview
- * (Phase 05): same normalized reader, same top-level Blade view. Only the
+ * Single renderer entry for the public menu AND the owner preview:
+ * same normalized reader, same shared trusted Blade view. Only the
  * $theme payload differs (saved settings vs. per-field preview override).
  *
- * Phase 06 adds the published page $navigation entries (same reader the
+ * The published page $navigation entries ride along (same reader the
  * public pages use) without changing the menu DTO or theme payload keys.
  */
 final class MenuThemeRenderer

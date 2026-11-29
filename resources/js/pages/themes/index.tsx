@@ -16,6 +16,7 @@ type ThemeOption = {
     description: string;
     default_primary_color: string;
     default_font_key: string;
+    preview_image: string;
 };
 
 type FontOption = {
@@ -26,6 +27,7 @@ type FontOption = {
 type ColorOption = {
     value: string;
     label: string;
+    is_theme_default: boolean;
 };
 
 type AppearanceProps = {
@@ -47,68 +49,6 @@ type AppearanceForm = {
 
 const SELECT_CLASS =
     'flex min-h-[44px] w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
-
-function ThemeSchematic({ themeKey }: { themeKey: string }) {
-    if (themeKey === 'premium') {
-        return (
-            <div
-                aria-hidden="true"
-                className="flex h-28 flex-col gap-1.5 rounded-[12px] border border-border bg-muted p-2.5"
-            >
-                <div className="mx-auto size-5 rounded-full bg-foreground/70" />
-                <div className="mx-auto h-2 w-1/2 rounded-full bg-foreground/50" />
-                <div className="grid flex-1 grid-cols-2 gap-1.5">
-                    <div className="rounded-md border border-border bg-card p-1.5">
-                        <div className="h-4 rounded-sm bg-foreground/15" />
-                        <div className="mt-1 h-1.5 w-2/3 rounded-full bg-foreground/25" />
-                    </div>
-                    <div className="rounded-md border border-border bg-card p-1.5">
-                        <div className="h-4 rounded-sm bg-foreground/15" />
-                        <div className="mt-1 h-1.5 w-1/2 rounded-full bg-foreground/25" />
-                    </div>
-                </div>
-            </div>
-        );
-    }
-    if (themeKey === 'cafe') {
-        return (
-            <div
-                aria-hidden="true"
-                className="flex h-28 flex-col gap-1.5 rounded-[12px] border border-border bg-muted p-2.5"
-            >
-                <div className="h-10 rounded-[10px] border border-border bg-card" />
-                <div className="rounded-[10px] border border-border bg-card px-2 py-1.5">
-                    <div className="h-1.5 w-1/3 rounded-full bg-foreground/40" />
-                    <div className="mt-1.5 flex flex-col gap-1">
-                        <div className="h-1.5 rounded-full bg-foreground/20" />
-                        <div className="h-1.5 w-4/5 rounded-full bg-foreground/20" />
-                    </div>
-                </div>
-            </div>
-        );
-    }
-    return (
-        <div
-            aria-hidden="true"
-            className="flex h-28 flex-col justify-center gap-1.5 rounded-[12px] border border-border bg-muted p-2.5"
-        >
-            <div className="flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1.5">
-                <div className="size-4 shrink-0 rounded bg-foreground/25" />
-                <div className="h-1.5 flex-1 rounded-full bg-foreground/30" />
-                <div className="h-1.5 w-6 rounded-full bg-foreground/40" />
-            </div>
-            <div className="flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1.5">
-                <div className="size-4 shrink-0 rounded bg-foreground/25" />
-                <div className="h-1.5 flex-1 rounded-full bg-foreground/30" />
-                <div className="h-1.5 w-6 rounded-full bg-foreground/40" />
-            </div>
-            <div className="flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1.5">
-                <div className="size-4 shrink-0 rounded bg-foreground/25" />
-                <div className="h-1.5 w-2/3 rounded-full bg-foreground/30" />
-            </div>
-        </div>
-    );
-}
 
 export default function AppearanceIndex({
     tenant,
@@ -137,7 +77,8 @@ export default function AppearanceIndex({
     ].filter((message): message is string => Boolean(message));
 
     const submittingRef = useRef(false);
-    const [device, setDevice] = useState<'mobile' | 'desktop'>('mobile');
+    const [device, setDevice] = useState<'mobile' | 'wide'>('mobile');
+    const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
     const [previewLoaded, setPreviewLoaded] = useState(false);
 
     const previewSrc = useMemo(() => {
@@ -192,12 +133,51 @@ export default function AppearanceIndex({
     const colorLabel = (value: string) =>
         colors.find((color) => color.value === value)?.label ?? value;
 
+    const visibleColors = useMemo(
+        () =>
+            colors.filter(
+                (color) =>
+                    !color.is_theme_default ||
+                    color.value === selectedTheme?.default_primary_color ||
+                    color.value === data.primary_color,
+            ),
+        [colors, selectedTheme?.default_primary_color, data.primary_color],
+    );
+
+    const handleThemeSelect = (nextKey: string) => {
+        if (nextKey === data.theme_key) {
+            return;
+        }
+        const previousTheme = themes.find(
+            (theme) => theme.key === data.theme_key,
+        );
+        const nextTheme = themes.find((theme) => theme.key === nextKey);
+        if (!previousTheme || !nextTheme) {
+            return;
+        }
+        const colorWasDefault =
+            data.primary_color === previousTheme.default_primary_color;
+        const fontWasDefault = data.font_key === previousTheme.default_font_key;
+        setData({
+            theme_key: nextKey,
+            primary_color: colorWasDefault
+                ? nextTheme.default_primary_color
+                : data.primary_color,
+            font_key: fontWasDefault
+                ? nextTheme.default_font_key
+                : data.font_key,
+        });
+    };
+
     const applyThemeDefaults = () => {
         if (!selectedTheme) {
             return;
         }
-        setData('primary_color', selectedTheme.default_primary_color);
-        setData('font_key', selectedTheme.default_font_key);
+        setData({
+            theme_key: data.theme_key,
+            primary_color: selectedTheme.default_primary_color,
+            font_key: selectedTheme.default_font_key,
+        });
     };
 
     const submit = (event: React.FormEvent) => {
@@ -239,15 +219,39 @@ export default function AppearanceIndex({
             </div>
 
             <div className="mt-6 grid items-start gap-6 lg:grid-cols-[400px_minmax(0,1fr)]">
-                <div className="order-2 lg:sticky lg:top-24 lg:order-1">
+                <div
+                    id="canli-onizleme"
+                    className="order-1 scroll-mt-24 lg:sticky lg:top-24"
+                >
                     <SectionCard
                         title="Canlı önizleme"
                         description="Gerçek menü sayfasıdır; kaydetmeden yayınlanan menü değişmez."
                         actions={
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    setMobilePreviewOpen((open) => !open)
+                                }
+                                aria-expanded={mobilePreviewOpen}
+                                aria-controls="canli-onizleme-govde"
+                                className="min-h-[44px] active:scale-[0.98] lg:hidden"
+                            >
+                                {mobilePreviewOpen ? 'Gizle' : 'Göster'}
+                            </Button>
+                        }
+                    >
+                        <div
+                            id="canli-onizleme-govde"
+                            className={
+                                mobilePreviewOpen ? 'block' : 'hidden lg:block'
+                            }
+                        >
                             <div
                                 role="group"
                                 aria-label="Önizleme genişliği"
-                                className="flex gap-2"
+                                className="mb-3 flex gap-2"
                             >
                                 <Button
                                     type="button"
@@ -267,45 +271,47 @@ export default function AppearanceIndex({
                                 <Button
                                     type="button"
                                     variant={
-                                        device === 'desktop'
+                                        device === 'wide'
                                             ? 'default'
                                             : 'outline'
                                     }
                                     size="sm"
-                                    onClick={() => setDevice('desktop')}
-                                    aria-pressed={device === 'desktop'}
+                                    onClick={() => setDevice('wide')}
+                                    aria-pressed={device === 'wide'}
                                     className="min-h-[44px] active:scale-[0.98]"
                                 >
                                     <Monitor />
-                                    Masaüstü
+                                    Geniş
                                 </Button>
                             </div>
-                        }
-                    >
-                        <div
-                            className={`mx-auto w-full transition-[max-width] duration-200 ${
-                                device === 'mobile'
-                                    ? 'max-w-[390px]'
-                                    : 'max-w-full'
-                            }`}
-                        >
-                            <div className="relative overflow-hidden rounded-[12px] border border-border">
-                                {!previewLoaded ? (
-                                    <p
-                                        role="status"
-                                        className="absolute inset-0 flex items-center justify-center bg-muted text-sm text-muted-foreground"
-                                    >
-                                        Önizleme yükleniyor
-                                    </p>
-                                ) : null}
-                                <iframe
-                                    key={debouncedSrc}
-                                    src={debouncedSrc}
-                                    title="Seçili görünümün önizlemesi"
-                                    sandbox=""
-                                    onLoad={() => setPreviewLoaded(true)}
-                                    className="h-[560px] w-full border-0 bg-white md:h-[680px]"
-                                />
+                            <p className="mb-3 text-[13px] text-muted-foreground">
+                                Telefon dar görünüm, Geniş panel genişliğidir.
+                            </p>
+                            <div
+                                className={`mx-auto w-full transition-[max-width] duration-200 ${
+                                    device === 'mobile'
+                                        ? 'max-w-[390px]'
+                                        : 'max-w-full'
+                                }`}
+                            >
+                                <div className="relative overflow-hidden rounded-[12px] border border-border">
+                                    {!previewLoaded ? (
+                                        <p
+                                            role="status"
+                                            className="absolute inset-0 flex items-center justify-center bg-muted text-sm text-muted-foreground"
+                                        >
+                                            Önizleme yükleniyor
+                                        </p>
+                                    ) : null}
+                                    <iframe
+                                        key={debouncedSrc}
+                                        src={debouncedSrc}
+                                        title="Seçili görünümün önizlemesi"
+                                        sandbox=""
+                                        onLoad={() => setPreviewLoaded(true)}
+                                        className="h-[500px] w-full border-0 bg-white sm:h-[560px] md:h-[680px]"
+                                    />
+                                </div>
                             </div>
                         </div>
                     </SectionCard>
@@ -313,23 +319,23 @@ export default function AppearanceIndex({
 
                 <form
                     onSubmit={submit}
-                    className="order-1 flex min-w-0 flex-col gap-6 lg:order-2"
+                    className="order-2 flex min-w-0 flex-col gap-6"
                     noValidate
                 >
                     <SectionCard
                         title="Tema"
-                        description="Üç tema da aynı menü içeriğini farklı yerleşimle gösterir."
+                        description="Hazır temalar aynı içeriği farklı yerleşimle gösterir. Seçmek için karta dokunun."
                     >
                         <fieldset disabled={processing}>
                             <legend className="sr-only">Tema</legend>
-                            <div className="grid gap-3 sm:grid-cols-3">
+                            <div className="grid gap-3 min-[360px]:grid-cols-2 xl:grid-cols-3">
                                 {themes.map((theme) => {
                                     const selected =
                                         data.theme_key === theme.key;
                                     return (
                                         <label
                                             key={theme.key}
-                                            className={`flex min-h-[44px] flex-col gap-2.5 rounded-[16px] border p-3 transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-ring focus-within:outline-none ${
+                                            className={`flex min-h-[44px] flex-col gap-2.5 rounded-[16px] border p-3 transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-ring ${
                                                 processing
                                                     ? 'cursor-not-allowed opacity-60'
                                                     : 'cursor-pointer'
@@ -339,37 +345,42 @@ export default function AppearanceIndex({
                                                     : 'border-border hover:bg-accent/50'
                                             }`}
                                         >
-                                            <span className="flex items-center gap-2">
+                                            <span className="flex min-w-0 items-center gap-2">
                                                 <input
                                                     type="radio"
                                                     name="theme_key"
                                                     value={theme.key}
                                                     checked={selected}
                                                     onChange={() =>
-                                                        setData(
-                                                            'theme_key',
+                                                        handleThemeSelect(
                                                             theme.key,
                                                         )
                                                     }
                                                     aria-describedby={`tema-aciklama-${theme.key}`}
                                                     className="size-4 shrink-0 accent-primary"
                                                 />
-                                                <span className="text-[15px] font-semibold">
+                                                <span
+                                                    className="min-w-0 flex-1 truncate text-[15px] font-semibold"
+                                                    title={theme.label}
+                                                >
                                                     {theme.label}
                                                 </span>
+                                            </span>
+                                            <span className="relative block">
+                                                <img
+                                                    src={theme.preview_image}
+                                                    alt=""
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    className="aspect-[3/4] w-full rounded-[10px] border border-border bg-muted object-cover object-top"
+                                                />
                                                 {current.theme_key ===
                                                 theme.key ? (
-                                                    <Badge className="ml-auto">
+                                                    <Badge className="absolute top-2 right-2 shadow-sm">
                                                         Yayında
                                                     </Badge>
                                                 ) : null}
                                             </span>
-                                            <ThemeSchematic
-                                                themeKey={theme.key}
-                                            />
-                                            <code className="w-fit rounded-[6px] bg-muted px-1.5 py-0.5 text-xs text-muted-foreground tabular-nums">
-                                                {theme.key}
-                                            </code>
                                             <span
                                                 id={`tema-aciklama-${theme.key}`}
                                                 className="text-[13px] leading-relaxed break-words text-muted-foreground"
@@ -397,13 +408,16 @@ export default function AppearanceIndex({
                             aria-disabled={processing}
                             className="flex flex-wrap gap-3"
                         >
-                            {colors.map((color) => {
+                            {visibleColors.map((color) => {
                                 const selected =
                                     data.primary_color === color.value;
+                                const isNative =
+                                    selectedTheme?.default_primary_color ===
+                                    color.value;
                                 return (
                                     <label
                                         key={color.value}
-                                        title={`${color.label} (${color.value})`}
+                                        title={`${color.label} (${color.value})${isNative ? ' — Tema varsayılanı' : ''}`}
                                         className={`flex min-h-[44px] min-w-[44px] flex-col items-center gap-1 rounded-lg p-1 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background focus-within:outline-none ${
                                             processing
                                                 ? 'cursor-not-allowed opacity-60'
@@ -421,7 +435,7 @@ export default function AppearanceIndex({
                                                     color.value,
                                                 )
                                             }
-                                            aria-label={`${color.label} (${color.value})`}
+                                            aria-label={`${color.label} (${color.value})${isNative ? ' — Tema varsayılanı' : ''}`}
                                             disabled={processing}
                                             className="sr-only"
                                         />
@@ -437,14 +451,17 @@ export default function AppearanceIndex({
                                             }`}
                                         >
                                             {selected ? (
-                                                <Check
-                                                    className="size-5 text-white"
-                                                    strokeWidth={3}
-                                                />
+                                                <span className="flex size-6 items-center justify-center rounded-full bg-white ring-1 ring-black/60">
+                                                    <Check
+                                                        className="size-4 text-black"
+                                                        strokeWidth={3.5}
+                                                    />
+                                                </span>
                                             ) : null}
                                         </span>
                                         <span className="max-w-[72px] text-center text-xs break-words text-muted-foreground">
                                             {color.label}
+                                            {isNative ? ' • Tema' : ''}
                                         </span>
                                     </label>
                                 );
@@ -483,7 +500,8 @@ export default function AppearanceIndex({
                             id="font_key-help"
                             className="text-sm text-muted-foreground"
                         >
-                            Sistem yazı tipleri kullanılır; ek yükleme yapılmaz.
+                            Temanın yazı tipi, seçili tasarımın başlık ve metin
+                            yazı tiplerini kullanır.
                         </p>
                         <InputError
                             message={errors.font_key}

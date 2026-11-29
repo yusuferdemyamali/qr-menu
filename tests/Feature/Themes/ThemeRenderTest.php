@@ -9,16 +9,16 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
 use Tests\TestCase;
 
-/* Phase 05 theme render lane (TEST-ONLY, public rendering focus).
+/* Theme render lane (TEST-ONLY, public rendering focus).
  * Locked contract: public GET {slug}.BASE_DOMAIN/ renders Blade
  * 'public.menu' with $menu UNCHANGED (BusinessMenuReader array) and $theme
- * {key,label,primary_color,font_key,font_stack,view,is_preview};
- * view themes.{minimal,premium,cafe}.menu. Unknown stored values fall back
- * to safe defaults; public query strings never override the saved theme.
- * Minimal is list-weighted, premium is dark with a different card/grid
- * hierarchy, cafe is warm with large imagery: asserted via trusted view
- * names, data-theme markers, DOM semantics and pairwise-distinct HTML
- * (no overcoupled Tailwind class assertions). */
+ * {key,label,variant,primary_color,font_key,font_stack,view,is_preview,
+ * is_custom_color}; view is the shared trusted 'themes.menu' for every key,
+ * body keeps the legacy data-theme key plus data-variant/data-font and an
+ * optional data-custom-color marker. Unknown stored values fall back to safe
+ * defaults; public query strings never override the saved theme. Layout and
+ * styling details are the designers' lane: this file asserts markers,
+ * content, security and tenant behavior, never per-variant CSS trivia. */
 class ThemeRenderTest extends TestCase
 {
     use MakesTenantRequests {
@@ -31,6 +31,25 @@ class ThemeRenderTest extends TestCase
         $this->setUpTenantRequests();
         config(['business.media_disk' => 'local']);
         Storage::fake('local');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function themeVariants(): array
+    {
+        return [
+            'minimal' => 'canvas',
+            'cafe' => 'espresso',
+            'premium' => 'noir',
+            'riviera' => 'riviera',
+            'botanica' => 'botanica',
+            'street' => 'street',
+            'sakura' => 'sakura',
+            'patisserie' => 'patisserie',
+            'azure' => 'azure',
+            'bistro' => 'bistro',
+        ];
     }
 
     public function test_appearance_index_contract_and_save_flow(): void
@@ -68,30 +87,54 @@ class ThemeRenderTest extends TestCase
         $this->assertNotNull($minimalEntry, 'Themes catalog must describe the minimal default.');
 
         $this->assertSame('minimal', $current['theme_key'], 'Fresh business defaults to minimal.');
+        $this->assertSame('canvas', $minimalEntry['variant'], 'Minimal maps to the Canvas variant.');
+        $this->assertSame('/theme-previews/canvas.webp', $minimalEntry['preview_image']);
         $this->assertSame($minimalEntry['default_primary_color'], $current['primary_color'], 'Fresh business uses the minimal default color.');
-        $this->assertSame($minimalEntry['default_font_key'], $current['font_key'], 'Fresh business uses the minimal default font.');
+        $this->assertSame('theme', $current['font_key'], 'Fresh business uses the theme font.');
         $this->assertContains($current['primary_color'], $colors, 'Resolved default color must be allowlisted.');
         $this->assertSame('/yonetim/gorunum/onizleme', $props['preview_url'] ?? null, 'Index must expose the preview URL.');
 
+        // Save a new theme with its own default color (not custom).
         $save = $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
-            'theme_key' => 'premium',
-            'primary_color' => $colors[0],
-            'font_key' => 'serif',
+            'theme_key' => 'riviera',
+            'primary_color' => '#A44933',
+            'font_key' => 'theme',
         ]);
         $save->assertRedirect();
         $save->assertSessionHasNoErrors();
         $save->assertSessionHas('status', 'Görünüm kaydedildi.');
 
         $fresh = $made['tenant']->fresh();
-        $this->assertSame('premium', $fresh->theme_key);
-        $this->assertSame($colors[0], $fresh->theme_settings['primary_color'] ?? null);
-        $this->assertSame('serif', $fresh->theme_settings['font_key'] ?? null);
+        $this->assertSame('riviera', $fresh->theme_key);
+        $this->assertSame('#A44933', $fresh->theme_settings['primary_color'] ?? null);
+        $this->assertSame('theme', $fresh->theme_settings['font_key'] ?? null);
 
         $again = $this->actingAs($made['owner'])->get($this->appearanceUrl('acme'))->assertOk();
         $saved = $this->catalogCurrent($this->themeProps($again));
-        $this->assertSame('premium', $saved['theme_key']);
-        $this->assertSame($colors[0], $saved['primary_color']);
-        $this->assertSame('serif', $saved['font_key']);
+        $this->assertSame('riviera', $saved['theme_key']);
+        $this->assertSame('#A44933', $saved['primary_color']);
+        $this->assertSame('theme', $saved['font_key']);
+
+        // A legacy palette override stores canonically and flags custom.
+        $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
+            'theme_key' => 'premium',
+            'primary_color' => '#be123c',
+            'font_key' => 'serif',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $custom = $made['tenant']->fresh();
+        $this->assertSame('premium', $custom->theme_key);
+        $this->assertSame('#BE123C', $custom->theme_settings['primary_color'] ?? null, 'Custom color must store canonical uppercase.');
+        $this->assertSame('serif', $custom->theme_settings['font_key'] ?? null, 'Legacy font choice must persist exactly.');
+
+        $menuResponse = $this->publicMenuResponse('acme')->assertOk();
+        $menuResponse->assertViewHas('theme', function (array $theme): bool {
+            $this->assertSame('noir', $theme['variant']);
+            $this->assertTrue($theme['is_custom_color'], 'Legacy override must flag custom.');
+
+            return true;
+        });
+        $this->assertStringContainsString('data-custom-color', (string) $menuResponse->getContent());
     }
 
     public function test_each_theme_renders_locked_public_contract(): void
@@ -101,16 +144,15 @@ class ThemeRenderTest extends TestCase
         $strings = $this->seedRichMenu($made['tenant']);
         $this->uploadBranding($made['tenant'], $made['owner']);
 
-        ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
-
-        $fonts = ['minimal' => 'sans', 'premium' => 'serif', 'cafe' => 'rounded'];
         $htmlByTheme = [];
 
-        foreach (['minimal', 'premium', 'cafe'] as $themeKey) {
+        foreach ($this->themeVariants() as $themeKey => $variant) {
+            $defaultColor = $this->themeDefaultColor($themeKey);
+
             $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
                 'theme_key' => $themeKey,
-                'primary_color' => $color,
-                'font_key' => $fonts[$themeKey],
+                'primary_color' => $defaultColor,
+                'font_key' => 'theme',
             ])->assertRedirect()->assertSessionHasNoErrors();
 
             $readerMenu = $this->readerMenu($made['tenant']);
@@ -123,73 +165,28 @@ class ThemeRenderTest extends TestCase
 
                 return true;
             });
-            $response->assertViewHas('theme', function (array $theme) use ($themeKey, $color, $fonts): bool {
-                $this->assertSame(
-                    ['key', 'label', 'primary_color', 'font_key', 'font_stack', 'view', 'is_preview'],
-                    array_keys($theme),
-                    '$theme must carry exactly the locked keys.'
-                );
-                $this->assertSame($themeKey, $theme['key']);
-                $this->assertSame("themes.{$themeKey}.menu", $theme['view']);
-                $this->assertSame($color, $theme['primary_color']);
-                $this->assertSame($fonts[$themeKey], $theme['font_key']);
-                $this->assertIsString($theme['label']);
-                $this->assertNotSame('', trim($theme['label']));
-                $this->assertIsString($theme['font_stack']);
-                $this->assertNotSame('', trim($theme['font_stack']));
-                $this->assertFalse($theme['is_preview']);
+            $response->assertViewHas('theme', function (array $theme) use ($themeKey, $variant): bool {
+                $this->assertThemePayload($theme, $themeKey, $variant, false);
+                $this->assertFalse($theme['is_custom_color'], 'Theme default must not flag custom.');
 
                 return true;
             });
 
             $html = (string) $response->getContent();
             $businessName = (string) $made['tenant']->fresh()->name;
-            $this->assertStringContainsString(
-                'data-theme="'.$themeKey.'"',
-                $html,
-                "Theme {$themeKey} must stamp its data-theme marker."
-            );
+            // Legacy key stays on the body; variant rides alongside.
+            $this->assertStringContainsString('data-theme="'.$themeKey.'"', $html);
+            $this->assertStringContainsString('data-variant="'.$variant.'"', $html);
+            $this->assertStringContainsString('data-font="theme"', $html);
+            $this->assertStringContainsString($defaultColor, $html, "Theme {$themeKey} must apply its default color.");
             $this->assertMatchesRegularExpression(
                 '#<h1[^>]*>.*'.preg_quote(e($businessName), '#').'.*</h1>#s',
                 $html,
                 "Theme {$themeKey} must render the business name in an h1."
             );
             $this->assertStringNotContainsString('noindex', $html, 'Public pages must stay indexable.');
-
-            $this->assertStringContainsString('--theme-primary: '.$color, $html, "Theme {$themeKey} must apply the saved color.");
-            // Static trusted stacks keyed by body data-font (no dynamic
-            // escaped stack inside <style>: &quot; would be invalid CSS).
-            $fontStacks = ['sans' => 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-                'serif' => 'Georgia, "Times New Roman", serif',
-                'rounded' => 'ui-rounded, "SF Pro Rounded", "Segoe UI Rounded", system-ui, sans-serif',
-            ];
-            $font = $fonts[$themeKey];
-            $this->assertStringContainsString('data-font="'.$font.'"', $html, "Theme {$themeKey} must select the saved font.");
-            $this->assertStringContainsString(
-                $fontStacks[$font],
-                $html,
-                "Theme {$themeKey} must ship the static stack for {$font}."
-            );
             $this->assertStringContainsString('İçeriğe atla', $html, "Theme {$themeKey} must offer a skip link.");
 
-            $layouts = ['minimal' => 'list', 'premium' => 'cards', 'cafe' => 'editorial'];
-            $this->assertArrayHasKey($themeKey, $layouts);
-            $this->assertStringContainsString('data-layout="'.$layouts[$themeKey].'"', $html);
-
-            match (true) {
-                $themeKey === 'minimal' => $this->assertTrue(
-                    str_contains($html, 'divide-y'),
-                    'Minimal must render a list-weighted layout.'
-                ),
-                $themeKey === 'premium' => $this->assertTrue(
-                    str_contains($html, 'color-scheme: dark') && str_contains($html, 'sm:grid-cols-2'),
-                    'Premium must render a dark card-grid layout.'
-                ),
-                $themeKey === 'cafe' => $this->assertTrue(
-                    str_contains($html, '5 ürün') && str_contains($html, 'background-color: var(--theme-primary)'),
-                    'Cafe must render a warm editorial layout with large imagery and a product count.'
-                ),
-            };
             $this->assertMatchesRegularExpression('#<h2[^>]*>.*Kahvaltı.*</h2>#s', $html);
             $this->assertStringContainsString('Menemen', $html);
             $this->assertStringContainsString('Tükendi', $html);
@@ -201,9 +198,7 @@ class ThemeRenderTest extends TestCase
             $htmlByTheme[$themeKey] = $html;
         }
 
-        $this->assertNotSame($htmlByTheme['minimal'], $htmlByTheme['premium']);
-        $this->assertNotSame($htmlByTheme['minimal'], $htmlByTheme['cafe']);
-        $this->assertNotSame($htmlByTheme['premium'], $htmlByTheme['cafe']);
+        $this->assertCount(10, array_unique($htmlByTheme), 'Every variant must render distinct markup.');
     }
 
     public function test_all_themes_share_identical_menu_dto_and_content_rules(): void
@@ -213,25 +208,31 @@ class ThemeRenderTest extends TestCase
         $strings = $this->seedRichMenu($made['tenant']);
         $this->uploadBranding($made['tenant'], $made['owner']);
 
-        ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
-
         $menus = [];
         $htmls = [];
 
-        foreach (['minimal', 'premium', 'cafe'] as $themeKey) {
+        foreach ($this->themeVariants() as $themeKey => $variant) {
             $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
                 'theme_key' => $themeKey,
-                'primary_color' => $color,
-                'font_key' => 'sans',
+                'primary_color' => $this->themeDefaultColor($themeKey),
+                'font_key' => 'theme',
             ])->assertRedirect()->assertSessionHasNoErrors();
 
             $response = $this->publicMenuResponse('acme')->assertOk();
+            $response->assertViewHas('theme', function (array $theme) use ($themeKey, $variant): bool {
+                $this->assertThemePayload($theme, $themeKey, $variant, false);
+
+                return true;
+            });
             $menus[$themeKey] = $response->viewData('menu');
             $htmls[$themeKey] = (string) $response->getContent();
         }
 
-        $this->assertEquals($menus['minimal'], $menus['premium']);
-        $this->assertEquals($menus['minimal'], $menus['cafe']);
+        $first = $menus['minimal'];
+
+        foreach ($menus as $themeKey => $menu) {
+            $this->assertEquals($first, $menu, "Theme {$themeKey} must share the identical menu DTO.");
+        }
 
         foreach ($htmls as $themeKey => $html) {
             $this->assertStringContainsString('Menemen', $html, "Theme {$themeKey} must show visible products.");
@@ -257,13 +258,11 @@ class ThemeRenderTest extends TestCase
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
 
-        ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
-
-        foreach (['minimal', 'premium', 'cafe'] as $themeKey) {
+        foreach ($this->themeVariants() as $themeKey => $variant) {
             $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
                 'theme_key' => $themeKey,
-                'primary_color' => $color,
-                'font_key' => 'sans',
+                'primary_color' => $this->themeDefaultColor($themeKey),
+                'font_key' => 'theme',
             ])->assertRedirect()->assertSessionHasNoErrors();
 
             $response = $this->publicMenuResponse('acme')->assertOk();
@@ -287,22 +286,21 @@ class ThemeRenderTest extends TestCase
         $category = $this->makeCategory($made['tenant'], ['name' => 'Kahvaltı']);
         $this->makeProduct($made['tenant'], $category, ['name' => 'Menemen']);
 
-        ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
-
         $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
-            'theme_key' => 'premium',
-            'primary_color' => $color,
-            'font_key' => 'serif',
+            'theme_key' => 'sakura',
+            'primary_color' => '#A62C36',
+            'font_key' => 'theme',
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $response = $this->get($this->tenantHost('acme', '/?theme_key=minimal&primary_color=%23ffffff&font_key=sans'));
         $response->assertOk();
         $response->assertViewIs('public.menu');
-        $response->assertViewHas('theme', function (array $theme) use ($color): bool {
-            $this->assertSame('premium', $theme['key'], 'Public query must not override the saved theme.');
-            $this->assertSame('themes.premium.menu', $theme['view']);
-            $this->assertSame($color, $theme['primary_color']);
-            $this->assertSame('serif', $theme['font_key']);
+        $response->assertViewHas('theme', function (array $theme): bool {
+            $this->assertSame('sakura', $theme['key'], 'Public query must not override the saved theme.');
+            $this->assertSame('sakura', $theme['variant']);
+            $this->assertSame('themes.menu', $theme['view']);
+            $this->assertSame('#A62C36', $theme['primary_color']);
+            $this->assertSame('theme', $theme['font_key']);
 
             return true;
         });
@@ -310,7 +308,7 @@ class ThemeRenderTest extends TestCase
         $arrayQuery = $this->get($this->tenantHost('acme', '/?theme_key%5B%5D=minimal&font_key%5B%5D=sans'));
         $arrayQuery->assertOk();
         $arrayQuery->assertViewHas('theme', function (array $theme): bool {
-            $this->assertSame('premium', $theme['key'], 'Array query values must not override or break the menu.');
+            $this->assertSame('sakura', $theme['key'], 'Array query values must not override or break the menu.');
 
             return true;
         });
@@ -332,10 +330,10 @@ class ThemeRenderTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('public.menu');
         $response->assertViewHas('theme', function (array $theme): bool {
-            $this->assertContains($theme['key'] ?? null, ['minimal', 'premium', 'cafe']);
-            $this->assertSame('themes.'.$theme['key'].'.menu', $theme['view']);
+            $this->assertContains($theme['key'] ?? null, array_keys($this->themeVariants()));
+            $this->assertSame('themes.menu', $theme['view']);
             $this->assertMatchesRegularExpression('/^#[0-9a-fA-F]{6}$/', (string) ($theme['primary_color'] ?? ''));
-            $this->assertContains($theme['font_key'] ?? null, ['sans', 'serif', 'rounded']);
+            $this->assertContains($theme['font_key'] ?? null, ['theme', 'sans', 'serif', 'rounded']);
             $this->assertFalse($theme['is_preview'] ?? true);
 
             return true;
@@ -359,13 +357,19 @@ class ThemeRenderTest extends TestCase
         $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
             'theme_key' => 'gece',
             'primary_color' => $color,
-            'font_key' => 'sans',
+            'font_key' => 'theme',
         ])->assertSessionHasErrors(['theme_key']);
+
+        $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
+            'theme_key' => 'canvas',
+            'primary_color' => $color,
+            'font_key' => 'theme',
+        ])->assertSessionHasErrors(['theme_key'], 'Variants are not keys; no alias keys exist.');
 
         $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
             'theme_key' => 'minimal',
             'primary_color' => '#GGGGGG',
-            'font_key' => 'sans',
+            'font_key' => 'theme',
         ])->assertSessionHasErrors(['primary_color']);
 
         $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
@@ -377,7 +381,7 @@ class ThemeRenderTest extends TestCase
         $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
             'theme_key' => ['minimal'],
             'primary_color' => [$color],
-            'font_key' => ['sans'],
+            'font_key' => [['theme']],
         ])->assertSessionHasErrors(['theme_key', 'primary_color', 'font_key']);
 
         $this->assertEquals($before, $this->snapshotContent($made['tenant']), 'Rejected saves must not mutate anything.');
@@ -391,19 +395,18 @@ class ThemeRenderTest extends TestCase
         $this->seedRichMenu($made['tenant']);
         $this->seedSimplePage($made['tenant'], $made['owner']);
 
-        $this->assertTrue(Schema::hasTable('pages'), 'Phase 06 pages table must exist.');
-        $this->assertTrue(Schema::hasTable('page_blocks'), 'Phase 06 page_blocks table must exist.');
+        $this->assertTrue(Schema::hasTable('pages'), 'Pages table must exist.');
+        $this->assertTrue(Schema::hasTable('page_blocks'), 'Page_blocks table must exist.');
 
-        ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
         $before = $this->snapshotContent($made['tenant']);
         $this->assertNotEmpty($before['pages'] ?? [], 'Seeded page must be snapshotted.');
         $this->assertNotEmpty($before['blocks'] ?? [], 'Seeded blocks must be snapshotted.');
 
-        foreach (['minimal', 'premium', 'cafe'] as $themeKey) {
+        foreach ($this->themeVariants() as $themeKey => $variant) {
             $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
                 'theme_key' => $themeKey,
-                'primary_color' => $color,
-                'font_key' => 'sans',
+                'primary_color' => $this->themeDefaultColor($themeKey),
+                'font_key' => 'theme',
             ])->assertRedirect()->assertSessionHasNoErrors();
 
             $after = $this->snapshotContent($made['tenant']);
@@ -420,11 +423,34 @@ class ThemeRenderTest extends TestCase
             $this->assertEquals($beforeProfile, $afterProfile, "Saving {$themeKey} must not touch non-theme tenant fields.");
         }
 
-        $this->assertSame('cafe', $made['tenant']->fresh()->theme_key);
+        $this->assertSame('bistro', $made['tenant']->fresh()->theme_key);
 
-        // The seeded page still renders under the final theme.
+        // The seeded page still renders under the final theme via the shared
+        // page view with the same locked payload contract.
         $pageResponse = $this->get($this->tenantHost('acme', '/hakkimizda'))->assertOk();
         $pageResponse->assertViewIs('public.page');
+        $pageResponse->assertViewHas('pageView', 'themes.page');
+        $pageResponse->assertViewHas('theme', function (array $theme): bool {
+            $this->assertThemePayload($theme, 'bistro', 'bistro', false);
+
+            return true;
+        });
         $this->assertStringContainsString('Hikayemiz', (string) $pageResponse->getContent());
+    }
+
+    private function themeDefaultColor(string $themeKey): string
+    {
+        return [
+            'minimal' => '#4E5948',
+            'cafe' => '#865A3C',
+            'premium' => '#C9A96E',
+            'riviera' => '#A44933',
+            'botanica' => '#406B48',
+            'street' => '#C62B24',
+            'sakura' => '#A62C36',
+            'patisserie' => '#94445F',
+            'azure' => '#236B85',
+            'bistro' => '#792D3F',
+        ][$themeKey];
     }
 }

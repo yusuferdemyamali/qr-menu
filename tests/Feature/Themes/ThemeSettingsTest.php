@@ -9,16 +9,17 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
 use Tests\TestCase;
 
-/* Phase 05 owner-appearance lane (TEST-ONLY, backend focus).
+/* Owner-appearance lane (TEST-ONLY, backend focus).
  * Contract: GET/PATCH /yonetim/gorunum (tenant.theme, tenant.theme.update)
  * + GET /yonetim/gorunum/onizleme (tenant.theme.preview), all behind
  * RequiresTenantOwner. GET renders Inertia 'themes/index' with
  * tenant{name,slug}, owner{name,email}, themes, fonts, colors, current,
  * preview_url and status. PATCH takes the FLAT {theme_key,primary_color,
- * font_key}, validates against strict allowlists, writes only
- * theme_key+theme_settings on the current tenant, answers 303 with a
- * Turkish flash. Preview renders the real public Blade entry with
- * per-field fallback, persists nothing, and sends no-store headers. */
+ * font_key}, validates against strict allowlists (ten keys, four fonts,
+ * sixteen colors), writes only theme_key+theme_settings on the current
+ * tenant, answers 303 with a Turkish flash. Preview renders the real public
+ * Blade entry with per-field fallback, persists nothing, and sends
+ * no-store headers. */
 class ThemeSettingsTest extends TestCase
 {
     use MakesTenantRequests {
@@ -115,14 +116,14 @@ class ThemeSettingsTest extends TestCase
 
         $this->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
             'theme_key' => 'cafe',
-            'primary_color' => '#92400E',
-            'font_key' => 'rounded',
+            'primary_color' => '#865A3C',
+            'font_key' => 'theme',
         ])->assertRedirect($login);
 
         $this->actingAs($madeB['owner'])->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
             'theme_key' => 'cafe',
-            'primary_color' => '#92400E',
-            'font_key' => 'rounded',
+            'primary_color' => '#865A3C',
+            'font_key' => 'theme',
         ])->assertRedirect($login);
 
         $this->assertSame('minimal', $this->tenantBySlug('acme')->theme_key);
@@ -141,13 +142,21 @@ class ThemeSettingsTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->where('tenant.slug', 'acme')
                 ->where('owner.email', $made['owner']->email)
-                ->has('themes', 3)
+                ->has('themes', 10)
                 ->where('themes.0.key', 'minimal')
-                ->where('themes.1.key', 'premium')
-                ->where('themes.2.key', 'cafe')
-                ->has('fonts', 3)
-                ->has('colors', 6)
+                ->where('themes.0.variant', 'canvas')
+                ->where('themes.0.preview_image', '/theme-previews/canvas.webp')
+                ->where('themes.1.key', 'cafe')
+                ->where('themes.1.variant', 'espresso')
+                ->where('themes.2.key', 'premium')
+                ->where('themes.2.variant', 'noir')
+                ->where('themes.9.key', 'bistro')
+                ->where('themes.9.variant', 'bistro')
+                ->has('fonts', 4)
+                ->where('fonts.0.key', 'theme')
+                ->has('colors', 16)
                 ->where('current.theme_key', 'minimal')
+                ->where('current.font_key', 'theme')
                 ->where('preview_url', '/yonetim/gorunum/onizleme')
                 ->where('status', null));
     }
@@ -161,9 +170,9 @@ class ThemeSettingsTest extends TestCase
 
         $response = $this->actingAs($made['owner'])
             ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
-                'theme_key' => 'cafe',
-                'primary_color' => '#92400E',
-                'font_key' => 'rounded',
+                'theme_key' => 'bistro',
+                'primary_color' => '#792D3F',
+                'font_key' => 'theme',
             ]);
 
         $response->assertStatus(303);
@@ -171,9 +180,9 @@ class ThemeSettingsTest extends TestCase
         $response->assertSessionHas('status', 'Görünüm kaydedildi.');
 
         $fresh = $this->tenantBySlug('acme');
-        $this->assertSame('cafe', $fresh->theme_key);
+        $this->assertSame('bistro', $fresh->theme_key);
         // jsonb normalizes key order — compare order-insensitively.
-        $this->assertEquals(['primary_color' => '#92400E', 'font_key' => 'rounded'], $fresh->theme_settings);
+        $this->assertEquals(['primary_color' => '#792D3F', 'font_key' => 'theme'], $fresh->theme_settings);
 
         // Other tenant untouched; menu content preserved.
         $this->assertSame('minimal', $this->tenantBySlug('bcafe')->theme_key);
@@ -188,13 +197,13 @@ class ThemeSettingsTest extends TestCase
         $this->actingAs($made['owner'])
             ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
                 'theme_key' => 'premium',
-                'primary_color' => '#1d4ed8',
-                'font_key' => 'serif',
+                'primary_color' => '#c9a96e',
+                'font_key' => 'theme',
             ])
             ->assertStatus(303);
 
         $fresh = $this->tenantBySlug('acme');
-        $this->assertEquals(['primary_color' => '#1D4ED8', 'font_key' => 'serif'], $fresh->theme_settings);
+        $this->assertEquals(['primary_color' => '#C9A96E', 'font_key' => 'theme'], $fresh->theme_settings);
     }
 
     public function test_invalid_theme_font_and_color_are_rejected_atomically(): void
@@ -202,11 +211,13 @@ class ThemeSettingsTest extends TestCase
         $made = $this->makeBusiness('acme');
 
         foreach ([
-            ['theme_key' => 'dark', 'primary_color' => '#92400E', 'font_key' => 'rounded'],
-            ['theme_key' => 'cafe', 'primary_color' => '#92400E', 'font_key' => 'comic'],
-            ['theme_key' => 'cafe', 'primary_color' => '#FF0000', 'font_key' => 'rounded'],
-            ['theme_key' => 'cafe', 'primary_color' => 'red', 'font_key' => 'rounded'],
-            ['theme_key' => 'cafe', 'primary_color' => '#FFF', 'font_key' => 'rounded'],
+            ['theme_key' => 'dark', 'primary_color' => '#865A3C', 'font_key' => 'theme'],
+            // Variants are not keys: no alias keys exist.
+            ['theme_key' => 'canvas', 'primary_color' => '#4E5948', 'font_key' => 'theme'],
+            ['theme_key' => 'cafe', 'primary_color' => '#865A3C', 'font_key' => 'comic'],
+            ['theme_key' => 'cafe', 'primary_color' => '#FF0000', 'font_key' => 'theme'],
+            ['theme_key' => 'cafe', 'primary_color' => 'red', 'font_key' => 'theme'],
+            ['theme_key' => 'cafe', 'primary_color' => '#FFF', 'font_key' => 'theme'],
         ] as $payload) {
             $this->actingAs($made['owner'])
                 ->patch($this->tenantHost('acme', '/yonetim/gorunum'), $payload)
@@ -226,8 +237,8 @@ class ThemeSettingsTest extends TestCase
         $response = $this->actingAs($made['owner'])
             ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
                 'theme_key' => 'cafe',
-                'primary_color' => '#92400E',
-                'font_key' => 'rounded',
+                'primary_color' => '#865A3C',
+                'font_key' => 'theme',
                 'tenant_id' => $other['tenant']->getKey(),
                 'slug' => 'stolen',
                 'theme_settings' => ['primary_color' => '#BE123C', 'font_key' => 'serif', 'evil' => 1],
@@ -254,8 +265,8 @@ class ThemeSettingsTest extends TestCase
         $this->actingAs($made['owner'])
             ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
                 'theme_key' => 'premium',
-                'primary_color' => '#1D4ED8',
-                'font_key' => 'serif',
+                'primary_color' => '#C9A96E',
+                'font_key' => 'theme',
             ])
             ->assertStatus(303);
 
@@ -276,9 +287,11 @@ class ThemeSettingsTest extends TestCase
             ->assertViewIs('public.menu')
             ->assertViewHas('theme', function (array $theme): bool {
                 $this->assertSame('minimal', $theme['key'] ?? null);
-                $this->assertSame('themes.minimal.menu', $theme['view'] ?? null);
+                $this->assertSame('canvas', $theme['variant'] ?? null);
+                $this->assertSame('themes.menu', $theme['view'] ?? null);
                 $this->assertArrayHasKey('font_stack', $theme);
                 $this->assertArrayHasKey('primary_color', $theme);
+                $this->assertArrayHasKey('is_custom_color', $theme);
                 $this->assertFalse((bool) ($theme['is_preview'] ?? true));
 
                 return true;
@@ -291,7 +304,8 @@ class ThemeSettingsTest extends TestCase
             ->assertOk()
             ->assertViewHas('theme', function (array $theme): bool {
                 $this->assertSame('minimal', $theme['key'] ?? null);
-                $this->assertSame('themes.minimal.menu', $theme['view'] ?? null);
+                $this->assertSame('canvas', $theme['variant'] ?? null);
+                $this->assertSame('themes.menu', $theme['view'] ?? null);
 
                 return true;
             });
@@ -314,9 +328,11 @@ class ThemeSettingsTest extends TestCase
         $response->assertViewIs('public.menu');
         $response->assertViewHas('theme', function (array $theme): bool {
             $this->assertSame('cafe', $theme['key'] ?? null);
+            $this->assertSame('espresso', $theme['variant'] ?? null);
             $this->assertSame('#BE123C', $theme['primary_color'] ?? null);
             $this->assertSame('serif', $theme['font_key'] ?? null);
-            $this->assertSame('themes.cafe.menu', $theme['view'] ?? null);
+            $this->assertSame('themes.menu', $theme['view'] ?? null);
+            $this->assertTrue((bool) ($theme['is_custom_color'] ?? false), 'Legacy override must flag custom.');
             $this->assertTrue((bool) ($theme['is_preview'] ?? false));
 
             return true;

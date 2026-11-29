@@ -117,7 +117,7 @@ Kılavuz ([brand-guidelines §8+§11](docs/brand-guidelines.md)) üstündür; bu
 
 ## Uygulama panelleri (Operate)
 
-Bu bölüm platform yönetim arayüzlerinin (işletme paneli, platform admin, auth) ortak tasarım sistemini belgeler. Marka kararları değişmez; [kılavuz](docs/brand-guidelines.md) üstündür. Ziyaretçi temaları (`resources/views/themes/*`) bu sistemin dışındadır ve bilerek değiştirilmez.
+Bu bölüm platform yönetim arayüzlerinin (işletme paneli, platform admin, auth) ortak tasarım sistemini belgeler. Marka kararları değişmez; [kılavuz](docs/brand-guidelines.md) üstündür. Ziyaretçi menüleri ayrı bir [tema koleksiyonu](docs/theme-collection.md) kullanır.
 
 ### Token'lar
 
@@ -147,4 +147,4 @@ Tek `h1`, `aria-current` aktif nav, görünür focus, 4.5:1 metin kontrastı (Sa
 
 ### Tema izolasyonu
 
-Ziyaretçi menüleri `themes/*` Blade + satır-içi `<style>` ile kendi kimliğini korur; `app.css` yalnızca token ve Tailwind yardımcıları sağlar, tema stillerini ezmez. Panel stilleri `.mv-app`/`.mv-landing` kapsamında tutulur; `body` tabanı nötr Ivory'dir ve temaların açık `bg-*` sınıfları onu ezer.
+Ziyaretçi menüleri `themes/*` Blade ile, ortak menü CSS'i ve yalnızca seçili temanın Vite girdisiyle sunulur; panel `app.css` menülere yüklenmez. `.mv-app` ve `.mv-landing` kuralları kendi yüzeylerinde kalır.

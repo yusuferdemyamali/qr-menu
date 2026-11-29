@@ -347,9 +347,9 @@ class QrCodeTest extends TestCase
         // Real theme update through the existing endpoint.
         $this->actingAs($made['owner'])
             ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
-                'theme_key' => 'cafe',
-                'primary_color' => '#92400E',
-                'font_key' => 'rounded',
+                'theme_key' => 'bistro',
+                'primary_color' => '#792D3F',
+                'font_key' => 'theme',
             ])
             ->assertStatus(303);
 
@@ -395,5 +395,8 @@ class QrCodeTest extends TestCase
 
         // Slug itself is immutable: the persisted slug never changed.
         $this->assertSame('acme', $made['tenant']->fresh()->slug);
+        $this->get($this->tenantHost('acme', '/'))->assertOk()
+            ->assertSee('data-variant="bistro"', false)
+            ->assertSee('Menemen (Acılı)');
     }
 }

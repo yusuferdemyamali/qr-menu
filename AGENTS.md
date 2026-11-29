@@ -59,7 +59,7 @@ Source: `docs/phases/phase-01-foundation.md`. Run it **only after** the Laravel 
 - Apply tenant authorization/scoping to reads, writes, relationships, route-model binding, media, cache keys, and queued work (if used). The multitenancy package alone is **not** a data-isolation guarantee.
 - Keep platform-admin authorization separate from tenant-owner authorization. No cross-tenant impersonation.
 - Render public menus/pages server-side through **Blade**; use **Inertia + React** for management UI. Do not create a separate React replica of the public theme for previews.
-- Define three code-owned themes: `minimal`, `premium`, `cafe`; use shared normalized view data. Themes must not alter or duplicate tenant content.
+- Themes: keep one code-owned ten-theme registry and shared normalized view data. Preserve stored keys `minimal`, `premium`, `cafe`; see [theme collection](docs/theme-collection.md) for mapping and verification.
 - Use structured page blocks (`heading`, `text`, `image`, `gallery`), not arbitrary executable HTML/CSS/JS.
 - Keep the owner navigation compact, as specified in `main_spec.md`; do not add features or new menu sections for future phases.
 

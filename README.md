@@ -97,11 +97,11 @@ Public HTML is prepared through normalized menu data with eager-loaded categorie
 
 ## Themes and appearance preview
 
-1. Open tenant `/yonetim/gorunum` from **Görünüm**. The **Yayında** badge identifies the saved theme: `minimal` (light list), `premium` (dark card grid), or `cafe` (warm, large-image layout).
-2. Select a theme, one of six predefined accent colors, and a system font (`sans`, `serif`, `rounded`). The iframe uses the real Blade menu renderer at the owner-only `/yonetim/gorunum/onizleme`; it shows the current selection without changing the public menu. The theme-defaults button also changes only the unsaved selection.
+1. Open tenant `/yonetim/gorunum` from **Görünüm**. The **Yayında** badge identifies the saved theme: ten ready themes (Canvas, Espresso, Noir, Riviera, Botanica, Street, Sakura, Patisserie, Azure, Bistro; stored keys `minimal`, `cafe`, `premium` map to the first three).
+2. Select a theme, one of sixteen catalog colors (six legacy accents plus ten theme defaults), and a font (the theme's own typeface, or a legacy `sans`/`serif`/`rounded` override). The iframe uses the real Blade menu renderer at the owner-only `/yonetim/gorunum/onizleme`; it shows the current selection without changing the public menu. The theme-defaults button also changes only the unsaved selection.
 3. Select **Görünümü kaydet** to publish. Theme changes update only the current business's appearance fields, never category/product content or media. Leaving with unsaved changes requires confirmation.
 
-Themes and view paths are code-owned in `app/Modules/Themes/ThemeRegistry.php`. Colors must match both six-digit HEX syntax and the catalog; fonts cannot be URLs. Invalid saves are rejected; invalid stored values or preview query fields resolve to safe defaults. Public `/` never accepts query-string appearance overrides. Preview responses are private/no-store, noindex and same-origin framed; guests and foreign tenant sessions cannot use them. No migration or external font dependency is needed.
+Themes and view paths are code-owned in `app/Modules/Themes/ThemeRegistry.php` (ten themes sharing the `themes.menu` / `themes.page` shell; per-theme token CSS under `resources/css/themes/`). Colors must match both six-digit HEX syntax and the catalog; fonts cannot be URLs. Invalid saves are rejected; invalid stored values or preview query fields resolve to safe defaults. Public `/` never accepts query-string appearance overrides. Preview responses are private/no-store, noindex and same-origin framed; guests and foreign tenant sessions cannot use them. No migration or external font dependency is needed.
 
 Focused regression command: `php artisan test tests/Feature/Themes`. Browser checks should cover all themes at 390px, 768px and 1440px with empty menus, long unbroken names and missing images; confirm the actual mobile viewport width, not merely the absence of overflow after viewport inflation.
 
@@ -109,7 +109,7 @@ Focused regression command: `php artisan test tests/Feature/Themes`. Browser che
 
 1. Open tenant `/yonetim/sayfalar` and choose **Yeni sayfa**. Enter a title and a lowercase ASCII address (letters, digits, hyphens; at most 60 characters, no leading/trailing hyphen). Addresses are unique within the business; management, authentication, media and other reserved paths are rejected.
 2. Add **Başlık**, **Metin**, **Görsel** or **Galeri** blocks. Use the up/down controls to change block or page order. Text is plain text, not an HTML editor; uploaded images use the existing private media disk.
-3. Save **Yayınlansın** to make `/{sayfa-adresi}` public. **Navigasyonda gösterilsin** includes a published page in all three themes' navigation. Draft URLs and their public images return 404, including for a signed-in owner. Tenant `/` always remains the separate menu.
+3. Save **Yayınlansın** to make `/{sayfa-adresi}` public. **Navigasyonda gösterilsin** includes a published page in all ten themes' navigation. Draft URLs and their public images return 404, including for a signed-in owner. Tenant `/` always remains the separate menu.
 
 The canonical JSON schemas are enforced by `app/Modules/Pages/PageBlockData.php` on writes and checked again on reads. Unknown request/data keys and client-supplied storage paths are rejected. The block type cannot change after creation; replace the block to choose another type.
 

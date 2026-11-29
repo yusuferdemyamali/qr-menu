@@ -64,7 +64,7 @@ export default function GuestLayout({
                                 aria-hidden="true"
                                 className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-lime"
                             />
-                            Üç hazır tema, aynı menü içeriğiyle çalışır.
+                            On hazır tema, aynı menü içeriğiyle çalışır.
                         </li>
                         <li className="flex items-start gap-2.5">
                             <span

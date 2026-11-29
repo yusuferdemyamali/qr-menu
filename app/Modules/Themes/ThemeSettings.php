@@ -6,12 +6,13 @@ use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
 
 /**
- * Server-side theme resolution (Phase 05).
+ * Server-side theme resolution.
  *
  * Stored or preview values outside the ThemeRegistry allowlist fall back
  * per field to the saved value, then to the theme default. Resolution is
  * pure (no persistence, no redirects) so both the public menu and the
- * owner preview share it safely.
+ * owner preview share it safely. Legacy stored keys (minimal/cafe/premium),
+ * fonts (sans/serif/rounded) and colors resolve exactly as before.
  */
 final class ThemeSettings
 {
@@ -82,18 +83,29 @@ final class ThemeSettings
 
     /**
      * @param  array{theme_key: string, primary_color: string, font_key: string}  $resolved
-     * @return array{key: string, label: string, primary_color: string, font_key: string, font_stack: string, view: string, is_preview: bool}
+     * @return array{key: string, label: string, variant: string, primary_color: string, font_key: string, font_stack: string, view: string, is_preview: bool, is_custom_color: bool}
      */
     public static function themePayload(array $resolved, bool $isPreview = false): array
     {
+        $themeKey = $resolved['theme_key'];
+        $primaryColor = $resolved['primary_color'];
+
         return [
-            'key' => $resolved['theme_key'],
-            'label' => ThemeRegistry::labelFor($resolved['theme_key']),
-            'primary_color' => $resolved['primary_color'],
+            'key' => $themeKey,
+            'label' => ThemeRegistry::labelFor($themeKey),
+            // Explicit backend variant slug (minimal → canvas, cafe →
+            // espresso, premium → noir; new keys map to themselves). The
+            // stored legacy key stays in 'key' so body[data-theme] keeps its
+            // legacy values and existing selections keep resolving.
+            'variant' => ThemeRegistry::variantFor($themeKey),
+            // Raw canonical color is always exposed; resolved contrast lives
+            // in CSS only (designers' lane, keyed off data-custom-color).
+            'primary_color' => $primaryColor,
             'font_key' => $resolved['font_key'],
             'font_stack' => ThemeRegistry::fontStackFor($resolved['font_key']),
-            'view' => ThemeRegistry::viewFor($resolved['theme_key']),
+            'view' => ThemeRegistry::viewFor($themeKey),
             'is_preview' => $isPreview,
+            'is_custom_color' => $primaryColor !== ThemeRegistry::defaultPrimaryColor($themeKey),
         ];
     }
 }

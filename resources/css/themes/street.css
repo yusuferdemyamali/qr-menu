@@ -1,0 +1,253 @@
+@import '../theme-fonts/barlow-condensed.css';
+@import '../theme-fonts/inter.css';
+
+/* Street — neo-brutalist poster. Hard 2px borders, square corners, condensed shout. */
+
+.mv-menu[data-variant='street'] {
+    --menu-bg: #fff4d6;
+    --menu-surface: #fffcf2;
+    --menu-text: #191919;
+    --menu-muted: color-mix(in srgb, var(--menu-text) 72%, var(--menu-bg));
+    --menu-primary: #c62b24;
+    --menu-secondary: #f4c544;
+    --menu-border: #191919;
+    --menu-focus: #191919;
+    --menu-accent-ink: color-mix(
+        in srgb,
+        var(--theme-primary, #c62b24) 55%,
+        var(--menu-text)
+    );
+    --menu-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --menu-body: 'Inter', system-ui, sans-serif;
+    --menu-max: 44rem;
+    color-scheme: light;
+}
+
+.mv-menu[data-variant='street'] .mv-header {
+    border-bottom: 2px solid var(--menu-border);
+    background: var(--menu-bg);
+}
+
+.mv-menu[data-variant='street'] .mv-cover {
+    height: 150px;
+    border-bottom: 2px solid var(--menu-border);
+}
+
+@media (min-width: 640px) {
+    .mv-menu[data-variant='street'] .mv-cover {
+        height: 200px;
+    }
+}
+
+.mv-menu[data-variant='street'] .mv-identity {
+    align-items: center;
+    padding-block: 16px;
+}
+
+.mv-menu[data-variant='street'] .mv-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 0;
+    border: 2px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='street'] .mv-kicker {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--menu-text);
+    color: var(--menu-bg);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+}
+
+.mv-menu[data-variant='street'] .mv-name {
+    margin-top: 6px;
+    font-family: var(--menu-display);
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    line-height: 0.95;
+}
+
+.mv-menu[data-variant='street'] .mv-desc {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.mv-menu[data-variant='street'] .menu-category-nav {
+    border-top: 2px solid var(--menu-border);
+    background: var(--menu-surface);
+}
+
+.mv-menu[data-variant='street'] .mv-cats-row {
+    gap: 8px;
+    padding-block: 10px;
+}
+
+.mv-menu[data-variant='street'] .mv-cat-link {
+    border: 2px solid var(--menu-border);
+    border-radius: 0;
+    background: var(--menu-surface);
+    font-family: var(--menu-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.mv-menu[data-variant='street'] .mv-cat-link:hover {
+    background: var(--menu-secondary);
+}
+
+.mv-menu[data-variant='street'] .mv-page-link {
+    border: 2px dashed var(--menu-border);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.mv-menu[data-variant='street'] .mv-section-head {
+    align-items: center;
+    background: var(--menu-text);
+    color: var(--menu-bg);
+    padding: 8px 12px;
+}
+
+.mv-menu[data-variant='street'] .mv-index {
+    font-family: var(--menu-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--menu-secondary);
+}
+
+.mv-menu[data-variant='street'] .mv-section-title {
+    font-family: var(--menu-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--menu-bg);
+}
+
+.mv-menu[data-variant='street'] .mv-count {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--menu-secondary);
+    color: var(--menu-text);
+    padding: 3px 8px;
+}
+
+.mv-menu[data-variant='street'] .mv-products {
+    border: 2px solid var(--menu-border);
+    border-top: 0;
+    background: var(--menu-surface);
+}
+
+.mv-menu[data-variant='street'] .mv-product {
+    border-top: 2px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='street'] .mv-product:first-child {
+    border-top: 0;
+}
+
+.mv-menu[data-variant='street'] .mv-card {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    align-items: center;
+}
+
+.mv-menu[data-variant='street'] .menu-product-image {
+    width: 80px;
+    height: 80px;
+    border: 2px solid var(--menu-border);
+    border-radius: 0;
+    aspect-ratio: 1 / 1;
+}
+
+.mv-menu[data-variant='street'] .mv-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.mv-menu[data-variant='street'] .mv-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mv-menu[data-variant='street'] .mv-product-name {
+    flex: 1;
+    font-family: var(--menu-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.mv-menu[data-variant='street'] .menu-price {
+    font-size: 16px;
+    font-weight: 800;
+    background: var(--menu-secondary);
+    border: 2px solid var(--menu-border);
+    color: var(--menu-text);
+    padding: 4px 10px;
+}
+
+.mv-menu[data-variant='street'] .mv-product-desc {
+    font-size: 14px;
+}
+
+.mv-menu[data-variant='street'] .mv-soldout span {
+    background: color-mix(
+        in srgb,
+        var(--theme-primary, var(--menu-primary)) 16%,
+        var(--menu-surface)
+    );
+    color: var(--menu-text);
+    border: 2px solid var(--menu-border);
+    border-radius: 0;
+}
+
+.mv-menu[data-variant='street'] .mv-footer {
+    border-top: 2px solid var(--menu-border);
+    background: var(--menu-text);
+    color: var(--menu-bg);
+}
+
+.mv-menu[data-variant='street'] .mv-footer-name {
+    font-family: var(--menu-display);
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.mv-menu[data-variant='street'] .mv-article {
+    border: 2px solid var(--menu-border);
+    background: var(--menu-surface);
+    padding: 24px 18px;
+}
+
+.mv-menu[data-variant='street'] .mv-page-title {
+    font-family: var(--menu-display);
+    font-size: 38px;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 0.95;
+}
+
+@media (max-width: 360px) {
+    .mv-menu[data-variant='street'] .menu-product-image {
+        width: 64px;
+        height: 64px;
+    }
+
+    .mv-menu[data-variant='street'] .mv-row {
+        flex-wrap: wrap;
+        row-gap: 6px;
+    }
+}

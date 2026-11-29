@@ -1,0 +1,242 @@
+@import '../theme-fonts/bodoni-moda.css';
+@import '../theme-fonts/inter.css';
+
+/* Bistro — classic ledger. Centered double rules, aligned list, strong without photos. */
+
+.mv-menu[data-variant='bistro'] {
+    --menu-bg: #f6efe4;
+    --menu-surface: #fffaf2;
+    --menu-text: #302622;
+    --menu-muted: color-mix(in srgb, var(--menu-text) 70%, var(--menu-bg));
+    --menu-primary: #792d3f;
+    --menu-secondary: #d8c4aa;
+    --menu-border: #d8c4aa;
+    --menu-focus: #792d3f;
+    --menu-accent-ink: color-mix(
+        in srgb,
+        var(--theme-primary, #792d3f) 48%,
+        var(--menu-text)
+    );
+    --menu-display: 'Bodoni Moda', Georgia, serif;
+    --menu-body: 'Inter', system-ui, sans-serif;
+    --menu-max: 42rem;
+    color-scheme: light;
+}
+
+.mv-menu[data-variant='bistro'] .mv-header {
+    background: var(--menu-surface);
+    border-bottom: 4px double var(--menu-border);
+}
+
+.mv-menu[data-variant='bistro'] .mv-cover {
+    height: 96px;
+    border-bottom: 1px solid var(--menu-border);
+}
+
+@media (min-width: 640px) {
+    .mv-menu[data-variant='bistro'] .mv-cover {
+        height: 130px;
+    }
+}
+
+.mv-menu[data-variant='bistro'] .mv-identity {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-block: 22px 16px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 999px;
+    border: 1px solid var(--menu-border);
+    margin-bottom: 10px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-kicker {
+    color: var(--menu-muted);
+    font-size: 11px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-name {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+.mv-menu[data-variant='bistro'] .mv-name::after {
+    content: '';
+    display: block;
+    width: 120px;
+    margin: 12px auto 0;
+    border-top: 1px solid var(--menu-border);
+    border-bottom: 1px solid var(--menu-border);
+    height: 4px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-desc {
+    margin-inline: auto;
+    text-align: center;
+    font-size: 14px;
+    font-style: italic;
+}
+
+.mv-menu[data-variant='bistro'] .menu-category-nav {
+    border-top: 1px solid var(--menu-border);
+}
+
+.mv-menu[data-variant='bistro'] .mv-cats-row {
+    justify-content: flex-start;
+}
+
+@media (min-width: 640px) {
+    .mv-menu[data-variant='bistro'] .mv-cats-row {
+        justify-content: safe center;
+    }
+}
+
+.mv-menu[data-variant='bistro'] .mv-cat-link {
+    min-height: 44px;
+    padding-inline: 4px;
+    font-family: var(--menu-display);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.mv-menu[data-variant='bistro'] .mv-cat-link + .mv-cat-link {
+    border-left: 1px solid var(--menu-border);
+    padding-left: 14px;
+    margin-left: 6px;
+    border-radius: 0;
+}
+
+.mv-menu[data-variant='bistro'] .mv-cat-link:hover {
+    color: var(--menu-accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-page-link {
+    font-size: 13px;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='bistro'] .mv-section-head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    border-top: 4px double var(--menu-border);
+    border-bottom: 1px solid var(--menu-border);
+    padding-block: 12px 10px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-index {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='bistro'] .mv-section-title {
+    font-family: var(--menu-display);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.mv-menu[data-variant='bistro'] .mv-count {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--menu-muted);
+}
+
+.mv-menu[data-variant='bistro'] .mv-products {
+    margin-top: 4px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-card {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-bottom: 1px dotted var(--menu-border);
+}
+
+.mv-menu[data-variant='bistro'] .menu-product-image {
+    width: 64px;
+    height: 64px;
+    border: 1px solid var(--menu-border);
+    border-radius: 4px;
+    aspect-ratio: 1 / 1;
+}
+
+.mv-menu[data-variant='bistro'] .mv-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.mv-menu[data-variant='bistro'] .mv-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-product-name {
+    font-family: var(--menu-display);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.mv-menu[data-variant='bistro'] .mv-dots {
+    flex: 1;
+    border-bottom: 1px dotted var(--menu-border);
+    transform: translateY(-4px);
+    min-width: 16px;
+}
+
+.mv-menu[data-variant='bistro'] .menu-price {
+    font-family: var(--menu-body);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--menu-text);
+}
+
+.mv-menu[data-variant='bistro'][data-custom-color='true'] .menu-price {
+    color: var(--menu-accent-ink);
+}
+
+.mv-menu[data-variant='bistro'] .mv-product-desc {
+    font-size: 13px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-soldout span {
+    border: 1px solid var(--menu-text);
+    color: var(--menu-text);
+    background: transparent;
+}
+
+.mv-menu[data-variant='bistro'] .mv-footer {
+    border-top: 4px double var(--menu-border);
+    background: var(--menu-surface);
+    text-align: center;
+}
+
+.mv-menu[data-variant='bistro'] .mv-footer-name {
+    font-family: var(--menu-display);
+    font-size: 17px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-article {
+    background: var(--menu-surface);
+    border-top: 4px double var(--menu-border);
+    border-bottom: 4px double var(--menu-border);
+    padding: 28px 22px;
+}
+
+.mv-menu[data-variant='bistro'] .mv-page-title {
+    font-family: var(--menu-display);
+    font-size: 32px;
+    font-weight: 700;
+    text-align: center;
+}

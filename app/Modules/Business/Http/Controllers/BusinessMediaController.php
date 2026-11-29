@@ -4,6 +4,7 @@ namespace App\Modules\Business\Http\Controllers;
 
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
+use App\Shared\Media\TenantImageRendition;
 use App\Shared\Media\TenantMediaPath;
 use App\Shared\Media\TenantMediaStorage;
 use Illuminate\Http\Request;
@@ -54,13 +55,8 @@ class BusinessMediaController
                 abort(404);
             }
 
-            $stream = $disk->readStream($path);
             $size = $disk->size($path);
         } catch (Throwable) {
-            abort(404);
-        }
-
-        if (! is_resource($stream)) {
             abort(404);
         }
 
@@ -74,13 +70,15 @@ class BusinessMediaController
             abort(404);
         }
 
-        return response()->stream(function () use ($stream): void {
-            fpassthru($stream);
+        $edge = $kind === 'logo' ? TenantImageRendition::requestedEdge($request, ['96', '192']) : null;
 
-            if (is_resource($stream)) {
-                fclose($stream);
-            }
-        }, 200, [
+        try {
+            [$send, $size] = TenantImageRendition::open($disk, $path, $size, $mime, $edge);
+        } catch (Throwable) {
+            abort(404);
+        }
+
+        return response()->stream($send, 200, [
             'Content-Type' => $mime,
             'Content-Length' => (string) $size,
             'Content-Disposition' => 'inline',

@@ -29,7 +29,7 @@ Aşağıdaki akışın uçtan uca çalışması yeterli ve zorunludur:
 3. İşletme sahibi kendi subdomain'indeki yönetim paneline giriş yapar.
 4. İşletme logosunu ve temel bilgilerini düzenler.
 5. Kategori/ürün ekler ve düzenler.
-6. Üç hazır temadan birini seçer; sınırlı görünüm ayarlarını değiştirir.
+6. On hazır temadan birini seçer; sınırlı görünüm ayarlarını değiştirir.
 7. İsteğe bağlı tanıtım sayfaları oluşturur/düzenler.
 8. QR kodunu PNG veya SVG olarak indirir.
 9. QR kodu okutan ziyaretçi, işletmenin seçtiği tema ile yayınlanmış menüsünü görür.
@@ -45,7 +45,7 @@ Aşağıdaki akışın uçtan uca çalışması yeterli ve zorunludur:
 | Tenant yönetimi | Subdomain tahsisi, host üzerinden tenant çözümleme, tenant izolasyonu |
 | İşletme paneli | İşletme profili ve logo yönetimi |
 | Menü yönetimi | Kategori ve ürün CRUD, sıralama, yayınlama/gizleme |
-| Tema sistemi | Kodda tanımlı **3 farklı hazır tema**, seçme, önizleme, temel görünüm ayarları |
+| Tema sistemi | Kodda tanımlı **10 farklı hazır tema**, seçme, önizleme, temel görünüm ayarları |
 | Sayfa yönetimi | İşletmeye ait ek sayfalar için CRUD, basit içerik blokları, yayın durumu ve menü navigasyonu |
 | QR kod | İşletmenin herkese açık menü adresi için QR kod oluşturma ve PNG/SVG indirme |
 | Genel site | Ana domain için sade tanıtım/kayıt/giriş ekranları |
@@ -109,10 +109,7 @@ resources/
   js/                    # Inertia + React yönetim paneli
   views/
     public/              # Blade kamuya açık sayfalar
-    themes/
-      minimal/
-      premium/
-      cafe/
+    themes/              # Ortak Blade menü/sayfa kabuğu ve bileşenleri
 
 routes/
   web.php                # Ana domain / ortak başlangıç
@@ -242,13 +239,7 @@ Subdomain slug alanı **salt okunur** gösterilir. Kaydedilen değişiklikler ka
 
 ### 6.5 Tema sistemi
 
-MVP'de **3 dahili tema** bulunur:
-
-| Tema anahtarı | Konsept | Ayırt edici özellik |
-|---|---|---|
-| `minimal` | Açık renkli, sade | Net tipografi, liste ağırlıklı ürün gösterimi |
-| `premium` | Koyu, şık | Güçlü görsel hiyerarşi, farklı kart yerleşimi |
-| `cafe` | Sıcak, görsel odaklı | Büyük ürün görselleri, samimi renk paleti |
+Koleksiyonda **10 dahili tema** bulunur: Canvas, Espresso, Noir, Riviera, Botanica, Street, Sakura, Patisserie, Azure ve Bistro. Mevcut seçimlerle geriye uyumluluk için Canvas `minimal`, Espresso `cafe`, Noir `premium` anahtarıyla saklanır. Varsayılan anahtar `minimal` kalır. Diğer yedi tema adı küçük harfle anahtar olarak kullanılır. Tasarım ve doğrulama ayrıntıları [tema koleksiyonu belgesindedir](theme-collection.md).
 
 **Temel gereksinimler:**
 
@@ -379,7 +370,7 @@ Yeni tablo yalnızca yukarıdaki MVP senaryolarını gerçekleştirmek için ger
 1. **Genel Bakış:** İşletme adı, yayınlanan menü bağlantısı, QR'a ve ana yönetim ekranlarına hızlı erişim.
 2. **Menü Yönetimi:** Kategori ve ürünleri aynı ana alanda yönetebilme; kullanıcıyı gereksiz ekranlar arasında dolaştırmama.
 3. **Sayfalar:** Sayfa listesi, sayfa editörü, yayın durumu.
-4. **Görünüm:** Üç tema, canlı önizleme ve temel tema ayarları.
+4. **Görünüm:** On hazır tema, canlı önizleme ve temel tema ayarları.
 5. **QR Kod:** Görüntüleme ve PNG/SVG indirme.
 6. **İşletme Ayarları:** Ad, açıklama, logo, kapak, sabit subdomain.
 
@@ -445,7 +436,7 @@ Zorunlu gereksinimler:
 
 ### 12.2 Tarayıcı / görsel doğrulama
 
-- Üç tema için en az mobil ve masaüstü ekran kontrolü.
+- On tema için en az mobil ve masaüstü ekran kontrolü.
 - Menü, ürün ve sayfaların tüm temalarda sorunsuz render edilmesi.
 - Kategori/ürün ekleme, tema seçme, sayfa yayınlama ve QR indirme uçtan uca akışı.
 - Boş menü, eksik görsel, uzun ürün adı, çok sayıda kategori ve küçük ekran davranışı.
@@ -461,7 +452,7 @@ MVP ancak **tüm** kriterler sağlanınca tamamlanmış kabul edilir:
 - [ ] **AC-05** — İşletme adı, açıklaması, logo ve kapak görseli düzenlenip kamuya açık alanda görülebiliyor.
 - [ ] **AC-06** — Kategori oluşturma, düzenleme, silme, gizleme ve sıralama sorunsuz çalışıyor; ürünlü kategori yanlışlıkla silinmiyor.
 - [ ] **AC-07** — Ürün CRUD, kategori ilişkisi, TRY fiyatı, görsel, görünürlük, stokta yok durumu ve sıralama çalışıyor.
-- [ ] **AC-08** — `minimal`, `premium`, `cafe` adlı **üç gerçek ve farklı** tema bulunuyor; her biri mobilde kullanılabiliyor.
+- [ ] **AC-08** — **On gerçek ve farklı** tema bulunuyor; her biri mobilde kullanılabiliyor. `minimal`, `premium` ve `cafe` kayıtları korunuyor.
 - [ ] **AC-09** — Tema seçimi ve temel ayarları uygulanıyor; tema değişikliği hiçbir ürün, kategori veya sayfa verisini silmiyor/değiştirmiyor.
 - [ ] **AC-10** — İşletme ek sayfa oluşturabiliyor, içerik bloklarını düzenleyebiliyor, sıralayabiliyor, yayınlayabiliyor ve navigasyona ekleyebiliyor.
 - [ ] **AC-11** — Taslak sayfalar ve gizli ürün/kategoriler kamuya açık alanda gösterilmiyor; doğrudan URL erişimi de engelleniyor.
@@ -482,7 +473,7 @@ Sıralama bağımlılıklara göredir; her fazın sonunda ilgili testler çalı�
 1. **Foundation:** Laravel React starter, PostgreSQL/Redis, auth, temel uygulama iskeleti.
 2. **Tenancy:** Tenant modeli, kayıt/slug tahsisi, host resolver, route/middleware, izolasyon testleri.
 3. **Business + Menu:** İşletme ayarları, medya, kategori/ürün CRUD ve public temel menü.
-4. **Themes:** Tema registry, üç Blade teması, görünüm ayarları, gerçek renderer üzerinden önizleme.
+4. **Themes:** Tema registry, Blade tema koleksiyonu, görünüm ayarları, gerçek renderer üzerinden önizleme.
 5. **Pages:** Sayfa CRUD, yapılandırılmış bloklar, navigasyon, taslak/yayın yönetimi.
 6. **QRCode + PlatformAdmin:** QR indirme, merkezi işletme listesi/detayı/aktif-pasif.
 7. **Hardening:** Yetki/güvenlik testleri, responsive kontroller, cache, deployment dokümantasyonu.
@@ -494,7 +485,7 @@ Sıralama bağımlılıklara göredir; her fazın sonunda ilgili testler çalı�
 - Yeni kod yazmadan önce mevcut Laravel/Inertia convention'larını ve sürüm uyumluluğunu doğrula.
 - Multi-tenancy erişim denetimi tasarımın merkezinde olsun; yalnızca frontend'de tenant filtrelemek kabul edilmez.
 - Backend validation ve authorization frontend kontrollerinden bağımsız uygulanmalı.
-- Tema içerikten ayrılmalı; aynı veriler üç temada gösterilmeli.
+- Tema içerikten ayrılmalı; aynı veriler koleksiyonun tamamında gösterilmeli.
 - UI kararlarında mobil menü deneyimini ve sade yönetim panelini önceliklendir.
 - Her modül tamamlanırken feature test ekle; kritik senaryoları manuel doğrula.
 - Belirsiz ayrıntılarda **en küçük, güvenli ve MVP sınırları içinde kalan** çözümü seç; kapsamı büyüten varsayımlar yapma.
@@ -510,4 +501,4 @@ Sıralama bağımlılıklara göredir; her fazın sonunda ilgili testler çalı�
 
 ---
 
-**MVP'nin özeti:** Kayıt ol → subdomain al → ürünlerini, kategorilerini ve sayfalarını yönet → 3 temadan birini seç → QR kodunu indir → müşteriler menünü görsün. **Ödeme ve abonelik yok.**
+**MVP'nin özeti:** Kayıt ol → subdomain al → ürünlerini, kategorilerini ve sayfalarını yönet → on temadan birini seç → QR kodunu indir → müşteriler menünü görsün. **Ödeme ve abonelik yok.**

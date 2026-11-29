@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
 use Tests\TestCase;
 
-/* Phase 05 preview lane (TEST-ONLY).
+/* Preview lane (TEST-ONLY).
  * Locked contract: GET /yonetim/gorunum/onizleme (owner only) renders the
  * SAME renderer entry (MenuThemeRenderer::preview → public.menu Blade with
  * the BusinessMenuReader array) with a $theme override from flat
@@ -35,24 +35,36 @@ class ThemePreviewTest extends TestCase
     }
 
     /**
+     * @return array<string, string>
+     */
+    private function themeVariants(): array
+    {
+        return [
+            'minimal' => 'canvas',
+            'cafe' => 'espresso',
+            'premium' => 'noir',
+            'riviera' => 'riviera',
+            'botanica' => 'botanica',
+            'street' => 'street',
+            'sakura' => 'sakura',
+            'patisserie' => 'patisserie',
+            'azure' => 'azure',
+            'bistro' => 'bistro',
+        ];
+    }
+
+    /**
      * Every visible reader row must surface in the preview HTML with the
      * exact stored URLs; hidden rows and raw hostile markup must not.
      *
      * @param  array{business: array<string, mixed>, categories: array<int, array<string, mixed>>, is_empty: bool}  $readerMenu
      * @param  array<string, mixed>  $strings
      */
-    private function assertPreviewContent(string $html, array $readerMenu, array $strings, string $expectedThemeKey): void
+    private function assertPreviewContent(string $html, array $readerMenu, array $strings, string $expectedThemeKey, string $expectedVariant): void
     {
         $this->assertStringContainsString('data-theme="'.$expectedThemeKey.'"', $html);
+        $this->assertStringContainsString('data-variant="'.$expectedVariant.'"', $html);
         $this->assertStringContainsString('noindex, nofollow', $html, 'Preview must stay out of indexes.');
-
-        $layout = [
-            'minimal' => 'list',
-            'premium' => 'cards',
-            'cafe' => 'editorial',
-        ];
-        $this->assertArrayHasKey($expectedThemeKey, $layout, 'Preview covers exactly the three locked themes.');
-        $this->assertStringContainsString('data-layout="'.$layout[$expectedThemeKey].'"', $html);
 
         foreach ($readerMenu['categories'] as $category) {
             // Blade escapes output: benign names match raw, hostile markup
@@ -93,6 +105,21 @@ class ThemePreviewTest extends TestCase
         $readerMenu = $this->readerMenu($made['tenant']);
 
         $response = $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
+            'theme_key' => 'noir',
+            'primary_color' => $color,
+            'font_key' => 'serif',
+        ]));
+        // 'noir' is a variant, not a key: falls back to the saved theme.
+        $response->assertOk();
+        $response->assertViewIs('public.menu');
+        $response->assertViewHas('theme', function (array $theme): bool {
+            $this->assertSame('minimal', $theme['key']);
+            $this->assertSame('canvas', $theme['variant']);
+
+            return true;
+        });
+
+        $response = $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
             'theme_key' => 'premium',
             'primary_color' => $color,
             'font_key' => 'serif',
@@ -105,18 +132,11 @@ class ThemePreviewTest extends TestCase
             return true;
         });
         $response->assertViewHas('theme', function (array $theme) use ($color): bool {
-            $this->assertSame(
-                ['key', 'label', 'primary_color', 'font_key', 'font_stack', 'view', 'is_preview'],
-                array_keys($theme),
-                'Preview $theme must carry exactly the locked keys.'
-            );
-            $this->assertSame('premium', $theme['key']);
-            $this->assertSame('themes.premium.menu', $theme['view']);
+            $this->assertThemePayload($theme, 'premium', 'noir', true);
             $this->assertSame($color, $theme['primary_color']);
             $this->assertSame('serif', $theme['font_key']);
             $this->assertIsString($theme['font_stack']);
             $this->assertNotSame('', trim($theme['font_stack']));
-            $this->assertTrue($theme['is_preview']);
 
             return true;
         });
@@ -130,7 +150,7 @@ class ThemePreviewTest extends TestCase
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
 
         $html = (string) $response->getContent();
-        $this->assertPreviewContent($html, $readerMenu, $strings, 'premium');
+        $this->assertPreviewContent($html, $readerMenu, $strings, 'premium', 'noir');
         $this->assertStringContainsString((string) $readerMenu['business']['logo_url'], $html);
         $this->assertStringContainsString((string) $readerMenu['business']['cover_url'], $html);
 
@@ -148,13 +168,13 @@ class ThemePreviewTest extends TestCase
         $colors = $this->catalogColors($props);
         $readerMenu = $this->readerMenu($made['tenant']);
 
-        $fonts = ['minimal' => 'sans', 'premium' => 'serif', 'cafe' => 'rounded'];
+        $i = 0;
 
-        foreach (['minimal', 'premium', 'cafe'] as $i => $themeKey) {
+        foreach ($this->themeVariants() as $themeKey => $variant) {
             $response = $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
                 'theme_key' => $themeKey,
                 'primary_color' => $colors[$i % count($colors)],
-                'font_key' => $fonts[$themeKey],
+                'font_key' => 'theme',
             ]))->assertOk();
 
             $response->assertViewIs('public.menu');
@@ -163,17 +183,16 @@ class ThemePreviewTest extends TestCase
 
                 return true;
             });
-            $response->assertViewHas('theme', function (array $theme) use ($themeKey, $colors, $i, $fonts): bool {
-                $this->assertSame($themeKey, $theme['key']);
-                $this->assertSame("themes.{$themeKey}.menu", $theme['view']);
+            $response->assertViewHas('theme', function (array $theme) use ($themeKey, $variant, $colors, $i): bool {
+                $this->assertThemePayload($theme, $themeKey, $variant, true);
                 $this->assertSame($colors[$i % count($colors)], $theme['primary_color']);
-                $this->assertSame($fonts[$themeKey], $theme['font_key']);
-                $this->assertTrue($theme['is_preview']);
+                $this->assertSame('theme', $theme['font_key']);
 
                 return true;
             });
 
-            $this->assertPreviewContent((string) $response->getContent(), $readerMenu, $strings, $themeKey);
+            $this->assertPreviewContent((string) $response->getContent(), $readerMenu, $strings, $themeKey, $variant);
+            $i++;
         }
 
         $this->assertSame('minimal', $made['tenant']->fresh()->theme_key, 'Previews must not change the saved theme.');
@@ -204,14 +223,14 @@ class ThemePreviewTest extends TestCase
         $invalid->assertViewIs('public.menu');
         $invalid->assertViewHas('theme', function (array $theme) use ($saved): bool {
             $this->assertSame($saved['theme_key'], $theme['key'], 'Invalid theme falls back to the saved theme.');
-            $this->assertSame('themes.'.$saved['theme_key'].'.menu', $theme['view']);
+            $this->assertSame('themes.menu', $theme['view']);
             $this->assertSame($saved['primary_color'], $theme['primary_color'], 'Invalid color falls back to the saved color.');
             $this->assertSame($saved['font_key'], $theme['font_key'], 'Invalid font falls back to the saved font.');
             $this->assertTrue($theme['is_preview']);
 
             return true;
         });
-        $this->assertPreviewContent((string) $invalid->getContent(), $readerMenu, $strings, $saved['theme_key']);
+        $this->assertPreviewContent((string) $invalid->getContent(), $readerMenu, $strings, $saved['theme_key'], 'canvas');
 
         $arrayed = $this->actingAs($made['owner'])->get(
             $this->tenantHost('acme', '/yonetim/gorunum/onizleme?theme_key%5B%5D=premium&primary_color%5B%5D=%231F2937&font_key%5B%5D=serif')
@@ -226,7 +245,7 @@ class ThemePreviewTest extends TestCase
 
             return true;
         });
-        $this->assertPreviewContent((string) $arrayed->getContent(), $readerMenu, $strings, $saved['theme_key']);
+        $this->assertPreviewContent((string) $arrayed->getContent(), $readerMenu, $strings, $saved['theme_key'], 'canvas');
 
         $this->assertEquals($before, $this->snapshotContent($made['tenant']), 'Invalid previews must not persist.');
     }
@@ -246,20 +265,18 @@ class ThemePreviewTest extends TestCase
         ['color' => $color] = $this->appearanceCatalog($madeA['tenant'], $madeA['owner']);
 
         $response = $this->actingAs($madeA['owner'])->get($this->appearancePreviewUrl('acme', [
-            'theme_key' => 'cafe',
+            'theme_key' => 'azure',
             'primary_color' => $color,
-            'font_key' => 'rounded',
+            'font_key' => 'theme',
             'category_id' => $catB->getKey(),
             'product_id' => $prodB->getKey(),
         ]));
         $response->assertOk();
         $response->assertViewIs('public.menu');
         $response->assertViewHas('theme', function (array $theme) use ($color): bool {
-            $this->assertSame('cafe', $theme['key']);
-            $this->assertSame('themes.cafe.menu', $theme['view']);
+            $this->assertThemePayload($theme, 'azure', 'azure', true);
             $this->assertSame($color, $theme['primary_color']);
-            $this->assertSame('rounded', $theme['font_key']);
-            $this->assertTrue($theme['is_preview']);
+            $this->assertSame('theme', $theme['font_key']);
 
             return true;
         });
@@ -271,7 +288,8 @@ class ThemePreviewTest extends TestCase
         });
 
         $html = (string) $response->getContent();
-        $this->assertStringContainsString('data-theme="cafe"', $html);
+        $this->assertStringContainsString('data-theme="azure"', $html);
+        $this->assertStringContainsString('data-variant="azure"', $html);
         $this->assertStringContainsString('A Özel Ürün', $html);
         $this->assertStringNotContainsString('B Özel Ürün', $html, 'Preview must never leak another tenant.');
         $this->assertStringNotContainsString('B Kat', $html);
