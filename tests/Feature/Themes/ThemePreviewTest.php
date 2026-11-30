@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Themes;
 
+use App\Modules\Themes\ThemeRegistry;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
 use Tests\TestCase;
@@ -196,6 +197,38 @@ class ThemePreviewTest extends TestCase
         }
 
         $this->assertSame('minimal', $made['tenant']->fresh()->theme_key, 'Previews must not change the saved theme.');
+    }
+
+    /**
+     * Regression: every cross-theme font must render on a theme that does
+     * not import it (street only bundles Barlow Condensed + Inter). Missing
+     * Vite entries used to 500 here instead of loading the font stylesheet.
+     */
+    public function test_preview_renders_every_cross_theme_font_on_street(): void
+    {
+        $this->requireThemeBackend();
+        $made = $this->makeBusiness('acme');
+        $this->seedRichMenu($made['tenant']);
+
+        $generic = ['theme', 'sans', 'serif', 'rounded'];
+        $familyKeys = array_values(array_diff(ThemeRegistry::fontKeys(), $generic));
+        $this->assertNotEmpty($familyKeys, 'Collection font families must exist.');
+
+        foreach ($familyKeys as $fontKey) {
+            $response = $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
+                'theme_key' => 'street',
+                'primary_color' => '#C62B24',
+                'font_key' => $fontKey,
+            ]))->assertOk();
+
+            $html = (string) $response->getContent();
+            $this->assertStringContainsString('data-font="'.$fontKey.'"', $html, "Font {$fontKey} must stamp its marker.");
+            $response->assertViewHas('theme', function (array $theme) use ($fontKey): bool {
+                $this->assertSame('theme-fonts/'.$fontKey.'.css', $theme['font_css']);
+
+                return true;
+            });
+        }
     }
 
     public function test_preview_invalid_and_array_params_fall_back_without_persisting(): void
