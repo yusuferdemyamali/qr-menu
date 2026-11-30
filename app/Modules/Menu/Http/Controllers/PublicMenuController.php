@@ -18,6 +18,8 @@ class PublicMenuController
 {
     public function show(): View
     {
-        return MenuThemeRenderer::render();
+        // Public path: demo content never reaches visitors — the untouched
+        // reader array with an explicit non-demo flag.
+        return MenuThemeRenderer::render(null, false, null, false);
     }
 }

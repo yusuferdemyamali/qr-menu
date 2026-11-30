@@ -206,6 +206,69 @@
         ui-rounded, 'SF Pro Rounded', 'Segoe UI Rounded', system-ui, sans-serif;
 }
 
+/* Cross-theme display fonts (single definition each; beats variant
+   defaults). Every slug overrides BOTH display and body, exactly like
+   sans/serif/rounded above. Webfonts load via head-meta font_css. */
+.mv-menu[data-variant][data-font='manrope'] {
+    --menu-display: 'Manrope', system-ui, sans-serif;
+    --menu-body: 'Manrope', system-ui, sans-serif;
+}
+
+.mv-menu[data-variant][data-font='inter'] {
+    --menu-display: 'Inter', system-ui, sans-serif;
+    --menu-body: 'Inter', system-ui, sans-serif;
+}
+
+.mv-menu[data-variant][data-font='fraunces'] {
+    --menu-display: 'Fraunces', Georgia, serif;
+    --menu-body: 'Fraunces', Georgia, serif;
+}
+
+.mv-menu[data-variant][data-font='dm-sans'] {
+    --menu-display: 'DM Sans', system-ui, sans-serif;
+    --menu-body: 'DM Sans', system-ui, sans-serif;
+}
+
+.mv-menu[data-variant][data-font='playfair-display'] {
+    --menu-display: 'Playfair Display', Georgia, serif;
+    --menu-body: 'Playfair Display', Georgia, serif;
+}
+
+.mv-menu[data-variant][data-font='lora'] {
+    --menu-display: 'Lora', Georgia, serif;
+    --menu-body: 'Lora', Georgia, serif;
+}
+
+.mv-menu[data-variant][data-font='barlow-condensed'] {
+    --menu-display: 'Barlow Condensed', system-ui, sans-serif;
+    --menu-body: 'Barlow Condensed', system-ui, sans-serif;
+}
+
+.mv-menu[data-variant][data-font='noto-serif'] {
+    --menu-display: 'Noto Serif', Georgia, serif;
+    --menu-body: 'Noto Serif', Georgia, serif;
+}
+
+.mv-menu[data-variant][data-font='noto-sans'] {
+    --menu-display: 'Noto Sans', system-ui, sans-serif;
+    --menu-body: 'Noto Sans', system-ui, sans-serif;
+}
+
+.mv-menu[data-variant][data-font='cormorant-garamond'] {
+    --menu-display: 'Cormorant Garamond', Georgia, serif;
+    --menu-body: 'Cormorant Garamond', Georgia, serif;
+}
+
+.mv-menu[data-variant][data-font='outfit'] {
+    --menu-display: 'Outfit', system-ui, sans-serif;
+    --menu-body: 'Outfit', system-ui, sans-serif;
+}
+
+.mv-menu[data-variant][data-font='bodoni-moda'] {
+    --menu-display: 'Bodoni Moda', Georgia, serif;
+    --menu-body: 'Bodoni Moda', Georgia, serif;
+}
+
 .mv-main {
     padding-block: 24px 40px;
 }

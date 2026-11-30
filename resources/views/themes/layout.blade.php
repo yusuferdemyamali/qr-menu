@@ -39,6 +39,11 @@
 </head>
 <body class="mv-menu" data-theme="{{ $themeKey }}" data-variant="{{ $variant }}" data-font="{{ $fontKey }}" data-layout="{{ $layout }}"@if($isCustom) data-custom-color="true"@endif>
 <a href="#icerik" class="mv-skip">İçeriğe atla</a>
+@if(($is_demo_preview ?? false))
+<div style="display:flex;justify-content:center;padding:12px 16px 0;">
+<span style="display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border:1px solid #d8dcd3;border-radius:999px;background:#f2f3ee;color:#4c554a;font:500 13px/1.5 system-ui,-apple-system,sans-serif;">Önizleme için örnek menü gösteriliyor.</span>
+</div>
+@endif
 <header class="mv-header">
 <div class="mv-wrap">
 @if(is_string($shellCover) && $shellCover !== '')

@@ -83,7 +83,7 @@ final class ThemeSettings
 
     /**
      * @param  array{theme_key: string, primary_color: string, font_key: string}  $resolved
-     * @return array{key: string, label: string, variant: string, primary_color: string, font_key: string, font_stack: string, view: string, is_preview: bool, is_custom_color: bool}
+     * @return array{key: string, label: string, variant: string, primary_color: string, font_key: string, font_stack: string, font_css: string|null, view: string, is_preview: bool, is_custom_color: bool}
      */
     public static function themePayload(array $resolved, bool $isPreview = false): array
     {
@@ -103,6 +103,8 @@ final class ThemeSettings
             'primary_color' => $primaryColor,
             'font_key' => $resolved['font_key'],
             'font_stack' => ThemeRegistry::fontStackFor($resolved['font_key']),
+            // Trusted registry CSS path (or null for the generic keys).
+            'font_css' => ThemeRegistry::fontCssFor($resolved['font_key']),
             'view' => ThemeRegistry::viewFor($themeKey),
             'is_preview' => $isPreview,
             'is_custom_color' => $primaryColor !== ThemeRegistry::defaultPrimaryColor($themeKey),

@@ -5,6 +5,7 @@ namespace Tests\Feature\Themes;
 use App\Modules\Menu\Models\Category;
 use App\Modules\Menu\Models\Product;
 use App\Modules\Tenancy\Models\Tenant;
+use App\Modules\Themes\ThemeRegistry;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
 use Tests\TestCase;
@@ -145,15 +146,24 @@ class ThemeSettingsTest extends TestCase
                 ->has('themes', 10)
                 ->where('themes.0.key', 'minimal')
                 ->where('themes.0.variant', 'canvas')
+                ->where('themes.0.default_display_font', 'manrope')
                 ->where('themes.0.preview_image', '/theme-previews/canvas.webp')
                 ->where('themes.1.key', 'cafe')
                 ->where('themes.1.variant', 'espresso')
+                ->where('themes.1.default_display_font', 'fraunces')
                 ->where('themes.2.key', 'premium')
                 ->where('themes.2.variant', 'noir')
+                ->where('themes.2.default_display_font', 'playfair-display')
                 ->where('themes.9.key', 'bistro')
                 ->where('themes.9.variant', 'bistro')
-                ->has('fonts', 4)
+                ->where('themes.9.default_display_font', 'bodoni-moda')
+                ->has('fonts', 16)
                 ->where('fonts.0.key', 'theme')
+                ->where('fonts.0.family', null)
+                ->where('fonts.4.key', 'manrope')
+                ->where('fonts.4.family', 'Manrope')
+                ->where('fonts.15.key', 'bodoni-moda')
+                ->where('fonts.15.family', 'Bodoni Moda')
                 ->has('colors', 16)
                 ->where('current.theme_key', 'minimal')
                 ->where('current.font_key', 'theme')
@@ -391,6 +401,86 @@ class ThemeSettingsTest extends TestCase
         $html = (string) $response->getContent();
         $this->assertStringContainsString('Menemen', $html);
         $this->assertStringNotContainsString('<script>', $html);
+    }
+
+    public function test_each_font_saves_persists_across_reload_and_renders_public_data_font(): void
+    {
+        $made = $this->makeBusiness('acme');
+        $this->seedMenu($made['tenant']);
+
+        foreach (ThemeRegistry::fontKeys() as $fontKey) {
+            $this->actingAs($made['owner'])
+                ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
+                    'theme_key' => 'minimal',
+                    'primary_color' => '#1F2937',
+                    'font_key' => $fontKey,
+                ])
+                ->assertStatus(303)
+                ->assertSessionHasNoErrors();
+
+            // Persists exactly as stored.
+            $fresh = $this->tenantBySlug('acme');
+            $this->assertSame($fontKey, $fresh->theme_settings['font_key'] ?? null, "Font {$fontKey} must persist.");
+
+            // Survives a panel reload with the same resolved triple.
+            $index = $this->actingAs($made['owner'])->get($this->tenantHost('acme', '/yonetim/gorunum'))->assertOk();
+            /** @var mixed $page */
+            $page = $index->viewData('page');
+            $this->assertIsArray($page);
+            /** @var array<string, mixed> $props */
+            $props = $page['props'];
+            $this->assertSame($fontKey, $props['current']['font_key'] ?? null, "Font {$fontKey} must survive reload.");
+
+            // Renders on the public menu body with the trusted CSS parity.
+            $public = $this->get($this->tenantHost('acme', '/'))->assertOk();
+            $public->assertViewHas('theme', function (array $theme) use ($fontKey): bool {
+                $this->assertSame($fontKey, $theme['font_key'] ?? null);
+                $this->assertSame(ThemeRegistry::fontCssFor($fontKey), $theme['font_css']);
+                $this->assertSame(ThemeRegistry::fontStackFor($fontKey), $theme['font_stack'] ?? null);
+
+                return true;
+            });
+            $this->assertStringContainsString(
+                'data-font="'.$fontKey.'"',
+                (string) $public->getContent(),
+                "Public menu must mark body[data-font] for {$fontKey}."
+            );
+        }
+
+        // 'theme' keeps the designed combo: no CSS file, generic system stack.
+        $this->actingAs($made['owner'])
+            ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
+                'theme_key' => 'minimal',
+                'primary_color' => '#1F2937',
+                'font_key' => 'theme',
+            ])
+            ->assertStatus(303)
+            ->assertSessionHasNoErrors();
+
+        $final = $this->get($this->tenantHost('acme', '/'))->assertOk();
+        $final->assertViewHas('theme', function (array $theme): bool {
+            $this->assertSame('theme', $theme['font_key'] ?? null);
+            $this->assertNull($theme['font_css']);
+
+            return true;
+        });
+    }
+
+    public function test_invalid_family_font_is_rejected_without_mutation(): void
+    {
+        $made = $this->makeBusiness('acme');
+
+        $this->actingAs($made['owner'])
+            ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
+                'theme_key' => 'minimal',
+                'primary_color' => '#1F2937',
+                'font_key' => 'comic-sans',
+            ])
+            ->assertSessionHasErrors(['font_key']);
+
+        $fresh = $this->tenantBySlug('acme');
+        $this->assertSame('minimal', $fresh->theme_key);
+        $this->assertSame([], $fresh->theme_settings);
     }
 
     private function tenantBySlug(string $slug): Tenant
