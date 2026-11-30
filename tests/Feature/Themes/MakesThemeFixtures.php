@@ -11,6 +11,7 @@ use App\Modules\Menu\Models\Product;
 use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Models\PageBlock;
 use App\Modules\Tenancy\Models\Tenant;
+use App\Modules\Themes\ThemeRegistry;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -173,7 +174,7 @@ trait MakesThemeFixtures
 
         foreach ($raw as $entry) {
             $this->assertSame(
-                ['key', 'label', 'description', 'default_primary_color', 'default_font_key', 'variant', 'preview_image'],
+                ['key', 'label', 'description', 'default_primary_color', 'default_font_key', 'default_display_font', 'variant', 'preview_image'],
                 array_keys($entry),
                 'Each themes entry must carry exactly the registry keys.'
             );
@@ -208,11 +209,11 @@ trait MakesThemeFixtures
         $raw = $props['fonts'];
 
         foreach ($raw as $entry) {
-            $this->assertSame(['key', 'label'], array_keys($entry), 'Each fonts entry must carry exactly key+label.');
+            $this->assertSame(['key', 'label', 'family'], array_keys($entry), 'Each fonts entry must carry exactly key+label+family.');
         }
 
         $keys = array_column($raw, 'key');
-        $this->assertSame(['theme', 'sans', 'serif', 'rounded'], $keys, 'Fonts catalog must be the theme default plus the three locked fonts.');
+        $this->assertSame(ThemeRegistry::fontKeys(), $keys, 'Fonts catalog must be the theme default plus the three locked fonts plus the twelve family fonts.');
 
         return $keys;
     }
@@ -304,7 +305,7 @@ trait MakesThemeFixtures
     private function assertThemePayload(array $theme, string $expectedKey, string $expectedVariant, bool $isPreview): void
     {
         $this->assertSame(
-            ['key', 'label', 'variant', 'primary_color', 'font_key', 'font_stack', 'view', 'is_preview', 'is_custom_color'],
+            ['key', 'label', 'variant', 'primary_color', 'font_key', 'font_stack', 'font_css', 'view', 'is_preview', 'is_custom_color'],
             array_keys($theme),
             '$theme must carry exactly the locked keys.'
         );
@@ -313,9 +314,10 @@ trait MakesThemeFixtures
         $this->assertSame('themes.menu', $theme['view']);
         $this->assertIsString($theme['label']);
         $this->assertNotSame('', trim($theme['label']));
-        $this->assertContains($theme['font_key'], ['theme', 'sans', 'serif', 'rounded']);
+        $this->assertContains($theme['font_key'], ThemeRegistry::fontKeys());
         $this->assertIsString($theme['font_stack']);
         $this->assertNotSame('', trim($theme['font_stack']));
+        $this->assertSame(ThemeRegistry::fontCssFor($theme['font_key']), $theme['font_css']);
         $this->assertMatchesRegularExpression('/^#[0-9A-F]{6}$/', (string) ($theme['primary_color'] ?? ''));
         $this->assertIsBool($theme['is_custom_color']);
         $this->assertSame($isPreview, $theme['is_preview']);

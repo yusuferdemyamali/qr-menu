@@ -9,11 +9,12 @@ use PHPUnit\Framework\TestCase;
 
 /* Registry lane (TEST-ONLY, pure unit — no DB).
  * Contract: exactly ten themes (minimal/cafe/premium legacy keys preserved
- * in place as Canvas/Espresso/Noir + seven new keys), four fonts (theme
- * default + legacy sans/serif/rounded), sixteen colors (six legacy preserved
- * + ten theme defaults flagged is_theme_default); shared trusted views
- * themes.menu / themes.page; explicit variant slugs; local font stacks;
- * per-field safe fallback for corrupt stored or preview values. */
+ * in place as Canvas/Espresso/Noir + seven new keys), sixteen fonts (theme
+ * default + legacy sans/serif/rounded + twelve family fonts with trusted
+ * CSS files), sixteen colors (six legacy preserved + ten theme defaults
+ * flagged is_theme_default); shared trusted views themes.menu /
+ * themes.page; explicit variant slugs; local font stacks; per-field safe
+ * fallback for corrupt stored or preview values. */
 class ThemeRegistryTest extends TestCase
 {
     /**
@@ -35,7 +36,7 @@ class ThemeRegistryTest extends TestCase
         ]);
     }
 
-    public function test_catalog_has_ten_themes_four_fonts_and_sixteen_colors(): void
+    public function test_catalog_has_ten_themes_sixteen_fonts_and_sixteen_colors(): void
     {
         $themes = ThemeRegistry::themes();
         $this->assertCount(10, $themes);
@@ -43,7 +44,7 @@ class ThemeRegistryTest extends TestCase
 
         foreach ($themes as $theme) {
             $this->assertSame(
-                ['key', 'label', 'description', 'default_primary_color', 'default_font_key', 'variant', 'preview_image'],
+                ['key', 'label', 'description', 'default_primary_color', 'default_font_key', 'default_display_font', 'variant', 'preview_image'],
                 array_keys($theme)
             );
             $this->assertNotSame('', trim($theme['label']));
@@ -53,10 +54,128 @@ class ThemeRegistryTest extends TestCase
             $this->assertSame('/theme-previews/'.$theme['variant'].'.webp', $theme['preview_image']);
         }
 
-        $this->assertCount(4, ThemeRegistry::fonts());
-        $this->assertSame(['theme', 'sans', 'serif', 'rounded'], array_column(ThemeRegistry::fonts(), 'key'));
+        $fonts = ThemeRegistry::fonts();
+        $this->assertCount(16, $fonts);
+        $this->assertSame(
+            ['theme', 'sans', 'serif', 'rounded', 'manrope', 'inter', 'fraunces', 'dm-sans', 'playfair-display', 'lora', 'barlow-condensed', 'noto-serif', 'noto-sans', 'cormorant-garamond', 'outfit', 'bodoni-moda'],
+            array_column($fonts, 'key')
+        );
+
+        foreach ($fonts as $font) {
+            $this->assertSame(['key', 'label', 'family'], array_keys($font));
+        }
 
         $this->assertCount(16, ThemeRegistry::colors());
+    }
+
+    public function test_sixteen_font_keys_labels_unique_and_real_names(): void
+    {
+        $fonts = ThemeRegistry::fonts();
+        $this->assertCount(16, $fonts);
+
+        // Labels are unique per key: real family names for the twelve,
+        // legacy Turkish labels kept exactly for the generic four.
+        $labels = array_column($fonts, 'label', 'key');
+        $this->assertCount(16, array_unique(array_values($labels)), 'Font labels must be unique.');
+        $this->assertSame('Temanın yazı tipi', $labels['theme']);
+        $this->assertSame('Modern (Sans)', $labels['sans']);
+        $this->assertSame('Klasik (Serif)', $labels['serif']);
+        $this->assertSame('Yumuşak (Yuvarlak)', $labels['rounded']);
+
+        $expectedFamilies = [
+            'manrope' => 'Manrope',
+            'inter' => 'Inter',
+            'fraunces' => 'Fraunces',
+            'dm-sans' => 'DM Sans',
+            'playfair-display' => 'Playfair Display',
+            'lora' => 'Lora',
+            'barlow-condensed' => 'Barlow Condensed',
+            'noto-serif' => 'Noto Serif',
+            'noto-sans' => 'Noto Sans',
+            'cormorant-garamond' => 'Cormorant Garamond',
+            'outfit' => 'Outfit',
+            'bodoni-moda' => 'Bodoni Moda',
+        ];
+
+        foreach ($expectedFamilies as $key => $family) {
+            $this->assertTrue(ThemeRegistry::isFont($key), "Font key {$key} must be allowlisted.");
+            $this->assertSame($family, $labels[$key], "Font {$key} label must be the real name.");
+        }
+
+        $byKey = [];
+        foreach ($fonts as $font) {
+            $byKey[$font['key']] = $font;
+        }
+
+        foreach ($expectedFamilies as $key => $family) {
+            $this->assertSame($family, $byKey[$key]['family'], "Font {$key} must expose its CSS family name.");
+        }
+
+        foreach (['theme', 'sans', 'serif', 'rounded'] as $generic) {
+            $this->assertNull($byKey[$generic]['family'], "Generic font {$generic} has no display family.");
+        }
+    }
+
+    public function test_font_css_mapping(): void
+    {
+        foreach (['theme', 'sans', 'serif', 'rounded'] as $generic) {
+            $this->assertNull(ThemeRegistry::fontCssFor($generic), "Generic font {$generic} maps to no CSS file.");
+        }
+
+        $expected = [
+            'manrope' => 'theme-fonts/manrope.css',
+            'inter' => 'theme-fonts/inter.css',
+            'fraunces' => 'theme-fonts/fraunces.css',
+            'dm-sans' => 'theme-fonts/dm-sans.css',
+            'playfair-display' => 'theme-fonts/playfair-display.css',
+            'lora' => 'theme-fonts/lora.css',
+            'barlow-condensed' => 'theme-fonts/barlow-condensed.css',
+            'noto-serif' => 'theme-fonts/noto-serif.css',
+            'noto-sans' => 'theme-fonts/noto-sans.css',
+            'cormorant-garamond' => 'theme-fonts/cormorant-garamond.css',
+            'outfit' => 'theme-fonts/outfit.css',
+            'bodoni-moda' => 'theme-fonts/bodoni-moda.css',
+        ];
+
+        foreach ($expected as $key => $css) {
+            $this->assertSame($css, ThemeRegistry::fontCssFor($key), "Font {$key} must map to its trusted CSS file.");
+            $this->assertStringNotContainsString('http', $css);
+            $this->assertStringNotContainsString('..', $css);
+        }
+
+        $this->assertNull(ThemeRegistry::fontCssFor('evil'), 'Unknown fonts map to null.');
+    }
+
+    public function test_default_display_font_map(): void
+    {
+        $expected = [
+            'minimal' => 'manrope',
+            'cafe' => 'fraunces',
+            'premium' => 'playfair-display',
+            'riviera' => 'lora',
+            'botanica' => 'manrope',
+            'street' => 'barlow-condensed',
+            'sakura' => 'noto-serif',
+            'patisserie' => 'cormorant-garamond',
+            'azure' => 'outfit',
+            'bistro' => 'bodoni-moda',
+        ];
+
+        foreach ($expected as $themeKey => $fontSlug) {
+            $this->assertSame($fontSlug, ThemeRegistry::defaultDisplayFontFor($themeKey), "Theme {$themeKey} display font.");
+            $this->assertTrue(ThemeRegistry::isFont($fontSlug), "Display font {$fontSlug} must be an allowlisted font.");
+        }
+
+        $this->assertSame('manrope', ThemeRegistry::defaultDisplayFontFor('evil'), 'Unknown themes fall back to manrope.');
+
+        $byKey = [];
+        foreach (ThemeRegistry::themes() as $theme) {
+            $byKey[$theme['key']] = $theme;
+        }
+
+        foreach ($expected as $themeKey => $fontSlug) {
+            $this->assertSame($fontSlug, $byKey[$themeKey]['default_display_font']);
+        }
     }
 
     public function test_legacy_theme_keys_survive_in_place_with_new_variants(): void
@@ -167,12 +286,30 @@ class ThemeRegistryTest extends TestCase
 
     public function test_font_stacks_are_local_system_stacks(): void
     {
-        foreach (['theme', 'sans', 'serif', 'rounded'] as $font) {
+        foreach (ThemeRegistry::fontKeys() as $font) {
             $stack = ThemeRegistry::fontStackFor($font);
             $this->assertNotSame('', trim($stack));
             $this->assertStringNotContainsString('http', $stack);
             $this->assertStringNotContainsString('url(', $stack);
         }
+
+        // Concrete family stacks start with the quoted family name.
+        $byKey = [];
+        foreach (ThemeRegistry::fonts() as $font) {
+            $byKey[$font['key']] = $font;
+        }
+
+        foreach ($byKey as $key => $font) {
+            if ($font['family'] === null) {
+                continue;
+            }
+
+            $this->assertStringStartsWith("'{$font['family']}',", ThemeRegistry::fontStackFor($key));
+        }
+
+        // Legacy generic stacks keep their exact behavior.
+        $this->assertSame('system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', ThemeRegistry::fontStackFor('sans'));
+        $this->assertSame('Georgia, "Times New Roman", serif', ThemeRegistry::fontStackFor('serif'));
 
         $this->assertSame(ThemeRegistry::fontStackFor('theme'), ThemeRegistry::fontStackFor('evil'));
     }
@@ -244,6 +381,27 @@ class ThemeRegistryTest extends TestCase
         $this->assertSame('theme', $preview['font_key']);
     }
 
+    public function test_explicit_custom_font_survives_theme_switch_and_invalid_rejected(): void
+    {
+        // Stored family fonts resolve exactly for any theme.
+        $resolved = ThemeSettings::resolve($this->tenantWith('minimal', ['primary_color' => '#4E5948', 'font_key' => 'inter']));
+        $this->assertSame('inter', $resolved['font_key']);
+
+        $switched = ThemeSettings::resolve($this->tenantWith('bistro', ['primary_color' => '#792D3F', 'font_key' => 'inter']));
+        $this->assertSame(['theme_key' => 'bistro', 'primary_color' => '#792D3F', 'font_key' => 'inter'], $switched);
+
+        // Preview: an explicit custom font wins even when the theme itself
+        // is overridden in the same request.
+        $preview = ThemeSettings::forPreview($this->tenantWith('minimal', []), 'bistro', null, 'lora');
+        $this->assertSame('bistro', $preview['theme_key']);
+        $this->assertSame('lora', $preview['font_key']);
+
+        // Invalid fonts still fall back safely at both levels.
+        $this->assertSame('theme', ThemeSettings::resolve($this->tenantWith('minimal', ['font_key' => 'comic']))['font_key']);
+        $saved = $this->tenantWith('minimal', ['font_key' => 'inter']);
+        $this->assertSame('inter', ThemeSettings::forPreview($saved, 'minimal', null, 'comic')['font_key']);
+    }
+
     public function test_theme_payload_shape(): void
     {
         $payload = ThemeSettings::themePayload([
@@ -253,7 +411,7 @@ class ThemeRegistryTest extends TestCase
         ]);
 
         $this->assertSame(
-            ['key', 'label', 'variant', 'primary_color', 'font_key', 'font_stack', 'view', 'is_preview', 'is_custom_color'],
+            ['key', 'label', 'variant', 'primary_color', 'font_key', 'font_stack', 'font_css', 'view', 'is_preview', 'is_custom_color'],
             array_keys($payload)
         );
         $this->assertSame('cafe', $payload['key']);
@@ -261,6 +419,7 @@ class ThemeRegistryTest extends TestCase
         $this->assertSame('#92400E', $payload['primary_color']);
         $this->assertSame('rounded', $payload['font_key']);
         $this->assertSame(ThemeRegistry::fontStackFor('rounded'), $payload['font_stack']);
+        $this->assertNull($payload['font_css'], 'Generic fonts carry no CSS file.');
         $this->assertSame('themes.menu', $payload['view']);
         $this->assertFalse($payload['is_preview']);
         // #92400E is a legacy override, not the Espresso default.
@@ -273,6 +432,14 @@ class ThemeRegistryTest extends TestCase
         ]);
         $this->assertSame('riviera', $defaultPayload['variant']);
         $this->assertFalse($defaultPayload['is_custom_color']);
+
+        $concretePayload = ThemeSettings::themePayload([
+            'theme_key' => 'bistro',
+            'primary_color' => '#792D3F',
+            'font_key' => 'bodoni-moda',
+        ]);
+        $this->assertSame('theme-fonts/bodoni-moda.css', $concretePayload['font_css']);
+        $this->assertSame(ThemeRegistry::fontStackFor('bodoni-moda'), $concretePayload['font_stack']);
 
         $preview = ThemeSettings::themePayload([
             'theme_key' => 'minimal',

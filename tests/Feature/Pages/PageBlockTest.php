@@ -1010,7 +1010,7 @@ class PageBlockTest extends TestCase
             // Menu DTO keys are untouched.
             $this->assertSame(['business', 'categories', 'is_empty'], array_keys($data['menu']));
             $this->assertSame(
-                ['key', 'label', 'variant', 'primary_color', 'font_key', 'font_stack', 'view', 'is_preview', 'is_custom_color'],
+                ['key', 'label', 'variant', 'primary_color', 'font_key', 'font_stack', 'font_css', 'view', 'is_preview', 'is_custom_color'],
                 array_keys($data['theme'])
             );
 

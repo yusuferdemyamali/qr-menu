@@ -14,20 +14,28 @@ use Illuminate\Contracts\View\View;
  *
  * The published page $navigation entries ride along (same reader the
  * public pages use) without changing the menu DTO or theme payload keys.
+ *
+ * Preview-only demo: when the tenant's real menu is empty, the owner
+ * preview swaps in the synthetic ThemeDemoMenu (real business header,
+ * demo categories/products) and flags is_demo_preview so Blade can show
+ * an informational marker. The public path always passes false with the
+ * untouched reader array — demo content never reaches visitors.
  */
 final class MenuThemeRenderer
 {
     /**
      * @param  array{theme_key: string, primary_color: string, font_key: string}|null  $previewResolved
+     * @param  array{business: array<string, mixed>, categories: array<int, array<string, mixed>>, is_empty: bool}|null  $menuOverride
      */
-    public static function render(?array $previewResolved = null, bool $isPreview = false): View
+    public static function render(?array $previewResolved = null, bool $isPreview = false, ?array $menuOverride = null, bool $isDemoPreview = false): View
     {
         $resolved = $previewResolved ?? ThemeSettings::current();
 
         return view('public.menu', [
-            'menu' => BusinessMenuReader::forCurrent()->toArray(),
+            'menu' => $menuOverride ?? BusinessMenuReader::forCurrent()->toArray(),
             'theme' => ThemeSettings::themePayload($resolved, $isPreview),
             'navigation' => PageNavigationReader::forCurrent(),
+            'is_demo_preview' => $isDemoPreview,
         ]);
     }
 
@@ -35,9 +43,22 @@ final class MenuThemeRenderer
     {
         $tenant = TenantContext::require();
 
+        $viewData = BusinessMenuReader::forCurrent();
+        $menu = $viewData->toArray();
+        $isDemoPreview = false;
+
+        if ($menu['is_empty']) {
+            // Precisely-typed business header straight from the reader —
+            // the demo keeps it untouched, only categories/products swap.
+            $menu = ThemeDemoMenu::forBusiness($viewData->business);
+            $isDemoPreview = true;
+        }
+
         return self::render(
             ThemeSettings::forPreview($tenant, $themeKey, $primaryColor, $fontKey),
-            true
+            true,
+            $menu,
+            $isDemoPreview
         );
     }
 }

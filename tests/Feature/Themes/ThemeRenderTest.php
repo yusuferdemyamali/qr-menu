@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Themes;
 
+use App\Modules\Themes\ThemeRegistry;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
@@ -333,7 +334,7 @@ class ThemeRenderTest extends TestCase
             $this->assertContains($theme['key'] ?? null, array_keys($this->themeVariants()));
             $this->assertSame('themes.menu', $theme['view']);
             $this->assertMatchesRegularExpression('/^#[0-9a-fA-F]{6}$/', (string) ($theme['primary_color'] ?? ''));
-            $this->assertContains($theme['font_key'] ?? null, ['theme', 'sans', 'serif', 'rounded']);
+            $this->assertContains($theme['font_key'] ?? null, ThemeRegistry::fontKeys());
             $this->assertFalse($theme['is_preview'] ?? true);
 
             return true;

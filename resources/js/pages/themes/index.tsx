@@ -16,12 +16,14 @@ type ThemeOption = {
     description: string;
     default_primary_color: string;
     default_font_key: string;
+    default_display_font?: string;
     preview_image: string;
 };
 
 type FontOption = {
     key: string;
     label: string;
+    family?: string;
 };
 
 type ColorOption = {
@@ -130,6 +132,14 @@ export default function AppearanceIndex({
     }, [isDirty]);
 
     const selectedTheme = themes.find((theme) => theme.key === data.theme_key);
+    const selectedDisplayFont = selectedTheme?.default_display_font ?? null;
+    const selectedFont = fonts.find((font) => font.key === data.font_key);
+    const sampleFamily =
+        selectedFont?.family &&
+        selectedFont.key !== 'theme' &&
+        selectedFont.family.trim() !== ''
+            ? `'${selectedFont.family}', system-ui, sans-serif`
+            : 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
     const colorLabel = (value: string) =>
         colors.find((color) => color.value === value)?.label ?? value;
 
@@ -490,12 +500,44 @@ export default function AppearanceIndex({
                             disabled={processing}
                             className={SELECT_CLASS}
                         >
-                            {fonts.map((font) => (
-                                <option key={font.key} value={font.key}>
-                                    {font.label}
-                                </option>
-                            ))}
+                            {fonts.map((font) => {
+                                const isThemeDefault =
+                                    selectedDisplayFont !== null &&
+                                    font.key !== 'theme' &&
+                                    font.key === selectedDisplayFont;
+                                const optionFamily =
+                                    font.family &&
+                                    font.key !== 'theme' &&
+                                    font.family.trim() !== ''
+                                        ? `'${font.family}', system-ui, sans-serif`
+                                        : undefined;
+                                return (
+                                    <option
+                                        key={font.key}
+                                        value={font.key}
+                                        style={
+                                            optionFamily
+                                                ? {
+                                                      fontFamily: optionFamily,
+                                                  }
+                                                : undefined
+                                        }
+                                    >
+                                        {font.label}
+                                        {isThemeDefault
+                                            ? ' (Temanın yazı tipi)'
+                                            : ''}
+                                    </option>
+                                );
+                            })}
                         </select>
+                        <p
+                            aria-live="polite"
+                            style={{ fontFamily: sampleFamily }}
+                            className="text-base leading-relaxed break-words text-foreground"
+                        >
+                            Örnek: Çay, kahve ve tatlı — 135,00 ₺
+                        </p>
                         <p
                             id="font_key-help"
                             className="text-sm text-muted-foreground"
