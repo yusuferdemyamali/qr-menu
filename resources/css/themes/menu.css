@@ -419,3 +419,307 @@
         border: 1px solid CanvasText;
     }
 }
+
+/* Product details: <details>/<summary> fallback + shared dialog.
+   Colors, fonts and focus come from the active variant tokens
+   (--menu-surface/text/muted/primary/border/focus/display/body) and the
+   business custom color (--theme-primary via --menu-accent-ink). No
+   per-variant structural rules here; only corner radii below. */
+
+.mv-details {
+    display: block;
+    min-width: 0;
+}
+
+.mv-trigger {
+    display: block;
+    list-style: none;
+    cursor: pointer;
+}
+
+.mv-trigger::marker {
+    content: '';
+}
+
+.mv-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.mv-menu .mv-trigger:focus-visible {
+    outline: 3px solid var(--menu-focus, var(--menu-primary, #4e5948));
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+/* No-JS fallback body: extra info revealed inline under the card. */
+.mv-full {
+    padding-top: 12px;
+}
+
+.mv-full-photo {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--menu-secondary, #eee);
+}
+
+.mv-full-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.mv-full-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+}
+
+.mv-full-row {
+    display: grid;
+    grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+    gap: 4px 12px;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.mv-full-row dt {
+    margin: 0;
+    font-weight: 700;
+    color: var(--menu-text, inherit);
+}
+
+.mv-full-row dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--menu-muted, inherit);
+}
+
+.mv-preline {
+    white-space: pre-line;
+}
+
+.mv-cal strong {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--menu-text, inherit);
+}
+
+.mv-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mv-tags li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 2px 12px;
+    border: 1px solid var(--menu-border, #dde2d8);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--menu-text, inherit);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Shared dialog: bottom sheet on phones, centered card on desktop. */
+.mv-dialog {
+    --mv-dialog-radius: 14px;
+    padding: 0;
+    border: 0;
+    width: calc(100% - 24px);
+    max-width: 34rem;
+    max-height: 88dvh;
+    margin: auto auto 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: transparent;
+    color: var(--menu-text, #20201e);
+    font-family: var(--menu-body, system-ui, sans-serif);
+}
+
+.mv-dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(0 0 0 / 0.5);
+}
+
+.mv-dialog-card {
+    overflow: clip;
+    border: 1px solid var(--menu-border, #dde2d8);
+    border-radius: var(--mv-dialog-radius) var(--mv-dialog-radius) 0 0;
+    background: var(--menu-surface, #fff);
+}
+
+.mv-dialog-actions {
+    margin: 0;
+}
+
+.mv-dialog-actions--top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 12px 0;
+    background: color-mix(in srgb, var(--menu-surface, #fff) 88%, transparent);
+}
+
+/* Cloned fallback content (single SSR source) restyled in dialog scope. */
+.mv-dialog-extra .mv-full {
+    padding-top: 0;
+}
+
+.mv-dialog-extra .mv-full-photo {
+    margin: 14px -20px 0;
+    border-radius: 0;
+}
+
+.mv-dialog-extra .mv-full-list {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--menu-border, #dde2d8);
+}
+
+.mv-dialog-body {
+    padding: 8px 20px 20px;
+}
+
+.mv-dialog-title {
+    margin: 0;
+    font-family: var(--menu-display, inherit);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.mv-dialog-price {
+    margin: 8px 0 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--menu-accent-ink, var(--menu-text, inherit));
+}
+
+.mv-dialog-desc {
+    margin: 10px 0 0;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    color: var(--menu-muted, inherit);
+}
+
+.mv-dialog-desc[hidden] {
+    margin: 0;
+}
+
+.mv-dialog-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px 22px;
+    border: 1px solid var(--menu-border, #dde2d8);
+    border-radius: 999px;
+    background: var(--menu-text, #20201e);
+    color: var(--menu-bg, #fff);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.mv-dialog-close:focus-visible {
+    outline: 3px solid var(--menu-focus, var(--menu-primary, #4e5948));
+    outline-offset: 2px;
+}
+
+.mv-dialog [hidden] {
+    display: none !important;
+}
+
+/* Variant corner character (radius only; structure stays shared). */
+.mv-menu[data-variant='canvas'] .mv-dialog {
+    --mv-dialog-radius: 10px;
+}
+
+.mv-menu[data-variant='street'] .mv-dialog,
+.mv-menu[data-variant='sakura'] .mv-dialog,
+.mv-menu[data-variant='bistro'] .mv-dialog,
+.mv-menu[data-variant='riviera'] .mv-dialog {
+    --mv-dialog-radius: 10px;
+}
+
+.mv-menu[data-variant='botanica'] .mv-dialog {
+    --mv-dialog-radius: 22px;
+}
+
+.mv-menu[data-variant='azure'] .mv-dialog {
+    --mv-dialog-radius: 18px;
+}
+
+.mv-menu[data-variant='patisserie'] .mv-dialog {
+    --mv-dialog-radius: 20px;
+}
+
+@media (min-width: 640px) {
+    .mv-dialog {
+        margin: auto;
+        width: calc(100% - 48px);
+    }
+
+    .mv-dialog-card {
+        border-radius: var(--mv-dialog-radius);
+    }
+
+    .mv-dialog-extra .mv-full-photo {
+        margin: 14px 0 0;
+        border-radius: 10px;
+    }
+
+    /* Wide-photo variants: dialog spans the menu width (46rem) and the
+       hero stays full-bleed, so the modal image is strictly wider than
+       the card photo at tablet/desktop widths. List themes keep the
+       narrower 34rem dialog. */
+    .mv-menu[data-variant='espresso'] .mv-dialog,
+    .mv-menu[data-variant='noir'] .mv-dialog,
+    .mv-menu[data-variant='patisserie'] .mv-dialog,
+    .mv-menu[data-variant='azure'] .mv-dialog {
+        width: calc(100% - 24px);
+        max-width: 46rem;
+    }
+
+    .mv-menu[data-variant='espresso'] .mv-dialog-extra .mv-full-photo,
+    .mv-menu[data-variant='noir'] .mv-dialog-extra .mv-full-photo,
+    .mv-menu[data-variant='patisserie'] .mv-dialog-extra .mv-full-photo,
+    .mv-menu[data-variant='azure'] .mv-dialog-extra .mv-full-photo {
+        margin: 14px -20px 0;
+        border-radius: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mv-dialog-card {
+        animation: mv-dialog-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes mv-dialog-in {
+        from {
+            opacity: 0;
+            transform: translateY(14px) scale(0.98);
+        }
+    }
+}

@@ -19,6 +19,8 @@ return [
 
     'product_description_max' => 2000,
 
+    'product_ingredients_max' => 2000,
+
     /*
     |--------------------------------------------------------------------------
     | Product Image Limits

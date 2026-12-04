@@ -4,7 +4,9 @@ namespace App\Modules\Menu;
 
 use App\Modules\Business\BusinessProfileReader;
 use App\Modules\Menu\Models\Category;
+use App\Modules\Menu\Support\CalorieInput;
 use App\Modules\Menu\Support\PriceInput;
+use App\Modules\Menu\Support\ProductAllergens;
 use App\Modules\Tenancy\TenantContext;
 use App\Shared\Media\TenantMediaStorage;
 
@@ -39,20 +41,26 @@ final class BusinessMenuReader
         // One directory listing + membership instead of N exists() calls.
         $existing = TenantMediaStorage::existingProductPaths($tenantId);
 
-        /** @var array<int, array{id: int, name: string, products: array<int, array{id: int, name: string, description: string|null, price: string, price_formatted: string, image_url: string|null, is_available: bool}>}> $visible */
+        /** @var array<int, array{id: int, name: string, products: array<int, array{id: int, name: string, description: string|null, ingredients: string|null, allergens: list<string>, calories: string|null, price: string, price_formatted: string, image_url: string|null, is_available: bool}>}> $visible */
         $visible = [];
 
         foreach ($categories as $category) {
-            /** @var array<int, array{id: int, name: string, description: string|null, price: string, price_formatted: string, image_url: string|null, is_available: bool}> $products */
+            /** @var array<int, array{id: int, name: string, description: string|null, ingredients: string|null, allergens: list<string>, calories: string|null, price: string, price_formatted: string, image_url: string|null, is_available: bool}> $products */
             $products = [];
 
             foreach ($category->products as $product) {
+                $allergens = $product->getAttribute('allergens');
                 $products[] = [
                     'id' => (int) $product->getKey(),
                     'name' => (string) $product->getAttribute('name'),
                     'description' => $product->getAttribute('description') !== null
                         ? (string) $product->getAttribute('description')
                         : null,
+                    'ingredients' => $product->getAttribute('ingredients') !== null
+                        ? (string) $product->getAttribute('ingredients')
+                        : null,
+                    'allergens' => ProductAllergens::labels(is_array($allergens) ? $allergens : null),
+                    'calories' => CalorieInput::stored($product->getAttribute('calories')),
                     'price' => PriceInput::stored($product->getAttribute('price')),
                     'price_formatted' => PriceInput::formatTr(
                         PriceInput::stored($product->getAttribute('price'))

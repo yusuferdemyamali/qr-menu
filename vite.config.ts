@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.tsx',
                 'resources/js/landing-motion.ts',
+                'resources/js/public/product-details-init.ts',
                 'resources/css/themes/menu.css',
                 'resources/css/themes/canvas.css',
                 'resources/css/themes/espresso.css',

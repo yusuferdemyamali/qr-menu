@@ -3,7 +3,14 @@
      $menu is the BusinessMenuReader array; $navigation the ordered
      published pages. No queries here. Harness anchors kept:
      .menu-section, .menu-product, .menu-price, .menu-product-image,
-     .menu-category-nav, #icerik, #kategori-{id}. --}}
+     .menu-category-nav, #icerik, #kategori-{id}.
+     Product details: every card opens in a shared native dialog
+     (themes.partials.product-details). The <details>/<summary> wrapper is
+     the no-JS fallback (expands extra info inline) and the dialog trigger
+     when JS runs. Card markup inside <summary> is unchanged so all ten
+     variant layouts keep working. Extra hooks: details.mv-details
+     [data-product-details][data-product-id], summary.mv-trigger
+     [data-product-trigger], [data-product-full]. --}}
 @extends('themes.layout')
 @section('shell-nav')
 @include('themes.partials.category-nav', ['menu' => $menu, 'navClass' => 'menu-category-nav mv-cats', 'listClass' => 'mv-wrap mv-cats-row', 'linkClass' => 'mv-cat-link'])
@@ -37,15 +44,35 @@
 <ul class="mv-products">
 @foreach($catProducts as $product)
 @php
+  $productId = is_array($product) ? ($product['id'] ?? $loop->index) : $loop->index;
   $productName = is_array($product) ? ($product['name'] ?? '') : '';
-  $productDesc = is_array($product) ? ($product['description'] ?? null) : null;
-  $productImage = is_array($product) ? ($product['image_url'] ?? null) : null;
+  $productDesc = (is_array($product) && isset($product['description']) && is_string($product['description']) && $product['description'] !== '') ? $product['description'] : null;
+  $productImage = (is_array($product) && isset($product['image_url']) && is_string($product['image_url']) && $product['image_url'] !== '') ? $product['image_url'] : null;
   $productPrice = is_array($product) ? ($product['price_formatted'] ?? '') : '';
   $available = !isset($product['is_available']) || (bool) $product['is_available'];
+  $productIngredients = (is_array($product) && isset($product['ingredients']) && is_string($product['ingredients']) && trim($product['ingredients']) !== '') ? $product['ingredients'] : null;
+  $calRaw = (is_array($product) && isset($product['calories']) && is_string($product['calories']) && trim($product['calories']) !== '') ? trim($product['calories']) : null;
+  // Display-only calorie formatting with string ops (no float cast):
+  // '110.00' -> '110', '0.00' -> '0', '89.50' -> '89,50'.
+  $productCalories = $calRaw;
+  if ($calRaw !== null) {
+    $unified = str_replace(',', '.', $calRaw);
+    if (preg_match('/^(\d+)\.(\d+)$/', $unified, $calMatch) === 1) {
+      $calInt = ltrim($calMatch[1], '0');
+      if ($calInt === '') $calInt = '0';
+      $calFrac = rtrim($calMatch[2], '0');
+      $productCalories = $calFrac === '' ? $calInt : $calInt . ',' . $calFrac;
+    }
+  }
+  $productAllergenLabels = (is_array($product) && isset($product['allergens']) && is_array($product['allergens'])) ? array_values(array_filter($product['allergens'], fn ($label) => is_string($label) && $label !== '')) : [];
+  $productImageLarge = $productImage !== null ? $productImage . (str_contains($productImage, '?') ? '&' : '?') . 'w=768' : null;
+  $hasExtras = $productImageLarge !== null || $productCalories !== null || $productIngredients !== null || $productAllergenLabels !== [] || !$available;
 @endphp
 <li class="menu-product mv-product">
+<details class="mv-details" data-product-details data-product-id="{{ $productId }}">
+<summary class="mv-trigger" data-product-trigger aria-label="{{ $productName }} ürün detayını aç">
 <article class="mv-card">
-@if(is_string($productImage) && $productImage !== '')
+@if($productImage !== null)
 <div class="menu-product-image mv-photo">@include('themes.partials.product-image', ['src' => $productImage, 'alt' => '', 'eager' => ($noCover && $loop->parent->first && $loop->first)])</div>
 @endif
 <div class="mv-info">
@@ -54,7 +81,7 @@
 <span class="mv-dots" aria-hidden="true"></span>
 <p class="menu-price mv-price">{{ $productPrice }}</p>
 </div>
-@if(is_string($productDesc) && $productDesc !== '')
+@if($productDesc !== null)
 <p class="mv-product-desc">{{ $productDesc }}</p>
 @endif
 @if(!$available)
@@ -62,10 +89,37 @@
 @endif
 </div>
 </article>
+</summary>
+@if($hasExtras)
+<div class="mv-full" data-product-full>
+@if($productImageLarge !== null)
+<p class="mv-full-photo"><img src="{{ $productImageLarge }}" srcset="{{ $productImageLarge }} 1x, {{ $productImage }} 2x" alt="" width="768" height="432" loading="lazy" decoding="async"></p>
+@endif
+<dl class="mv-full-list">
+@if($productCalories !== null)
+<div class="mv-full-row"><dt>Kalori</dt><dd class="mv-cal"><strong>{{ $productCalories }} kcal</strong></dd></div>
+@endif
+@if($productIngredients !== null)
+<div class="mv-full-row"><dt>İçindekiler</dt><dd class="mv-preline">{{ $productIngredients }}</dd></div>
+@endif
+@if($productAllergenLabels !== [])
+<div class="mv-full-row"><dt>Alerjenler</dt><dd><ul class="mv-tags">@foreach($productAllergenLabels as $label)<li>{{ $label }}</li>@endforeach</ul></dd></div>
+@endif
+@if(!$available)
+<div class="mv-full-row"><dt>Durum</dt><dd>Tükendi</dd></div>
+@endif
+</dl>
+</div>
+@endif
+</details>
 </li>
 @endforeach
 </ul>
 </section>
 @endforeach
+@include('themes.partials.product-details')
+@if(empty($is_demo_preview))
+@vite(['resources/js/public/product-details-init.ts'])
+@endif
 @endif
 @endsection

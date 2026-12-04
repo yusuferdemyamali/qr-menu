@@ -44,7 +44,7 @@ Aşağıdaki akışın uçtan uca çalışması yeterli ve zorunludur:
 | Kimlik doğrulama | İşletme kaydı, giriş/çıkış, şifre sıfırlama |
 | Tenant yönetimi | Subdomain tahsisi, host üzerinden tenant çözümleme, tenant izolasyonu |
 | İşletme paneli | İşletme profili ve logo yönetimi |
-| Menü yönetimi | Kategori ve ürün CRUD, sıralama, yayınlama/gizleme |
+| Menü yönetimi | Kategori ve ürün CRUD, sıralama, yayınlama/gizleme; isteğe bağlı içerik, alerjen ve porsiyon başına kalori |
 | Tema sistemi | Kodda tanımlı **10 farklı hazır tema**, seçme, önizleme, temel görünüm ayarları |
 | Sayfa yönetimi | İşletmeye ait ek sayfalar için CRUD, basit içerik blokları, yayın durumu ve menü navigasyonu |
 | QR kod | İşletmenin herkese açık menü adresi için QR kod oluşturma ve PNG/SVG indirme |
@@ -228,6 +228,8 @@ Subdomain slug alanı **salt okunur** gösterilir. Kaydedilen değişiklikler ka
 
 - Ürün oluştur, listele, düzenle, sil.
 - Alanlar: `category_id`, `name`, `description` (opsiyonel), `price`, `image_path` (opsiyonel), `sort_order`, `is_visible`, `is_available`.
+- **İçerik ve Besin Bilgileri** bölümünde açıklamadan bağımsız çok satırlı `ingredients`, Türk Gıda Kodeksi Ek-1'deki 14 gruptan çoklu `allergens` seçimi ve porsiyon başına `calories` (kcal) düzenlenir. Grup anahtarlarını sunucu doğrular ve Türkçe etiketlere dönüştürür.
+- Üç alan da isteğe bağlı ve temizlenebilir. Kalori negatif olamaz; `0` geçerlidir. Boş değerler otomatik doldurulmaz, alerjen yokluğu beyanı sayılmaz ve yayını engellemez.
 - Para birimi MVP'de **TRY**; fiyat sayısal/decimal saklanır, frontend'den gelen biçimlendirilmiş metin doğrudan kaydedilmez.
 - Fiyat `>= 0` olmalı; görüntüleme Türkçe para formatını kullanır.
 - Ürün yalnızca kendi tenant'ının kategorisine bağlanabilir.
@@ -235,7 +237,7 @@ Subdomain slug alanı **salt okunur** gösterilir. Kaydedilen değişiklikler ka
 - `is_available=false` ürün tema içinde **"Tükendi"** benzeri bir durumla gösterilir; sipariş özelliği olmadığı için başka işlem yapılmaz.
 - Görsel dosya türü/boyutu sunucuda doğrulanır; güvenli dosya adı oluşturulur. SVG upload kabul edilmez; JPG/PNG/WebP kabul edilir.
 - Görseli olmayan ürünler düzgün görünür; kırık görsel gösterilmez.
-- Ürün değişiklikleri yayınlanmış menüye yansır; ilgili cache temizlenir.
+- Ürün değişiklikleri yayınlanmış menüye yansır. Mevcut menü okuyucusu her istekte güncel tenant verisini alır, menü verisi cache'lenmez; ileride cache eklenirse yalnızca değişen tenant'ın kaydı temizlenir.
 
 ### 6.5 Tema sistemi
 
@@ -250,7 +252,7 @@ Koleksiyonda **10 dahili tema** bulunur: Canvas, Espresso, Noir, Riviera, Botani
 - Tüm temalar mobil öncelikli ve erişilebilir olmalı.
 - Tema ayarları en az `primary_color` ve desteklenen sınırlı `font_key` seçeneklerini içerir; logo ortak işletme profilinden gelir.
 - Tema ayarları allowlist ile doğrulanır; serbest CSS veya script çalıştırmaya izin verilmez.
-- Önizleme, gerçek kamuya açık renderer'ı kullanmalı; panelde ayrı bir sahte React tema implementasyonu oluşturulmamalı.
+- Önizleme, gerçek kamuya açık renderer'ı ve ürün detay bileşenini kullanmalı; panelde ayrı bir sahte React tema implementasyonu oluşturulmamalı. Boş menü için yalnızca yetkili canlı önizlemede örnek ürün detayları gösterilebilir; örnekler kaydedilmez ve kamuya açık menüye girmez.
 - Tema veya ayar değişikliği kaydedildiğinde kamuya açık görünümde etkinleşir; diğer işletmeler etkilenmez.
 - Geçersiz tema anahtarları güvenli biçimde reddedilir/varsayılan temaya düşürülür.
 
@@ -278,6 +280,8 @@ Koleksiyonda **10 dahili tema** bulunur: Canvas, Espresso, Noir, Riviera, Botani
 - Yalnızca aktif tenant'ın görünür kategorileri ve görünür ürünleri gösterilir.
 - Ürünler kategori ve ürün sıralamasına göre sunulur.
 - Görsel, ürün adı, açıklama (varsa), TRY fiyatı ve stokta yok durumu gösterilir.
+- Görünür her ürün, tükenmiş olsa da, tema renk ve fontlarını kullanan ortak ürün detay modalını açar. Görsel varsa karttakinden büyük gösterilir; açıklama, içindekiler, alerjen ve kalori yalnızca mevcutsa gösterilir. Sıfır kalori gösterilir; boş alan alerjen yokluğu veya sıfır kalori anlamına gelmez.
+- Detay bilgileri Blade ile sunucuda güvenli biçimde render edilir; JavaScript olmadığında HTML üzerinden erişilebilir. Modal klavye ve odak yönetimini, görünür kapatmayı, Escape ve arka plana tıklayarak kapatmayı, iç kaydırmayı ve azaltılmış hareket tercihini destekler.
 - İşletmenin logosu/adı ve temaya uygun navigasyon yer alır.
 - Menü mobil, tablet ve masaüstünde düzgün çalışır; QR ile açılan mobil deneyim önceliklidir.
 - İlk açılış için sunucuda render edilen HTML kullanılır; ziyaretçinin içeriği görmek için React hydration beklemesi gerekmez.
@@ -343,6 +347,7 @@ Alan adları nihai kodda Laravel conventions'a uygun düzenlenebilir; temel ili�
 
 - `id`, `tenant_id` (FK), `category_id` (FK), `name`
 - `description` (nullable), `price` (`NUMERIC(12,2)`, nonnegative)
+- `ingredients` (nullable text), `allergens` (nullable JSONB; izin verilen grup anahtarları), `calories` (nullable `NUMERIC(8,2)`, nonnegative kcal/porsiyon)
 - `image_path` (nullable), `sort_order`, `is_visible`, `is_available`, timestamps
 - `(tenant_id, category_id)` indeksi ve aynı tenant kategorisine bağlama kuralı.
 

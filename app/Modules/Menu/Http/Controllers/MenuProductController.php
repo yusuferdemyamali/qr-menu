@@ -5,7 +5,9 @@ namespace App\Modules\Menu\Http\Controllers;
 use App\Modules\Menu\BusinessMenuReader;
 use App\Modules\Menu\Models\Category;
 use App\Modules\Menu\Models\Product;
+use App\Modules\Menu\Support\CalorieInput;
 use App\Modules\Menu\Support\PriceInput;
+use App\Modules\Menu\Support\ProductAllergens;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
 use App\Shared\Media\TenantMediaStorage;
@@ -48,9 +50,11 @@ class MenuProductController
     {
         $nameMax = (int) config('menu.product_name_max', 160);
         $descMax = (int) config('menu.product_description_max', 2000);
+        $ingMax = (int) config('menu.product_ingredients_max', 2000);
         $imageMaxKb = (int) config('menu.product_image_max_kb', 2048);
         $maxWidth = (int) config('menu.max_image_width', 4096);
         $maxHeight = (int) config('menu.max_image_height', 4096);
+        $allergenKeys = ProductAllergens::keys();
 
         return [
             'category_id' => [
@@ -69,6 +73,40 @@ class MenuProductController
                 },
             ],
             'description' => ['nullable', 'string', "max:{$descMax}"],
+            'ingredients' => ['nullable', 'string', "max:{$ingMax}"],
+            'allergens' => [
+                'nullable',
+                'array',
+                'max:14',
+                // Multipart arrays arrive with numeric keys; an associative
+                // payload is a malformed list and must be rejected.
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === null) {
+                        return;
+                    }
+
+                    if (! is_array($value) || ! array_is_list($value)) {
+                        $fail('Alerjen bilgisi geçersiz.');
+                    }
+                },
+            ],
+            'allergens.*' => ['required', 'string', Rule::in($allergenKeys)],
+            'calories' => [
+                'nullable',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value === null) {
+                        return;
+                    }
+
+                    if (is_string($value) && trim($value) === '') {
+                        return;
+                    }
+
+                    if (CalorieInput::normalize($value) === null) {
+                        $fail('Geçerli bir kalori değeri girin (ör. 250 veya 250,50).');
+                    }
+                },
+            ],
             'price' => [
                 'required',
                 function (string $attribute, mixed $value, \Closure $fail): void {
@@ -107,6 +145,13 @@ class MenuProductController
             'name.max' => 'Ürün adı en fazla 160 karakter olabilir.',
             'description.string' => 'Açıklama metin olmalıdır.',
             'description.max' => 'Açıklama en fazla 2000 karakter olabilir.',
+            'ingredients.string' => 'İçindekiler metin olmalıdır.',
+            'ingredients.max' => 'İçindekiler en fazla 2000 karakter olabilir.',
+            'allergens.array' => 'Alerjen bilgisi geçersiz.',
+            'allergens.max' => 'En fazla 14 alerjen seçilebilir.',
+            'allergens.*.required' => 'Alerjen seçimi geçersiz.',
+            'allergens.*.string' => 'Alerjen seçimi geçersiz.',
+            'allergens.*.in' => 'Seçilen alerjen geçersiz.',
             'price.required' => 'Fiyat zorunludur.',
             'sort_order.integer' => 'Sıralama sayı olmalıdır.',
             'sort_order.min' => 'Sıralama 0 veya daha büyük olmalıdır.',
@@ -178,6 +223,9 @@ class MenuProductController
                     'category_id' => (int) $validated['category_id'],
                     'name' => trim((string) $validated['name']),
                     'description' => $this->cleanDescription($validated['description'] ?? null),
+                    'ingredients' => $this->cleanIngredients($validated['ingredients'] ?? null),
+                    'allergens' => $this->cleanAllergens($validated['allergens'] ?? null),
+                    'calories' => $this->cleanCalories($validated['calories'] ?? null),
                     'price' => PriceInput::normalize($validated['price']),
                     'sort_order' => $sortOrder,
                     'is_visible' => array_key_exists('is_visible', $validated)
@@ -278,6 +326,22 @@ class MenuProductController
                 $fresh->setAttribute('name', trim((string) $validated['name']));
                 $fresh->setAttribute('description', $this->cleanDescription($validated['description'] ?? null));
                 $fresh->setAttribute('price', PriceInput::normalize($validated['price']));
+
+                // Omitted detail fields preserve existing values for legacy
+                // payloads; explicit null/blank/[] clears to null. Inertia
+                // multipart omits empty arrays, so the owner client sends
+                // null to clear allergens on updates.
+                if (array_key_exists('ingredients', $validated)) {
+                    $fresh->setAttribute('ingredients', $this->cleanIngredients($validated['ingredients']));
+                }
+
+                if (array_key_exists('allergens', $validated)) {
+                    $fresh->setAttribute('allergens', $this->cleanAllergens($validated['allergens']));
+                }
+
+                if (array_key_exists('calories', $validated)) {
+                    $fresh->setAttribute('calories', $this->cleanCalories($validated['calories']));
+                }
 
                 if (array_key_exists('sort_order', $validated) && $validated['sort_order'] !== null) {
                     $fresh->setAttribute('sort_order', (int) $validated['sort_order']);
@@ -419,6 +483,12 @@ class MenuProductController
      */
     private function row(Product $product, int $tenantId): array
     {
+        $allergens = $product->getAttribute('allergens');
+
+        if (! is_array($allergens)) {
+            $allergens = null;
+        }
+
         return [
             'id' => (int) $product->getKey(),
             'category_id' => (int) $product->getAttribute('category_id'),
@@ -426,6 +496,11 @@ class MenuProductController
             'description' => $product->getAttribute('description') !== null
                 ? (string) $product->getAttribute('description')
                 : null,
+            'ingredients' => $product->getAttribute('ingredients') !== null
+                ? (string) $product->getAttribute('ingredients')
+                : null,
+            'allergens' => $allergens,
+            'calories' => CalorieInput::stored($product->getAttribute('calories')),
             'price' => PriceInput::stored($product->getAttribute('price')),
             'image_url' => BusinessMenuReader::managementImageUrl(
                 $product->getAttribute('image_path'),
@@ -445,6 +520,36 @@ class MenuProductController
         }
 
         return trim($value);
+    }
+
+    private function cleanIngredients(mixed $value): ?string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        return trim($value);
+    }
+
+    /**
+     * @return list<string>|null
+     */
+    private function cleanAllergens(mixed $value): ?array
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (! is_array($value)) {
+            return null;
+        }
+
+        return ProductAllergens::normalizeForStorage($value);
+    }
+
+    private function cleanCalories(mixed $value): ?string
+    {
+        return CalorieInput::normalize($value);
     }
 
     private function stageOrFail(Request $request, int $tenantId): string

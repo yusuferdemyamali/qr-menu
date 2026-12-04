@@ -103,6 +103,14 @@ class ThemePreviewDemoTest extends TestCase
         $this->assertStringContainsString(e($businessName), $html, 'Demo preview keeps the real business header.');
         $this->assertStringContainsString('Tükendi', $html, 'Demo preview exercises the sold-out marker.');
         $this->assertStringContainsString('135,00 ₺', $html);
+        $this->assertStringContainsString('Espresso, tam yağlı süt.', $html);
+        $this->assertStringContainsString('Süt ve süt ürünleri', $html);
+        $response->assertViewHas('menu', function (array $menu): bool {
+            $product = $menu['categories'][0]['products'][0];
+
+            return $product['calories'] === '110.00'
+                && $product['allergens'] === ['Süt ve süt ürünleri'];
+        });
         $this->assertStringNotContainsString('Menü henüz hazır değil', $html, 'Demo preview replaces the empty state.');
 
         $this->assertEquals($before, $this->snapshotContent($made['tenant']), 'Demo preview must never persist rows.');
@@ -114,7 +122,13 @@ class ThemePreviewDemoTest extends TestCase
         $made = $this->makeBusiness('acme');
 
         $category = $this->makeCategory($made['tenant'], ['name' => 'Kahvaltı']);
-        $this->makeProduct($made['tenant'], $category, ['name' => 'Gerçek Menemen', 'price' => '50.00']);
+        $this->makeProduct($made['tenant'], $category, [
+            'name' => 'Gerçek Menemen',
+            'price' => '50.00',
+            'ingredients' => 'Domates ve yumurta.',
+            'allergens' => ['eggs'],
+            'calories' => '0.00',
+        ]);
 
         $response = $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
             'theme_key' => 'premium',
@@ -128,6 +142,12 @@ class ThemePreviewDemoTest extends TestCase
 
         $html = (string) $response->getContent();
         $this->assertStringContainsString('Gerçek Menemen', $html);
+        $this->assertStringContainsString('Domates ve yumurta.', $html);
+        $response->assertViewHas('menu', function (array $menu): bool {
+            $product = $menu['categories'][0]['products'][0];
+
+            return $product['calories'] === '0.00' && $product['allergens'] === ['Yumurta'];
+        });
 
         foreach ($this->demoNames() as $name) {
             $this->assertStringNotContainsString($name, $html, "Demo product {$name} must never leak into a real preview.");
@@ -161,6 +181,7 @@ class ThemePreviewDemoTest extends TestCase
 
         $this->assertStringNotContainsString($this->demoNotice(), $html, 'Public menu must not carry the demo notice.');
         $this->assertStringNotContainsString('Tükendi', $html);
+        $this->assertStringNotContainsString('Espresso, tam yağlı süt.', $html);
     }
 
     public function test_preview_never_creates_category_or_product_rows(): void

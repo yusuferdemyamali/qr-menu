@@ -21,6 +21,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $category_id
  * @property string $name
  * @property string|null $description
+ * @property string|null $ingredients
+ * @property array<int, string>|null $allergens
+ * @property string|null $calories
  * @property string $price
  * @property string|null $image_path
  * @property int $sort_order
@@ -36,6 +39,9 @@ class Product extends Model
         'category_id',
         'name',
         'description',
+        'ingredients',
+        'allergens',
+        'calories',
         'price',
         'sort_order',
         'is_visible',
@@ -53,6 +59,7 @@ class Product extends Model
     protected function casts(): array
     {
         return [
+            'allergens' => 'array',
             'sort_order' => 'integer',
             'is_visible' => 'boolean',
             'is_available' => 'boolean',

@@ -88,8 +88,8 @@ The profile reader supplies shared business data to the basic public menu. Media
 ## Categories, products and public menu
 
 1. Open tenant `/yonetim/menu` and create a category. Category names, visibility and order are editable in the same management area as products.
-2. Add a product with its category, name and TRY price. Description and image are optional; visibility controls publication, while availability controls the public **Tükendi** label. Prices use plain digits with at most two decimal places and a dot or comma decimal separator, not thousands separators or currency symbols.
-3. Open tenant `/` to see the published menu. Hidden categories and their products, and hidden individual products, are excluded. An empty menu shows an honest empty state, never sample products. Ordering changes persist; a category containing products cannot be deleted until those products are moved or removed.
+2. Add a product with its category, name and TRY price. Description, image and **İçerik ve Besin Bilgileri** (ingredients, allergen groups and kcal per portion) are optional. Visibility controls publication; availability controls the public **Tükendi** label. Prices use plain digits with at most two decimal places and a dot or comma decimal separator, not thousands separators or currency symbols.
+3. Open tenant `/` to see the published menu. Select a visible product to open its details; with JavaScript disabled, the card expands inline instead. Hidden categories and products are excluded, including their product details. An empty menu never shows sample products. Ordering changes persist; a category containing products cannot be deleted until its products are moved or removed.
 
 Product images accept JPEG/PNG/WebP up to 2 MB and 4096×4096 pixels. They use private `tenants/<id>/products/` UUID paths on the same configured media disk. Public `/medya/urun/<product-id>` serves only a visible product in a visible category belonging to the current active host; the owner-only management image endpoint also supports editing hidden products. Client-supplied storage paths and tenant IDs are not accepted. Replacement/deletion follows the existing staged-write and post-commit cleanup policy.
 
@@ -182,6 +182,14 @@ npm run build
 `composer ci:check` runs frontend format/lint, TypeScript, configuration clear, Pint, PHPStan and `php artisan test`. Individual commands remain available as `npm run check`, `npm run types:check`, `composer lint:check`, `composer types:check`, and `php artisan test`.
 
 The test database is disposable and strictly separated from development data. Never run tests or destructive migration commands against an existing user/production database. The deployment instructions below are an operator runbook, not authorization for an agent to deploy, push or migrate production.
+
+The optional `tests/Browser/product-details.mjs` smoke test registers two throwaway tenants and exercises real management, preview and public URLs. Run it only against a loopback app whose `APP_URL` and `BASE_DOMAIN` use the same `*.localhost` base and whose database/storage are dedicated to browser tests. Build assets and migrate that isolated database first. Playwright is supplied externally (not an app dependency):
+
+```sh
+PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs \
+BROWSER_BASE_URL=http://qrmenu.localhost:8127 \
+node tests/Browser/product-details.mjs
+```
 
 ## Deployment: one application on Docker/Dokploy
 

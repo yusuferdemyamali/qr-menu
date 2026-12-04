@@ -46,6 +46,9 @@ type Product = {
     category_id: number;
     name: string;
     description: string | null;
+    ingredients: string | null;
+    allergens: string[] | null;
+    calories: string | null;
     price: string;
     image_url: string | null;
     sort_order: number;
@@ -53,11 +56,17 @@ type Product = {
     is_available: boolean;
 };
 
+type AllergenOption = {
+    key: string;
+    label: string;
+};
+
 type MenuProps = {
     tenant: { name: string; slug: string };
     owner: { name: string; email: string };
     categories: Category[];
     products: Product[];
+    allergenOptions: AllergenOption[];
     status?: string | null;
 };
 
@@ -71,6 +80,9 @@ type ProductForm = {
     category_id: number;
     name: string;
     description: string;
+    ingredients: string;
+    allergens: string[] | null;
+    calories: string;
     price: string;
     sort_order: number;
     is_visible: boolean;
@@ -91,6 +103,9 @@ const PRODUCT_ERROR_KEYS = [
     'category_id',
     'name',
     'description',
+    'ingredients',
+    'allergens',
+    'calories',
     'price',
     'sort_order',
     'is_visible',
@@ -346,6 +361,7 @@ function ProductDialog({
     onOpenChange,
     initial,
     categories,
+    allergenOptions,
     defaultCategoryId,
     nextOrder,
     locked,
@@ -354,6 +370,7 @@ function ProductDialog({
     onOpenChange: (open: boolean) => void;
     initial: Product | null;
     categories: Category[];
+    allergenOptions: AllergenOption[];
     defaultCategoryId: number | null;
     nextOrder: number;
     locked: boolean;
@@ -362,6 +379,9 @@ function ProductDialog({
         category_id: initial?.category_id ?? defaultCategoryId ?? 0,
         name: initial?.name ?? '',
         description: initial?.description ?? '',
+        ingredients: initial?.ingredients ?? '',
+        allergens: initial?.allergens ?? [],
+        calories: initial?.calories ?? '',
         price: initial?.price ?? '',
         sort_order: initial?.sort_order ?? nextOrder,
         is_visible: initial?.is_visible ?? true,
@@ -419,6 +439,18 @@ function ProductDialog({
         const url = initial
             ? `/yonetim/menu/urunler/${initial.id}`
             : '/yonetim/menu/urunler';
+        // FormData drops empty arrays entirely, so an emptied allergen
+        // list would arrive as "missing" instead of "cleared". Map [] to
+        // explicit null (serialized as a present empty value) so clearing
+        // is deliberate. Idempotent: a previous transform may already have
+        // set null, which stays null.
+        form.transform((payload) => ({
+            ...payload,
+            allergens:
+                payload.allergens !== null && payload.allergens.length === 0
+                    ? null
+                    : payload.allergens,
+        }));
         post(url, {
             forceFormData: true,
             preserveScroll: true,
@@ -544,6 +576,169 @@ function ProductDialog({
                             id="product-description-error"
                         />
                     </div>
+                    <fieldset
+                        id="product-nutrition"
+                        className="flex min-w-0 flex-col gap-4 rounded-[12px] border border-border bg-muted/40 p-3.5"
+                    >
+                        <legend className="px-1 text-sm font-semibold">
+                            İçerik ve Besin Bilgileri
+                        </legend>
+                        <div className="flex min-w-0 flex-col gap-2">
+                            <Label htmlFor="product-calories">Kalori</Label>
+                            <span className="flex min-w-0 items-center gap-2">
+                                <Input
+                                    id="product-calories"
+                                    type="text"
+                                    inputMode="decimal"
+                                    autoComplete="off"
+                                    placeholder="örn. 650"
+                                    value={data.calories}
+                                    onChange={(event) =>
+                                        setData('calories', event.target.value)
+                                    }
+                                    aria-invalid={Boolean(errors.calories)}
+                                    aria-describedby={
+                                        errors.calories
+                                            ? 'product-calories-help product-calories-unit product-calories-error'
+                                            : 'product-calories-help product-calories-unit'
+                                    }
+                                    disabled={busy}
+                                    className="min-h-[44px]"
+                                />
+                                <span
+                                    id="product-calories-unit"
+                                    aria-hidden="true"
+                                    className="shrink-0 text-sm font-medium text-muted-foreground"
+                                >
+                                    kcal
+                                </span>
+                            </span>
+                            <p
+                                id="product-calories-help"
+                                className="text-sm text-muted-foreground"
+                            >
+                                Bir porsiyon ürünün toplam enerji değerini
+                                giriniz.
+                            </p>
+                            <InputError
+                                message={errors.calories}
+                                id="product-calories-error"
+                            />
+                        </div>
+                        <div className="flex min-w-0 flex-col gap-2">
+                            <Label htmlFor="product-ingredients">
+                                İçindekiler
+                            </Label>
+                            <textarea
+                                id="product-ingredients"
+                                rows={3}
+                                maxLength={2000}
+                                value={data.ingredients}
+                                onChange={(event) =>
+                                    setData('ingredients', event.target.value)
+                                }
+                                aria-invalid={Boolean(errors.ingredients)}
+                                aria-describedby={
+                                    errors.ingredients
+                                        ? 'product-ingredients-help product-ingredients-error'
+                                        : 'product-ingredients-help'
+                                }
+                                disabled={busy}
+                                placeholder="İsteğe bağlı"
+                                className={TEXTAREA_CLASS}
+                            />
+                            <p
+                                id="product-ingredients-help"
+                                className="text-sm text-muted-foreground"
+                            >
+                                İsteğe bağlı, en fazla 2000 karakter. (
+                                {data.ingredients.length}/2000)
+                            </p>
+                            <InputError
+                                message={errors.ingredients}
+                                id="product-ingredients-error"
+                            />
+                        </div>
+                        <div className="flex min-w-0 flex-col gap-2">
+                            <span
+                                id="product-allergens-label"
+                                className="text-sm font-medium"
+                            >
+                                Alerjenler
+                            </span>
+                            {allergenOptions.length === 0 ? (
+                                <p className="text-sm text-muted-foreground">
+                                    Alerjen listesi yüklenemedi.
+                                </p>
+                            ) : (
+                                <span
+                                    role="group"
+                                    aria-labelledby="product-allergens-label"
+                                    aria-describedby="product-allergens-help"
+                                    className="grid gap-1 sm:grid-cols-2"
+                                >
+                                    {allergenOptions.map((option) => {
+                                        const checked = (
+                                            data.allergens ?? []
+                                        ).includes(option.key);
+                                        return (
+                                            <label
+                                                key={option.key}
+                                                className="flex min-h-[44px] min-w-0 cursor-pointer items-center gap-2 rounded-[8px] px-1 text-sm break-words"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    name="allergens"
+                                                    value={option.key}
+                                                    checked={checked}
+                                                    onChange={(event) => {
+                                                        const current =
+                                                            data.allergens ??
+                                                            [];
+                                                        const next =
+                                                            event.target
+                                                                .checked;
+                                                        setData(
+                                                            'allergens',
+                                                            next
+                                                                ? [
+                                                                      ...current,
+                                                                      option.key,
+                                                                  ]
+                                                                : current.filter(
+                                                                      (key) =>
+                                                                          key !==
+                                                                          option.key,
+                                                                  ),
+                                                        );
+                                                    }}
+                                                    aria-describedby={
+                                                        errors.allergens
+                                                            ? 'product-allergens-error'
+                                                            : undefined
+                                                    }
+                                                    disabled={busy}
+                                                    className="size-4 shrink-0 accent-primary"
+                                                />
+                                                {option.label}
+                                            </label>
+                                        );
+                                    })}
+                                </span>
+                            )}
+                            <p
+                                id="product-allergens-help"
+                                className="text-sm text-muted-foreground"
+                            >
+                                Üründe bulunan alerjenleri işaretleyin. Seçim
+                                yapılmazsa menüde alerjen bilgisi gösterilmez.
+                            </p>
+                            <InputError
+                                message={errors.allergens}
+                                id="product-allergens-error"
+                            />
+                        </div>
+                    </fieldset>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="flex min-w-0 flex-col gap-2">
                             <Label htmlFor="product-price">Fiyat (₺)</Label>
@@ -842,6 +1037,7 @@ export default function MenuIndex({
     owner,
     categories,
     products,
+    allergenOptions,
     status,
 }: MenuProps) {
     const pageErrors = usePage().props.errors as
@@ -1356,6 +1552,7 @@ export default function MenuIndex({
                     }
                     initial={productDialog.initial}
                     categories={sortedCategories}
+                    allergenOptions={allergenOptions}
                     defaultCategoryId={selectedId}
                     nextOrder={nextProductOrder}
                     locked={mutationBusy}

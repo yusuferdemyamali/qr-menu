@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import ManagementLayout from '@/layouts/management-layout';
+import { initProductDetails } from '../../public/product-details';
 
 type ThemeOption = {
     key: string;
@@ -82,6 +83,7 @@ export default function AppearanceIndex({
     const [device, setDevice] = useState<'mobile' | 'wide'>('mobile');
     const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
     const [previewLoaded, setPreviewLoaded] = useState(false);
+    const previewRef = useRef<HTMLIFrameElement>(null);
 
     const previewSrc = useMemo(() => {
         const params = new URLSearchParams({
@@ -314,11 +316,22 @@ export default function AppearanceIndex({
                                         </p>
                                     ) : null}
                                     <iframe
+                                        ref={previewRef}
                                         key={debouncedSrc}
                                         src={debouncedSrc}
                                         title="Seçili görünümün önizlemesi"
-                                        sandbox=""
-                                        onLoad={() => setPreviewLoaded(true)}
+                                        sandbox="allow-same-origin"
+                                        onLoad={() => {
+                                            setPreviewLoaded(true);
+                                            // Preview iframe blocks its own
+                                            // scripts; bind the shared
+                                            // dialog initializer from the
+                                            // parent (same-origin access).
+                                            const doc =
+                                                previewRef.current
+                                                    ?.contentDocument;
+                                            if (doc) initProductDetails(doc);
+                                        }}
                                         className="h-[500px] w-full border-0 bg-white sm:h-[560px] md:h-[680px]"
                                     />
                                 </div>
