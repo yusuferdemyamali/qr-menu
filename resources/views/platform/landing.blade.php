@@ -224,6 +224,8 @@
     </ul>
   </section>
 
+  @include('platform.landing._clarity')
+
   <section class="mv-cta" aria-labelledby="mv-h2-cta">
     <div class="mv-cta-band" data-mv-reveal="cta">
       <div class="mv-cta-media" aria-hidden="true">

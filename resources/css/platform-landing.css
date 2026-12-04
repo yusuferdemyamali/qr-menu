@@ -1854,3 +1854,292 @@
         transform: rotate(-1deg);
     }
 }
+
+/* ---- Şeffaf menü bilgisi (Fırın Tostu) ----
+   Kapsam: yalnızca .mv-landing altında. CSS-only radyo vurgusu;
+   JS gerekmez, reveal katmanı kullanılmaz (çalışan içerik gizlenmez).
+   Mobil öncelikli: kopya üstte, çekimler altta ortalı. ≥700 iki esnek
+   kolon; ≥1120 kopya/medya yan yana (medya ~%58), medya dikey ortalı. */
+
+.mv-landing .mv-clarity {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: 88px clamp(20px, 4vw, 48px) 0;
+}
+
+.mv-landing .mv-clarity-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    border: 1px solid var(--mv-border);
+    border-radius: var(--mv-r-xl);
+    background: var(--mv-white);
+    box-shadow: 0 2px 8px rgb(24 37 28 / 0.06);
+    padding: clamp(20px, 3vw, 36px);
+}
+
+.mv-landing .mv-clarity-copy h2 {
+    margin-top: 10px;
+    font-size: clamp(1.75rem, 1.35rem + 2vw, 2.5rem);
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.mv-landing .mv-clarity-lead {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--mv-sage);
+}
+
+.mv-landing .mv-clarity-save {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.mv-landing .mv-clarity-save strong {
+    font-weight: 700;
+}
+
+.mv-landing .mv-cl-pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.mv-landing .mv-cl-pick legend {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--mv-sage);
+}
+
+.mv-landing .mv-cl-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 18px 10px 14px;
+    border-radius: 9999px;
+    border: 1px solid var(--mv-forest);
+    background: transparent;
+    color: var(--mv-forest);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background-color 120ms var(--mv-ease),
+        color 120ms var(--mv-ease);
+}
+
+.mv-landing .mv-cl-opt input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex: none;
+    accent-color: var(--mv-forest);
+}
+
+/* Kısa etiket yalnızca dar ekranda; geniş ekranda tam etiket görünür. */
+.mv-landing .mv-cl-lb-short {
+    display: none;
+}
+
+.mv-landing .mv-cl-opt:has(input:checked) {
+    background: var(--mv-forest);
+    color: var(--mv-ivory);
+}
+
+.mv-landing .mv-cl-opt:has(input:checked) input {
+    accent-color: var(--mv-ivory);
+}
+
+.mv-landing .mv-cl-opt:has(input:focus-visible) {
+    outline: 2px solid var(--mv-forest);
+    outline-offset: 3px;
+}
+
+.mv-landing .mv-cl-opt:has(input:focus-visible) input:focus-visible {
+    outline: none;
+}
+
+.mv-landing .mv-cl-opt input:focus-visible {
+    outline: 2px solid var(--mv-forest);
+    outline-offset: 3px;
+}
+
+.mv-landing .mv-cl-card {
+    margin-top: 16px;
+    max-width: 620px;
+    border: 1px solid var(--mv-border);
+    border-radius: var(--mv-r-lg);
+    background: var(--mv-ivory);
+    padding: 16px;
+}
+
+.mv-landing .mv-cl-name {
+    font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.mv-landing .mv-cl-rows {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+}
+
+.mv-landing .mv-cl-row {
+    display: grid;
+    gap: 2px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--mv-white);
+    padding: 10px 12px;
+    transition:
+        border-color 180ms var(--mv-ease),
+        box-shadow 180ms var(--mv-ease),
+        background-color 180ms var(--mv-ease);
+}
+
+.mv-landing .mv-cl-row dt {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mv-sage);
+}
+
+.mv-landing .mv-cl-row dd {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Seçime göre vurgulama: yalnızca seçili satırda iç halka + kenarlık.
+   Seçili olmayan satırlar tam kontrastla okunur kalır. */
+.mv-landing .mv-clarity:has(#mv-cl-icerik:checked) .mv-cl-row-icerik,
+.mv-landing .mv-clarity:has(#mv-cl-alerjen:checked) .mv-cl-row-alerjen,
+.mv-landing .mv-clarity:has(#mv-cl-kalori:checked) .mv-cl-row-kalori {
+    border-color: var(--mv-forest);
+    background: var(--mv-white);
+    box-shadow: 0 0 0 2px var(--mv-lime) inset;
+}
+
+.mv-landing .mv-clarity-note {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--mv-sage);
+}
+
+.mv-landing .mv-clarity-media {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 16px;
+    align-items: start;
+}
+
+.mv-landing .mv-clarity-shot {
+    margin: 0;
+    min-width: 0;
+    width: min(360px, 100%);
+    border: 1px solid var(--mv-border);
+    border-radius: var(--mv-r-lg);
+    background: var(--mv-ivory);
+    padding: 10px;
+}
+
+.mv-landing .mv-clarity-shot img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--mv-border);
+    background: var(--mv-muted);
+}
+
+.mv-landing .mv-clarity-shot figcaption {
+    padding: 2px 4px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--mv-forest);
+}
+
+@media (min-width: 700px) {
+    .mv-landing .mv-clarity-media {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-items: stretch;
+        justify-content: start;
+        gap: 20px;
+    }
+
+    .mv-landing .mv-clarity-shot {
+        width: 100%;
+        max-width: 360px;
+    }
+}
+
+@media (min-width: 1120px) {
+    .mv-landing .mv-clarity-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 32px;
+        align-items: center;
+    }
+}
+
+@media (max-width: 699.98px) {
+    .mv-landing .mv-clarity {
+        padding-top: 64px;
+    }
+
+    /* Dar ekran: tek kelimelik etiketler tek satıra sığar, 320'de sarar. */
+    .mv-landing .mv-cl-pick {
+        gap: 6px;
+    }
+
+    .mv-landing .mv-cl-opt {
+        gap: 8px;
+        padding: 8px 14px 8px 12px;
+    }
+
+    .mv-landing .mv-cl-lb-full {
+        display: none;
+    }
+
+    .mv-landing .mv-cl-lb-short {
+        display: inline;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mv-landing .mv-cl-opt,
+    .mv-landing .mv-cl-row {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .mv-landing .mv-clarity-grid,
+    .mv-landing .mv-cl-card,
+    .mv-landing .mv-cl-row,
+    .mv-landing .mv-clarity-shot {
+        border: 1px solid CanvasText;
+    }
+
+    .mv-landing .mv-cl-opt {
+        border: 1px solid ButtonText;
+    }
+
+    .mv-landing .mv-cl-opt:has(input:checked) {
+        forced-color-adjust: none;
+        background: ButtonText;
+        color: ButtonFace;
+    }
+}

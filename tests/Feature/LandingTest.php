@@ -67,6 +67,8 @@ class LandingTest extends TestCase
             'real/step-qr-small.webp',
             'real/showcase-panel.webp',
             'real/showcase-panel-small.webp',
+            'real/product-details-panel.webp',
+            'real/product-details-menu.webp',
             'real/flat-white.webp',
             'real/theme-minimal.webp',
             'real/theme-minimal-small.webp',
@@ -78,6 +80,28 @@ class LandingTest extends TestCase
             $response->assertSee('/landing/'.$image);
             $this->assertFileExists(public_path('landing/'.$image));
         }
+    }
+
+    public function test_platform_home_explains_product_information_without_javascript(): void
+    {
+        $this->withoutVite();
+
+        $response = $this->get(route('home'))->assertOk()
+            ->assertSee('aria-labelledby="mv-h2-seffaf"', false)
+            ->assertSeeTextInOrder([
+                'İçinde ne varsa menüde o görünsün.',
+                'içerik bilgisi',
+                'alerjen bilgisi',
+                'kalori bilgisi',
+                'dijital menünüze anında yansır',
+                'Fırın Tostu',
+                '420 kcal',
+                'Menünüzü bugün dijitale taşıyın.',
+            ])
+            ->assertSeeText('mevzuata uyum')
+            ->assertDontSee('<script', false);
+
+        $this->assertSame(3, substr_count((string) $response->getContent(), 'type="radio" name="mv-clarity"'));
     }
 
     public function test_platform_product_demos_render_a_static_example_without_a_submission_form(): void
