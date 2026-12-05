@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Themes\ThemeRegistry;
 use Tests\TestCase;
 
 class LandingTest extends TestCase
@@ -39,10 +40,10 @@ class LandingTest extends TestCase
             'Menünüzü oluşturun.',
             'QR kodunuzu paylaşın.',
             'Menünüz sizin kontrolünüzde.',
-            'İşletmenizin tarzına uygun tema.',
-            'Minimal',
-            'Premium',
-            'Cafe',
+            'Canvas',
+            'Espresso',
+            'Noir',
+            'Bistro',
             'Menünüzü bugün dijitale taşıyın.',
         ]);
     }
@@ -70,15 +71,32 @@ class LandingTest extends TestCase
             'real/product-details-panel.webp',
             'real/product-details-menu.webp',
             'real/flat-white.webp',
-            'real/theme-minimal.webp',
-            'real/theme-minimal-small.webp',
-            'real/theme-premium.webp',
-            'real/theme-premium-small.webp',
-            'real/theme-cafe.webp',
-            'real/theme-cafe-small.webp',
         ] as $image) {
             $response->assertSee('/landing/'.$image);
             $this->assertFileExists(public_path('landing/'.$image));
+        }
+    }
+
+    public function test_theme_showcase_renders_the_registry_collection_and_real_local_images_without_javascript(): void
+    {
+        $this->withoutVite();
+
+        $response = $this->get(route('home'))->assertOk();
+        $themes = ThemeRegistry::themes();
+
+        $response->assertSeeTextInOrder(array_column($themes, 'label'))
+            ->assertSeeText(count($themes).' farklı')
+            ->assertDontSeeText('üç ayrı görünüm')
+            ->assertDontSee('/landing/real/theme-')
+            ->assertDontSee('<iframe', false);
+
+        foreach ($themes as $theme) {
+            foreach (['.webp', '-thumb.webp'] as $suffix) {
+                $image = 'landing/themes/'.$theme['variant'].$suffix;
+
+                $response->assertSee('/'.$image);
+                $this->assertFileExists(public_path($image));
+            }
         }
     }
 

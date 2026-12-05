@@ -1,17 +1,15 @@
-/* Menuvilla landing demoları — canlı fiyat/stok + tema seçimi
+/* Menuvilla landing demoları — canlı fiyat/stok + tema galerisi
    Kapsam: yalnızca .mv-landing altında. Mevcut vitrin aynen korunur;
-   canlı blok Forest bandın devamıdır, tema detayı üç telefonun altındadır.
-   Tokenlar platform-landing.css içinden gelir: --mv-ease, --mv-dur-*.
-   Nabız animasyonu TS tarafında WAAPI ile (--mv-dur-comp + --mv-ease)
-   çalışır; hedef [data-mv-guest-price] iç spanıdır (satır içi blok,
-   transform-origin merkez). Bu dosya resources/js/landing-demos.ts
-   içinden import edilir; JS kapalıysa aşağıdaki kapsamlı [hidden] kuralı
-   demo kontrollerini gizli tutar (yazar flex stilleri UA gizlemeyi ezer). */
+   canlı blok Forest bandın devamıdır, galeri beyaz panelde sahne + şerit
+   düzenindedir. Tokenlar platform-landing.css içinden gelir: --mv-ease,
+   --mv-dur-*. Nabız animasyonu TS tarafında WAAPI ile çalışır. Bu dosya
+   resources/js/landing-demos.ts içinden import edilir; JS kapalıysa
+   aşağıdaki kapsamlı [hidden] kuralı okları gizli tutar. */
 
 /* Demo progressive-enhancement: [hidden] yazar stillerini ezer. */
 .mv-landing [data-mv-live-controls][hidden],
-.mv-landing [data-mv-theme-controls][hidden],
-.mv-landing [data-mv-theme-detail][hidden],
+.mv-landing [data-mv-theme-prev][hidden],
+.mv-landing [data-mv-theme-next][hidden],
 .mv-landing [data-mv-guest-sold][hidden],
 .mv-landing [data-mv-price-error][hidden] {
     display: none !important;
@@ -336,169 +334,32 @@
     color: var(--mv-sage);
 }
 
-/* ---- Tema seçimi: aynı üç telefon, görünür seçim + yakından görünüm ---- */
+/* ---- Galeri durumu: seçili şerit öğesi + sahne okları (JS kapılı) ---- */
 
-.mv-landing .mv-pick-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 14px 0 0;
-    padding: 0;
-    border: 0;
+/* Seçili işaret: "Seçili" yazısı + çerçeve; renk tek başına anlam taşımaz.
+   JS yokken ilk bağlantı seçili görünür; JS düğmeye çevirince
+   aria-pressed taşır. */
+.mv-landing a.mv-rail-item:first-child .mv-rail-pick,
+.mv-landing button.mv-rail-item[aria-pressed='true'] .mv-rail-pick {
+    display: inline-block;
 }
 
-.mv-landing .mv-pick {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 10px 18px 10px 14px;
-    border-radius: 9999px;
-    border: 1px solid var(--mv-forest);
-    background: transparent;
-    color: var(--mv-forest);
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-        background-color 120ms var(--mv-ease),
-        color 120ms var(--mv-ease);
+.mv-landing button.mv-rail-item[aria-pressed='true'] .mv-rail-thumb {
+    border-color: var(--mv-forest);
+    box-shadow: 0 0 0 1px var(--mv-forest);
 }
 
-.mv-landing .mv-pick input {
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    flex: none;
-    accent-color: var(--mv-forest);
-}
-
-.mv-landing .mv-pick span {
-    display: inline;
-    line-height: 1.4;
-}
-
-.mv-landing .mv-pick:has(input:checked) {
-    background: var(--mv-forest);
-    color: var(--mv-ivory);
-}
-
-.mv-landing .mv-pick:has(input:checked) input {
-    accent-color: var(--mv-ivory);
-}
-
-/* Halka hapın tamamında: seçili hap Orman dolgulu olduğundan 2px Orman
-   halka hapın dışında durmalı (Orman üstüne Orman görünmez). */
-.mv-landing .mv-pick:has(input:focus-visible) {
+/* Klavye halkası öğenin tamamında: seçili orman hapta da görünür. */
+.mv-landing .mv-rail-item:focus-visible {
     outline: 2px solid var(--mv-forest);
     outline-offset: 3px;
 }
 
-.mv-landing .mv-pick:has(input:focus-visible) input:focus-visible {
-    outline: none;
-}
-
-/* Yedek: :has desteklenmeyen tarayıcıda yerel halka görünür kalır. */
-.mv-landing .mv-pick input:focus-visible {
-    outline: 2px solid var(--mv-forest);
-    outline-offset: 3px;
-}
-
-/* Klavye odağı perde açılmadan haplara ulaşabilir: yalnızca klavye
-   odağında (focus-visible) bu kopya hemen görünür olur.
-   İşaretçi devinimi değişmez. */
-.mv-landing .mv-themes-copy[data-mv-reveal='block']:has(input:focus-visible) {
-    opacity: 1;
-    transform: none;
-    transition: none;
-}
-
-.mv-landing .mv-tile {
-    transition:
-        transform 180ms var(--mv-ease),
-        box-shadow 180ms var(--mv-ease),
-        border-color 120ms var(--mv-ease);
-}
-
-.mv-landing [data-mv-active-theme='minimal'] .mv-tile-minimal,
-.mv-landing [data-mv-active-theme='premium'] .mv-tile-premium,
-.mv-landing [data-mv-active-theme='cafe'] .mv-tile-cafe {
-    transform: translateY(-4px);
-    border-color: var(--mv-forest);
-    box-shadow: 0 18px 36px rgb(24 37 28 / 0.16);
-}
-
-.mv-landing [data-mv-active-theme='minimal'] .mv-tile-minimal figcaption span,
-.mv-landing [data-mv-active-theme='premium'] .mv-tile-premium figcaption span,
-.mv-landing [data-mv-active-theme='cafe'] .mv-tile-cafe figcaption span {
-    background: var(--mv-forest);
-    color: var(--mv-ivory);
-    border-color: var(--mv-forest);
-}
-
-.mv-landing .mv-theme-detail-wrap {
-    grid-column: 1 / -1;
-    margin-top: 4px;
-}
-
-.mv-landing .mv-theme-detail {
-    display: grid;
-    width: min(100%, 460px);
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: 16px;
-    align-items: center;
-    margin: 0;
-    padding: 12px 14px;
-    border: 1px solid var(--mv-border);
-    border-radius: var(--mv-r-lg);
-    background: var(--mv-white);
-    box-shadow: 0 2px 8px rgb(24 37 28 / 0.06);
-}
-
-.mv-landing .mv-detail-media {
-    display: block;
-    overflow: hidden;
-    border-radius: 12px;
-    border: 1px solid var(--mv-border);
-    background: var(--mv-muted);
-}
-
-.mv-landing .mv-detail-media img {
-    width: 100%;
-    height: 250px;
-    object-fit: cover;
-    object-position: center 56%;
-}
-
-/* Yakın görünüm her temada Flat White bölümüne ortalanır (aynı URL,
-   türe göre kırpma): Minimal satır ~%51, Premium kart ~%62,
-   Cafe kart ~%77 — kapak oranıyla 250 px pencerede üst/alt dengesi. */
-.mv-landing [data-mv-theme-detail='minimal'] .mv-detail-media img {
-    object-position: center 56%;
-}
-
-.mv-landing [data-mv-theme-detail='premium'] .mv-detail-media img {
-    object-position: center 100%;
-}
-
-.mv-landing [data-mv-theme-detail='cafe'] .mv-detail-media img {
-    object-position: center 100%;
-}
-
-.mv-landing .mv-theme-detail figcaption strong {
-    display: block;
-    font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-}
-
-.mv-landing .mv-theme-detail figcaption span {
-    display: block;
-    margin-top: 4px;
-    font-size: 13px;
-    color: var(--mv-sage);
+/* Sahne okları ve şerit yalnızca JS ile anlam kazanır; yazar stilleri
+   gizli kalır, JS açınca görünür. */
+.mv-landing [data-mv-theme-prev][hidden],
+.mv-landing [data-mv-theme-next][hidden] {
+    display: none !important;
 }
 
 /* ---- Responsive: yığın ama yakın ---- */
@@ -537,27 +398,6 @@
     .mv-landing .mv-guest-phone {
         width: 200px;
     }
-
-    .mv-landing .mv-theme-detail {
-        grid-template-columns: 96px minmax(0, 1fr);
-        gap: 12px;
-    }
-
-    .mv-landing .mv-detail-media img {
-        height: 132px;
-    }
-
-    /* Mobil yakınlık: seçili yakın görünüm radyoların hemen altında,
-       üç statik telefonun üstünde. Yalnızca görsel sıra;
-       DOM, klavye sırası, çapa ve masaüstü yerleşim aynen korunur. */
-    .mv-landing .mv-theme-detail-wrap {
-        order: 1;
-        margin-top: 0;
-    }
-
-    .mv-landing .mv-tiles {
-        order: 2;
-    }
 }
 
 /* Odak kayması: uygulama genelindeki yumuşak kaydırma, klavye odağı demo
@@ -565,7 +405,7 @@
    kökte anlık kaydırma kullanılır; odak gidince eski davranış döner. */
 html:has(
     .mv-landing [data-mv-live] :focus-visible,
-    .mv-landing [data-mv-theme-choice]:focus-visible
+    .mv-landing [data-mv-rail-item]:focus-visible
 ) {
     scroll-behavior: auto;
 }
@@ -574,21 +414,17 @@ html:has(
 
 @media (prefers-reduced-motion: reduce) {
     .mv-landing .mv-live-reset,
-    .mv-landing .mv-pick,
-    .mv-landing .mv-tile {
+    .mv-landing .mv-rail-item,
+    .mv-landing .mv-stage-nav button {
         transition: none;
-    }
-
-    .mv-landing [data-mv-active-theme] .mv-tile {
-        transform: none;
     }
 }
 
 @media (forced-colors: active) {
     .mv-landing .mv-live-panel,
     .mv-landing .mv-guest-phone,
-    .mv-landing .mv-theme-detail,
-    .mv-landing .mv-detail-media {
+    .mv-landing .mv-stage-frame,
+    .mv-landing .mv-rail-thumb {
         border: 1px solid CanvasText;
     }
 
@@ -607,23 +443,26 @@ html:has(
         outline-offset: 3px;
     }
 
-    .mv-landing .mv-pick {
+    .mv-landing .mv-rail-item {
         border: 1px solid ButtonText;
     }
 
-    .mv-landing .mv-pick:has(input:checked) {
+    .mv-landing .mv-rail-item[aria-pressed='true'] {
         forced-color-adjust: none;
         background: ButtonText;
         color: ButtonFace;
     }
 
-    .mv-landing .mv-pick input:focus-visible {
+    .mv-landing .mv-rail-item:focus-visible,
+    .mv-landing .mv-stage-nav button:focus-visible {
         outline: 2px solid Highlight;
         outline-offset: 3px;
     }
 
-    .mv-landing .mv-pick:has(input:focus-visible) {
-        outline: 2px solid Highlight;
-        outline-offset: 3px;
+    .mv-landing .mv-rail-pick {
+        forced-color-adjust: none;
+        background: ButtonText;
+        color: ButtonFace;
+        border: 1px solid ButtonFace;
     }
 }

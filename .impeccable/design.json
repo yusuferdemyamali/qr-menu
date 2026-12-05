@@ -1,6 +1,6 @@
 {
     "schemaVersion": 2,
-    "generatedAt": "2026-11-28T10:24:00Z",
+    "generatedAt": "2026-12-05T20:10:20Z",
     "title": "Design System: Menuvilla",
     "extensions": {
         "colorMeta": {
@@ -16,14 +16,16 @@
             "body": {"displayName": "Inter", "purpose": "Gövde, menü bağlantıları ve kontroller."}
         },
         "shadows": [
-            {"name": "step-card", "value": "0 2px 8px rgb(24 37 28 / 0.06)", "purpose": "Üç adımın açık kartlarını Ivory zeminden ayırır."}
+            {"name": "step-card", "value": "0 2px 8px rgb(24 37 28 / 0.06)", "purpose": "Üç adımın açık kartlarını Ivory zeminden ayırır."},
+            {"name": "theme-stage", "value": "0 16px 40px rgb(24 37 28 / 0.14)", "purpose": "Aktif tema ekranını, içeriğini kapatmadan Ivory zeminden ayırır."}
         ],
         "motion": [
-            {"name": "state-change", "value": "160ms cubic-bezier(0.2, 0.8, 0.2, 1)", "purpose": "Buton zemin ve kenarlık geçişi. Açılış ve kaydırma animasyonu yok."}
+            {"name": "state-change", "value": "160ms cubic-bezier(0.2, 0.8, 0.2, 1)", "purpose": "Temel butonların zemin ve kenarlık geçişi."},
+            {"name": "theme-selection", "value": "220ms cubic-bezier(0.2, 0.8, 0.2, 1)", "purpose": "Tema değişiminde aktif ekranın kısa opaklık vurgusu; azaltılmış harekette uygulanmaz."}
         ],
         "breakpoints": [
             {"name": "full-width-phone-actions", "value": "420px"},
-            {"name": "stacked-workflow-and-themes", "value": "700px"},
+            {"name": "stacked-workflow-and-theme-gallery", "value": "700px"},
             {"name": "overlaid-header-and-hero-split", "value": "1120px"}
         ]
     },
@@ -42,12 +44,19 @@
             "description": "Ana aksiyonun yanında sayfa içi gezinti.",
             "html": "<a class=\"ds-quiet\" href=\"#nasil-calisir\">Nasıl çalışır?</a>",
             "css": ".ds-quiet { display:inline-flex; align-items:center; box-sizing:border-box; border:1px solid #18251c; border-radius:9999px; min-height:48px; padding:12px 24px; background:transparent; color:#18251c; font:600 15px/1.45 Inter,system-ui,sans-serif; text-decoration:none; } .ds-quiet:hover { background:#fff; } .ds-quiet:focus-visible { outline:2px solid #18251c; outline-offset:3px; }"
+        },
+        {
+            "name": "Tema film şeridi — seçili öğe",
+            "kind": "custom",
+            "description": "Gerçek menü çekimi ve tema adı seçim kontrolünü oluşturur. Forest kontur ve Lime üzerindeki Seçili etiketi durumu gösterir.",
+            "html": "<button class=\"ds-theme-item\" type=\"button\" aria-pressed=\"true\"><span class=\"ds-theme-thumb\"><img src=\"/landing/themes/canvas-thumb.webp\" width=\"195\" height=\"320\" alt=\"\"></span><span class=\"ds-theme-name\">Canvas</span><span class=\"ds-theme-selected\" aria-hidden=\"true\">Seçili</span></button>",
+            "css": ".ds-theme-item { position:relative; display:block; width:124px; padding:0 0 4px; border:0; border-radius:12px; background:transparent; color:#18251c; text-align:left; cursor:pointer; } .ds-theme-thumb { display:block; overflow:hidden; border:1px solid #18251c; border-radius:14px; background:#edf1e7; } .ds-theme-thumb img { display:block; width:100%; height:auto; } .ds-theme-name { display:block; margin-top:8px; font:700 13px/1.6 Manrope,system-ui,sans-serif; } .ds-theme-selected { position:absolute; top:8px; left:8px; padding:4px 10px; border-radius:9999px; background:#c5f36b; color:#18251c; font:800 11px/1.6 Inter,system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; } .ds-theme-item:hover .ds-theme-thumb { border-color:#68736c; } .ds-theme-item:focus-visible { outline:2px solid #18251c; outline-offset:3px; }"
         }
     ],
     "narrative": {
         "northStar": "Fresh Tech — Masadan Ekrana",
         "overview": "Bu alan platform ana sayfasını belgeler. Marka kararlarında docs/brand-guidelines.md yetkilidir.",
-        "keyCharacteristics": ["İki satırlı manşet ve organik fotoğraf sınırı", "Temsili masa kartı ile gerçek Cafe ekranı", "Forest panel vitrini ve üç gerçek tema"],
+        "keyCharacteristics": ["İki satırlı manşet ve organik fotoğraf sınırı", "Temsili masa kartı ile gerçek menü ekranı", "Forest panel vitrini ve aynı Avlu menüsünün gerçek çekimlerinden oluşan tema galerisi"],
         "rules": [
             {"name": "Koyu yüzey ikincil metni", "body": "Forest üzerinde Sage yerine inverse-muted kullan.", "section": "colors"}
         ],
