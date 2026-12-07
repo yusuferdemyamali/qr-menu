@@ -6,7 +6,7 @@ Single-repository QR menu application for restaurants and cafés. One Laravel ap
 
 Read `docs/main_spec.md`, the active specification in `docs/phases/`, and `docs/phase-execution-report.md` before making changes. Phases 01–06 and 08 are merged. Phase 07 QR code is also locally merged, with passing automated/browser/decoder checks; its real-phone HTTPS-opening exit gate remains unverified. Phase 09 local hardening and deployment preparation are implemented and verified (503 tests / 6218 assertions, frontend checks/build and 25 production-image HTTP checks). Its final gate remains blocked by AC-13/AC-18: real-phone opening and actual wildcard edge/origin HTTPS. Evidence and the full 20-AC matrix belong to the execution report; there is no full-MVP completion claim.
 
-Payments, subscriptions, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Production configuration does not mean a live deployment has been performed.
+Payments, billing, orders, analytics, staff accounts, custom domains, and per-tenant deployments are not part of this MVP. Phase 10.1 adds a simulated (no real payment) subscription foundation only — see `docs/subscriptions-phase-10-1.md`. Production configuration does not mean a live deployment has been performed.
 
 ## Toolchain
 

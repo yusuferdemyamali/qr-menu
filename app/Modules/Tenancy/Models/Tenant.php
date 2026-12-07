@@ -11,6 +11,7 @@ use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Laravelcm\Subscriptions\Traits\HasPlanSubscriptions;
 use Spatie\Multitenancy\Models\Tenant as SpatieTenant;
 
 /**
@@ -36,6 +37,8 @@ class Tenant extends SpatieTenant
 {
     /** @use HasFactory<TenantFactory> */
     use HasFactory;
+
+    use HasPlanSubscriptions;
 
     protected $fillable = [
         'name',

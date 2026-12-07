@@ -1,5 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEventHandler } from 'react';
+import { useMemo } from 'react';
 
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -11,6 +12,59 @@ import GuestLayout from '@/layouts/guest-layout';
 type RegisterProps = {
     baseDomain: string;
 };
+
+type PreselectedPlan = {
+    packageKey: 'standard' | 'plus' | 'premium';
+    cycle: 'monthly' | 'yearly';
+};
+
+const PACKAGE_TR: Record<PreselectedPlan['packageKey'], string> = {
+    standard: 'Standart',
+    plus: 'Plus',
+    premium: 'Premium',
+};
+
+function parsePreselectedPlan(): PreselectedPlan | null {
+    if (typeof window === 'undefined') {
+        return null;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const rawPlan = (params.get('plan') ?? '').trim().toLowerCase();
+    const rawCycle = (params.get('cycle') ?? '').trim().toLowerCase();
+
+    let packageKey: PreselectedPlan['packageKey'] | null = null;
+    let cycle: PreselectedPlan['cycle'] | null = null;
+
+    const matchPackage = (
+        value: string,
+    ): PreselectedPlan['packageKey'] | null => {
+        if (value === 'standard' || value === 'standart') return 'standard';
+        if (value === 'plus') return 'plus';
+        if (value === 'premium') return 'premium';
+        return null;
+    };
+
+    // Tam slug (standard-monthly, plus-yearly…) ya da yalın paket anahtarı.
+    if (rawPlan !== '') {
+        const parts = rawPlan.split('-');
+        const maybePackage = matchPackage(parts[0] ?? '');
+        if (maybePackage !== null) {
+            packageKey = maybePackage;
+            const tail = parts.slice(1).join('-');
+            if (tail === 'monthly' || tail === 'aylik') cycle = 'monthly';
+            if (tail === 'yearly' || tail === 'yillik' || tail === 'yıllık')
+                cycle = 'yearly';
+        }
+    }
+    if (rawCycle === 'monthly' || rawCycle === 'aylik') cycle = 'monthly';
+    if (rawCycle === 'yearly' || rawCycle === 'yillik' || rawCycle === 'yıllık')
+        cycle = 'yearly';
+
+    if (packageKey === null) {
+        return null;
+    }
+    return { packageKey, cycle: cycle ?? 'yearly' };
+}
 
 export default function Register({ baseDomain }: RegisterProps) {
     const { data, setData, post, processing, errors, reset, transform } =
@@ -31,6 +85,8 @@ export default function Register({ baseDomain }: RegisterProps) {
     const preview = data.slug.trim().toLowerCase();
     const slugPreview = preview === '' ? 'adresiniz' : preview;
 
+    const preselected = useMemo(() => parsePreselectedPlan(), []);
+
     const submit: FormEventHandler = (event) => {
         event.preventDefault();
         post('/kayit', {
@@ -44,6 +100,20 @@ export default function Register({ baseDomain }: RegisterProps) {
             description="İşletme adresinizi seçin, sahip hesabınızı oluşturun."
         >
             <Head title="İşletme oluştur" />
+            {preselected ? (
+                <p
+                    role="status"
+                    className="rounded-[12px] border border-border bg-muted px-3.5 py-3 text-sm leading-relaxed text-foreground"
+                >
+                    <span className="font-semibold">
+                        Seçtiğiniz paket: {PACKAGE_TR[preselected.packageKey]} (
+                        {preselected.cycle === 'monthly' ? 'Aylık' : 'Yıllık'})
+                    </span>{' '}
+                    — kayıt ücretsizdir ve hemen tamamlanır. Paket seçimi
+                    kayıttan sonra panelde yapılır; bu sayfada ödeme alınmaz ve
+                    paket etkinleştirilmez.
+                </p>
+            ) : null}
             <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
                 <div className="flex flex-col gap-2">
                     <Label htmlFor="business_name">İşletme adı</Label>
