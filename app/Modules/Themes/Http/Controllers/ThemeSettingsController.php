@@ -2,6 +2,10 @@
 
 namespace App\Modules\Themes\Http\Controllers;
 
+use App\Modules\Subscriptions\Enums\FeatureKey;
+use App\Modules\Subscriptions\Enums\PlanKey;
+use App\Modules\Subscriptions\Exceptions\FeatureNotAvailableException;
+use App\Modules\Subscriptions\Services\EntitlementService;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
 use App\Modules\Themes\ThemeRegistry;
@@ -16,13 +20,16 @@ use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
 
 /**
- * Owner appearance panel: pick one of the ten code-owned themes plus a
- * primary color and font from strict allowlists.
+ * Owner appearance panel: pick a code-owned theme plus a primary color
+ * and font from strict allowlists (Faz 10.2: the theme must also be in
+ * the tenant's package — locked themes 403; custom fonts and branding
+ * opt-out are silently stripped for unentitled tenants).
  *
- * Only theme_key + theme_settings{primary_color,font_key} on the server's
- * current tenant are ever written; everything else from the request is
- * rejected (server-owned fields) or ignored (unknown fields, never
- * persisted). Explicit attribute updates preserve concurrent profile edits.
+ * Only theme_key + theme_settings{primary_color,font_key,hide_branding}
+ * on the server's current tenant are ever written; everything else from
+ * the request is rejected (server-owned fields) or ignored (unknown
+ * fields, never persisted). Explicit attribute updates preserve
+ * concurrent profile edits.
  */
 class ThemeSettingsController
 {
@@ -51,6 +58,7 @@ class ThemeSettingsController
     {
         $tenant = TenantContext::require();
         $user = Auth::guard('web')->user();
+        $entitlements = app(EntitlementService::class);
 
         return Inertia::render('themes/index', [
             'tenant' => [
@@ -65,6 +73,20 @@ class ThemeSettingsController
             'fonts' => ThemeRegistry::fonts(),
             'colors' => ThemeRegistry::colors(),
             'current' => ThemeSettings::resolve($tenant),
+            // Faz 10.2 entitlement slice (EntitlementFlags shape +
+            // currentBranding): allowedThemes, customFonts,
+            // advancedColors, removeBranding, customThemeBuilder are
+            // server-computed per request; the client must never compute
+            // or trust its own flags. currentBranding reports whether the
+            // Menuvilla mark currently renders for visitors.
+            'entitlements' => [
+                'allowedThemes' => $entitlements->allowedThemes($tenant),
+                'customFonts' => $entitlements->allows($tenant, FeatureKey::CustomFonts),
+                'advancedColors' => $entitlements->allows($tenant, FeatureKey::AdvancedColors),
+                'removeBranding' => $entitlements->allows($tenant, FeatureKey::RemoveBranding),
+                'customThemeBuilder' => $entitlements->allows($tenant, FeatureKey::CustomThemeBuilder),
+                'currentBranding' => ThemeSettings::brandingVisible($tenant, $entitlements),
+            ],
             'preview_url' => '/yonetim/gorunum/onizleme',
             'status' => $request->session()->get('status'),
         ]);
@@ -100,6 +122,7 @@ class ThemeSettingsController
                     }
                 },
             ],
+            'hide_branding' => ['sometimes', 'boolean'],
         ], [
             'theme_key.required' => 'Tema seçimi zorunludur.',
             'theme_key.in' => 'Geçersiz tema.',
@@ -107,23 +130,75 @@ class ThemeSettingsController
             'font_key.in' => 'Geçersiz yazı tipi.',
             'primary_color.required' => 'Ana renk seçimi zorunludur.',
             'primary_color.regex' => 'Renk 6 haneli HEX biçiminde olmalıdır.',
+            'hide_branding.boolean' => 'Marka gizleme seçimi geçersiz.',
         ]);
 
         $tenant = TenantContext::require();
-        $tenantId = (int) $tenant->getKey();
+        $entitlements = app(EntitlementService::class);
+
+        // Faz 10.2 gating: the theme must be in the tenant's package.
+        // Never plan names, never client flags — EntitlementService only.
+        // Locked themes answer 403 FEATURE_NOT_AVAILABLE (JSON) with a
+        // Turkish message naming the entry package.
+        $themeKey = (string) $validated['theme_key'];
+
+        if (! in_array($themeKey, $entitlements->allowedThemes($tenant), true)) {
+            throw new FeatureNotAvailableException(
+                FeatureKey::AllowedThemes->value,
+                PlanKey::Plus->value,
+                'Bu tema Plus paketten itibaren kullanılabilir.'
+            );
+        }
+
+        // Custom (family) fonts need the CustomFonts entitlement: standard
+        // tenants sending one get it silently stripped to the theme
+        // default (respond normally, record nothing custom, never 500).
+        // Generic fonts stay settable on every package; unknown keys were
+        // already rejected by the allowlist above.
+        $fontKey = (string) $validated['font_key'];
+
+        if (ThemeSettings::isCustomFont($fontKey) && ! $entitlements->allows($tenant, FeatureKey::CustomFonts)) {
+            $fontKey = ThemeRegistry::defaultFontKey($themeKey);
+        }
+
+        // Colors: primary_color is BASIC (every package). Advanced color
+        // fields do not exist yet (ThemeSettings::advancedColorKeys()
+        // documents the undeveloped-commercial state), so there is nothing
+        // to strip; unknown color-ish fields are never persisted
+        // (silent-strip, same as every other unknown field).
+        $storedSettings = $tenant->getAttribute('theme_settings');
+        $storedSettings = is_array($storedSettings) ? $storedSettings : [];
+
+        $hideBranding = array_key_exists('hide_branding', $validated)
+            ? (bool) $validated['hide_branding']
+            : (bool) ($storedSettings['hide_branding'] ?? false);
+
+        // Unentitled tenants forcing hide_branding=true get it silently
+        // stripped (branding stays forced-on, response stays normal).
+        if ($hideBranding && ! $entitlements->allows($tenant, FeatureKey::RemoveBranding)) {
+            $hideBranding = false;
+        }
 
         $color = ThemeRegistry::normalizeColor($validated['primary_color']);
 
-        DB::transaction(function () use ($tenantId, $validated, $color): void {
+        $settings = [
+            'primary_color' => $color,
+            'font_key' => $fontKey,
+        ];
+
+        if ($hideBranding) {
+            $settings['hide_branding'] = true;
+        }
+
+        $tenantId = (int) $tenant->getKey();
+
+        DB::transaction(function () use ($tenantId, $themeKey, $settings): void {
             $fresh = Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
 
             // Explicit allowlist: concurrent profile edits (name,
             // description, media) are left untouched.
-            $fresh->setAttribute('theme_key', $validated['theme_key']);
-            $fresh->setAttribute('theme_settings', [
-                'primary_color' => $color,
-                'font_key' => $validated['font_key'],
-            ]);
+            $fresh->setAttribute('theme_key', $themeKey);
+            $fresh->setAttribute('theme_settings', $settings);
             $fresh->save();
         });
 

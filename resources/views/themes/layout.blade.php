@@ -75,7 +75,15 @@
 </div>
 </main>
 <footer class="mv-footer">
-<div class="mv-wrap"><p class="mv-footer-name">{{ $shellName }}</p></div>
+<div class="mv-wrap"><p class="mv-footer-name">{{ $shellName }}</p>
+{{-- Faz 10.2 Menuvilla mark: small, theme-compatible (brand tokens only,
+     no new CSS), shown unless the tenant is both entitled to remove
+     branding AND opted out ($show_branding from the renderers, CMS pages
+     included via the same shared shell; defaults to visible). --}}
+@if($show_branding ?? true)
+<p class="mv-footer-brand" style="margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--menu-muted, inherit);opacity:.85;">menuvilla ile oluşturuldu</p>
+@endif
+</div>
 </footer>
 </body>
 </html>

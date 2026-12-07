@@ -31,6 +31,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatPriceTr } from '@/lib/format';
+import { QuotaCounter, QuotaLimitNote } from '@/components/subscription/quota';
+import { isQuotaFull, type ResourceQuota } from '@/types/subscription';
 import ManagementLayout from '@/layouts/management-layout';
 
 type Category = {
@@ -67,6 +69,7 @@ type MenuProps = {
     categories: Category[];
     products: Product[];
     allergenOptions: AllergenOption[];
+    quotas?: ResourceQuota | null;
     status?: string | null;
 };
 
@@ -1038,6 +1041,7 @@ export default function MenuIndex({
     categories,
     products,
     allergenOptions,
+    quotas,
     status,
 }: MenuProps) {
     const pageErrors = usePage().props.errors as
@@ -1056,6 +1060,8 @@ export default function MenuIndex({
     );
 
     const [rawSelected, setRawSelected] = useState<number | null>(null);
+    const categoryFull = isQuotaFull(quotas?.categories ?? undefined);
+    const productFull = isQuotaFull(quotas?.products ?? undefined);
     const selectedId =
         rawSelected !== null &&
         sortedCategories.some((category) => category.id === rawSelected)
@@ -1212,6 +1218,16 @@ export default function MenuIndex({
                                         ? 'Henüz kategori yok.'
                                         : `${sortedCategories.length} kategori. Sıralama yukarı/aşağı ile değişir.`}
                                 </CardDescription>
+                                <QuotaCounter
+                                    slice={quotas?.categories ?? null}
+                                    noun="kategori"
+                                    className="mt-1.5"
+                                />
+                                <QuotaLimitNote
+                                    slice={quotas?.categories ?? null}
+                                    noun="Kategori"
+                                    describedById="kategori-limit-notu"
+                                />
                             </div>
                             <Button
                                 type="button"
@@ -1222,7 +1238,12 @@ export default function MenuIndex({
                                         initial: null,
                                     })
                                 }
-                                disabled={mutationBusy}
+                                disabled={mutationBusy || categoryFull}
+                                aria-describedby={
+                                    categoryFull
+                                        ? 'kategori-limit-notu'
+                                        : undefined
+                                }
                                 className="min-h-[44px] active:scale-[0.98]"
                             >
                                 <Plus />
@@ -1369,6 +1390,16 @@ export default function MenuIndex({
                                         ? `${selectedCategory.name} kategorisindeki ürünler.`
                                         : 'Ürün eklemek için önce kategori seçin.'}
                                 </CardDescription>
+                                <QuotaCounter
+                                    slice={quotas?.products ?? null}
+                                    noun="ürün"
+                                    className="mt-1.5"
+                                />
+                                <QuotaLimitNote
+                                    slice={quotas?.products ?? null}
+                                    noun="Ürün"
+                                    describedById="urun-limit-notu"
+                                />
                             </div>
                             <Button
                                 type="button"
@@ -1379,7 +1410,14 @@ export default function MenuIndex({
                                         initial: null,
                                     })
                                 }
-                                disabled={mutationBusy || selectedId === null}
+                                disabled={
+                                    mutationBusy ||
+                                    selectedId === null ||
+                                    productFull
+                                }
+                                aria-describedby={
+                                    productFull ? 'urun-limit-notu' : undefined
+                                }
                                 className="min-h-[44px] active:scale-[0.98]"
                             >
                                 <Plus />

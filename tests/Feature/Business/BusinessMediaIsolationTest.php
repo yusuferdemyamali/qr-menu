@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Phase 03 adversarial media/isolation lane (TEST-ONLY, negative focus).
@@ -26,6 +27,7 @@ use Tests\TestCase;
  * fake adapter (see coverWriteFailures). */
 class BusinessMediaIsolationTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as private setUpTenantRequests;
     }
@@ -59,6 +61,7 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_owner_can_view_settings_with_profile_props(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->actingAs($made['owner'])->get($this->settingsUrl('acme'))
             ->assertOk()
@@ -73,7 +76,9 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_guest_and_foreign_owner_cannot_open_settings(): void
     {
         $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $login = 'http://acme.'.config('app.base_domain').'/yonetim/giris';
 
         $this->get($this->settingsUrl('acme'))->assertRedirect($login);
@@ -102,6 +107,7 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_patch_forbidden_fields_rejected_and_unchanged(string $field, mixed $value): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $before = $made['tenant']->fresh();
 
         $this->patchSettings($made['owner'], 'acme', ['name' => 'Acme Caffe', $field => $value])
@@ -135,6 +141,7 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_invalid_uploads_rejected_without_storage_or_db_mutation(string $field, string $filename, string $kind): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->patchSettings($made['owner'], 'acme', ['name' => 'Acme Caffe', $field => $this->attackFile($filename, $kind)])
             ->assertStatus(422)->assertJsonValidationErrors($field);
@@ -148,6 +155,7 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_valid_upload_stores_uuid_branding_path_and_serves_public(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $bytes = $this->gdPngBytes(120, 80);
         $file = $this->attackFile('logo.png', 'png-bytes', $bytes);
 
@@ -171,7 +179,9 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_public_media_route_matrix_returns_404_or_503(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $host = fn (string $slug, string $path): string => $this->tenantHost($slug, $path);
         foreach ([
             $host('acme', '/medya/logo'),
@@ -208,6 +218,7 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_poisoned_db_paths_never_serve_and_preserve_unrelated_files(string $poison): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $control = 'tenants/'.$made['tenant']->getKey().'/branding/control.png';
         Storage::disk('local')->put($control, 'control-bytes');
         $made['tenant']->forceFill(['logo_path' => $poison])->save();
@@ -223,7 +234,9 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_owner_cannot_force_other_tenants_file_and_replace_never_deletes_it(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $this->patchSettings($madeB['owner'], 'bcafe', ['name' => 'B Caffe', 'logo' => $this->attackFile('b.png', 'png-bytes')]);
         $bPath = $madeB['tenant']->fresh()->logo_path;
@@ -263,6 +276,7 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_shared_logo_cover_file_survives_single_field_replace(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->patchSettings($made['owner'], 'acme', ['name' => 'Acme', 'logo' => $this->attackFile('logo.png', 'png-bytes')]);
         $shared = $made['tenant']->fresh()->logo_path;
         $this->assertNotNull($shared);
@@ -280,6 +294,7 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_db_save_failure_compensates_staged_file_and_keeps_old_refs(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->patchSettings($made['owner'], 'acme', ['name' => 'Acme', 'logo' => $this->attackFile('old.png', 'png-bytes')]);
         $old = $made['tenant']->fresh()->logo_path;
         $this->assertNotNull($old);
@@ -330,6 +345,7 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_cover_write_failure_cleans_staged_logo_and_keeps_old_refs(string $mode): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->patchSettings($made['owner'], 'acme', [
             'name' => 'Acme',
             'logo' => $this->attackFile('old-logo.png', 'png-bytes'),
@@ -403,6 +419,7 @@ class BusinessMediaIsolationTest extends TestCase
         Storage::fake('s3');
 
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $bytes = $this->gdPngBytes(120, 80);
 
         $response = $this->patchSettings($made['owner'], 'acme', ['name' => 'Acme', 'logo' => $this->attackFile('logo.png', 'png-bytes', $bytes)]);
@@ -420,6 +437,7 @@ class BusinessMediaIsolationTest extends TestCase
     public function test_old_delete_failure_does_not_break_replace(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $stuck = 'tenants/'.$made['tenant']->getKey().'/branding/stuck.png';
         Storage::disk('local')->makeDirectory($stuck);
         $made['tenant']->forceFill(['logo_path' => $stuck])->save();

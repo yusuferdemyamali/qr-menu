@@ -6,6 +6,12 @@ use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\PageBlockPresenter;
 use App\Modules\Pages\PageMediaCleaner;
 use App\Modules\Pages\PageSlug;
+use App\Modules\Subscriptions\Enums\FeatureKey;
+use App\Modules\Subscriptions\Enums\ResourceKey;
+use App\Modules\Subscriptions\Exceptions\FeatureNotAvailableException;
+use App\Modules\Subscriptions\Services\EntitlementService;
+use App\Modules\Subscriptions\Services\QuotaService;
+use App\Modules\Subscriptions\Services\SubscriptionService;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
@@ -168,24 +174,37 @@ class PageController
                 'sort_order' => (int) $page->getAttribute('sort_order'),
                 'blocks_count' => (int) $page->getAttribute('blocks_count'),
             ])->all(),
+            ...$this->entitlementProps($tenant),
             'status' => $request->session()->get('status'),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $tenant = TenantContext::require();
+
+        // Feature gate first: a tenant without the pages feature answers
+        // 403 regardless of payload validity (never a plan-name check,
+        // never client input).
+        $this->requirePagesEnabled($tenant);
+
         $this->rejectProhibitedAndUnknown($request);
 
         /** @var array<string, mixed> $validated */
         $validated = $request->validate($this->rules(), $this->messages());
 
-        $tenant = TenantContext::require();
         $tenantId = (int) $tenant->getKey();
 
         try {
             /** @var Page $page */
-            $page = DB::transaction(function () use ($validated, $tenantId): Page {
+            $page = DB::transaction(function () use ($validated, $tenant, $tenantId): Page {
                 Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+
+                // Quota is enforced inside the tenant lock: concurrent
+                // creates at the boundary serialize here, so the loser
+                // observes the winner's row and answers 422 instead of
+                // overshooting the plan limit.
+                app(QuotaService::class)->assertCanCreate($tenant, ResourceKey::Pages);
 
                 // Multipart bodies arrive as strings: cast the validated
                 // value instead of ignoring it.
@@ -261,6 +280,7 @@ class PageController
                     ->values()
                     ->all(),
             ],
+            ...$this->entitlementProps($tenant),
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -402,5 +422,45 @@ class PageController
         });
 
         return redirect()->to('/yonetim/sayfalar', 303)->with('status', 'Sayfa sıralaması kaydedildi.');
+    }
+
+    /**
+     * @throws FeatureNotAvailableException
+     */
+    private function requirePagesEnabled(Tenant $tenant): void
+    {
+        if (app(EntitlementService::class)->allows($tenant, FeatureKey::PagesEnabled)) {
+            return;
+        }
+
+        throw FeatureNotAvailableException::forFeature(
+            FeatureKey::PagesEnabled,
+            app(SubscriptionService::class)->planKey($tenant)?->value
+        );
+    }
+
+    /**
+     * Per-page entitlement slice (Faz 10.2): the pages quota numbers plus
+     * the pages feature flag. Server-computed every request; the client
+     * never derives them. Shape follows resources/js/types/subscription.ts.
+     *
+     * @return array{quotas: array{pages: array{used: int, limit: int|null, remaining: int|null, unlimited: bool, canCreate: bool}}, pagesEnabled: bool}
+     */
+    private function entitlementProps(Tenant $tenant): array
+    {
+        $quotas = app(QuotaService::class);
+
+        return [
+            'quotas' => [
+                'pages' => [
+                    'used' => $quotas->usage($tenant, ResourceKey::Pages),
+                    'limit' => $quotas->limit($tenant, ResourceKey::Pages),
+                    'remaining' => $quotas->remaining($tenant, ResourceKey::Pages),
+                    'unlimited' => $quotas->unlimited($tenant, ResourceKey::Pages),
+                    'canCreate' => $quotas->canCreate($tenant, ResourceKey::Pages),
+                ],
+            ],
+            'pagesEnabled' => app(EntitlementService::class)->allows($tenant, FeatureKey::PagesEnabled),
+        ];
     }
 }

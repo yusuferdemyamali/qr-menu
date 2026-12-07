@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 class BusinessSettingsTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as protected traitSetUp;
     }
@@ -55,6 +57,7 @@ class BusinessSettingsTest extends TestCase
     public function test_guest_cannot_open_or_update_settings(): void
     {
         $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->get($this->tenantHost('acme', '/yonetim/isletme-ayarlari'))
             ->assertRedirect('http://acme.'.config('app.base_domain').'/yonetim/giris');
@@ -66,6 +69,7 @@ class BusinessSettingsTest extends TestCase
     public function test_settings_page_renders_contract_props(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
 
         $this->get($this->tenantHost('acme', '/yonetim/isletme-ayarlari'))
@@ -83,7 +87,9 @@ class BusinessSettingsTest extends TestCase
     public function test_owner_updates_name_and_description_with_303_and_flash(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $other = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
 
         // Multipart POST with _method spoof, exactly like the frontend sends.
@@ -109,6 +115,7 @@ class BusinessSettingsTest extends TestCase
     public function test_blank_name_and_long_description_are_rejected(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
 
         $this->patch($this->tenantHost('acme', '/yonetim/isletme-ayarlari'), [
@@ -123,6 +130,7 @@ class BusinessSettingsTest extends TestCase
     public function test_slug_and_server_fields_are_rejected_and_nothing_persists(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
 
         $this->patch($this->tenantHost('acme', '/yonetim/isletme-ayarlari'), [
@@ -144,6 +152,7 @@ class BusinessSettingsTest extends TestCase
     public function test_logo_upload_stores_private_uuid_path_and_public_url(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
 
         $this->patch($this->tenantHost('acme', '/yonetim/isletme-ayarlari'), [
@@ -167,6 +176,7 @@ class BusinessSettingsTest extends TestCase
     public function test_public_media_serves_current_reference_without_auth(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
 
         $this->patch($this->tenantHost('acme', '/yonetim/isletme-ayarlari'), [
@@ -191,12 +201,14 @@ class BusinessSettingsTest extends TestCase
 
         // Cross-tenant host never serves another tenant's file.
         $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $this->get($this->tenantHost('bcafe', '/medya/logo'))->assertNotFound();
     }
 
     public function test_missing_wrong_kind_and_root_media_are_404(): void
     {
         $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->get($this->tenantHost('acme', '/medya/logo'))->assertNotFound();
         $this->get($this->tenantHost('acme', '/medya/cover'))->assertNotFound();
@@ -207,7 +219,9 @@ class BusinessSettingsTest extends TestCase
     public function test_poisoned_and_malformed_references_are_404(): void
     {
         $madeA = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         // Foreign reference in the exact valid shape.
         $foreign = 'tenants/'.$madeB['tenant']->getKey().'/branding/'.'123e4567-e89b-12d3-a456-426614174000.png';
@@ -224,6 +238,7 @@ class BusinessSettingsTest extends TestCase
     public function test_logo_replace_deletes_only_the_superseded_file(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
         $url = $this->tenantHost('acme', '/yonetim/isletme-ayarlari');
 
@@ -242,6 +257,7 @@ class BusinessSettingsTest extends TestCase
     public function test_logo_remove_clears_reference_and_file(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
         $url = $this->tenantHost('acme', '/yonetim/isletme-ayarlari');
 
@@ -261,6 +277,7 @@ class BusinessSettingsTest extends TestCase
     public function test_upload_plus_remove_on_same_field_is_rejected_without_io(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
 
         $this->patch($this->tenantHost('acme', '/yonetim/isletme-ayarlari'), [
@@ -276,6 +293,7 @@ class BusinessSettingsTest extends TestCase
     public function test_svg_script_and_oversized_files_are_rejected(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
         $url = $this->tenantHost('acme', '/yonetim/isletme-ayarlari');
 
@@ -302,7 +320,9 @@ class BusinessSettingsTest extends TestCase
     public function test_owner_cannot_touch_another_tenants_settings_or_media(): void
     {
         $madeA = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $this->loginAsOwner($madeA['tenant'], $madeA['owner'])->assertRedirect();
 
         // A session replayed on B's host is rejected before any mutation.
@@ -317,6 +337,7 @@ class BusinessSettingsTest extends TestCase
     public function test_inactive_tenant_settings_and_media_are_503(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->loginAsOwner($made['tenant'], $made['owner'])->assertRedirect();
         $made['tenant']->update(['is_active' => false]);
 

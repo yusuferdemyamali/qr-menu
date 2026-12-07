@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Pages\MakesPageFixtures;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /**
@@ -25,6 +26,7 @@ use Tests\TestCase;
  */
 class PageQueryCountTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesPageFixtures;
     use MakesTenantRequests {
         setUp as private setUpTenantRequests;
@@ -41,7 +43,9 @@ class PageQueryCountTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $pageA = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], [
             'title' => 'Hakkımızda',
@@ -108,6 +112,7 @@ class PageQueryCountTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'taze']);
 
         $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'text', ['text' => 'Taze içerik satırı']);

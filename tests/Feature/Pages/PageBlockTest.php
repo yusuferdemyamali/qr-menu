@@ -20,10 +20,12 @@ use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 class PageBlockTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as protected traitSetUp;
     }
@@ -122,6 +124,7 @@ class PageBlockTest extends TestCase
     public function test_store_heading_defaults_level_and_text_block(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -152,6 +155,7 @@ class PageBlockTest extends TestCase
     public function test_store_rejects_bad_type_level_and_unknown_data_keys(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -175,6 +179,7 @@ class PageBlockTest extends TestCase
     public function test_store_image_requires_upload_and_persists_server_path(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -213,6 +218,7 @@ class PageBlockTest extends TestCase
     public function test_store_gallery_requires_matching_images_and_caps_at_twelve(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -249,6 +255,7 @@ class PageBlockTest extends TestCase
     public function test_store_rejects_foreign_keys_and_wrong_slot_files(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         foreach (['tenant_id', 'page_id'] as $field) {
@@ -280,6 +287,7 @@ class PageBlockTest extends TestCase
     public function test_update_is_immutable_type_but_edits_content(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
         $block = $this->createBlock($made, $page);
 
@@ -308,6 +316,7 @@ class PageBlockTest extends TestCase
     public function test_update_image_without_upload_preserves_path_and_replaces_with_upload(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -340,6 +349,7 @@ class PageBlockTest extends TestCase
     public function test_update_gallery_without_upload_preserves_paths_and_rejects_count_change(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -368,6 +378,7 @@ class PageBlockTest extends TestCase
     public function test_update_gallery_with_uploads_replaces_entire_set_and_cleans_old_files(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -403,6 +414,7 @@ class PageBlockTest extends TestCase
     public function test_update_accepts_same_type_echo_via_spoofed_multipart(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -431,6 +443,7 @@ class PageBlockTest extends TestCase
     public function test_validation_failure_stages_no_files_and_creates_no_row(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         // Count mismatch fails before any staging happens.
@@ -447,6 +460,7 @@ class PageBlockTest extends TestCase
     public function test_db_save_failure_compensates_staged_file_and_creates_no_row(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
         $before = Storage::disk('local')->allFiles();
         sort($before);
@@ -503,6 +517,7 @@ class PageBlockTest extends TestCase
     public function test_gallery_second_write_failure_cleans_first_staged_file(string $mode): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
         $before = Storage::disk('local')->allFiles();
         sort($before);
@@ -564,6 +579,7 @@ class PageBlockTest extends TestCase
     public function test_store_honors_string_sort_order_from_multipart_bodies(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -580,6 +596,7 @@ class PageBlockTest extends TestCase
     public function test_public_image_urls_preserve_slot_indexes_with_placeholders(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made, ['is_published' => true]);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -609,6 +626,7 @@ class PageBlockTest extends TestCase
     public function test_owner_image_urls_preserve_slot_indexes_with_placeholders(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -691,6 +709,7 @@ class PageBlockTest extends TestCase
     public function test_page_reorder_reads_full_set_under_tenant_lock(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $one = $this->createPage($made, ['slug' => 'bir', 'title' => 'Bir']);
         $two = $this->createPage($made, ['slug' => 'iki', 'title' => 'İki']);
 
@@ -734,6 +753,7 @@ class PageBlockTest extends TestCase
     public function test_block_reorder_reads_full_set_under_tenant_lock(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
         $one = $this->createBlock($made, $page, ['data' => ['text' => 'Bir']]);
         $two = $this->createBlock($made, $page, ['data' => ['text' => 'İki']]);
@@ -778,6 +798,7 @@ class PageBlockTest extends TestCase
     public function test_nested_page_block_mismatch_is_404(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $one = $this->createPage($made, ['slug' => 'bir', 'title' => 'Bir']);
         $two = $this->createPage($made, ['slug' => 'iki', 'title' => 'İki']);
         $block = $this->createBlock($made, $two);
@@ -794,7 +815,9 @@ class PageBlockTest extends TestCase
     public function test_foreign_tenant_block_is_unreachable(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $pageA = $this->createPage($madeA);
         $blockA = $this->createBlock($madeA, $pageA);
         $loginB = 'http://bcafe.'.config('app.base_domain').'/yonetim/giris';
@@ -819,6 +842,7 @@ class PageBlockTest extends TestCase
     public function test_reorder_blocks_requires_exact_page_set(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
         $one = $this->createBlock($made, $page, ['data' => ['text' => 'Bir']]);
         $two = $this->createBlock($made, $page, ['data' => ['text' => 'İki']]);
@@ -845,6 +869,7 @@ class PageBlockTest extends TestCase
     public function test_destroy_block_removes_its_media_after_commit(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -868,6 +893,7 @@ class PageBlockTest extends TestCase
     public function test_owner_media_serves_draft_but_public_media_requires_publication(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -903,6 +929,7 @@ class PageBlockTest extends TestCase
     public function test_published_page_renders_blocks_navigation_and_escapes_content(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $published = $this->createPage($made, [
             'slug' => 'hakkimizda',
             'title' => 'Hakkımızda',
@@ -933,6 +960,7 @@ class PageBlockTest extends TestCase
     public function test_corrupt_block_is_skipped_but_page_still_renders(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made, ['is_published' => true, 'show_in_navigation' => true]);
         $good = $this->createBlock($made, $page);
         $bad = $this->createBlock($made, $page, ['type' => 'text', 'data' => ['text' => 'İyi']]);
@@ -966,6 +994,7 @@ class PageBlockTest extends TestCase
     public function test_public_image_urls_omit_missing_files(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made, ['is_published' => true]);
 
         $this->actingAs($made['owner'])->post($this->blocksUrl('acme', $page), [
@@ -992,6 +1021,7 @@ class PageBlockTest extends TestCase
     public function test_menu_renderer_injects_navigation_without_changing_menu_shape(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->createPage($made, ['slug' => 'hakkimizda', 'title' => 'Hakkımızda', 'is_published' => true, 'show_in_navigation' => true]);
 
         $made['tenant']->makeCurrent();

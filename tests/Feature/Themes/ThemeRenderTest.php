@@ -8,6 +8,7 @@ use App\Modules\Themes\ThemeRegistry;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Theme render lane (TEST-ONLY, public rendering focus).
@@ -22,6 +23,7 @@ use Tests\TestCase;
  * content, security and tenant behavior, never per-variant CSS trivia. */
 class ThemeRenderTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         MakesTenantRequests::setUp as private setUpTenantRequests;
     }
@@ -57,6 +59,7 @@ class ThemeRenderTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $response = $this->actingAs($made['owner'])->get($this->appearanceUrl('acme'));
         $response->assertOk();
@@ -142,6 +145,7 @@ class ThemeRenderTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $strings = $this->seedRichMenu($made['tenant']);
         $this->uploadBranding($made['tenant'], $made['owner']);
 
@@ -206,6 +210,7 @@ class ThemeRenderTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $strings = $this->seedRichMenu($made['tenant']);
         $this->uploadBranding($made['tenant'], $made['owner']);
 
@@ -258,6 +263,7 @@ class ThemeRenderTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         foreach ($this->themeVariants() as $themeKey => $variant) {
             $this->actingAs($made['owner'])->patch($this->appearanceUrl('acme'), [
@@ -284,6 +290,7 @@ class ThemeRenderTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant'], ['name' => 'Kahvaltı']);
         $this->makeProduct($made['tenant'], $category, ['name' => 'Menemen']);
 
@@ -319,6 +326,7 @@ class ThemeRenderTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant'], ['name' => 'Kahvaltı']);
         $this->makeProduct($made['tenant'], $category, ['name' => 'Menemen']);
 
@@ -350,6 +358,7 @@ class ThemeRenderTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         ['color' => $color] = $this->appearanceCatalog($made['tenant'], $made['owner']);
 
@@ -393,6 +402,7 @@ class ThemeRenderTest extends TestCase
         $this->requireThemeBackend();
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->seedRichMenu($made['tenant']);
         $this->seedSimplePage($made['tenant'], $made['owner']);
 

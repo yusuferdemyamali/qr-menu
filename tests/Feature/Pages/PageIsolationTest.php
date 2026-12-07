@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use LogicException;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Phase 06 hostile isolation lane (TEST-ONLY). Backend contract: tenant_id
@@ -21,6 +22,7 @@ use Tests\TestCase;
  * with cascade; type/sort_order CHECKs. ORM guards + raw-DB probes below. */
 class PageIsolationTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesPageFixtures;
     use MakesTenantRequests {
         setUp as private setUpTenantRequests;
@@ -50,7 +52,9 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $pageA = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], ['slug' => 'hakkimizda']);
         $pageB = $this->createPageViaHttp($madeB['tenant'], $madeB['owner'], ['slug' => 'hakkimizda']);
@@ -65,6 +69,7 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'hakkimizda', 'title' => 'Bir']);
 
         $this->actingAs($made['owner'])
@@ -88,6 +93,7 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         foreach ($this->reservedPageSlugs() as $reserved) {
             foreach ([$reserved, mb_strtoupper($reserved)] as $variant) {
@@ -114,6 +120,7 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         foreach (['Hakkımızda', 'HAKKIMIZDA', 'hakkimizda sayfasi', 'hakkimizda/sayfa'] as $bad) {
             $response = $this->actingAs($made['owner'])
@@ -139,7 +146,9 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $foreign = $this->createPageViaHttp($madeB['tenant'], $madeB['owner'], ['slug' => 'gizli']);
 
         $base = $this->pagesUrl('acme', '/'.$foreign->getKey());
@@ -163,7 +172,9 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $pageA = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], ['slug' => 'a']);
         $pageB = $this->createPageViaHttp($madeB['tenant'], $madeB['owner'], ['slug' => 'b']);
         $foreign = $this->createBlockViaHttp($madeB['tenant'], $madeB['owner'], $pageB, 'text', ['text' => 'Gizli']);
@@ -182,6 +193,7 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $pageA = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'a-sayfasi', 'sort_order' => 0]);
         $pageB = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'b-sayfasi', 'sort_order' => 1]);
         $block = $this->createBlockViaHttp($made['tenant'], $made['owner'], $pageA, 'text', ['text' => 'A bloğu']);
@@ -211,7 +223,9 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $pageB = $this->createPageViaHttp($madeB['tenant'], $madeB['owner'], ['slug' => 'b']);
 
         // Forge B's tenant while pointing at B's page from A's context.
@@ -269,7 +283,9 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $pageA = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], ['slug' => 'a']);
         $pageB = $this->createPageViaHttp($madeB['tenant'], $madeB['owner'], ['slug' => 'b']);
         $blockA = $this->createBlockViaHttp($madeA['tenant'], $madeA['owner'], $pageA, 'text', ['text' => 'Sahipli']);
@@ -370,6 +386,7 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'silinecek']);
         $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'text', ['text' => 'Bir']);
         $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'heading', ['text' => 'İki', 'level' => 3]);
@@ -391,7 +408,9 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $a1 = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], ['slug' => 'a1', 'sort_order' => 0]);
         $a2 = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], ['slug' => 'a2', 'sort_order' => 1]);
         $foreign = $this->createPageViaHttp($madeB['tenant'], $madeB['owner'], ['slug' => 'yabanci']);
@@ -428,7 +447,9 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $admin = $this->makeAdmin('owner@admin.test');
         $page = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], ['slug' => 'korunan']);
         $block = $this->createBlockViaHttp($madeA['tenant'], $madeA['owner'], $page, 'text', ['text' => 'Korunan']);
@@ -478,6 +499,7 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'baglamli']);
         $block = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'text', ['text' => 'Bağlamlı']);
 
@@ -514,7 +536,9 @@ class PageIsolationTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $pageA = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], ['slug' => 'a']);
         $pageB = $this->createPageViaHttp($madeB['tenant'], $madeB['owner'], ['slug' => 'b']);
 

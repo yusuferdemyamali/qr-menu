@@ -8,9 +8,13 @@ use App\Modules\Menu\Models\Product;
 use App\Modules\Menu\Support\CalorieInput;
 use App\Modules\Menu\Support\PriceInput;
 use App\Modules\Menu\Support\ProductAllergens;
+use App\Modules\Subscriptions\Enums\ResourceKey;
+use App\Modules\Subscriptions\Services\QuotaService;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
+use App\Shared\Media\TenantMediaLedger;
 use App\Shared\Media\TenantMediaStorage;
+use App\Shared\Media\TenantStorageQuota;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -183,7 +187,7 @@ class MenuProductController
         }
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, QuotaService $quotas): RedirectResponse
     {
         $this->rejectProhibited($request);
 
@@ -203,9 +207,26 @@ class MenuProductController
             ? $this->stageOrFail($request, $tenantId)
             : null;
 
+        // Server-side size of the staged file (never client-reported).
+        $newBytes = $staged !== null ? TenantMediaLedger::sizeOf($staged) : 0;
+
         try {
-            DB::transaction(function () use ($validated, $tenantId, $staged): void {
-                Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+            DB::transaction(function () use ($validated, $tenantId, $staged, $quotas, $newBytes): void {
+                /** @var Tenant $locked */
+                $locked = Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+
+                // Quota check runs inside the tenant row lock: concurrent
+                // creates serialize here, so the count can never go stale
+                // and two racers cannot both slip under the limit.
+                $quotas->assertCanCreate($locked, ResourceKey::Products);
+
+                // Storage gate on the same lock: the ledger reserve below
+                // makes check+reserve atomic across concurrent uploads.
+                TenantStorageQuota::assertDelta($quotas, $locked, $newBytes);
+
+                if ($staged !== null) {
+                    TenantMediaLedger::record($tenantId, $staged, $newBytes);
+                }
 
                 // Re-check inside the lock: the category may have moved or a
                 // forged ID may have slipped past earlier validation.
@@ -280,7 +301,7 @@ class MenuProductController
         return response()->json($this->row($product->fresh() ?? $product, $tenantId));
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, QuotaService $quotas): RedirectResponse
     {
         $this->rejectProhibited($request);
 
@@ -309,10 +330,14 @@ class MenuProductController
 
         $removeImage = $request->boolean('remove_image');
 
+        // Server-side size of the staged file (never client-reported).
+        $newBytes = $staged !== null ? TenantMediaLedger::sizeOf($staged) : 0;
+
         try {
             /** @var string|null $replaced */
-            $replaced = DB::transaction(function () use ($validated, $productId, $tenantId, $staged, $removeImage): ?string {
-                Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+            $replaced = DB::transaction(function () use ($validated, $productId, $tenantId, $staged, $removeImage, $quotas, $newBytes): ?string {
+                /** @var Tenant $locked */
+                $locked = Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
 
                 $fresh = Product::query()->whereKey($productId)->firstOrFail();
 
@@ -321,6 +346,15 @@ class MenuProductController
                 $oldImage = is_string($fresh->getAttribute('image_path'))
                     ? (string) $fresh->getAttribute('image_path')
                     : null;
+
+                // Net-delta gate on the tenant lock: a replace frees its
+                // old bytes for the new file; a pure removal needs no
+                // gate. Reserve the staged file in the same transaction.
+                $freedBytes = ($staged !== null || $removeImage) && $oldImage !== null
+                    ? TenantMediaLedger::sizeOf($oldImage)
+                    : 0;
+
+                TenantStorageQuota::assertDelta($quotas, $locked, $newBytes, $freedBytes);
 
                 $fresh->setAttribute('category_id', (int) $validated['category_id']);
                 $fresh->setAttribute('name', trim((string) $validated['name']));
@@ -359,6 +393,10 @@ class MenuProductController
                     $fresh->setAttribute('image_path', $staged);
                 } elseif ($removeImage) {
                     $fresh->setAttribute('image_path', null);
+                }
+
+                if ($staged !== null) {
+                    TenantMediaLedger::record($tenantId, $staged, $newBytes);
                 }
 
                 $fresh->save();
@@ -599,5 +637,11 @@ class MenuProductController
         if (! TenantMediaStorage::deleteProductOwned($oldPath, $tenantId)) {
             Log::warning('menu.product-image.delete_failed', ['tenant_id' => $tenantId]);
         }
+
+        // Reconcile the ledger to disk reality: gone frees the bytes, a
+        // still-present file (delete failure) keeps its row and frees
+        // nothing. Shared paths never reach here (early return above), so
+        // a double-referenced file is never double-freed.
+        TenantMediaLedger::sync($oldPath, $tenantId);
     }
 }

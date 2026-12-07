@@ -10,12 +10,14 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Phase 06 page media lane (TEST-ONLY). JPEG/PNG/WebP, 2 MB, 4096px;
  * server-owned paths under tenants/{id}/pages/; type immutable. */
 class PageMediaTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesPageFixtures;
     use MakesTenantRequests {
         setUp as private setUpTenantRequests;
@@ -43,6 +45,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'galeri']);
 
         $block = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'image',
@@ -84,6 +87,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'taslak', 'is_published' => false]);
         $block = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'image',
             ['alt' => 'Gizli'], ['image' => $this->pngUpload()]);
@@ -110,6 +114,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'fotograflar']);
 
         $block = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'gallery',
@@ -153,6 +158,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'sabit']);
         $block = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'text', ['text' => 'Orijinal']);
 
@@ -189,6 +195,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'yukleme']);
 
         $svg = UploadedFile::fake()->create('hila.svg', 10, 'image/svg+xml');
@@ -276,7 +283,9 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $pageA = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], ['slug' => 'a']);
 
         $forged = 'tenants/'.$madeB['tenant']->getKey().'/pages/11111111-2222-3333-4444-555555555555.png';
@@ -312,7 +321,9 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $pageA = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], ['slug' => 'a']);
         $block = $this->createBlockViaHttp($madeA['tenant'], $madeA['owner'], $pageA, 'image',
             ['alt' => 'A foto'], ['image' => $this->pngUpload()]);
@@ -340,7 +351,9 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $pageA = $this->createPageViaHttp($madeA['tenant'], $madeA['owner'], ['slug' => 'a']);
         $pageB = $this->createPageViaHttp($madeB['tenant'], $madeB['owner'], ['slug' => 'b']);
 
@@ -399,6 +412,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'hayalet']);
         $block = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'image',
             ['alt' => 'Hayalet'], ['image' => $this->pngUpload()]);
@@ -424,6 +438,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'reddedilen']);
         $block = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'gallery',
             ['items' => [['alt' => 'Bir'], ['alt' => 'İki']]],
@@ -460,6 +475,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'toplu-sil']);
         $image = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'image',
             ['alt' => 'Kapak'], ['image' => $this->pngUpload('kapak.png')]);
@@ -494,6 +510,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'paylasim']);
         $blockA = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'image',
             ['alt' => 'A'], ['image' => $this->pngUpload('pay-a.png')]);
@@ -535,6 +552,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'eksik-slot']);
         $gallery = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'gallery',
             ['items' => [['alt' => 'Bir'], ['alt' => 'İki']]],
@@ -564,6 +582,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'temizlik']);
         $gallery = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'gallery',
             ['items' => [['alt' => 'Bir'], ['alt' => 'İki']]],
@@ -596,6 +615,7 @@ class PageMediaTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'varsayilan']);
 
         $block = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'heading', ['text' => 'Seviyesiz']);

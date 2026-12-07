@@ -3,6 +3,8 @@
 namespace App\Modules\Pages;
 
 use App\Modules\Pages\Models\Page;
+use App\Modules\Subscriptions\Enums\FeatureKey;
+use App\Modules\Subscriptions\Services\EntitlementService;
 use App\Modules\Tenancy\TenantContext;
 use App\Shared\Media\TenantMediaStorage;
 
@@ -22,6 +24,13 @@ final class PageReader
     {
         $tenant = TenantContext::require();
         $tenantId = (int) $tenant->getKey();
+
+        // Downgraded or planless tenants keep their rows (never
+        // auto-deleted) but lose public serving: published pages answer
+        // 404 exactly like drafts until the feature is re-entitled.
+        if (! app(EntitlementService::class)->allows($tenant, FeatureKey::PagesEnabled)) {
+            return null;
+        }
 
         $page = Page::query()
             ->where('slug', $slug)

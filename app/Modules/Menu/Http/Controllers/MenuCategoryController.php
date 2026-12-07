@@ -3,6 +3,8 @@
 namespace App\Modules\Menu\Http\Controllers;
 
 use App\Modules\Menu\Models\Category;
+use App\Modules\Subscriptions\Enums\ResourceKey;
+use App\Modules\Subscriptions\Services\QuotaService;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
@@ -83,7 +85,7 @@ class MenuCategoryController
         }
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, QuotaService $quotas): RedirectResponse
     {
         $this->rejectProhibited($request);
 
@@ -93,8 +95,13 @@ class MenuCategoryController
         $tenant = TenantContext::require();
         $tenantId = (int) $tenant->getKey();
 
-        DB::transaction(function () use ($validated, $tenantId): void {
-            Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use ($validated, $tenantId, $quotas): void {
+            /** @var Tenant $locked */
+            $locked = Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+
+            // Quota check runs inside the tenant row lock: concurrent
+            // creates serialize here, so the count can never go stale.
+            $quotas->assertCanCreate($locked, ResourceKey::Categories);
 
             $sortOrder = $validated['sort_order'] ?? null;
 
