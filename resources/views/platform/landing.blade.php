@@ -44,6 +44,7 @@
         <li><a class="mv-bar-link" href="#nasil-calisir">Nasıl çalışır</a></li>
         <li><a class="mv-bar-link" href="#temalar">Temalar</a></li>
         <li><a class="mv-bar-link" href="#ozellikler">Özellikler</a></li>
+        <li><a class="mv-bar-link" href="#fiyatlandirma">Fiyatlandırma</a>
       </ul>
     </nav>
     <nav class="mv-actions" aria-label="Hesap işlemleri">
@@ -197,6 +198,8 @@
 
   @include('platform.landing._clarity')
 
+  @include('platform.landing._pricing')
+
   <section class="mv-cta" aria-labelledby="mv-h2-cta">
     <div class="mv-cta-band" data-mv-reveal="cta">
       <div class="mv-cta-media" aria-hidden="true">
@@ -229,6 +232,7 @@
       <li><a href="#nasil-calisir">Nasıl çalışır</a></li>
       <li><a href="#temalar">Temalar</a></li>
       <li><a href="#ozellikler">Özellikler</a></li>
+      <li><a href="#fiyatlandirma">Fiyatlandırma</a></li>
     </ul>
     <p class="mv-footer-year">© {{ now()->year }} menuvilla — Yeni nesil menü</p>
   </div>

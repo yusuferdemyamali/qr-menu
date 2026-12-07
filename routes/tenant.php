@@ -17,6 +17,7 @@ use App\Modules\Pages\Http\Controllers\PageController;
 use App\Modules\Pages\Http\Controllers\PublicPageController;
 use App\Modules\Pages\PageSlug;
 use App\Modules\QrCode\Http\Controllers\QrCodeController;
+use App\Modules\Subscriptions\Http\Controllers\SubscriptionController;
 use App\Modules\Tenancy\Http\Controllers\DashboardController;
 use App\Modules\Themes\Http\Controllers\ThemePreviewController;
 use App\Modules\Themes\Http\Controllers\ThemeSettingsController;
@@ -84,6 +85,11 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         Route::get('/yonetim/gorunum', [ThemeSettingsController::class, 'show'])->name('tenant.theme');
         Route::patch('/yonetim/gorunum', [ThemeSettingsController::class, 'update'])->name('tenant.theme.update');
         Route::get('/yonetim/gorunum/onizleme', [ThemePreviewController::class, 'show'])->name('tenant.theme.preview');
+
+        // Subscription (Phase 10.1): JSON status + simulated first
+        // activation behind the activation-mode gate in the controller.
+        Route::get('/yonetim/abonelik', [SubscriptionController::class, 'show'])->name('tenant.subscription');
+        Route::post('/yonetim/abonelik/ilk-aktivasyon', [SubscriptionController::class, 'activate'])->name('tenant.subscription.activate');
 
         // QR code (Phase 07): fixed public-menu target, local PNG/SVG only.
         Route::get('/yonetim/qr-kod', [QrCodeController::class, 'index'])->name('tenant.qr-code');

@@ -390,3 +390,13 @@ All automated test paths below are under `tests/Feature/` and were included in t
 ### Local checkpoint — 2026-11-29
 
 - The user explicitly authorized committing the existing Phase 09 changes before creating a separate Menuvilla theme worktree. This checkpoint does not close AC-13 or AC-18, change the blocked exit gate, or authorize a push or deployment.
+
+## Phase 10.1 — Subscription foundation (simulated, no real payment)
+
+- Status: **implemented + verified locally, NOT merged**. Authorized by the 2026-12-07 user request, which limits the `main_spec.md` subscription exclusion to exactly this phase's defined scope; all other MVP exclusions stand. No Phase 10.2 enforcement work included.
+- Package: `laravelcm/laravel-subscriptions:^1.8` (resolved `v1.8.0`; Laravel 13 + PHP 8.5 + PostgreSQL 18 verified; `morphs('subscriber')` bigint matches `tenants.id`). Config + 7 migrations published; vendor untouched.
+- Delivered: `app/Modules/Subscriptions/` (PlanKey/BillingCycle/FeatureKey enums, PlanCatalog single source, PlanCatalogSync idempotent, SubscriptionService, read-only EntitlementService, Activator contract + Simulated activator, ActivateSubscription with transaction + row lock, SubscriptionController, provider); `config/subscription.php` (`SUBSCRIPTION_ACTIVATION_MODE`, default `disabled` → first-activation 404); 7 migrations; `SubscriptionPlansSeeder` (explicit call, not wired to DatabaseSeeder); landing `_pricing` catalog-driven (visual unchanged, `?plan=` preselect display-only); register preselect note; dashboard `SubscriptionSection` (select → confirm → result, no checkout/card); `docs/subscriptions-phase-10-1.md`; README limited-scope note.
+- Verification (worktree, `PATH` without yerd shim): `composer validate --strict` PASS; `php artisan test` **579/579 /9748 assertions PASS** (incl. 36 new subscription tests); `vendor/bin/pint --test` PASS (2 published-migration copies formatted); `phpstan` 0 errors; `npm run check`, `npm run types:check`, `npm run build` PASS.
+- Review: two-axis review clean (1 low-risk finding fixed: unreferenced `public/landing/hero.{png,webp}` removed from the tree).
+- NOT_VERIFIED: real parallel-race HTTP test (serial double-submit + lock covered); real-browser 390/1440 captures (designer env had no PHP; build + code-level motion/reduced-motion verified).
+- Handoff: Faz 10.2 enforcement hooks are `EntitlementService::{allows,limit,allowedThemes}` and `SubscriptionService::active()`; real-payment backend replaces `SimulatedSubscriptionActivator` behind the same contract.

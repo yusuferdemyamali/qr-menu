@@ -405,7 +405,7 @@ final class ThemeRegistry
     }
 
     /**
-     * @return array<int, string>
+     * @return list<string>
      */
     public static function themeKeys(): array
     {

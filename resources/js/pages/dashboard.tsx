@@ -9,6 +9,7 @@ import {
 
 import { Button } from '@/components/ui/button';
 import { PageHeader, SectionCard } from '@/components/panel';
+import { SubscriptionSection } from '@/components/subscription/subscription-section';
 import ManagementLayout from '@/layouts/management-layout';
 
 type DashboardProps = {
@@ -158,6 +159,10 @@ export default function Dashboard({ tenant, owner }: DashboardProps) {
                     })}
                 </ul>
             </SectionCard>
+
+            <div className="mt-4">
+                <SubscriptionSection />
+            </div>
         </ManagementLayout>
     );
 }
