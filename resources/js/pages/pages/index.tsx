@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Lock, Plus, Trash2 } from 'lucide-react';
 import {
     useEffect,
     useMemo,
@@ -23,6 +23,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import ManagementLayout from '@/layouts/management-layout';
+import { QuotaCounter, QuotaLimitNote } from '@/components/subscription/quota';
+import { isQuotaFull, type QuotaSlice } from '@/types/subscription';
 import {
     EmptyState,
     PageHeader,
@@ -44,6 +46,8 @@ type PagesIndexProps = {
     tenant: { name: string; slug: string };
     owner: { name: string; email: string };
     pages: PageListItem[];
+    pagesEnabled?: boolean;
+    quotas?: { pages?: QuotaSlice | null } | null;
     status?: string | null;
 };
 
@@ -425,6 +429,8 @@ export default function PagesIndex({
     tenant,
     owner,
     pages,
+    pagesEnabled,
+    quotas,
     status,
 }: PagesIndexProps) {
     const pageErrors = usePage().props.errors as
@@ -452,6 +458,8 @@ export default function PagesIndex({
 
     const mutationBusy = deletePending || reordering !== null;
     const anyModalOpen = pageDialog.open || deleting !== null;
+    const pagesLocked = pagesEnabled === false;
+    const pageFull = !pagesLocked && isQuotaFull(quotas?.pages ?? undefined);
 
     const nextOrder =
         sortedPages.length === 0
@@ -489,6 +497,49 @@ export default function PagesIndex({
         );
     };
 
+    if (pagesLocked) {
+        return (
+            <ManagementLayout tenant={tenant} owner={owner}>
+                <Head title="Sayfalar" />
+                <PageHeader
+                    eyebrow="Yönetim"
+                    title="Sayfalar"
+                    description="Menüden ayrı tanıtım sayfaları oluşturun. Yayınlanan sayfalar aynı tema ile görünür; taslaklar yalnızca panelde kalır."
+                />
+
+                {status ? (
+                    <div className="mt-5">
+                        <StatusNote>{status}</StatusNote>
+                    </div>
+                ) : null}
+
+                <div className="mt-6">
+                    <SectionCard
+                        title="Tanıtım sayfaları"
+                        description="Hakkımızda, iletişim ve duyuru sayfalarıyla işletmenizi anlatın."
+                    >
+                        <EmptyState
+                            title="Sayfa özelliği paketinizde kapalı"
+                            description="Tanıtım sayfalarıyla hikâyenizi, menü dışı duyurularınızı ve iletişim bilgilerinizi aynı temanızla yayınlayabilirsiniz. Bu özellik Plus ve Premium paketlerde açıktır."
+                        >
+                            <span
+                                aria-hidden="true"
+                                className="grid size-11 place-items-center rounded-full bg-brand-forest text-brand-lime"
+                            >
+                                <Lock className="size-5" />
+                            </span>
+                            <Button type="button" variant="outline" asChild>
+                                <Link href="/yonetim">
+                                    Abonelik durumunu Genel Bakış&apos;ta gör
+                                </Link>
+                            </Button>
+                        </EmptyState>
+                    </SectionCard>
+                </div>
+            </ManagementLayout>
+        );
+    }
+
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
             <Head title="Sayfalar" />
@@ -502,7 +553,10 @@ export default function PagesIndex({
                         onClick={() =>
                             setPageDialog({ open: true, initial: null })
                         }
-                        disabled={mutationBusy}
+                        disabled={mutationBusy || pageFull}
+                        aria-describedby={
+                            pageFull ? 'sayfa-limit-notu' : undefined
+                        }
                         className="active:scale-[0.98]"
                     >
                         <Plus />
@@ -532,6 +586,17 @@ export default function PagesIndex({
                             : `${sortedPages.length} sayfa. Sıralama yukarı/aşağı ile değişir.`
                     }
                 >
+                    <div className="mb-3 flex flex-col gap-1">
+                        <QuotaCounter
+                            slice={quotas?.pages ?? null}
+                            noun="sayfa"
+                        />
+                        <QuotaLimitNote
+                            slice={quotas?.pages ?? null}
+                            noun="Sayfa"
+                            describedById="sayfa-limit-notu"
+                        />
+                    </div>
                     {sortedPages.length === 0 ? (
                         <EmptyState
                             title="Henüz sayfa yok"
@@ -542,7 +607,10 @@ export default function PagesIndex({
                                 onClick={() =>
                                     setPageDialog({ open: true, initial: null })
                                 }
-                                disabled={mutationBusy}
+                                disabled={mutationBusy || pageFull}
+                                aria-describedby={
+                                    pageFull ? 'sayfa-limit-notu' : undefined
+                                }
                                 className="active:scale-[0.98]"
                             >
                                 <Plus />

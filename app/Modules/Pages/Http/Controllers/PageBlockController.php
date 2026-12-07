@@ -7,9 +7,16 @@ use App\Modules\Pages\Models\PageBlock;
 use App\Modules\Pages\PageBlockData;
 use App\Modules\Pages\PageBlockPresenter;
 use App\Modules\Pages\PageMediaCleaner;
+use App\Modules\Subscriptions\Enums\FeatureKey;
+use App\Modules\Subscriptions\Exceptions\FeatureNotAvailableException;
+use App\Modules\Subscriptions\Services\EntitlementService;
+use App\Modules\Subscriptions\Services\QuotaService;
+use App\Modules\Subscriptions\Services\SubscriptionService;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
+use App\Shared\Media\TenantMediaLedger;
 use App\Shared\Media\TenantMediaStorage;
+use App\Shared\Media\TenantStorageQuota;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -179,9 +186,28 @@ class PageBlockController
         return '/yonetim/sayfalar/'.$pageId;
     }
 
-    public function store(Request $request): RedirectResponse
+    /**
+     * @throws FeatureNotAvailableException
+     */
+    private function requirePagesEnabled(Tenant $tenant): void
+    {
+        if (app(EntitlementService::class)->allows($tenant, FeatureKey::PagesEnabled)) {
+            return;
+        }
+
+        throw FeatureNotAvailableException::forFeature(
+            FeatureKey::PagesEnabled,
+            app(SubscriptionService::class)->planKey($tenant)?->value
+        );
+    }
+
+    public function store(Request $request, QuotaService $quotas): RedirectResponse
     {
         ['page' => $page] = $this->resolveNested($request, false);
+
+        // Block writes need the pages feature, but they never consume the
+        // page quota: blocks are not pages, and no new page is created here.
+        $this->requirePagesEnabled(TenantContext::require());
 
         $this->rejectProhibitedAndUnknown($request, self::ALLOWED_STORE);
 
@@ -223,9 +249,23 @@ class PageBlockController
 
         $staged = $this->stageUploads($request, $tenantId, $type);
 
+        // Server-side sizes of the staged files (never client-reported).
+        $newBytes = TenantMediaLedger::sizesOf($staged);
+
         try {
-            DB::transaction(function () use ($validated, $canonical, $type, $staged, $pageId, $tenantId): void {
-                Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+            DB::transaction(function () use ($validated, $canonical, $type, $staged, $pageId, $tenantId, $quotas, $newBytes): void {
+                /** @var Tenant $locked */
+                $locked = Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+
+                // Storage gate on the tenant lock (blocks never consume the
+                // page quota — checked by the pages lane elsewhere); the
+                // ledger reserve below makes check+reserve atomic across
+                // concurrent uploads.
+                TenantStorageQuota::assertDelta($quotas, $locked, $newBytes);
+
+                foreach ($staged as $path) {
+                    TenantMediaLedger::record($tenantId, $path);
+                }
 
                 // Re-check inside the lock: the page may have been deleted.
                 Page::query()->whereKey($pageId)->firstOrFail();
@@ -263,11 +303,13 @@ class PageBlockController
         return redirect()->to($this->editUrl($pageId), 303)->with('status', 'Blok eklendi.');
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, QuotaService $quotas): RedirectResponse
     {
         ['page' => $page, 'block' => $block] = $this->resolveNested($request, true);
 
         assert($block instanceof PageBlock);
+
+        $this->requirePagesEnabled(TenantContext::require());
 
         // Type is immutable: echoing the stored type back is accepted and
         // ignored, but any other value is rejected on the field (422
@@ -328,10 +370,14 @@ class PageBlockController
 
         $staged = $this->stageUploads($request, $tenantId, $type);
 
+        // Server-side sizes of the staged files (never client-reported).
+        $newBytes = TenantMediaLedger::sizesOf($staged);
+
         try {
             /** @var array<int, string> $replaced */
-            $replaced = DB::transaction(function () use ($validated, $canonical, $type, $staged, $pageId, $blockId, $tenantId): array {
-                Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+            $replaced = DB::transaction(function () use ($validated, $canonical, $type, $staged, $pageId, $blockId, $tenantId, $quotas, $newBytes): array {
+                /** @var Tenant $locked */
+                $locked = Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
 
                 Page::query()->whereKey($pageId)->firstOrFail();
 
@@ -352,6 +398,17 @@ class PageBlockController
                     PageBlockData::sanitizeForRead($freshType, $fresh->getAttribute('data')) ?? []
                 );
 
+                // Uploads always replace the entire media set, so the fresh
+                // paths are the freed bytes. A shared-path edge (same file
+                // referenced by another block) may transiently over-credit
+                // here; the post-commit reference guard still prevents file
+                // loss and the ledger stays exact.
+                TenantStorageQuota::assertDelta($quotas, $locked, $newBytes, $staged !== [] ? TenantMediaLedger::sizesOf($freshPaths) : 0);
+
+                foreach ($staged as $path) {
+                    TenantMediaLedger::record($tenantId, $path);
+                }
+
                 // Authoritative merge inside the lock: the pre-lock count
                 // check may be stale, so paths align to the fresh row here.
                 $fresh->setAttribute('data', PageBlockData::withFreshPaths($type, $canonical, $staged, $freshPaths));
@@ -371,9 +428,12 @@ class PageBlockController
         }
 
         // Only after commit: delete replaced files when no same-tenant
-        // block references them anymore.
+        // block references them anymore, then reconcile the ledger to disk
+        // reality (gone frees, kept — referenced or delete failure — keeps
+        // and frees nothing).
         foreach ($replaced as $oldPath) {
             PageMediaCleaner::deleteIfUnreferenced($oldPath, $tenantId, $blockId);
+            TenantMediaLedger::sync($oldPath, $tenantId);
         }
 
         return redirect()->to($this->editUrl($pageId), 303)->with('status', 'Blok güncellendi.');
@@ -414,6 +474,7 @@ class PageBlockController
 
         foreach ($removed as $oldPath) {
             PageMediaCleaner::deleteIfUnreferenced($oldPath, $tenantId);
+            TenantMediaLedger::sync($oldPath, $tenantId);
         }
 
         return redirect()->to($this->editUrl($pageId), 303)->with('status', 'Blok silindi.');

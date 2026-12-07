@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import ManagementLayout from '@/layouts/management-layout';
+import { formatBytesTr, type StorageSlice } from '@/types/subscription';
 
 type Profile = {
     name: string;
@@ -21,6 +22,7 @@ type SettingsProps = {
     tenant: { name: string; slug: string };
     owner: { name: string; email: string };
     profile: Profile;
+    storage?: StorageSlice | null;
     status?: string;
 };
 
@@ -40,6 +42,7 @@ export default function Settings({
     tenant,
     owner,
     profile,
+    storage,
     status,
 }: SettingsProps) {
     const form = useForm<SettingsForm>({
@@ -268,6 +271,23 @@ export default function Settings({
                     title="Logo"
                     description="Menü başlığında görünür. JPG, PNG veya WebP; en fazla 2 MB."
                 >
+                    {storage ? (
+                        <p className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1.5 text-[13px] text-muted-foreground tabular-nums">
+                            <span
+                                aria-hidden="true"
+                                className="size-1.5 rounded-full bg-current opacity-60"
+                            />
+                            Depolama: {formatBytesTr(storage.usedBytes)}
+                            {storage.limitBytes === null ? (
+                                <span> · sınırsız</span>
+                            ) : (
+                                <span>
+                                    {' '}
+                                    / {formatBytesTr(storage.limitBytes)}
+                                </span>
+                            )}
+                        </p>
+                    ) : null}
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                         <div className="shrink-0">
                             {logoPreview ? (

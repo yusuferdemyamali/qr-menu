@@ -187,6 +187,7 @@ use App\Modules\Menu\Models\Category;
 use App\Modules\Menu\Models\Product;
 use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Models\PageBlock;
+use App\Modules\Subscriptions\Actions\ActivateSubscription;
 use App\Modules\Tenancy\Models\Tenant;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
@@ -279,6 +280,11 @@ try {
 
     [$tenantA] = $makeTenant('hpc-a-'.$token, 'Hpc A '.$token, 'owner@hpc-a-'.$token.'.test');
     [$tenantB] = $makeTenant('hpc-b-'.$token, 'Hpc B '.$token, 'owner@hpc-b-'.$token.'.test');
+    // Faz 10.2: cached owner mutations run through enforcement, so the
+    // probe fixtures hold active premium subscriptions like every other
+    // HTTP-write fixture. Model seeds below bypass enforcement as before.
+    app(ActivateSubscription::class)->handle($tenantA->fresh(), 'premium-monthly');
+    app(ActivateSubscription::class)->handle($tenantB->fresh(), 'premium-monthly');
     $idA = (int) $tenantA->getKey();
 
     $tenantA->makeCurrent();

@@ -15,10 +15,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 class ProductDetailsTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as protected traitSetUp;
     }
@@ -55,6 +57,7 @@ class ProductDetailsTest extends TestCase
         $this->assertTrue(Schema::hasColumns('products', ['ingredients', 'allergens', 'calories']));
 
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Klasik');
 
         // Legacy payload without new fields still creates a publishable product.
@@ -117,6 +120,7 @@ class ProductDetailsTest extends TestCase
     public function test_create_persists_details_and_exposes_owner_and_public_contracts(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Tatlılar');
 
         $this->actingAs($made['owner'])
@@ -183,6 +187,7 @@ class ProductDetailsTest extends TestCase
     public function test_zero_calories_valid_blank_means_unset(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'İçecekler');
 
         $this->actingAs($made['owner'])
@@ -239,6 +244,7 @@ class ProductDetailsTest extends TestCase
     public function test_validation_rejects_bad_details(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Ana');
 
         $bad = function (array $payload, string $field) use ($made, $category): void {
@@ -276,6 +282,7 @@ class ProductDetailsTest extends TestCase
     public function test_legacy_update_without_details_preserves_them(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Tatlı');
 
         $made['tenant']->makeCurrent();
@@ -314,6 +321,7 @@ class ProductDetailsTest extends TestCase
     public function test_empty_allergens_clears_and_multipart_null_clears(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Kahvaltı');
 
         $made['tenant']->makeCurrent();
@@ -367,6 +375,7 @@ class ProductDetailsTest extends TestCase
     public function test_description_independent_from_ingredients(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Tatlı');
 
         $this->actingAs($made['owner'])
@@ -409,7 +418,9 @@ class ProductDetailsTest extends TestCase
     public function test_details_do_not_leak_across_tenants_and_reflect_immediately(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $catA = $this->ownedCategory($madeA, 'A Kat');
 
         $madeA['tenant']->makeCurrent();
@@ -480,6 +491,7 @@ class ProductDetailsTest extends TestCase
         }
 
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Klasik');
 
         // Exact pre-migration INSERT shape: new columns never mentioned.
@@ -530,6 +542,7 @@ class ProductDetailsTest extends TestCase
     public function test_database_check_rejects_negative_and_nan_calories(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Ana');
         $tenantId = (int) $made['tenant']->getKey();
         $categoryId = (int) $category->getKey();
@@ -605,6 +618,7 @@ class ProductDetailsTest extends TestCase
     public function test_allergens_list_shape_is_enforced_and_canonicalized(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Ana');
 
         // Sequential (multipart-style numeric) lists are the accepted shape.
@@ -659,6 +673,7 @@ class ProductDetailsTest extends TestCase
     public function test_reader_query_count_constant_with_detail_rows(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $makeDetailProduct = function (Category $category, string $name, int $order) use ($made): void {
             $made['tenant']->makeCurrent();
@@ -729,7 +744,9 @@ class ProductDetailsTest extends TestCase
     public function test_public_html_hides_escapes_and_isolates_ingredient_details(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $category = $this->ownedCategory($madeA, 'Ana');
 
         $evil = '<script>alert("kat")</script> Un & "şeker" <b>kalın</b>';
@@ -810,6 +827,7 @@ class ProductDetailsTest extends TestCase
 
         // A menu with no details anywhere renders no detail rows at all.
         $sade = $this->makeBusiness('sade');
+        $this->activateTenant('sade');
         $plainCat = $this->ownedCategory($sade, 'Düz');
 
         $sade['tenant']->makeCurrent();

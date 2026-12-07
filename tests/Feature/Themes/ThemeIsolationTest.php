@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Isolation lane (TEST-ONLY).
@@ -21,6 +22,7 @@ use Tests\TestCase;
  * and non-theme tenant field byte-identical. */
 class ThemeIsolationTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         MakesTenantRequests::setUp as private setUpTenantRequests;
     }
@@ -37,7 +39,9 @@ class ThemeIsolationTest extends TestCase
     {
         $this->requireThemeBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $catA = $this->makeCategory($madeA['tenant'], ['name' => 'A Kat']);
         $this->makeProduct($madeA['tenant'], $catA, ['name' => 'A Özel Ürün']);
@@ -72,7 +76,9 @@ class ThemeIsolationTest extends TestCase
     {
         $this->requireThemeBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $catA = $this->makeCategory($madeA['tenant'], ['name' => 'A Kat']);
         $this->makeProduct($madeA['tenant'], $catA, ['name' => 'A Özel Ürün']);
@@ -102,6 +108,7 @@ class ThemeIsolationTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant'], ['name' => 'Korunan Kat']);
         $this->makeProduct($made['tenant'], $category, ['name' => 'Korunan Ürün']);
         $admin = $this->makeAdmin('owner@admin.test');
@@ -139,6 +146,7 @@ class ThemeIsolationTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant'], ['name' => 'Kahvaltı']);
         $this->makeProduct($made['tenant'], $category, ['name' => 'Menemen']);
 
@@ -168,6 +176,7 @@ class ThemeIsolationTest extends TestCase
         $this->requireThemeBackend();
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->seedRichMenu($made['tenant']);
         $this->seedSimplePage($made['tenant'], $made['owner']);
         $this->uploadBranding($made['tenant'], $made['owner']);

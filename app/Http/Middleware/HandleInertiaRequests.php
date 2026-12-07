@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\Subscriptions\Services\PlanCatalog;
+use App\Modules\Subscriptions\Services\SubscriptionService;
+use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +45,35 @@ class HandleInertiaRequests extends Middleware
                 'user' => fn () => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // Lightweight global subscription identity (Faz 10.2): plan +
+            // billing cycle + active flag only — NO usage counts here. Cheap
+            // reads (latest main subscription + its plan row) and only on
+            // tenant hosts; base-domain/admin requests share null.
+            // Per-page quota slices (used/limit/remaining per resource) are
+            // added by consumer lanes (menu/pages/themes/settings
+            // controllers) to their own page props, never to this global.
+            'subscription' => function (): ?array {
+                $tenant = TenantContext::current();
+
+                if ($tenant === null) {
+                    return null;
+                }
+
+                $subscriptions = app(SubscriptionService::class);
+                $subscription = $subscriptions->activeFor($tenant);
+
+                if ($subscription === null) {
+                    return null;
+                }
+
+                $slug = (string) $subscription->plan->slug;
+
+                return [
+                    'plan' => PlanCatalog::planKeyFor($slug)?->value,
+                    'billingCycle' => PlanCatalog::cycleFor($slug)?->value,
+                    'active' => true,
+                ];
+            },
         ];
     }
 }

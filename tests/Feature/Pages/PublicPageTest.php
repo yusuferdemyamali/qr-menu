@@ -10,12 +10,14 @@ use App\Modules\Themes\ThemeRegistry;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Phase 06 public page lane (TEST-ONLY). Drafts 404 even for the owner;
  * corrupt blocks are skipped, never raw-rendered; / stays the menu. */
 class PublicPageTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesPageFixtures;
     use MakesTenantRequests {
         setUp as private setUpTenantRequests;
@@ -61,6 +63,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], [
             'slug' => 'taslak',
             'is_published' => false,
@@ -95,6 +98,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], [
             'title' => 'Hakkımızda',
             'slug' => 'hakkimizda',
@@ -171,6 +175,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'turlar']);
 
         $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'heading', ['text' => 'Günün Başlığı', 'level' => 3]);
@@ -208,6 +213,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'kotuluk']);
 
         $evilHeading = '<script>alert("sayfa")</script>';
@@ -237,6 +243,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->createPageViaHttp($made['tenant'], $made['owner'], ['title' => 'Z Son', 'slug' => 'z-son', 'sort_order' => 1]);
         $this->createPageViaHttp($made['tenant'], $made['owner'], ['title' => 'A İlk', 'slug' => 'a-ilk', 'sort_order' => 0]);
@@ -254,6 +261,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->createPageViaHttp($made['tenant'], $made['owner'], ['title' => 'İletişim', 'slug' => 'iletisim', 'sort_order' => 0]);
         ['color' => $color] = $this->appearanceColor($made['tenant'], $made['owner']);
 
@@ -272,6 +280,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'eski-ad']);
 
         $this->actingAs($made['owner'])->patch($this->pagesUrl('acme', '/'.$page->getKey()), [
@@ -290,6 +299,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'hakkimizda']);
 
         $this->get($this->tenantHost('acme', '/'))->assertOk()->assertViewIs('public.menu');
@@ -308,6 +318,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'bozuk']);
         $good = $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'text', ['text' => 'Sağlam içerik']);
 
@@ -332,6 +343,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'hakkimizda']);
         $this->createBlockViaHttp($made['tenant'], $made['owner'], $page, 'text', ['text' => 'Selam']);
 
@@ -350,6 +362,7 @@ class PublicPageTest extends TestCase
     {
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPageViaHttp($made['tenant'], $made['owner'], ['slug' => 'hakkimizda']);
 
         $this->actingAs($made['owner'])->get($this->pagesUrl('acme'))

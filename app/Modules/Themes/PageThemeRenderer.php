@@ -5,6 +5,7 @@ namespace App\Modules\Themes;
 use App\Modules\Business\BusinessProfileReader;
 use App\Modules\Pages\PageNavigationReader;
 use App\Modules\Pages\PageViewData;
+use App\Modules\Tenancy\TenantContext;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -24,7 +25,9 @@ final class PageThemeRenderer
      */
     public static function render(PageViewData $page, ?array $previewResolved = null): View
     {
-        $resolved = $previewResolved ?? ThemeSettings::current();
+        // Same entitled fallback as the menu: an ungranted stored theme
+        // renders as the default theme (CMS pages included).
+        $resolved = $previewResolved ?? ThemeSettings::currentEntitled();
 
         return view('public.page', [
             'page' => $page->toArray(),
@@ -32,6 +35,7 @@ final class PageThemeRenderer
             'navigation' => PageNavigationReader::forCurrent(),
             'theme' => ThemeSettings::themePayload($resolved),
             'pageView' => ThemeRegistry::pageViewFor($resolved['theme_key']),
+            'show_branding' => ThemeSettings::brandingVisible(TenantContext::require()),
         ]);
     }
 }

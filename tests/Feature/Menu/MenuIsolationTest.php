@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use LogicException;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Phase 04 hostile isolation lane (TEST-ONLY, negative focus).
@@ -26,6 +27,7 @@ use Tests\TestCase;
  * until models/tables/routes land. */
 class MenuIsolationTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as private setUpTenantRequests;
     }
@@ -125,7 +127,9 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $catA = $this->makeCategory($madeA['tenant'], ['name' => 'İçecekler']);
         $catB = $this->makeCategory($madeB['tenant'], ['name' => 'İçecekler']);
@@ -163,7 +167,9 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $foreign = $this->makeCategory($madeB['tenant'], ['name' => 'Gizli']);
 
         $base = $this->menuUrl('acme', '/kategoriler/'.$foreign->getKey());
@@ -181,7 +187,9 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $catB = $this->makeCategory($madeB['tenant']);
         $foreign = $this->makeProduct($madeB['tenant'], $catB, ['name' => 'Gizli Ürün']);
 
@@ -207,7 +215,9 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $catA = $this->makeCategory($madeA['tenant']);
         $foreignCat = $this->makeCategory($madeB['tenant'], ['name' => 'Yabancı']);
 
@@ -252,7 +262,9 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $catA1 = $this->makeCategory($madeA['tenant'], ['name' => 'A1', 'sort_order' => 0]);
         $catA2 = $this->makeCategory($madeA['tenant'], ['name' => 'A2', 'sort_order' => 1]);
         $foreign = $this->makeCategory($madeB['tenant'], ['name' => 'Yabancı']);
@@ -288,7 +300,9 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $admin = $this->makeAdmin('owner@admin.test');
         $category = $this->makeCategory($madeA['tenant'], ['name' => 'Korunan']);
 
@@ -324,6 +338,7 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($madeA['tenant'], ['name' => 'Bağlamlı']);
         $product = $this->makeProduct($madeA['tenant'], $category, ['name' => 'Bağlamlı Ürün']);
 
@@ -350,6 +365,7 @@ class MenuIsolationTest extends TestCase
 
         // Cross-tenant writes are refused even when the row is forced into hand.
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $madeB['tenant']->makeCurrent();
 
         try {
@@ -388,7 +404,9 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $category = $this->makeCategory($madeA['tenant']);
 
         foreach (['tenant_id', 'image_path', 'disk'] as $field) {
@@ -440,7 +458,9 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $catA = $this->makeCategory($madeA['tenant']);
         $catB = $this->makeCategory($madeB['tenant']);
 
@@ -510,7 +530,9 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $other = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $visibleCat = $this->makeCategory($made['tenant'], ['name' => 'Görünür']);
         $hiddenCat = $this->makeCategory($made['tenant'], ['name' => 'Gizli', 'is_visible' => false]);
 
@@ -538,7 +560,9 @@ class MenuIsolationTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $category = $this->makeCategory($madeA['tenant']);
 
         $bytes = $this->gdPngBytes(80, 60);

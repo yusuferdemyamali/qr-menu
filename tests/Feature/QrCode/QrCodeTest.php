@@ -8,6 +8,7 @@ use App\Modules\Menu\Models\Product;
 use App\Modules\Tenancy\Models\Tenant;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Phase 07 backend lane (TEST-ONLY, no UI assertions beyond the Inertia
@@ -22,6 +23,7 @@ use Tests\TestCase;
  * lane decodes the real downloads with zbarimg/rsvg-convert. */
 class QrCodeTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests;
 
     private function makeCategory(Tenant $tenant, string $name = 'Kahvaltı'): Category
@@ -72,6 +74,7 @@ class QrCodeTest extends TestCase
     public function test_index_renders_contract_props(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->actingAs($made['owner'])
             ->get($this->tenantHost('acme', '/yonetim/qr-kod'))
@@ -90,7 +93,9 @@ class QrCodeTest extends TestCase
     public function test_each_tenant_gets_own_exact_url(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         foreach (['acme' => $madeA, 'bcafe' => $madeB] as $slug => $made) {
             $this->actingAs($made['owner'])
@@ -108,6 +113,7 @@ class QrCodeTest extends TestCase
         config(['app.url' => 'http://'.config('app.base_domain').':8080']);
 
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $response = $this->actingAs($made['owner'])->get(
             $this->tenantHost('acme', '/yonetim/qr-kod?target=https://evil.test/&public_url=https://evil.test/'),
@@ -129,6 +135,7 @@ class QrCodeTest extends TestCase
     public function test_preview_returns_inline_png_with_safe_headers(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $response = $this->actingAs($made['owner'])
             ->get($this->tenantHost('acme', '/yonetim/qr-kod/onizleme'));
@@ -156,6 +163,7 @@ class QrCodeTest extends TestCase
     public function test_png_download_is_attachment_with_safe_filename(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $response = $this->actingAs($made['owner'])
             ->get($this->tenantHost('acme', '/yonetim/qr-kod/indir/png'));
@@ -175,6 +183,7 @@ class QrCodeTest extends TestCase
     public function test_svg_download_is_static_safe_attachment(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $response = $this->actingAs($made['owner'])
             ->get($this->tenantHost('acme', '/yonetim/qr-kod/indir/svg'));
@@ -206,6 +215,7 @@ class QrCodeTest extends TestCase
     public function test_same_payload_produces_stable_bytes(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $first = (string) $this->actingAs($made['owner'])
             ->get($this->tenantHost('acme', '/yonetim/qr-kod/indir/png'))
@@ -232,6 +242,7 @@ class QrCodeTest extends TestCase
     public function test_invalid_formats_404(string $format): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->actingAs($made['owner'])
             ->get($this->tenantHost('acme', '/yonetim/qr-kod/indir/'.$format))
@@ -241,7 +252,9 @@ class QrCodeTest extends TestCase
     public function test_guest_admin_and_foreign_owner_are_blocked_both_directions(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $admin = User::factory()->platformAdmin()->create(['email' => 'admin@test.invalid']);
 
         $paths = ['/yonetim/qr-kod', '/yonetim/qr-kod/onizleme', '/yonetim/qr-kod/indir/png', '/yonetim/qr-kod/indir/svg'];
@@ -279,7 +292,9 @@ class QrCodeTest extends TestCase
     public function test_replayed_session_cookie_is_rejected_on_foreign_host(): void
     {
         $madeA = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->businessWithPassword('bcafe');
+        $this->activateTenant('bcafe');
 
         $login = $this->postTenant(
             $this->tenantHost('acme', '/yonetim/giris'),
@@ -304,6 +319,7 @@ class QrCodeTest extends TestCase
     public function test_unknown_base_hosts_404_and_inactive_hosts_503_including_preview(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         // Unknown tenant host.
         $this->actingAs($made['owner'])
@@ -326,6 +342,7 @@ class QrCodeTest extends TestCase
     public function test_public_menu_stays_guest_reachable(): void
     {
         $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->get($this->tenantHost('acme', '/'))->assertOk();
     }
@@ -333,6 +350,7 @@ class QrCodeTest extends TestCase
     public function test_theme_product_and_page_updates_leave_target_and_bytes_unchanged(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant']);
         $product = $this->makeProduct($made['tenant'], $category);
 

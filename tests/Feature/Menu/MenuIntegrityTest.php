@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Phase 04 integrity lane (TEST-ONLY, validation + persistence focus).
@@ -31,6 +32,7 @@ use Tests\TestCase;
  * 2 MB, 4096 px, JPG/PNG/WebP MIME + extension. */
 class MenuIntegrityTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as private setUpTenantRequests;
     }
@@ -112,6 +114,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->actingAs($made['owner'])->get($this->menuUrl('acme'))
             ->assertOk()
@@ -210,6 +213,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $payload = ['name' => 'Geçerli', 'sort_order' => 0, 'is_visible' => true];
 
@@ -237,6 +241,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant'], ['name' => 'Dolu Kat']);
         $product = $this->makeProduct($made['tenant'], $category, ['name' => 'Korunan Ürün']);
 
@@ -273,6 +278,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant'], ['name' => 'İçecek']);
 
         $this->actingAs($made['owner'])
@@ -377,6 +383,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant']);
 
         $payload = [
@@ -445,6 +452,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant']);
 
         $this->actingAs($made['owner'])
@@ -490,6 +498,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant']);
 
         $this->actingAs($made['owner'])
@@ -517,6 +526,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant'], ['name' => 'Tatlı']);
         $this->makeProduct($made['tenant'], $category, ['name' => 'Baklava', 'price' => '1250.50']);
 
@@ -547,7 +557,9 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $catA = $this->makeCategory($madeA['tenant']);
         $catB = $this->makeCategory($madeB['tenant']);
         $before = DB::table('products')->where('tenant_id', $madeA['tenant']->getKey())->count();
@@ -610,6 +622,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $c1 = $this->makeCategory($made['tenant'], ['name' => 'C1', 'sort_order' => 0]);
         $c2 = $this->makeCategory($made['tenant'], ['name' => 'C2', 'sort_order' => 1]);
         $c3 = $this->makeCategory($made['tenant'], ['name' => 'C3', 'sort_order' => 2]);
@@ -661,6 +674,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $cat = $this->makeCategory($made['tenant'], ['name' => 'Sıralı']);
         $sibling = $this->makeCategory($made['tenant'], ['name' => 'Komşu']);
 
@@ -709,6 +723,7 @@ class MenuIntegrityTest extends TestCase
     {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant']);
 
         $bytes = $this->gdImageBytes('png', 120, 80);
@@ -785,6 +800,7 @@ class MenuIntegrityTest extends TestCase
     ): void {
         $this->requireMenuBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant']);
 
         $this->actingAs($made['owner'])

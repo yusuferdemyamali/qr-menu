@@ -4,10 +4,12 @@ namespace App\Modules\Subscriptions\Services;
 
 use App\Modules\Subscriptions\Enums\FeatureKey;
 use App\Modules\Tenancy\Models\Tenant;
+use App\Modules\Themes\ThemeRegistry;
 use InvalidArgumentException;
 
 /**
- * Read-only entitlement checks (Faz 10.1: no enforcement, only reading).
+ * Read-only entitlement checks (Faz 10.1: no enforcement, only reading;
+ * Faz 10.2: QuotaService counts against these limits).
  *
  * The catalog is the single source: an active subscription resolves to its
  * package, and limits/flags come from PlanCatalog — never from client input.
@@ -15,10 +17,18 @@ use InvalidArgumentException;
  * false, limit() is 0 (never null — null means unlimited and is only
  * returned for an entitled unlimited key), allowedThemes() is [].
  * Unknown keys are denied, never granted.
+ *
+ * Legacy exception: a grandfathered tenant (LegacyAccess: no active
+ * subscription, created at/before the cutoff) reads as fully entitled —
+ * allows() true, limit() null, all themes. Signatures are frozen for
+ * Faz 10.2 consumers; the legacy branch lives inside these methods.
  */
 final class EntitlementService
 {
-    public function __construct(private readonly SubscriptionService $subscriptions) {}
+    public function __construct(
+        private readonly SubscriptionService $subscriptions,
+        private readonly LegacyAccess $legacy,
+    ) {}
 
     public function allows(Tenant $tenant, FeatureKey|string $key): bool
     {
@@ -26,6 +36,10 @@ final class EntitlementService
 
         if ($feature === null) {
             return false;
+        }
+
+        if ($this->legacy->isLegacy($tenant)) {
+            return true;
         }
 
         $plan = $this->subscriptions->planKey($tenant);
@@ -62,6 +76,10 @@ final class EntitlementService
             throw new InvalidArgumentException("Feature [{$key->value}] is not a limit.");
         }
 
+        if ($this->legacy->isLegacy($tenant)) {
+            return null;
+        }
+
         $plan = $this->subscriptions->planKey($tenant);
 
         if ($plan === null) {
@@ -82,6 +100,10 @@ final class EntitlementService
      */
     public function allowedThemes(Tenant $tenant): array
     {
+        if ($this->legacy->isLegacy($tenant)) {
+            return ThemeRegistry::themeKeys();
+        }
+
         $plan = $this->subscriptions->planKey($tenant);
 
         if ($plan === null) {
