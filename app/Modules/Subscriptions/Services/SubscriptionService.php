@@ -41,6 +41,22 @@ final class SubscriptionService
         return $this->activeFor($tenant) !== null;
     }
 
+    /**
+     * Latest main subscription row regardless of validity (Faz 10.3,
+     * read-only history for the "expired" overview state). Additive
+     * method — existing signatures untouched.
+     */
+    public function latestMain(Tenant $tenant): ?Subscription
+    {
+        /** @var Subscription|null $subscription */
+        $subscription = $tenant->planSubscriptions()
+            ->where('slug', self::MAIN_SLUG)
+            ->latest('id')
+            ->first();
+
+        return $subscription;
+    }
+
     public function planKey(Tenant $tenant): ?PlanKey
     {
         $subscription = $this->activeFor($tenant);

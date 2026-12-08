@@ -1,5 +1,6 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import {
+    CreditCard,
     FileText,
     LayoutDashboard,
     Palette,
@@ -49,6 +50,12 @@ const NAV = [
         label: 'QR Kod',
         icon: QrCode,
         match: (url: string) => url.startsWith('/yonetim/qr-kod'),
+    },
+    {
+        href: '/yonetim/abonelik',
+        label: 'Abonelik ve Paket',
+        icon: CreditCard,
+        match: (url: string) => url.startsWith('/yonetim/abonelik'),
     },
     {
         href: '/yonetim/isletme-ayarlari',

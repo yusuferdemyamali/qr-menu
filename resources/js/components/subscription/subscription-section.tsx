@@ -20,23 +20,15 @@ import {
     type PackageKey,
 } from '@/components/subscription/plan-copy';
 
-type PlanEntry = {
-    slug: string;
-    plan: string;
-    cycle: string;
-    price_kurus: number;
-    price_tl: string;
-    yearly_savings_percent: number | null;
-};
-
-type SubscriptionPayload = {
-    plan: string | null;
-    plan_slug: string;
-    cycle: string | null;
-    starts_at: string | null;
-    ends_at: string | null;
-    remaining_days: number | null;
-};
+import {
+    cycleTr,
+    formatDateTr,
+    formatMonthlyEquiv,
+    formatWholeTl,
+    planEntryFor,
+    type PlanEntry,
+    type SubscriptionPayload,
+} from '@/types/subscription';
 
 type StatusResponse = {
     activation_mode: string;
@@ -66,46 +58,6 @@ function xsrfToken(): string | null {
         }
     }
     return null;
-}
-
-function formatWholeTl(priceKurus: number): string {
-    const tl = priceKurus / 100;
-    return `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(tl)} ₺`;
-}
-
-function formatMonthlyEquiv(yearlyKurus: number): string {
-    const perMonth = yearlyKurus / 100 / 12;
-    return `${new Intl.NumberFormat('tr-TR', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    }).format(perMonth)} ₺`;
-}
-
-function formatDateTr(iso: string | null): string {
-    if (iso === null) {
-        return '—';
-    }
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) {
-        return '—';
-    }
-    return new Intl.DateTimeFormat('tr-TR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-    }).format(date);
-}
-
-function planEntryFor(
-    plans: PlanEntry[],
-    pkg: PackageKey,
-    cycle: BillingCycle,
-): PlanEntry | null {
-    return plans.find((p) => p.slug === `${pkg}-${cycle}`) ?? null;
-}
-
-function cycleTr(cycle: string | null): string {
-    return cycle === 'monthly' ? 'Aylık' : 'Yıllık';
 }
 
 export function SubscriptionSection() {

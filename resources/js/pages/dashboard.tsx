@@ -162,6 +162,14 @@ export default function Dashboard({ tenant, owner }: DashboardProps) {
 
             <div className="mt-4">
                 <SubscriptionSection />
+                <p className="mt-3 text-sm">
+                    <Link
+                        href="/yonetim/abonelik"
+                        className="font-medium underline underline-offset-4 hover:text-brand-forest"
+                    >
+                        Aboneliğimi görüntüle
+                    </Link>
+                </p>
             </div>
         </ManagementLayout>
     );
