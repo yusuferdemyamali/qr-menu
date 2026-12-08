@@ -3,6 +3,7 @@
 namespace App\Modules\Menu\Http\Controllers;
 
 use App\Modules\Menu\Models\Product;
+use App\Modules\Subscriptions\Services\PublicSubscriptionGate;
 use App\Modules\Tenancy\TenantContext;
 use App\Shared\Media\TenantImageRendition;
 use App\Shared\Media\TenantMediaStorage;
@@ -51,8 +52,10 @@ class MenuProductImageController
         return $this->stream($path, true);
     }
 
-    public function public(Request $request): StreamedResponse
+    public function public(Request $request, PublicSubscriptionGate $gate): StreamedResponse
     {
+        $gate->ensureAvailable();
+
         $product = $request->route('product');
 
         if (! $product instanceof Product) {

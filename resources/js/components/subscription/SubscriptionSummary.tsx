@@ -11,8 +11,11 @@ import {
 import {
     cycleTr,
     formatDateTr,
+    LIFECYCLE_STATUS_TR,
     planDisplayName,
     type LastSubscription,
+    type LifecycleStatus,
+    type PendingChange,
     type SubscriptionDetail,
 } from '@/types/subscription';
 
@@ -22,6 +25,9 @@ type SummaryProps = {
     simulated: boolean;
     subscription: SubscriptionDetail | null;
     lastSubscription: LastSubscription | null;
+    status?: LifecycleStatus | null;
+    cancellationScheduled?: boolean;
+    pendingChange?: PendingChange | null;
 };
 
 function SimulationNote() {
@@ -101,6 +107,9 @@ export function SubscriptionSummary({
     simulated,
     subscription,
     lastSubscription,
+    status = null,
+    cancellationScheduled = false,
+    pendingChange = null,
 }: SummaryProps) {
     if (legacy) {
         const pkgName =
@@ -150,16 +159,62 @@ export function SubscriptionSummary({
     }
 
     if (active && subscription !== null) {
+        const statusLabel =
+            status !== null && status in LIFECYCLE_STATUS_TR
+                ? LIFECYCLE_STATUS_TR[status]
+                : null;
         return (
             <SectionCard
                 title="Mevcut durum"
                 description="Paketiniz ve geçerlilik durumunuz."
                 actions={
-                    simulated ? (
-                        <Badge variant="secondary">Simülasyon</Badge>
-                    ) : undefined
+                    <span className="flex flex-wrap items-center gap-2">
+                        {statusLabel !== null ? (
+                            <Badge
+                                variant={
+                                    cancellationScheduled
+                                        ? 'secondary'
+                                        : 'outline'
+                                }
+                            >
+                                {statusLabel}
+                            </Badge>
+                        ) : null}
+                        {simulated ? (
+                            <Badge variant="secondary">Simülasyon</Badge>
+                        ) : undefined}
+                    </span>
                 }
             >
+                {cancellationScheduled ? (
+                    <p
+                        role="status"
+                        className="mv-status-warning mb-4 inline-flex items-start gap-2.5 rounded-[12px] px-3.5 py-3 text-[15px] leading-relaxed"
+                    >
+                        <History
+                            className="mt-0.5 size-5 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span>
+                            <span className="font-bold">
+                                Dönem sonunda bitecek.
+                            </span>{' '}
+                            Bitiş tarihi olan{' '}
+                            {formatDateTr(subscription.ends_at)}
+                            'e kadar kullanım sürer; içerik silinmez.
+                        </span>
+                    </p>
+                ) : null}
+                {pendingChange !== null ? (
+                    <p
+                        role="status"
+                        className="mb-4 inline-flex items-start gap-2.5 rounded-[12px] border border-border bg-muted px-3.5 py-3 text-sm leading-relaxed text-muted-foreground"
+                    >
+                        Bekleyen değişiklik:{' '}
+                        {formatDateTr(pendingChange.effective_at)} tarihinde
+                        yürürlüğe girer. Ayrıntı aşağıdaki kartta.
+                    </p>
+                ) : null}
                 <ActiveSummary
                     subscription={subscription}
                     simulated={simulated}
@@ -195,7 +250,8 @@ export function SubscriptionSummary({
                         <span className="font-bold">
                             {pkgName} aboneliğiniz sona erdi.
                         </span>{' '}
-                        Yenileme ve paket değişikliği bu ekranda yapılamaz.
+                        Aşağıdaki yenileme kartından aynı paketle yeni dönem
+                        başlatabilirsiniz; yönetim çalışmaya devam eder.
                     </span>
                 </p>
                 <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">

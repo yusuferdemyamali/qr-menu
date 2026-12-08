@@ -88,8 +88,18 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
 
         // Subscription (Phase 10.1): JSON status + simulated first
         // activation behind the activation-mode gate in the controller.
+        // Faz 10.4 lifecycle: upgrade immediate; downgrade/cycle at
+        // period end; renew keeps remaining; cancel at period end.
         Route::get('/yonetim/abonelik', [SubscriptionController::class, 'show'])->name('tenant.subscription');
         Route::post('/yonetim/abonelik/ilk-aktivasyon', [SubscriptionController::class, 'activate'])->name('tenant.subscription.activate');
+        Route::get('/yonetim/abonelik/onizleme', [SubscriptionController::class, 'preview'])->name('tenant.subscription.preview');
+        Route::post('/yonetim/abonelik/yukselt', [SubscriptionController::class, 'upgrade'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.upgrade');
+        Route::post('/yonetim/abonelik/downgrade-planla', [SubscriptionController::class, 'scheduleDowngrade'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.downgrade');
+        Route::post('/yonetim/abonelik/periyot-degistir', [SubscriptionController::class, 'changeCycle'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.cycle');
+        Route::post('/yonetim/abonelik/yenile', [SubscriptionController::class, 'renew'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.renew');
+        Route::post('/yonetim/abonelik/iptal-planla', [SubscriptionController::class, 'scheduleCancel'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.cancel');
+        Route::post('/yonetim/abonelik/iptal-geri-al', [SubscriptionController::class, 'revokeCancel'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.revoke');
+        Route::post('/yonetim/abonelik/bekleyen-iptal', [SubscriptionController::class, 'cancelPending'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.cancel-pending');
 
         // QR code (Phase 07): fixed public-menu target, local PNG/SVG only.
         Route::get('/yonetim/qr-kod', [QrCodeController::class, 'index'])->name('tenant.qr-code');

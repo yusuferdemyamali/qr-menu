@@ -4,6 +4,7 @@ namespace App\Modules\Subscriptions\Services;
 
 use App\Modules\Subscriptions\Enums\BillingCycle;
 use App\Modules\Subscriptions\Enums\PlanKey;
+use App\Modules\Subscriptions\Enums\SubscriptionStatus;
 use App\Modules\Tenancy\Models\Tenant;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
@@ -29,11 +30,31 @@ final class SubscriptionService
             ->latest('id')
             ->first();
 
-        if ($subscription === null || ! $subscription->active()) {
+        if ($subscription === null || ! $this->isValid($subscription)) {
             return null;
         }
 
         return $subscription;
+    }
+
+    /**
+     * Server-side validity (Faz 10.4): starts_at <= now < ends_at plus the
+     * package active() predicate. The package alone ignores starts_at, so a
+     * future-dated scheduled row must never read as valid early.
+     */
+    public function isValid(Subscription $subscription): bool
+    {
+        $now = Carbon::now();
+
+        if ($subscription->starts_at !== null && $now->lt($subscription->starts_at)) {
+            return false;
+        }
+
+        if ($subscription->ends_at !== null && $now->gte($subscription->ends_at)) {
+            return false;
+        }
+
+        return $subscription->active();
     }
 
     public function hasActive(Tenant $tenant): bool
@@ -112,5 +133,42 @@ final class SubscriptionService
         }
 
         return (int) ceil($seconds / 86400);
+    }
+
+    /**
+     * Conceptual status (Faz 10.4 §4). Single source: derived from the
+     * latest main row + validity + canceled_at + legacy. Never stored in a
+     * second table.
+     *
+     * - no_subscription: never had a main row
+     * - legacy: no valid sub but grandfathered (LegacyAccess)
+     * - active: valid and not scheduled-cancelled
+     * - cancellation_scheduled: valid until ends_at with canceled_at set
+     * - expired: had a main row, now invalid, not legacy
+     */
+    public function status(Tenant $tenant, LegacyAccess $legacy): string
+    {
+        $active = $this->activeFor($tenant);
+
+        if ($active !== null) {
+            return $active->canceled_at !== null
+                ? SubscriptionStatus::CancellationScheduled->value
+                : SubscriptionStatus::Active->value;
+        }
+
+        if ($legacy->isLegacy($tenant)) {
+            return SubscriptionStatus::Legacy->value;
+        }
+
+        return $this->latestMain($tenant) !== null
+            ? SubscriptionStatus::Expired->value
+            : SubscriptionStatus::NoSubscription->value;
+    }
+
+    public function isCancellationScheduled(Tenant $tenant): bool
+    {
+        $active = $this->activeFor($tenant);
+
+        return $active !== null && $active->canceled_at !== null;
     }
 }

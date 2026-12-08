@@ -2,6 +2,7 @@
 
 namespace App\Modules\Business\Http\Controllers;
 
+use App\Modules\Subscriptions\Services\PublicSubscriptionGate;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
 use App\Shared\Media\TenantImageRendition;
@@ -30,8 +31,10 @@ class BusinessMediaController
     // NOTE: {kind} is read from the route explicitly because the {slug}
     // domain placeholder occupies the first route parameter and non-class
     // controller arguments resolve positionally.
-    public function show(Request $request): StreamedResponse
+    public function show(Request $request, PublicSubscriptionGate $gate): StreamedResponse
     {
+        $gate->ensureAvailable();
+
         $kind = (string) $request->route('kind');
         $field = TenantMediaPath::fieldForKind($kind);
 

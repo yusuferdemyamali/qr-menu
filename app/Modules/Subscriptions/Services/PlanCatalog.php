@@ -24,9 +24,6 @@ final class PlanCatalog
 {
     public const string CURRENCY = 'TRY';
 
-    /**
-     * @var array<string, array{monthly: int, yearly: int}>
-     */
     private const array PRICES_KURUS = [
         'standard' => ['monthly' => 16900, 'yearly' => 149000],
         'plus' => ['monthly' => 29900, 'yearly' => 279000],
@@ -348,5 +345,27 @@ final class PlanCatalog
             FeatureKey::UnlimitedQrScans => ['tr' => 'Sınırsız QR okutma', 'en' => 'Unlimited QR scans'],
             FeatureKey::PermanentQrUrl => ['tr' => 'Kalıcı QR adresi', 'en' => 'Permanent QR URL'],
         };
+    }
+
+    /**
+     * Commercial rank: standard (0) < plus (1) < premium (2).
+     */
+    public static function rank(PlanKey $key): int
+    {
+        return match ($key) {
+            PlanKey::Standard => 0,
+            PlanKey::Plus => 1,
+            PlanKey::Premium => 2,
+        };
+    }
+
+    public static function isUpgrade(PlanKey $from, PlanKey $to): bool
+    {
+        return self::rank($to) > self::rank($from);
+    }
+
+    public static function isDowngrade(PlanKey $from, PlanKey $to): bool
+    {
+        return self::rank($to) < self::rank($from);
     }
 }

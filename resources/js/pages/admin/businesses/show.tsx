@@ -1,6 +1,15 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useState, type FormEventHandler } from 'react';
 
+import {
+    AssignForm,
+    CancelPendingAdminForm,
+    ChangeForm,
+    ExtendForm,
+    MigrateLegacyForm,
+    RenewAdminForm,
+    ScheduleCancelAdminForm,
+} from '@/components/admin/subscription-actions';
 import FormErrorSummary from '@/components/form-error-summary';
 import { PageHeader, SectionCard, StatusNote } from '@/components/panel';
 import { Badge } from '@/components/ui/badge';
@@ -14,18 +23,29 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import AdminLayout from '@/layouts/admin-layout';
-import type { AdminBusinessDetail, PlatformAdmin } from '@/types/platform';
+import type {
+    AdminBusinessDetail,
+    AdminSubscriptionDetail,
+    AdminSubscriptionHistoryRow,
+    PlatformAdmin,
+} from '@/types/platform';
+import { ADMIN_SUBSCRIPTION_STATUS_TR } from '@/types/platform';
 
 type AdminBusinessShowProps = {
     admin: PlatformAdmin;
     business: AdminBusinessDetail;
+    subscription: AdminSubscriptionDetail;
+    subscription_history: AdminSubscriptionHistoryRow[];
     status?: string | null;
 };
 
-function formatDateTime(value: string): string {
+function formatDateTime(value: string | null): string {
+    if (value === null) {
+        return '—';
+    }
     const parsed = new Date(value);
     if (Number.isNaN(parsed.getTime())) {
-        return value;
+        return '—';
     }
     return new Intl.DateTimeFormat('tr-TR', {
         day: '2-digit',
@@ -36,9 +56,24 @@ function formatDateTime(value: string): string {
     }).format(parsed);
 }
 
+function planTr(plan: string | null): string {
+    if (plan === 'standard') {
+        return 'Standart';
+    }
+    if (plan === 'plus') {
+        return 'Plus';
+    }
+    if (plan === 'premium') {
+        return 'Premium';
+    }
+    return plan ?? '—';
+}
+
 export default function AdminBusinessShow({
     admin,
     business,
+    subscription,
+    subscription_history,
     status,
 }: AdminBusinessShowProps) {
     const pageErrors = usePage().props.errors as
@@ -63,6 +98,10 @@ export default function AdminBusinessShow({
             onSuccess: () => setConfirmOpen(false),
         });
     };
+
+    const history = Array.isArray(subscription_history)
+        ? subscription_history
+        : [];
 
     return (
         <AdminLayout admin={admin}>
@@ -138,6 +177,220 @@ export default function AdminBusinessShow({
                             </dd>
                         </div>
                     </dl>
+                </SectionCard>
+
+                <SectionCard
+                    title="Abonelik durumu"
+                    description="Paket, dönem ve planlı geçişler. Bu panelde pazarlama içeriği yoktur."
+                    actions={
+                        <Badge
+                            variant={
+                                subscription.status === 'active'
+                                    ? 'default'
+                                    : 'secondary'
+                            }
+                        >
+                            {ADMIN_SUBSCRIPTION_STATUS_TR[subscription.status]}
+                        </Badge>
+                    }
+                >
+                    <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                        <div>
+                            <dt className="text-[13px] font-medium text-muted-foreground">
+                                Paket
+                            </dt>
+                            <dd className="mt-0.5 text-[15px] font-semibold">
+                                {subscription.plan_slug ??
+                                    subscription.last_plan_slug ??
+                                    (subscription.legacy
+                                        ? 'Korunan kullanım'
+                                        : '—')}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-[13px] font-medium text-muted-foreground">
+                                Paket adı
+                            </dt>
+                            <dd className="mt-0.5 text-[15px]">
+                                {planTr(subscription.plan)} ·{' '}
+                                {subscription.cycle === 'monthly'
+                                    ? 'Aylık'
+                                    : subscription.cycle === 'yearly'
+                                      ? 'Yıllık'
+                                      : '—'}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-[13px] font-medium text-muted-foreground">
+                                Başlangıç
+                            </dt>
+                            <dd className="mv-price mt-0.5 text-[15px] tabular-nums">
+                                {formatDateTime(subscription.starts_at)}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-[13px] font-medium text-muted-foreground">
+                                Bitiş
+                            </dt>
+                            <dd className="mv-price mt-0.5 text-[15px] tabular-nums">
+                                {formatDateTime(subscription.ends_at)}
+                            </dd>
+                        </div>
+                        {subscription.canceled_at !== null ? (
+                            <div>
+                                <dt className="text-[13px] font-medium text-muted-foreground">
+                                    İptal planı
+                                </dt>
+                                <dd className="mv-price mt-0.5 text-[15px] tabular-nums">
+                                    Dönem sonunda bitecek ·{' '}
+                                    {formatDateTime(subscription.canceled_at)}
+                                </dd>
+                            </div>
+                        ) : null}
+                        <div>
+                            <dt className="text-[13px] font-medium text-muted-foreground">
+                                Kullanım tipi
+                            </dt>
+                            <dd className="mt-0.5 text-[15px]">
+                                {subscription.legacy
+                                    ? 'Korunan kullanım (legacy)'
+                                    : 'Standart abonelik'}
+                            </dd>
+                        </div>
+                    </dl>
+                    {subscription.pending !== null ? (
+                        <p
+                            role="status"
+                            className="mt-4 inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-[12px] border border-border bg-muted px-3.5 py-2.5 text-sm leading-relaxed"
+                        >
+                            <span className="font-semibold">
+                                Bekleyen geçiş:
+                            </span>
+                            <span className="mv-price tabular-nums">
+                                {subscription.pending.target_plan_slug} ·{' '}
+                                {formatDateTime(
+                                    subscription.pending.effective_at,
+                                )}
+                            </span>
+                        </p>
+                    ) : (
+                        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                            Bekleyen geçiş yok.
+                        </p>
+                    )}
+                </SectionCard>
+
+                <SectionCard
+                    title="Abonelik işlemleri"
+                    description="Her işlem gerekçe ister ve denetim kaydına yazılır. İşletme açık/kapalı durumu değişmez."
+                >
+                    <div className="grid gap-3 lg:grid-cols-2">
+                        <AssignForm tenantId={business.id} />
+                        <ChangeForm tenantId={business.id} />
+                        <ExtendForm tenantId={business.id} />
+                        <RenewAdminForm tenantId={business.id} />
+                        <ScheduleCancelAdminForm tenantId={business.id} />
+                        <CancelPendingAdminForm tenantId={business.id} />
+                        {subscription.legacy ? (
+                            <MigrateLegacyForm tenantId={business.id} />
+                        ) : null}
+                    </div>
+                    {!subscription.legacy ? (
+                        <p className="mv-field-hint mt-4">
+                            Korunan kullanımda olmayan işletmelerde geçiş formu
+                            gösterilmez.
+                        </p>
+                    ) : null}
+                </SectionCard>
+
+                <SectionCard
+                    title="İşlem geçmişi"
+                    description={
+                        history.length === 0
+                            ? 'Kayıtlı abonelik işlemi yok.'
+                            : `Son ${history.length} kayıt.`
+                    }
+                >
+                    {history.length === 0 ? (
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                            Bu işletme için denetim kaydı bulunamadı.
+                        </p>
+                    ) : (
+                        <div
+                            tabIndex={0}
+                            role="region"
+                            aria-label="Abonelik işlem geçmişi — yatay kaydırılabilir"
+                            className="overflow-x-auto rounded-[12px] border border-border"
+                        >
+                            <table className="w-full min-w-[640px] border-collapse text-sm">
+                                <caption className="sr-only">
+                                    Abonelik denetim kayıtları
+                                </caption>
+                                <thead>
+                                    <tr className="border-b border-border bg-muted">
+                                        <th
+                                            scope="col"
+                                            className="px-3 py-2.5 text-left font-semibold"
+                                        >
+                                            Tarih
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="px-3 py-2.5 text-left font-semibold"
+                                        >
+                                            Olay
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="px-3 py-2.5 text-left font-semibold"
+                                        >
+                                            Aktör
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="px-3 py-2.5 text-left font-semibold"
+                                        >
+                                            Geçiş
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className="px-3 py-2.5 text-left font-semibold"
+                                        >
+                                            Gerekçe
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {history.map((row, index) => (
+                                        <tr
+                                            key={`${row.created_at ?? ''}-${row.event}-${index}`}
+                                            className="border-t border-border"
+                                        >
+                                            <td className="mv-price px-3 py-2 whitespace-nowrap tabular-nums">
+                                                {formatDateTime(row.created_at)}
+                                            </td>
+                                            <td className="px-3 py-2 font-medium">
+                                                {row.event}
+                                            </td>
+                                            <td className="px-3 py-2 text-muted-foreground">
+                                                {row.actor}
+                                            </td>
+                                            <td className="px-3 py-2 break-all">
+                                                {row.from_plan ?? '—'} →{' '}
+                                                {row.to_plan ?? '—'}
+                                            </td>
+                                            <td className="max-w-[280px] px-3 py-2 leading-relaxed break-words text-muted-foreground">
+                                                {row.reason &&
+                                                row.reason.trim() !== ''
+                                                    ? row.reason
+                                                    : '—'}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </SectionCard>
 
                 <SectionCard

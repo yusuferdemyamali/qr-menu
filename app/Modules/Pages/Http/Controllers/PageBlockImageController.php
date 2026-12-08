@@ -6,6 +6,7 @@ use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Models\PageBlock;
 use App\Modules\Pages\PageBlockData;
 use App\Modules\Pages\PageBlockPresenter;
+use App\Modules\Subscriptions\Services\PublicSubscriptionGate;
 use App\Modules\Tenancy\TenantContext;
 use App\Shared\Media\TenantMediaStorage;
 use Illuminate\Http\Request;
@@ -41,8 +42,10 @@ class PageBlockImageController
         return $this->stream($path, true);
     }
 
-    public function public(Request $request): StreamedResponse
+    public function public(Request $request, PublicSubscriptionGate $gate): StreamedResponse
     {
+        $gate->ensureAvailable();
+
         $block = $request->route('block');
 
         if (! $block instanceof PageBlock) {

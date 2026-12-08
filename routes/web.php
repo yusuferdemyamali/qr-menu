@@ -4,6 +4,7 @@ use App\Modules\Auth\Http\Controllers\FindBusinessController;
 use App\Modules\Auth\Http\Controllers\RegistrationController;
 use App\Modules\PlatformAdmin\Http\Controllers\AdminBusinessController;
 use App\Modules\PlatformAdmin\Http\Controllers\AdminLoginController;
+use App\Modules\PlatformAdmin\Http\Controllers\AdminSubscriptionController;
 use App\Modules\PlatformAdmin\Http\Middleware\PlatformAdminGuest;
 use App\Modules\PlatformAdmin\Http\Middleware\RequiresPlatformAdmin;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,13 @@ Route::domain($baseDomain)->group(function (): void {
         Route::patch('/admin/isletmeler/{tenant}/durum', [AdminBusinessController::class, 'updateStatus'])
             ->whereNumber('tenant')
             ->name('admin.businesses.status');
+        Route::post('/admin/abonelikler/ata', [AdminSubscriptionController::class, 'assign'])->name('admin.subscriptions.assign');
+        Route::post('/admin/abonelikler/degistir', [AdminSubscriptionController::class, 'change'])->name('admin.subscriptions.change');
+        Route::post('/admin/abonelikler/uzat', [AdminSubscriptionController::class, 'extend'])->name('admin.subscriptions.extend');
+        Route::post('/admin/abonelikler/yenile', [AdminSubscriptionController::class, 'renew'])->name('admin.subscriptions.renew');
+        Route::post('/admin/abonelikler/iptal-planla', [AdminSubscriptionController::class, 'scheduleCancel'])->name('admin.subscriptions.cancel');
+        Route::post('/admin/abonelikler/bekleyen-iptal', [AdminSubscriptionController::class, 'cancelPending'])->name('admin.subscriptions.cancel-pending');
+        Route::post('/admin/abonelikler/legacy-gecis', [AdminSubscriptionController::class, 'migrateLegacy'])->name('admin.subscriptions.migrate');
         Route::post('/admin/cikis', [AdminLoginController::class, 'destroy'])->name('admin.logout');
     });
 });

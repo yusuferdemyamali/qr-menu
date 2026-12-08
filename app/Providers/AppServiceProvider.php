@@ -162,5 +162,14 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(5)->by($key);
         });
+
+        RateLimiter::for('subscription-mutations', function (Request $request): Limit {
+            $key = implode('|', [
+                (string) (TenantContext::id() ?? $request->getHost()),
+                (string) $request->ip(),
+            ]);
+
+            return Limit::perMinute(20)->by($key);
+        });
     }
 }

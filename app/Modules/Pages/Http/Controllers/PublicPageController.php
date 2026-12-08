@@ -3,6 +3,7 @@
 namespace App\Modules\Pages\Http\Controllers;
 
 use App\Modules\Pages\PageReader;
+use App\Modules\Subscriptions\Services\PublicSubscriptionGate;
 use App\Modules\Themes\PageThemeRenderer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -22,8 +23,10 @@ class PublicPageController
 {
     // NOTE: {pageSlug} is read from the route explicitly because the
     // {slug} domain placeholder occupies the first route parameter.
-    public function show(Request $request): View
+    public function show(Request $request, PublicSubscriptionGate $gate): View
     {
+        $gate->ensureAvailable();
+
         $slug = $request->route('pageSlug');
 
         if (! is_string($slug)) {

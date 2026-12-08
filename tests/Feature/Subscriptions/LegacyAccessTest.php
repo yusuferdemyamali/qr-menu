@@ -153,26 +153,25 @@ class LegacyAccessTest extends TestCase
         $this->travelBack();
     }
 
-    public function test_expired_subscription_of_old_tenant_stays_grandfathered(): void
+    public function test_expired_subscription_of_old_tenant_is_expired_not_grandfathered(): void
     {
+        // Faz 10.4 §18 overrides the Faz 10.2 grandfathering: once a tenant
+        // has held a subscription, expiry reads as expired and legacy can
+        // never return — even for tenants created before the cutoff.
         $made = $this->makeBusiness('acme');
 
         $this->travelTo(Carbon::parse('2024-01-10 10:00:00'));
         $this->activate($made, 'plus-monthly');
         $this->travelBack();
 
-        // Cutoff after creation but the subscription has lapsed: no active
-        // subscription, created before the line — still legacy. The cutoff
-        // is pinned to real now BEFORE time-travel, so it stays after the
-        // factory created_at while the subscription reads as expired.
         config(['subscriptions.legacy_cutoff' => Carbon::now()->addDay()->toDateTimeString()]);
 
         $this->travelTo(Carbon::parse('2026-01-01 10:00:00'));
         $tenant = $made['tenant']->fresh();
 
-        $this->assertTrue($this->legacy()->isLegacy($tenant));
-        $this->assertTrue($this->entitlements()->allows($tenant, FeatureKey::CustomFonts));
-        $this->assertNull($this->entitlements()->limit($tenant, FeatureKey::ProductsLimit));
+        $this->assertFalse($this->legacy()->isLegacy($tenant));
+        $this->assertFalse($this->entitlements()->allows($tenant, FeatureKey::CustomFonts));
+        $this->assertSame(0, $this->entitlements()->limit($tenant, FeatureKey::ProductsLimit));
         $this->travelBack();
     }
 }
