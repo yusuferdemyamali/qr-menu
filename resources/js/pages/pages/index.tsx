@@ -529,8 +529,8 @@ export default function PagesIndex({
                                 <Lock className="size-5" />
                             </span>
                             <Button type="button" variant="outline" asChild>
-                                <Link href="/yonetim">
-                                    Abonelik durumunu Genel Bakış&apos;ta gör
+                                <Link href="/yonetim/abonelik#planlar">
+                                    Abonelik durumunu Abonelik ekranında gör
                                 </Link>
                             </Button>
                         </EmptyState>

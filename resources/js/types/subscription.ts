@@ -16,10 +16,79 @@ export type QuotaSlice = {
     limit: number | null;
 };
 
+/**
+ * Faz 10.3 sayfa sözleşmesi — kota dilimi (backend zengin alanlar da
+ * gönderebilir: `remaining`, `unlimited`, `canCreate`). Fazladan alanlar
+ * `QuotaSlice` ile uyumludur; limit yorumu değişmez: `null` = sınırsız,
+ * `0` = pakette yok.
+ */
+export type QuotaDetail = QuotaSlice & {
+    remaining?: number | null;
+    unlimited?: boolean;
+    canCreate?: boolean;
+};
+
 export type ResourceQuota = {
     products: QuotaSlice;
     categories: QuotaSlice;
 };
+
+/** Katalog (PlanCatalog) girdisi — fiyatın tek kaynağı. */
+export type PlanEntry = {
+    slug: string;
+    plan: string;
+    cycle: string;
+    price_kurus: number;
+    price_tl: string;
+    yearly_savings_percent: number | null;
+};
+
+/** İlk-aktivasyon akışı yükü (dashboard `SubscriptionSection` ile ortak). */
+export type SubscriptionPayload = {
+    plan: string | null;
+    plan_slug: string;
+    cycle: string | null;
+    starts_at: string | null;
+    ends_at: string | null;
+    remaining_days: number | null;
+};
+
+/**
+ * Faz 10.3 sayfa aboneliği — kabul edilen fiyatla birlikte gelir.
+ * `price_kurus` tamsayı kuruş (asla float değil), `price_tl` görünen metin.
+ * Backend `overviewPayload()` alanlarıyla birebir nullable'dır; `null`
+ * yalnızca "bilinmiyor" demektir, asla uydurma değer üretilmez.
+ */
+export type SubscriptionDetail = {
+    plan: string | null;
+    plan_slug: string;
+    cycle: string | null;
+    starts_at: string | null;
+    ends_at: string | null;
+    remaining_days: number | null;
+    price_kurus: number | null;
+    price_tl: string | null;
+};
+
+export type LastSubscription = {
+    plan: string;
+    plan_slug: string;
+    cycle: string;
+    starts_at: string;
+    ends_at: string;
+};
+
+export type SubscriptionQuotas = {
+    products: QuotaDetail;
+    categories: QuotaDetail;
+    pages: QuotaDetail;
+};
+
+export type SubscriptionEntitlements = ThemeEntitlements;
+
+export type StorageDetail = StorageSlice;
+
+export type ActivationMode = 'disabled' | 'simulated';
 
 export type PageQuotaSlice = {
     used: number;
@@ -50,12 +119,20 @@ export type SubscriptionInfo = {
     active: boolean;
 };
 
-/** Kota dolmuş mu? Sınırsız (`null`) asla dolmaz. */
+/** Kota dolmuş mu? Sınırsız (`null`) asla dolmaz. `0` limit = pakette yok. */
 export function isQuotaFull(slice: QuotaSlice | undefined): boolean {
     if (!slice || slice.limit === null) {
         return false;
     }
     return slice.used >= slice.limit;
+}
+
+/** Kota yüzdesi (0–100). Sınırsız ya da `0` limitte `null` döner. */
+export function quotaPercent(slice: QuotaSlice | undefined): number | null {
+    if (!slice || slice.limit === null || slice.limit <= 0) {
+        return null;
+    }
+    return Math.min(100, Math.round((slice.used / slice.limit) * 100));
 }
 
 /** "62 / 75" ya da sınırsızda yalnız "142". */
@@ -85,4 +162,63 @@ export function formatBytesTr(bytes: number): string {
         maximumFractionDigits: value >= 100 ? 0 : 1,
     }).format(value);
     return `${text} ${units[unit]}`;
+}
+
+/**
+ * Sunucu ISO tarihi → "12 Mart 2026". Geçersiz/boş girişte "—"; asla
+ * uydurma tarih üretilmez.
+ */
+export function formatDateTr(iso: string | null | undefined): string {
+    if (iso === null || iso === undefined) {
+        return '—';
+    }
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) {
+        return '—';
+    }
+    return new Intl.DateTimeFormat('tr-TR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(date);
+}
+
+/** Kuruş → "1.290 ₺" (tam lira, tr-TR). */
+export function formatWholeTl(priceKurus: number): string {
+    const tl = priceKurus / 100;
+    return `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(tl)} ₺`;
+}
+
+/** Yıllık tutar → "ayda 107,50 ₺" karşılığı. */
+export function formatMonthlyEquiv(yearlyKurus: number): string {
+    const perMonth = yearlyKurus / 100 / 12;
+    return `${new Intl.NumberFormat('tr-TR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(perMonth)} ₺`;
+}
+
+/** Katalog slug'ından paket adı: "plus-yearly" → "Plus". Bilinmeyende ham ad. */
+export function planDisplayName(
+    plan: string | null,
+    tr: Record<string, string>,
+): string {
+    if (plan !== null && plan in tr) {
+        return tr[plan];
+    }
+    return plan ?? '—';
+}
+
+/** "monthly" → "Aylık", diğer her şey → "Yıllık". */
+export function cycleTr(cycle: string | null | undefined): string {
+    return cycle === 'monthly' ? 'Aylık' : 'Yıllık';
+}
+
+/** Katalogdan slug eşleşmesi (`plus-yearly` gibi). */
+export function planEntryFor(
+    plans: PlanEntry[],
+    pkg: string,
+    cycle: string,
+): PlanEntry | null {
+    return plans.find((p) => p.slug === `${pkg}-${cycle}`) ?? null;
 }

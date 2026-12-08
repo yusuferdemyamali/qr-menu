@@ -41,6 +41,12 @@
     animation: mv-sub-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* Faz 10.3 — kota çubukları: bileşen temposu (220ms), marka eğrisi. */
+.mv-sub-meter-fill {
+    background: var(--color-brand-forest);
+    transition: width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 @media (hover: hover) {
     .mv-sub-card:hover {
         transform: translateY(-1px);
@@ -55,7 +61,8 @@
 
     .mv-sub-card,
     .mv-sub-toggle,
-    .mv-sub-price {
+    .mv-sub-price,
+    .mv-sub-meter-fill {
         transition: none;
     }
 

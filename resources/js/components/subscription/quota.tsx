@@ -50,10 +50,10 @@ function LimitNote({
         >
             {reason}{' '}
             <Link
-                href="/yonetim"
+                href="/yonetim/abonelik#planlar"
                 className="font-medium text-foreground underline underline-offset-4 hover:text-brand-forest"
             >
-                Abonelik durumunuzu Genel Bakış ekranında görebilirsiniz
+                Abonelik durumunuzu Abonelik ekranında görebilirsiniz
             </Link>
             .
         </p>

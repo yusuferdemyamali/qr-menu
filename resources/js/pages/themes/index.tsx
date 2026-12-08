@@ -469,11 +469,11 @@ export default function AppearanceIndex({
                                                 >
                                                     Plus ve Premium paketlerde.{' '}
                                                     <Link
-                                                        href="/yonetim"
+                                                        href="/yonetim/abonelik#planlar"
                                                         className="font-medium text-foreground underline underline-offset-4 hover:text-brand-forest"
                                                     >
                                                         Abonelik durumunuzu
-                                                        Genel Bakış ekranında
+                                                        Abonelik ekranında
                                                         görebilirsiniz
                                                     </Link>
                                                     .
@@ -499,10 +499,10 @@ export default function AppearanceIndex({
                                 Temel renk kullanılıyor. Gelişmiş renkler Plus
                                 ve Premium paketlerde.{' '}
                                 <Link
-                                    href="/yonetim"
+                                    href="/yonetim/abonelik#planlar"
                                     className="font-medium text-foreground underline underline-offset-4 hover:text-brand-forest"
                                 >
-                                    Abonelik durumunuzu Genel Bakış ekranında
+                                    Abonelik durumunuzu Abonelik ekranında
                                     görebilirsiniz
                                 </Link>
                                 .
@@ -657,11 +657,11 @@ export default function AppearanceIndex({
                                     Özel yazı tipleri Plus ve Premium
                                     paketlerde.{' '}
                                     <Link
-                                        href="/yonetim"
+                                        href="/yonetim/abonelik#planlar"
                                         className="font-medium text-foreground underline underline-offset-4 hover:text-brand-forest"
                                     >
-                                        Abonelik durumunuzu Genel Bakış
-                                        ekranında görebilirsiniz
+                                        Abonelik durumunuzu Abonelik ekranında
+                                        görebilirsiniz
                                     </Link>
                                     .
                                 </p>
@@ -745,10 +745,10 @@ export default function AppearanceIndex({
                                 inceleyebilirsiniz. Kaydetme bu tema için
                                 kapalı.{' '}
                                 <Link
-                                    href="/yonetim"
+                                    href="/yonetim/abonelik#planlar"
                                     className="font-medium text-foreground underline underline-offset-4 hover:text-brand-forest"
                                 >
-                                    Abonelik durumunuzu Genel Bakış ekranında
+                                    Abonelik durumunuzu Abonelik ekranında
                                     görebilirsiniz
                                 </Link>
                                 .
