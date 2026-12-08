@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Modules\Subscriptions\Actions;
+
+use App\Modules\Subscriptions\Events\SubscriptionBillingCycleChanged;
+use App\Modules\Subscriptions\Models\SubscriptionScheduledChange;
+use App\Modules\Subscriptions\Services\PlanCatalog;
+use App\Modules\Subscriptions\Services\PlanCatalogSync;
+use App\Modules\Subscriptions\Services\SubscriptionCacheInvalidator;
+use App\Modules\Subscriptions\Services\SubscriptionLifecycleService;
+use App\Modules\Subscriptions\Services\SubscriptionService;
+use App\Modules\Tenancy\Models\Tenant;
+use Illuminate\Support\Facades\DB;
+use LogicException;
+
+/**
+ * Same-package monthly/yearly change, effective at period end (Faz 10.4 §9).
+ */
+final class ChangeBillingCycle
+{
+    public function __construct(
+        private readonly SubscriptionService $subscriptions,
+        private readonly SubscriptionLifecycleService $lifecycle,
+        private readonly SubscriptionCacheInvalidator $cache,
+    ) {}
+
+    /**
+     * @throws LogicException
+     */
+    public function handle(
+        Tenant $tenant,
+        string $targetPlanSlug,
+        string $actor = 'owner',
+        ?int $actorId = null,
+        string $source = 'simulated',
+        ?string $reason = null,
+        bool $confirmReplace = false,
+    ): SubscriptionScheduledChange {
+        $targetKey = PlanCatalog::planKeyFor($targetPlanSlug);
+        $targetCycle = PlanCatalog::cycleFor($targetPlanSlug);
+
+        if ($targetKey === null || $targetCycle === null) {
+            throw new LogicException("Geçersiz paket [{$targetPlanSlug}].");
+        }
+
+        if ($source !== 'admin' && (string) config('subscription.activation_mode', 'disabled') !== 'simulated') {
+            throw new LogicException('Simülasyon kapalıyken periyot değişikliği planlanamaz.');
+        }
+
+        if (! $tenant->is_active) {
+            throw new LogicException('Pasif işletmede abonelik değiştirilemez.');
+        }
+
+        $result = DB::transaction(function () use ($tenant, $targetPlanSlug, $targetKey, $targetCycle, $actor, $actorId, $source, $reason, $confirmReplace): SubscriptionScheduledChange {
+            /** @var Tenant $locked */
+            $locked = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
+
+            if (! $locked->is_active) {
+                throw new LogicException('Pasif işletmede abonelik değiştirilemez.');
+            }
+
+            PlanCatalogSync::sync();
+
+            $active = $this->subscriptions->activeFor($locked);
+
+            if ($active === null || $active->ends_at === null) {
+                throw new LogicException('Aktif abonelik yok; periyot değiştirilemez.');
+            }
+
+            $currentSlug = (string) $active->plan->slug;
+            $currentKey = PlanCatalog::planKeyFor($currentSlug);
+            $currentCycle = PlanCatalog::cycleFor($currentSlug);
+
+            if ($currentKey === null || $currentCycle === null) {
+                throw new LogicException('Mevcut paket çözümlenemedi.');
+            }
+
+            if ($currentSlug === $targetPlanSlug) {
+                throw new LogicException('Aynı paket ve periyot için işlem oluşturulamaz.');
+            }
+
+            if ($currentKey !== $targetKey) {
+                throw new LogicException('Bu endpoint yalnızca aynı paket içinde periyot değişimi içindir.');
+            }
+
+            if ($active->canceled_at !== null) {
+                throw new LogicException('Dönem sonu iptali varken periyot değişikliği planlanamaz; önce iptali geri alın.');
+            }
+
+            $existing = $this->lifecycle->pendingChange($locked);
+
+            if ($existing !== null) {
+                if (! $confirmReplace) {
+                    throw new LogicException('Bekleyen bir değişiklik var; değiştirmek için açık onay gerekli.');
+                }
+                $existing->update(['status' => SubscriptionScheduledChange::STATUS_CANCELLED]);
+                $this->lifecycle->audit($locked, 'pending_change_cancelled', $actor, $actorId, $active, $existing->target_plan_slug, null, null, null, null, $source, 'Açık onayla değiştirildi.');
+            }
+
+            $priceKurus = PlanCatalog::priceKurus($targetKey, $targetCycle);
+
+            /** @var SubscriptionScheduledChange $row */
+            $row = SubscriptionScheduledChange::query()->create([
+                'tenant_id' => $locked->getKey(),
+                'subscription_id' => $active->getKey(),
+                'kind' => SubscriptionScheduledChange::KIND_CYCLE_CHANGE,
+                'target_plan_slug' => $targetPlanSlug,
+                'effective_at' => $active->ends_at,
+                'status' => SubscriptionScheduledChange::STATUS_PENDING,
+                'actor' => $actor,
+                'actor_id' => $actorId,
+                'price_kurus' => $priceKurus,
+                'currency' => PlanCatalog::CURRENCY,
+                'reason' => $reason,
+            ]);
+
+            $this->lifecycle->audit($locked, 'billing_cycle_change_scheduled', $actor, $actorId, $active, $currentSlug, $targetPlanSlug, $active->ends_at, $active->ends_at, $priceKurus, $source, $reason);
+
+            return $row;
+        });
+
+        $this->cache->invalidate($tenant);
+        event(new SubscriptionBillingCycleChanged($tenant, null, $actor, $actorId, $source));
+
+        return $result;
+    }
+}

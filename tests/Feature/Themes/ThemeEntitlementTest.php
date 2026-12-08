@@ -4,8 +4,10 @@ namespace Tests\Feature\Themes;
 
 use App\Modules\Pages\Models\Page;
 use App\Modules\Subscriptions\Actions\ActivateSubscription;
+use App\Modules\Subscriptions\Actions\ProcessSubscriptionExpiration;
 use App\Modules\Subscriptions\Enums\FeatureKey;
 use App\Modules\Subscriptions\Services\EntitlementService;
+use App\Modules\Subscriptions\Services\SubscriptionService;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Themes\ThemeRegistry;
 use App\Modules\Themes\ThemeSettings;
@@ -514,5 +516,62 @@ class ThemeEntitlementTest extends TestCase
         } finally {
             Tenant::forgetCurrent();
         }
+    }
+
+    public function test_downgraded_tenant_keeps_stored_font_and_branding_choice(): void
+    {
+        // Faz 10.4 §8: a standard tenant whose stored settings predate a
+        // downgrade keeps the custom font + branding opt-out in storage;
+        // saving an unentitled choice must not destroy them. Render still
+        // falls back (theme default font, mark forced-on) until upgrade.
+        $made = $this->makeBusiness('acme');
+        $this->activate($made['tenant'], 'plus-monthly');
+
+        $this->actingAs($made['owner'])
+            ->patch($this->appearanceUrl('acme'), [
+                'theme_key' => 'cafe',
+                'primary_color' => '#865A3C',
+                'font_key' => 'manrope',
+                'hide_branding' => true,
+            ])
+            ->assertStatus(303)
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('manrope', $this->tenantBySlug('acme')->theme_settings['font_key'] ?? null);
+        $this->assertTrue((bool) ($this->tenantBySlug('acme')->theme_settings['hide_branding'] ?? false));
+
+        // Simulate a period-end downgrade: stored values stay, package drops.
+        $tenant = $this->tenantBySlug('acme');
+        $active = app(SubscriptionService::class)->activeFor($tenant);
+        $this->travelTo($active->ends_at->copy()->addMinute());
+        app(ProcessSubscriptionExpiration::class)->handleTenant($tenant->fresh());
+        $this->travelBack();
+
+        $downgraded = $this->makeBusiness('dcafe');
+        $this->activate($downgraded['tenant'], 'standard-monthly');
+        $downgraded['tenant']->forceFill(['theme_settings' => [
+            'primary_color' => '#865A3C',
+            'font_key' => 'manrope',
+            'hide_branding' => true,
+        ]])->save();
+
+        $this->actingAs($downgraded['owner'])
+            ->patch($this->appearanceUrl('dcafe'), [
+                'theme_key' => 'cafe',
+                'primary_color' => '#865A3C',
+                'font_key' => 'manrope',
+                'hide_branding' => true,
+            ])
+            ->assertStatus(303)
+            ->assertSessionHasNoErrors();
+
+        $stored = $this->tenantBySlug('dcafe')->theme_settings;
+        $this->assertSame('manrope', $stored['font_key'] ?? null);
+        $this->assertTrue((bool) ($stored['hide_branding'] ?? false));
+
+        // Public render falls back without leaking the stored preference.
+        $content = (string) $this->get($this->tenantHost('dcafe', '/'))->assertOk()->getContent();
+        $this->assertStringContainsString('menuvilla ile oluşturuldu', $content);
+        $this->assertStringContainsString('data-font="theme"', $content);
     }
 }

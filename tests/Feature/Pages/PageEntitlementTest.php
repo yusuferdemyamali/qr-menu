@@ -5,6 +5,8 @@ namespace Tests\Feature\Pages;
 use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Models\PageBlock;
 use App\Modules\Subscriptions\Actions\ActivateSubscription;
+use App\Modules\Subscriptions\Actions\ProcessSubscriptionExpiration;
+use App\Modules\Subscriptions\Services\SubscriptionService;
 use App\Modules\Tenancy\Models\Tenant;
 use Tests\Feature\Tenancy\MakesTenantRequests;
 use Tests\TestCase;
@@ -156,5 +158,42 @@ class PageEntitlementTest extends TestCase
         } finally {
             Tenant::forgetCurrent();
         }
+    }
+
+    public function test_standard_plan_cannot_update_or_reorder_page_but_can_delete(): void
+    {
+        // Faz 10.4 §8: unentitled tenants keep their rows; edits, publish
+        // changes and reorders are blocked (403), deletion stays allowed
+        // as safe cleanup.
+        $made = $this->makeBusiness('stdpage');
+        $this->activate($made, 'plus-monthly');
+        $page = $this->insertPage($made['tenant'], 'hakkimizda', true);
+
+        // Downgrade to standard via scheduled change + scheduler.
+        $this->actingAs($made['owner'])->postJson(
+            $this->tenantHost($made['tenant'], '/yonetim/abonelik/downgrade-planla'),
+            ['plan' => 'standard-monthly']
+        )->assertCreated();
+
+        $active = app(SubscriptionService::class)->activeFor($made['tenant']->fresh());
+        $this->travelTo($active->ends_at->copy()->addMinute());
+        app(ProcessSubscriptionExpiration::class)->handleTenant($made['tenant']->fresh());
+
+        $url = $this->tenantHost($made['tenant'], '/yonetim/sayfalar/'.$page->getKey());
+
+        $this->actingAs($made['owner'])->patchJson($url, [
+            'title' => 'Yeni Başlık',
+            'slug' => 'hakkimizda',
+            'is_published' => true,
+        ])->assertForbidden();
+
+        $this->actingAs($made['owner'])->patchJson($this->tenantHost($made['tenant'], '/yonetim/sayfalar/siralama'), [
+            'ids' => [$page->getKey()],
+        ])->assertForbidden();
+
+        // Row preserved, then deletable.
+        $this->assertNotNull(Page::query()->withoutGlobalScopes()->whereKey($page->getKey())->first());
+        $this->actingAs($made['owner'])->delete($url)->assertRedirect();
+        $this->assertNull(Page::query()->withoutGlobalScopes()->whereKey($page->getKey())->first());
     }
 }

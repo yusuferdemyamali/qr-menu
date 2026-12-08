@@ -1,4 +1,5 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 import FormErrorSummary from '@/components/form-error-summary';
 import {
@@ -8,19 +9,34 @@ import {
     StatusNote,
 } from '@/components/panel';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
-import type { AdminBusinessSummary, PlatformAdmin } from '@/types/platform';
+import type {
+    AdminBusinessSummary,
+    AdminSubscriptionFilters,
+    AdminSubscriptionSummary,
+    PlatformAdmin,
+} from '@/types/platform';
+import { ADMIN_SUBSCRIPTION_STATUS_TR } from '@/types/platform';
+
+type AdminBusinessRow = AdminBusinessSummary & {
+    subscription: AdminSubscriptionSummary;
+};
 
 type AdminBusinessesIndexProps = {
     admin: PlatformAdmin;
-    businesses: AdminBusinessSummary[];
+    businesses: AdminBusinessRow[];
+    filters: AdminSubscriptionFilters;
     status?: string | null;
 };
 
-function formatDateTime(value: string): string {
+function formatDateTime(value: string | null): string {
+    if (value === null) {
+        return '—';
+    }
     const parsed = new Date(value);
     if (Number.isNaN(parsed.getTime())) {
-        return value;
+        return '—';
     }
     return new Intl.DateTimeFormat('tr-TR', {
         day: '2-digit',
@@ -31,9 +47,26 @@ function formatDateTime(value: string): string {
     }).format(parsed);
 }
 
+function planLabel(row: AdminBusinessRow): string {
+    if (row.subscription.plan === null) {
+        return row.subscription.legacy ? 'Mevcut kullanım korunuyor' : '—';
+    }
+    const cycle = row.subscription.cycle === 'monthly' ? 'Aylık' : 'Yıllık';
+    const name =
+        row.subscription.plan === 'standard'
+            ? 'Standart'
+            : row.subscription.plan === 'plus'
+              ? 'Plus'
+              : row.subscription.plan === 'premium'
+                ? 'Premium'
+                : row.subscription.plan;
+    return `${name} · ${cycle}`;
+}
+
 export default function AdminBusinessesIndex({
     admin,
     businesses,
+    filters,
     status,
 }: AdminBusinessesIndexProps) {
     const pageErrors = usePage().props.errors as
@@ -42,6 +75,35 @@ export default function AdminBusinessesIndex({
     const messages = Object.values(pageErrors ?? {}).filter(
         (message, index, all) => message && all.indexOf(message) === index,
     );
+
+    const [plan, setPlan] = useState(filters.plan ?? '');
+    const [statusFilter, setStatusFilter] = useState(filters.status ?? '');
+    const [cycle, setCycle] = useState(filters.cycle ?? '');
+    const [legacy, setLegacy] = useState(filters.legacy ?? '');
+
+    const applyFilters = () => {
+        router.get(
+            '/admin',
+            {
+                ...(plan !== '' ? { plan } : {}),
+                ...(statusFilter !== '' ? { status: statusFilter } : {}),
+                ...(cycle !== '' ? { cycle } : {}),
+                ...(legacy !== '' ? { legacy } : {}),
+            },
+            { preserveState: true, preserveScroll: true },
+        );
+    };
+
+    const clearFilters = () => {
+        setPlan('');
+        setStatusFilter('');
+        setCycle('');
+        setLegacy('');
+        router.get('/admin', {}, { preserveState: false });
+    };
+
+    const hasFilter =
+        plan !== '' || statusFilter !== '' || cycle !== '' || legacy !== '';
 
     return (
         <AdminLayout admin={admin}>
@@ -58,19 +120,123 @@ export default function AdminBusinessesIndex({
                 <FormErrorSummary messages={messages} />
             </div>
 
-            <div className="mt-6">
+            <div className="mt-6 flex flex-col gap-5">
+                <SectionCard
+                    title="Süzgeçler"
+                    description="Plan, durum, periyot ve kullanım tipine göre listeleyin."
+                >
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm">
+                            <span className="font-medium">Paket</span>
+                            <select
+                                value={plan}
+                                onChange={(event) =>
+                                    setPlan(event.target.value)
+                                }
+                                className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 text-[15px]"
+                            >
+                                <option value="">Tümü</option>
+                                <option value="standard">Standart</option>
+                                <option value="plus">Plus</option>
+                                <option value="premium">Premium</option>
+                                <option value="none">Aboneliksiz</option>
+                            </select>
+                        </label>
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm">
+                            <span className="font-medium">Durum</span>
+                            <select
+                                value={statusFilter}
+                                onChange={(event) =>
+                                    setStatusFilter(event.target.value)
+                                }
+                                className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 text-[15px]"
+                            >
+                                <option value="">Tümü</option>
+                                <option value="active">Aktif</option>
+                                <option value="cancellation_scheduled">
+                                    Dönem sonunda bitecek
+                                </option>
+                                <option value="expired">Süresi dolmuş</option>
+                                <option value="legacy">
+                                    Mevcut kullanım korunuyor
+                                </option>
+                                <option value="no_subscription">
+                                    Abonelik yok
+                                </option>
+                            </select>
+                        </label>
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm">
+                            <span className="font-medium">Periyot</span>
+                            <select
+                                value={cycle}
+                                onChange={(event) =>
+                                    setCycle(event.target.value)
+                                }
+                                className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 text-[15px]"
+                            >
+                                <option value="">Tümü</option>
+                                <option value="monthly">Aylık</option>
+                                <option value="yearly">Yıllık</option>
+                            </select>
+                        </label>
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm">
+                            <span className="font-medium">Kullanım tipi</span>
+                            <select
+                                value={legacy}
+                                onChange={(event) =>
+                                    setLegacy(event.target.value)
+                                }
+                                className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 text-[15px]"
+                            >
+                                <option value="">Tümü</option>
+                                <option value="1">Yalnızca korunuyor</option>
+                                <option value="0">Korunuyor hariç</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-2.5">
+                        <Button
+                            type="button"
+                            onClick={applyFilters}
+                            className="min-h-[44px]"
+                        >
+                            Süzgeçleri uygula
+                        </Button>
+                        {hasFilter ? (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={clearFilters}
+                                className="min-h-[44px]"
+                            >
+                                Temizle
+                            </Button>
+                        ) : null}
+                    </div>
+                </SectionCard>
+
                 <SectionCard
                     title="İşletme listesi"
                     description={
                         businesses.length === 0
-                            ? 'Henüz kayıtlı işletme yok.'
+                            ? hasFilter
+                                ? 'Süzgeçlere uyan işletme yok.'
+                                : 'Henüz kayıtlı işletme yok.'
                             : `${businesses.length} işletme.`
                     }
                 >
                     {businesses.length === 0 ? (
                         <EmptyState
-                            title="Henüz kayıtlı işletme yok."
-                            description="Yeni işletmeler ana domain üzerindeki kayıt formundan oluşur."
+                            title={
+                                hasFilter
+                                    ? 'Sonuç bulunamadı.'
+                                    : 'Henüz kayıtlı işletme yok.'
+                            }
+                            description={
+                                hasFilter
+                                    ? 'Süzgeçleri temizleyip tekrar deneyin.'
+                                    : 'Yeni işletmeler ana domain üzerindeki kayıt formundan oluşur.'
+                            }
                         />
                     ) : (
                         <ul className="flex flex-col gap-2.5">
@@ -86,6 +252,46 @@ export default function AdminBusinessesIndex({
                                         <p className="mt-0.5 text-[13px] break-all text-muted-foreground">
                                             {business.slug}
                                         </p>
+                                        <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px]">
+                                            <Badge
+                                                variant={
+                                                    business.subscription
+                                                        .status === 'active'
+                                                        ? 'default'
+                                                        : 'secondary'
+                                                }
+                                            >
+                                                {
+                                                    ADMIN_SUBSCRIPTION_STATUS_TR[
+                                                        business.subscription
+                                                            .status
+                                                    ]
+                                                }
+                                            </Badge>
+                                            <span className="text-muted-foreground">
+                                                {planLabel(business)}
+                                            </span>
+                                            {business.subscription.pending !==
+                                            null ? (
+                                                <span className="text-muted-foreground">
+                                                    · Bekleyen geçiş:{' '}
+                                                    {business.subscription
+                                                        .pending
+                                                        .target_plan_slug ??
+                                                        '—'}
+                                                </span>
+                                            ) : null}
+                                        </p>
+                                        <p className="mv-price mt-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                                            Bitiş:{' '}
+                                            {formatDateTime(
+                                                business.subscription.ends_at,
+                                            )}{' '}
+                                            ·{' '}
+                                            {formatDateTime(
+                                                business.created_at,
+                                            )}
+                                        </p>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                                         {business.is_active ? (
@@ -95,14 +301,6 @@ export default function AdminBusinessesIndex({
                                                 Pasif
                                             </Badge>
                                         )}
-                                        <time
-                                            dateTime={business.created_at}
-                                            className="mv-price text-xs whitespace-nowrap text-muted-foreground"
-                                        >
-                                            {formatDateTime(
-                                                business.created_at,
-                                            )}
-                                        </time>
                                         <Link
                                             href={`/admin/isletmeler/${business.id}`}
                                             aria-label={`${business.name} detayını aç`}

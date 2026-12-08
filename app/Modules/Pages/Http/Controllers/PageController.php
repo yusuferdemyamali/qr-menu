@@ -299,6 +299,10 @@ class PageController
         $tenantId = (int) $tenant->getKey();
         $pageId = (int) $page->getKey();
 
+        // Faz 10.4 §8: pages-unentitled tenants keep their rows but cannot
+        // edit, publish or reorder them (destroy stays allowed for cleanup).
+        $this->requirePagesEnabled($tenant);
+
         /** @var array<string, mixed> $validated */
         $validated = $request->validate($this->rules($pageId), $this->messages());
 
@@ -392,6 +396,10 @@ class PageController
 
         $tenant = TenantContext::require();
         $tenantId = (int) $tenant->getKey();
+
+        // Faz 10.4 §8: pages-unentitled tenants keep their rows but cannot
+        // reorder them (destroy stays allowed for cleanup).
+        $this->requirePagesEnabled($tenant);
 
         // The exact-set check reads the current set AFTER acquiring the
         // tenant lock, in the same transaction as the mutation: a

@@ -60,12 +60,15 @@ final class ThemeSettings
     }
 
     /**
-     * Entitled resolution for public rendering (Faz 10.2).
+     * Entitled resolution for public rendering (Faz 10.2 + 10.4 §8).
      *
      * Same pure triple as resolve(), but a stored theme the tenant's
-     * package does not grant renders as the default theme. Read-only:
-     * never persists, never redirects. The owner preview does NOT use
-     * this — locked themes stay previewable read-only demo.
+     * package does not grant renders as the default theme, and a stored
+     * CUSTOM font without the CustomFonts entitlement renders as the
+     * theme default. Stored preferences are never deleted here, so a
+     * downgrade keeps data and a re-upgrade restores everything.
+     * Read-only: never persists, never redirects. The owner preview does
+     * NOT use this — locked themes stay previewable read-only demo.
      *
      * @return array{theme_key: string, primary_color: string, font_key: string}
      */
@@ -73,7 +76,13 @@ final class ThemeSettings
     {
         $entitlements ??= app(EntitlementService::class);
 
-        return self::resolve($tenant, $entitlements->allowedThemes($tenant));
+        $resolved = self::resolve($tenant, $entitlements->allowedThemes($tenant));
+
+        if (self::isCustomFont($resolved['font_key']) && ! $entitlements->allows($tenant, FeatureKey::CustomFonts)) {
+            $resolved['font_key'] = ThemeRegistry::defaultFontKey($resolved['theme_key']);
+        }
+
+        return $resolved;
     }
 
     /**

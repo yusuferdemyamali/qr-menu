@@ -222,3 +222,106 @@ export function planEntryFor(
 ): PlanEntry | null {
     return plans.find((p) => p.slug === `${pkg}-${cycle}`) ?? null;
 }
+
+/**
+ * Faz 10.4 yaşam döngüsü sözleşmesi — Inertia `subscription/index` prop'ları.
+ * Backend `status`, `cancellation_scheduled`, `pending_change` ekler; eski
+ * prop'lar değişmez. `null` = bilinmiyor, asla uydurma değer üretilmez.
+ */
+export type LifecycleStatus =
+    | 'no_subscription'
+    | 'legacy'
+    | 'active'
+    | 'cancellation_scheduled'
+    | 'expired';
+
+export type PendingChange = {
+    kind: string;
+    target_plan_slug: string;
+    effective_at: string | null;
+    status: string;
+    price_kurus: number;
+};
+
+export type UpgradeServerPreview = {
+    type: 'upgrade';
+    current_plan_slug: string;
+    target_plan_slug: string;
+    price_kurus: number;
+    price_tl: string;
+    immediate: boolean;
+    remaining_not_carried: boolean;
+    no_real_charge: boolean;
+    current_ends_at: string | null;
+};
+
+export type DowngradePreviewDetail = {
+    target_plan: string;
+    target_plan_slug: string;
+    effective_at: string | null;
+    current_plan: string | null;
+    lost_features: string[];
+    new_limits: Record<string, number | null>;
+    usage: Record<string, number>;
+    over_quota: Record<string, boolean>;
+    public_notes: string[];
+};
+
+export type DowngradeServerPreview = {
+    type: 'downgrade' | 'cycle';
+    preview: DowngradePreviewDetail;
+    no_real_charge: boolean;
+};
+
+export type LifecycleServerPreview =
+    | UpgradeServerPreview
+    | DowngradeServerPreview;
+
+export const LIFECYCLE_STATUS_TR: Record<LifecycleStatus, string> = {
+    no_subscription: 'Abonelik yok',
+    legacy: 'Mevcut kullanım korunuyor',
+    active: 'Aktif',
+    cancellation_scheduled: 'Dönem sonunda bitecek',
+    expired: 'Süresi dolmuş',
+};
+
+/** Paket ticari sırası: standard (0) < plus (1) < premium (2). */
+export function planRank(plan: string | null | undefined): number {
+    if (plan === 'plus') {
+        return 1;
+    }
+    if (plan === 'premium') {
+        return 2;
+    }
+    return 0;
+}
+
+const FEATURE_TR_FALLBACK: Record<string, string> = {
+    products_limit: 'Ürün limiti',
+    categories_limit: 'Kategori limiti',
+    allowed_themes: 'Kullanılabilir temalar',
+    pages_enabled: 'Tanıtım sayfaları',
+    pages_limit: 'Sayfa limiti',
+    custom_fonts: 'Özel yazı tipleri',
+    advanced_colors: 'Gelişmiş renkler',
+    custom_theme_builder: 'Kendi temanı oluşturma',
+    remove_branding: 'Marka ibaresini kaldırma',
+    storage_limit_bytes: 'Görsel depolama',
+    priority_support: 'Öncelikli destek',
+};
+
+/** Sunucu `lost_features` anahtarı → Türkçe ad. Bilinmeyende ham anahtar. */
+export function featureTr(key: string): string {
+    return FEATURE_TR_FALLBACK[key] ?? key;
+}
+
+/** Kalan süre taşınmaz uyarısı — yükseltme onayı öncesi zorunlu metin. */
+export const REMAINING_NOT_CARRIED_NOTE =
+    'Yükseltme hemen başlar; kalan süreniz yeni döneme eklenmez.';
+
+/** Dönem sonu uyarısı — düşürme/periyot değişikliği onayı öncesi zorunlu metin. */
+export const PERIOD_END_NOTE =
+    'Değişiklik dönem sonunda yürürlüğe girer; o tarihe kadar mevcut haklarınız aynen sürer.';
+
+/** Her ücretli işlemde gösterilen dürüst simülasyon notu. */
+export const SIMULATION_CHARGE_NOTE = 'Gerçek ödeme alınmaz (simülasyon).';

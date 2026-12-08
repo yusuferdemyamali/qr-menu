@@ -18,6 +18,8 @@ import ManagementLayout from '@/layouts/management-layout';
 import type {
     ActivationMode,
     LastSubscription,
+    LifecycleStatus,
+    PendingChange,
     PlanEntry,
     QuotaDetail,
     StorageDetail,
@@ -43,6 +45,9 @@ type SubscriptionPageProps = {
     pagesEnabled?: boolean | null;
     entitlements?: SubscriptionEntitlements | null;
     storage?: StorageDetail | null;
+    status?: LifecycleStatus | null;
+    cancellation_scheduled?: boolean | null;
+    pending_change?: PendingChange | null;
 };
 
 const PACKAGES: PackageKey[] = ['standard', 'plus', 'premium'];
@@ -76,6 +81,9 @@ export default function SubscriptionIndex(props: SubscriptionPageProps) {
         pagesEnabled,
         entitlements,
         storage,
+        status,
+        cancellation_scheduled,
+        pending_change,
     } = props;
 
     const planList = useMemo(
@@ -147,6 +155,9 @@ export default function SubscriptionIndex(props: SubscriptionPageProps) {
                     simulated={isSimulated}
                     subscription={subscription ?? null}
                     lastSubscription={last_subscription ?? null}
+                    status={(status ?? null) as LifecycleStatus | null}
+                    cancellationScheduled={cancellation_scheduled === true}
+                    pendingChange={pending_change ?? null}
                 />
 
                 {hasCatalog ? (
@@ -205,6 +216,10 @@ export default function SubscriptionIndex(props: SubscriptionPageProps) {
                     legacy={isLegacy}
                     pkg={PACKAGES.includes(pkg) ? pkg : 'plus'}
                     billing={billing}
+                    status={(status ?? null) as LifecycleStatus | null}
+                    cancellationScheduled={cancellation_scheduled === true}
+                    pendingChange={pending_change ?? null}
+                    simulated={isSimulated}
                 />
             </div>
         </ManagementLayout>

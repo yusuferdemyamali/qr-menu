@@ -150,15 +150,23 @@ class ThemeSettingsController
             );
         }
 
-        // Custom (family) fonts need the CustomFonts entitlement: standard
-        // tenants sending one get it silently stripped to the theme
-        // default (respond normally, record nothing custom, never 500).
-        // Generic fonts stay settable on every package; unknown keys were
-        // already rejected by the allowlist above.
+        // Stored preferences survive entitlement loss (Faz 10.4 §8): the
+        // render layer falls back while unentitled, and upgrading restores
+        // the saved choice. Read once here for the font/branding branches.
+        $rawStoredSettings = $tenant->getAttribute('theme_settings');
+        $storedSettings = is_array($rawStoredSettings) ? $rawStoredSettings : [];
+
+        // Custom (family) fonts need the CustomFonts entitlement. Faz 10.4
+        // §8: an unentitled choice never destroys the stored preference —
+        // keep the stored key (render falls back to the theme default),
+        // so upgrading restores the previous font.
         $fontKey = (string) $validated['font_key'];
 
         if (ThemeSettings::isCustomFont($fontKey) && ! $entitlements->allows($tenant, FeatureKey::CustomFonts)) {
-            $fontKey = ThemeRegistry::defaultFontKey($themeKey);
+            $storedFont = $storedSettings['font_key'] ?? null;
+            $fontKey = is_string($storedFont) && in_array($storedFont, ThemeRegistry::fontKeys(), true)
+                ? $storedFont
+                : ThemeRegistry::defaultFontKey($themeKey);
         }
 
         // Colors: primary_color is BASIC (every package). Advanced color
@@ -166,17 +174,16 @@ class ThemeSettingsController
         // documents the undeveloped-commercial state), so there is nothing
         // to strip; unknown color-ish fields are never persisted
         // (silent-strip, same as every other unknown field).
-        $storedSettings = $tenant->getAttribute('theme_settings');
-        $storedSettings = is_array($storedSettings) ? $storedSettings : [];
-
+        // ($storedSettings was read above for the font/branding branches.)
         $hideBranding = array_key_exists('hide_branding', $validated)
             ? (bool) $validated['hide_branding']
             : (bool) ($storedSettings['hide_branding'] ?? false);
 
-        // Unentitled tenants forcing hide_branding=true get it silently
-        // stripped (branding stays forced-on, response stays normal).
-        if ($hideBranding && ! $entitlements->allows($tenant, FeatureKey::RemoveBranding)) {
-            $hideBranding = false;
+        // Unentitled tenants keep their stored branding preference (Faz 10.4
+        // §8): the render layer forces the mark visible while standard, and
+        // upgrading restores the saved choice. Storage never downgrades it.
+        if (! $entitlements->allows($tenant, FeatureKey::RemoveBranding)) {
+            $hideBranding = (bool) ($storedSettings['hide_branding'] ?? false);
         }
 
         $color = ThemeRegistry::normalizeColor($validated['primary_color']);
