@@ -141,10 +141,14 @@ final class Locales
     {
         $secure = $request->isSecure() || app()->environment('production');
 
+        $minutes = (int) config('i18n.cookie_ttl_minutes', 60 * 24 * 365);
+
         return new Cookie(
             (string) config('i18n.cookie', 'menuvilla_locale'),
             $locale,
-            (int) config('i18n.cookie_ttl_minutes', 60 * 24 * 365),
+            // Symfony Cookie expects an ABSOLUTE unix timestamp here, not
+            // minutes (passing minutes lands in 1970 and deletes the cookie).
+            time() + $minutes * 60,
             '/',
             null,
             $secure,
