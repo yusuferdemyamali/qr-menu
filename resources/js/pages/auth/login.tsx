@@ -7,6 +7,7 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import GuestLayout from '@/layouts/guest-layout';
 
 type TenantSummary = {
@@ -20,6 +21,7 @@ type LoginProps = {
 };
 
 export default function Login({ tenant, status }: LoginProps) {
+    const { t } = useTranslation('auth');
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
@@ -34,10 +36,20 @@ export default function Login({ tenant, status }: LoginProps) {
 
     return (
         <GuestLayout
-            title={`${tenant.name} girişi`}
-            description="Yönetim panelinize bu adresten giriş yapın."
+            title={t('login_title', {
+                name: tenant.name,
+                defaultValue: `${tenant.name} girişi`,
+            })}
+            description={t('login_description', {
+                defaultValue: 'Yönetim panelinize bu adresten giriş yapın.',
+            })}
         >
-            <Head title={`${tenant.name} girişi`} />
+            <Head
+                title={t('login_title', {
+                    name: tenant.name,
+                    defaultValue: `${tenant.name} girişi`,
+                })}
+            />
             {status ? <StatusNote>{status}</StatusNote> : null}
             <form
                 onSubmit={submit}
@@ -45,7 +57,9 @@ export default function Login({ tenant, status }: LoginProps) {
                 noValidate
             >
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="email">E-posta</Label>
+                    <Label htmlFor="email">
+                        {t('email', { defaultValue: 'E-posta' })}
+                    </Label>
                     <Input
                         id="email"
                         type="email"
@@ -65,12 +79,16 @@ export default function Login({ tenant, status }: LoginProps) {
 
                 <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                        <Label htmlFor="password">Şifre</Label>
+                        <Label htmlFor="password">
+                            {t('password', { defaultValue: 'Şifre' })}
+                        </Label>
                         <Link
                             href="/yonetim/sifremi-unuttum"
                             className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
                         >
-                            Şifremi unuttum
+                            {t('forgot_password', {
+                                defaultValue: 'Şifremi unuttum',
+                            })}
                         </Link>
                     </div>
                     <PasswordInput
@@ -90,7 +108,11 @@ export default function Login({ tenant, status }: LoginProps) {
                 </div>
 
                 <Button type="submit" size="lg" disabled={processing}>
-                    {processing ? 'Giriş yapılıyor' : 'Giriş yap'}
+                    {processing
+                        ? t('logging_in', {
+                              defaultValue: 'Giriş yapılıyor',
+                          })
+                        : t('login', { defaultValue: 'Giriş yap' })}
                 </Button>
             </form>
         </GuestLayout>

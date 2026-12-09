@@ -23,6 +23,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import ManagementLayout from '@/layouts/management-layout';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import { QuotaCounter, QuotaLimitNote } from '@/components/subscription/quota';
 import { isQuotaFull, type QuotaSlice } from '@/types/subscription';
 import {
@@ -67,14 +68,12 @@ const PAGE_ERROR_KEYS = [
     'show_in_navigation',
 ];
 
-const CONFIRM_CLOSE_MESSAGE =
-    'Kaydedilmemiş değişiklikler var. Kapatmak istiyor musunuz?';
-
 function useDirtyGuard(
     isDirty: boolean,
     submittingRef: {
         current: boolean;
     },
+    leaveMessage: string,
 ) {
     useEffect(() => {
         if (!isDirty) {
@@ -84,11 +83,7 @@ function useDirtyGuard(
             if (submittingRef.current) {
                 return;
             }
-            if (
-                !window.confirm(
-                    'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?',
-                )
-            ) {
+            if (!window.confirm(leaveMessage)) {
                 return false;
             }
         });
@@ -116,6 +111,8 @@ function PageDialog({
     nextOrder: number;
     locked: boolean;
 }) {
+    const { t } = useTranslation('pages');
+    const { t: tUi } = useTranslation('ui');
     const form = useForm<PageForm>({
         title: initial?.title ?? '',
         slug: initial?.slug ?? '',
@@ -125,7 +122,14 @@ function PageDialog({
     });
     const { data, setData, post, patch, processing, errors, isDirty } = form;
     const submittingRef = useRef(false);
-    useDirtyGuard(isDirty, submittingRef);
+    useDirtyGuard(
+        isDirty,
+        submittingRef,
+        tUi('unsaved_leave', {
+            defaultValue:
+                'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?',
+        }),
+    );
 
     const dialogErrors = usePage().props.errors as
         | Record<string, string>
@@ -139,7 +143,14 @@ function PageDialog({
             return;
         }
         if (isDirty) {
-            if (!window.confirm(CONFIRM_CLOSE_MESSAGE)) {
+            if (
+                !window.confirm(
+                    tUi('confirm_close', {
+                        defaultValue:
+                            'Kaydedilmemiş değişiklikler var. Kapatmak istiyor musunuz?',
+                    }),
+                )
+            ) {
                 return;
             }
         }
@@ -178,11 +189,19 @@ function PageDialog({
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
-                        {initial ? 'Sayfayı düzenle' : 'Yeni sayfa'}
+                        {initial
+                            ? t('dialog.edit', {
+                                  defaultValue: 'Sayfayı düzenle',
+                              })
+                            : t('dialog.new', {
+                                  defaultValue: 'Yeni sayfa',
+                              })}
                     </DialogTitle>
                     <DialogDescription>
-                        Sayfa menüden ayrı bir tanıtım sayfasıdır; kök menü
-                        değişmez.
+                        {t('dialog.description', {
+                            defaultValue:
+                                'Sayfa menüden ayrı bir tanıtım sayfasıdır; kök menü değişmez.',
+                        })}
                     </DialogDescription>
                 </DialogHeader>
                 <form
@@ -194,7 +213,11 @@ function PageDialog({
                         <FormErrorSummary messages={dialogMessages} />
                     ) : null}
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="page-title">Sayfa başlığı</Label>
+                        <Label htmlFor="page-title">
+                            {t('dialog.title_label', {
+                                defaultValue: 'Sayfa başlığı',
+                            })}
+                        </Label>
                         <Input
                             id="page-title"
                             type="text"
@@ -217,7 +240,11 @@ function PageDialog({
                             id="page-title-help"
                             className="text-sm text-muted-foreground"
                         >
-                            En fazla 160 karakter. ({data.title.length}/160)
+                            {t('dialog.title_help', {
+                                max: 160,
+                                count: data.title.length,
+                                defaultValue: `En fazla 160 karakter. (${data.title.length}/160)`,
+                            })}
                         </p>
                         <InputError
                             message={errors.title}
@@ -225,7 +252,11 @@ function PageDialog({
                         />
                     </div>
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="page-slug">Sayfa adresi</Label>
+                        <Label htmlFor="page-slug">
+                            {t('dialog.slug_label', {
+                                defaultValue: 'Sayfa adresi',
+                            })}
+                        </Label>
                         <Input
                             id="page-slug"
                             type="text"
@@ -251,9 +282,11 @@ function PageDialog({
                             id="page-slug-help"
                             className="text-sm text-muted-foreground"
                         >
-                            Küçük harf, rakam ve tire; en fazla 60 karakter.
-                            "yonetim" gibi sistem yolları kullanılamaz. (
-                            {data.slug.length}/60)
+                            {t('dialog.slug_help', {
+                                max: 60,
+                                count: data.slug.length,
+                                defaultValue: `Küçük harf, rakam ve tire; en fazla 60 karakter. "yonetim" gibi sistem yolları kullanılamaz. (${data.slug.length}/60)`,
+                            })}
                         </p>
                         <InputError
                             message={errors.slug}
@@ -261,7 +294,11 @@ function PageDialog({
                         />
                     </div>
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="page-order">Sıralama</Label>
+                        <Label htmlFor="page-order">
+                            {t('order.label', {
+                                defaultValue: 'Sıralama',
+                            })}
+                        </Label>
                         <Input
                             id="page-order"
                             type="number"
@@ -287,7 +324,9 @@ function PageDialog({
                             id="page-order-help"
                             className="text-sm text-muted-foreground"
                         >
-                            Küçük sayı üstte görünür.
+                            {t('order.help', {
+                                defaultValue: 'Küçük sayı üstte görünür.',
+                            })}
                         </p>
                         <InputError
                             message={errors.sort_order}
@@ -315,7 +354,10 @@ function PageDialog({
                                 className="size-4 shrink-0 accent-primary"
                             />
                             <Label htmlFor="page-published">
-                                Yayınlansın (kapalıysa yalnızca panelde görünür)
+                                {t('dialog.published', {
+                                    defaultValue:
+                                        'Yayınlansın (kapalıysa yalnızca panelde görünür)',
+                                })}
                             </Label>
                         </div>
                         <InputError
@@ -342,7 +384,10 @@ function PageDialog({
                                 className="size-4 shrink-0 accent-primary"
                             />
                             <Label htmlFor="page-nav">
-                                Menü navigasyonunda gösterilsin
+                                {t('dialog.in_nav', {
+                                    defaultValue:
+                                        'Menü navigasyonunda gösterilsin',
+                                })}
                             </Label>
                         </div>
                         <InputError
@@ -358,7 +403,7 @@ function PageDialog({
                             disabled={busy}
                             className="min-h-[44px] active:scale-[0.98]"
                         >
-                            Vazgeç
+                            {tUi('cancel', { defaultValue: 'Vazgeç' })}
                         </Button>
                         <Button
                             type="submit"
@@ -366,10 +411,16 @@ function PageDialog({
                             className="min-h-[44px] active:scale-[0.98]"
                         >
                             {processing
-                                ? 'Kaydediliyor'
+                                ? tUi('saving', {
+                                      defaultValue: 'Kaydediliyor',
+                                  })
                                 : initial
-                                  ? 'Değişiklikleri kaydet'
-                                  : 'Sayfayı oluştur'}
+                                  ? tUi('save_changes', {
+                                        defaultValue: 'Değişiklikleri kaydet',
+                                    })
+                                  : t('dialog.create', {
+                                        defaultValue: 'Sayfayı oluştur',
+                                    })}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -393,6 +444,7 @@ function DeleteConfirm({
     pending: boolean;
     onConfirm: () => void;
 }) {
+    const { t: tUi } = useTranslation('ui');
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent>
@@ -408,7 +460,7 @@ function DeleteConfirm({
                         disabled={pending}
                         className="min-h-[44px]"
                     >
-                        Vazgeç
+                        {tUi('cancel', { defaultValue: 'Vazgeç' })}
                     </Button>
                     <Button
                         type="button"
@@ -417,7 +469,11 @@ function DeleteConfirm({
                         disabled={pending}
                         className="min-h-[44px]"
                     >
-                        {pending ? 'Siliniyor' : 'Evet, sil'}
+                        {pending
+                            ? tUi('deleting', { defaultValue: 'Siliniyor' })
+                            : tUi('yes_delete', {
+                                  defaultValue: 'Evet, sil',
+                              })}
                     </Button>
                 </DialogFooter>
             </DialogContent>
@@ -433,6 +489,9 @@ export default function PagesIndex({
     quotas,
     status,
 }: PagesIndexProps) {
+    const { t, tChoice } = useTranslation('pages');
+    const { t: tSub } = useTranslation('subscription');
+    const { t: tUi } = useTranslation('ui');
     const pageErrors = usePage().props.errors as
         | Record<string, string>
         | undefined;
@@ -500,11 +559,16 @@ export default function PagesIndex({
     if (pagesLocked) {
         return (
             <ManagementLayout tenant={tenant} owner={owner}>
-                <Head title="Sayfalar" />
+                <Head title={t('head_title', { defaultValue: 'Sayfalar' })} />
                 <PageHeader
-                    eyebrow="Yönetim"
-                    title="Sayfalar"
-                    description="Menüden ayrı tanıtım sayfaları oluşturun. Yayınlanan sayfalar aynı tema ile görünür; taslaklar yalnızca panelde kalır."
+                    eyebrow={t('header.eyebrow', {
+                        defaultValue: 'Yönetim',
+                    })}
+                    title={t('header.title', { defaultValue: 'Sayfalar' })}
+                    description={t('header.description', {
+                        defaultValue:
+                            'Menüden ayrı tanıtım sayfaları oluşturun. Yayınlanan sayfalar aynı tema ile görünür; taslaklar yalnızca panelde kalır.',
+                    })}
                 />
 
                 {status ? (
@@ -515,12 +579,23 @@ export default function PagesIndex({
 
                 <div className="mt-6">
                     <SectionCard
-                        title="Tanıtım sayfaları"
-                        description="Hakkımızda, iletişim ve duyuru sayfalarıyla işletmenizi anlatın."
+                        title={t('locked.title', {
+                            defaultValue: 'Tanıtım sayfaları',
+                        })}
+                        description={t('locked.description', {
+                            defaultValue:
+                                'Hakkımızda, iletişim ve duyuru sayfalarıyla işletmenizi anlatın.',
+                        })}
                     >
                         <EmptyState
-                            title="Sayfa özelliği paketinizde kapalı"
-                            description="Tanıtım sayfalarıyla hikâyenizi, menü dışı duyurularınızı ve iletişim bilgilerinizi aynı temanızla yayınlayabilirsiniz. Bu özellik Plus ve Premium paketlerde açıktır."
+                            title={t('locked.empty_title', {
+                                defaultValue:
+                                    'Sayfa özelliği paketinizde kapalı',
+                            })}
+                            description={t('locked.empty_desc', {
+                                defaultValue:
+                                    'Tanıtım sayfalarıyla hikâyenizi, menü dışı duyurularınızı ve iletişim bilgilerinizi aynı temanızla yayınlayabilirsiniz. Bu özellik Plus ve Premium paketlerde açıktır.',
+                            })}
                         >
                             <span
                                 aria-hidden="true"
@@ -530,7 +605,10 @@ export default function PagesIndex({
                             </span>
                             <Button type="button" variant="outline" asChild>
                                 <Link href="/yonetim/abonelik#planlar">
-                                    Abonelik durumunu Abonelik ekranında gör
+                                    {tSub('view_in_subscription_short', {
+                                        defaultValue:
+                                            'Abonelik durumunu Abonelik ekranında gör',
+                                    })}
                                 </Link>
                             </Button>
                         </EmptyState>
@@ -542,11 +620,14 @@ export default function PagesIndex({
 
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
-            <Head title="Sayfalar" />
+            <Head title={t('head_title', { defaultValue: 'Sayfalar' })} />
             <PageHeader
-                eyebrow="Yönetim"
-                title="Sayfalar"
-                description="Menüden ayrı tanıtım sayfaları oluşturun. Yayınlanan sayfalar aynı tema ile görünür; taslaklar yalnızca panelde kalır."
+                eyebrow={t('header.eyebrow', { defaultValue: 'Yönetim' })}
+                title={t('header.title', { defaultValue: 'Sayfalar' })}
+                description={t('header.description', {
+                    defaultValue:
+                        'Menüden ayrı tanıtım sayfaları oluşturun. Yayınlanan sayfalar aynı tema ile görünür; taslaklar yalnızca panelde kalır.',
+                })}
                 actions={
                     <Button
                         type="button"
@@ -560,7 +641,7 @@ export default function PagesIndex({
                         className="active:scale-[0.98]"
                     >
                         <Plus />
-                        Yeni sayfa
+                        {t('dialog.new', { defaultValue: 'Yeni sayfa' })}
                     </Button>
                 }
             />
@@ -579,28 +660,44 @@ export default function PagesIndex({
 
             <div className="mt-6">
                 <SectionCard
-                    title="Sayfa listesi"
+                    title={t('list.title', {
+                        defaultValue: 'Sayfa listesi',
+                    })}
                     description={
                         sortedPages.length === 0
-                            ? 'Henüz sayfa yok.'
-                            : `${sortedPages.length} sayfa. Sıralama yukarı/aşağı ile değişir.`
+                            ? t('list.empty', {
+                                  defaultValue: 'Henüz sayfa yok.',
+                              })
+                            : tChoice('list.count', sortedPages.length, {
+                                  count: sortedPages.length,
+                                  defaultValue: `${sortedPages.length} sayfa. Sıralama yukarı/aşağı ile değişir.`,
+                              })
                     }
                 >
                     <div className="mb-3 flex flex-col gap-1">
                         <QuotaCounter
                             slice={quotas?.pages ?? null}
-                            noun="sayfa"
+                            noun={t('list.quota_noun', {
+                                defaultValue: 'sayfa',
+                            })}
                         />
                         <QuotaLimitNote
                             slice={quotas?.pages ?? null}
-                            noun="Sayfa"
+                            noun={t('list.quota_noun_capital', {
+                                defaultValue: 'Sayfa',
+                            })}
                             describedById="sayfa-limit-notu"
                         />
                     </div>
                     {sortedPages.length === 0 ? (
                         <EmptyState
-                            title="Henüz sayfa yok"
-                            description="Örneğin Hakkımızda veya İletişim sayfası oluşturun. İçerik bloklarını düzenleme ekranında ekleyeceksiniz."
+                            title={t('list.empty_title', {
+                                defaultValue: 'Henüz sayfa yok',
+                            })}
+                            description={t('list.empty_desc', {
+                                defaultValue:
+                                    'Örneğin Hakkımızda veya İletişim sayfası oluşturun. İçerik bloklarını düzenleme ekranında ekleyeceksiniz.',
+                            })}
                         >
                             <Button
                                 type="button"
@@ -614,7 +711,9 @@ export default function PagesIndex({
                                 className="active:scale-[0.98]"
                             >
                                 <Plus />
-                                Yeni sayfa
+                                {t('dialog.new', {
+                                    defaultValue: 'Yeni sayfa',
+                                })}
                             </Button>
                         </EmptyState>
                     ) : (
@@ -633,19 +732,35 @@ export default function PagesIndex({
                                         </p>
                                         <p className="mt-2 flex flex-wrap items-center gap-1.5">
                                             {page.is_published ? (
-                                                <Badge>Yayında</Badge>
+                                                <Badge>
+                                                    {t('badges.published', {
+                                                        defaultValue: 'Yayında',
+                                                    })}
+                                                </Badge>
                                             ) : (
                                                 <Badge variant="secondary">
-                                                    Taslak
+                                                    {t('badges.draft', {
+                                                        defaultValue: 'Taslak',
+                                                    })}
                                                 </Badge>
                                             )}
                                             {page.show_in_navigation ? (
                                                 <Badge variant="outline">
-                                                    Navigasyonda
+                                                    {t('badges.in_nav', {
+                                                        defaultValue:
+                                                            'Navigasyonda',
+                                                    })}
                                                 </Badge>
                                             ) : null}
                                             <span className="text-xs text-muted-foreground tabular-nums">
-                                                {page.blocks_count} blok
+                                                {tChoice(
+                                                    'badges.blocks',
+                                                    page.blocks_count,
+                                                    {
+                                                        count: page.blocks_count,
+                                                        defaultValue: `${page.blocks_count} blok`,
+                                                    },
+                                                )}
                                             </span>
                                         </p>
                                     </div>
@@ -654,7 +769,10 @@ export default function PagesIndex({
                                             type="button"
                                             variant="ghost"
                                             size="icon"
-                                            aria-label={`${page.title} sayfasını yukarı taşı`}
+                                            aria-label={t('aria.page_up', {
+                                                title: page.title,
+                                                defaultValue: `${page.title} sayfasını yukarı taşı`,
+                                            })}
                                             onClick={() =>
                                                 movePage(page.id, -1)
                                             }
@@ -669,7 +787,10 @@ export default function PagesIndex({
                                             type="button"
                                             variant="ghost"
                                             size="icon"
-                                            aria-label={`${page.title} sayfasını aşağı taşı`}
+                                            aria-label={t('aria.page_down', {
+                                                title: page.title,
+                                                defaultValue: `${page.title} sayfasını aşağı taşı`,
+                                            })}
                                             onClick={() => movePage(page.id, 1)}
                                             disabled={
                                                 mutationBusy ||
@@ -689,16 +810,27 @@ export default function PagesIndex({
                                         >
                                             <Link
                                                 href={`/yonetim/sayfalar/${page.id}`}
-                                                aria-label={`${page.title} sayfasını düzenle`}
+                                                aria-label={t(
+                                                    'aria.page_edit',
+                                                    {
+                                                        title: page.title,
+                                                        defaultValue: `${page.title} sayfasını düzenle`,
+                                                    },
+                                                )}
                                             >
-                                                Düzenle
+                                                {tUi('edit', {
+                                                    defaultValue: 'Düzenle',
+                                                })}
                                             </Link>
                                         </Button>
                                         <Button
                                             type="button"
                                             variant="ghost"
                                             size="icon"
-                                            aria-label={`${page.title} sayfasını sil`}
+                                            aria-label={t('aria.page_delete', {
+                                                title: page.title,
+                                                defaultValue: `${page.title} sayfasını sil`,
+                                            })}
                                             onClick={() => setDeleting(page)}
                                             disabled={mutationBusy}
                                             className="min-h-[44px] min-w-[44px] active:scale-[0.92]"
@@ -733,8 +865,13 @@ export default function PagesIndex({
                         setDeleting(null);
                     }
                 }}
-                title="Sayfayı sil"
-                description={`“${deleting?.title}” sayfasını ve tüm bloklarını silmek istiyor musunuz? Bu işlem geri alınamaz.`}
+                title={t('delete.title', {
+                    defaultValue: 'Sayfayı sil',
+                })}
+                description={t('delete.description', {
+                    title: deleting?.title ?? '',
+                    defaultValue: `“${deleting?.title}” sayfasını ve tüm bloklarını silmek istiyor musunuz? Bu işlem geri alınamaz.`,
+                })}
                 pending={deletePending}
                 onConfirm={confirmDelete}
             />

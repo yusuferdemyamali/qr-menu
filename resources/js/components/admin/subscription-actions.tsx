@@ -2,14 +2,19 @@ import { useForm } from '@inertiajs/react';
 import { useState, type FormEventHandler, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 const PLAN_OPTIONS = [
-    { slug: 'standard-monthly', label: 'Standart · Aylık' },
-    { slug: 'standard-yearly', label: 'Standart · Yıllık' },
-    { slug: 'plus-monthly', label: 'Plus · Aylık' },
-    { slug: 'plus-yearly', label: 'Plus · Yıllık' },
-    { slug: 'premium-monthly', label: 'Premium · Aylık' },
-    { slug: 'premium-yearly', label: 'Premium · Yıllık' },
+    {
+        slug: 'standard-monthly',
+        labelKey: 'plan_standard',
+        cycleKey: 'monthly',
+    },
+    { slug: 'standard-yearly', labelKey: 'plan_standard', cycleKey: 'yearly' },
+    { slug: 'plus-monthly', labelKey: 'plan_plus', cycleKey: 'monthly' },
+    { slug: 'plus-yearly', labelKey: 'plan_plus', cycleKey: 'yearly' },
+    { slug: 'premium-monthly', labelKey: 'plan_premium', cycleKey: 'monthly' },
+    { slug: 'premium-yearly', labelKey: 'plan_premium', cycleKey: 'yearly' },
 ] as const;
 
 function FieldError({ message }: { message?: string }) {
@@ -34,12 +39,16 @@ function ReasonInput({
     error?: string;
     id: string;
 }) {
+    const { t } = useTranslation('admin');
     return (
         <label htmlFor={id} className="flex min-w-0 flex-col gap-1.5 text-sm">
             <span className="font-medium">
-                Gerekçe <span aria-hidden="true">·</span>{' '}
+                {t('actions.reason', { defaultValue: 'Gerekçe' })}{' '}
+                <span aria-hidden="true">·</span>{' '}
                 <span className="font-normal text-muted-foreground">
-                    zorunlu, en az 3 karakter
+                    {t('actions.reason_hint', {
+                        defaultValue: 'zorunlu, en az 3 karakter',
+                    })}
                 </span>
             </span>
             <textarea
@@ -50,7 +59,9 @@ function ReasonInput({
                 maxLength={1000}
                 required
                 minLength={3}
-                placeholder="Örn. İşletme talebiyle paket düzeltme"
+                placeholder={t('actions.reason_placeholder', {
+                    defaultValue: 'Örn. İşletme talebiyle paket düzeltme',
+                })}
                 className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 py-2.5 text-[15px] leading-relaxed"
             />
             <FieldError message={error} />
@@ -69,9 +80,12 @@ function PlanSelect({
     error?: string;
     id: string;
 }) {
+    const { t } = useTranslation('admin');
     return (
         <label htmlFor={id} className="flex min-w-0 flex-col gap-1.5 text-sm">
-            <span className="font-medium">Paket</span>
+            <span className="font-medium">
+                {t('actions.package', { defaultValue: 'Paket' })}
+            </span>
             <select
                 id={id}
                 value={value}
@@ -79,10 +93,13 @@ function PlanSelect({
                 required
                 className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 text-[15px]"
             >
-                <option value="">Seçin</option>
+                <option value="">
+                    {t('actions.select', { defaultValue: 'Seçin' })}
+                </option>
                 {PLAN_OPTIONS.map((opt) => (
                     <option key={opt.slug} value={opt.slug}>
-                        {opt.label}
+                        {t(opt.labelKey, { defaultValue: opt.slug })} ·{' '}
+                        {t(opt.cycleKey, { defaultValue: opt.cycleKey })}
                     </option>
                 ))}
             </select>
@@ -122,6 +139,8 @@ function useTenantAction(
 }
 
 export function AssignForm({ tenantId }: { tenantId: number }) {
+    const { t } = useTranslation('admin');
+    const { t: tUi } = useTranslation('ui');
     const { data, setData, post, processing, errors } = useTenantAction(
         '/admin/abonelikler/ata',
         tenantId,
@@ -134,13 +153,23 @@ export function AssignForm({ tenantId }: { tenantId: number }) {
         post('/admin/abonelikler/ata', {
             preserveScroll: true,
             onError: () =>
-                setFormError('İşlem kaydedilemedi. Alanları kontrol edin.'),
+                setFormError(
+                    t('actions.form_error', {
+                        defaultValue:
+                            'İşlem kaydedilemedi. Alanları kontrol edin.',
+                    }),
+                ),
         });
     };
     return (
         <ActionShell
-            title="Paket ata"
-            description="Yalnızca aboneliği olmayan işletmeye ilk paket tanımlanır."
+            title={t('actions.assign_title', {
+                defaultValue: 'Paket ata',
+            })}
+            description={t('actions.assign_desc', {
+                defaultValue:
+                    'Yalnızca aboneliği olmayan işletmeye ilk paket tanımlanır.',
+            })}
         >
             <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
                 <PlanSelect
@@ -162,7 +191,13 @@ export function AssignForm({ tenantId }: { tenantId: number }) {
                         disabled={processing}
                         className="min-h-[44px]"
                     >
-                        {processing ? 'Kaydediliyor' : 'Paketi ata'}
+                        {processing
+                            ? tUi('saving', {
+                                  defaultValue: 'Kaydediliyor',
+                              })
+                            : t('actions.assign', {
+                                  defaultValue: 'Paketi ata',
+                              })}
                     </Button>
                 </div>
             </form>
@@ -171,6 +206,8 @@ export function AssignForm({ tenantId }: { tenantId: number }) {
 }
 
 export function ChangeForm({ tenantId }: { tenantId: number }) {
+    const { t } = useTranslation('admin');
+    const { t: tUi } = useTranslation('ui');
     const { data, setData, post, processing, errors } = useTenantAction(
         '/admin/abonelikler/degistir',
         tenantId,
@@ -182,8 +219,13 @@ export function ChangeForm({ tenantId }: { tenantId: number }) {
     };
     return (
         <ActionShell
-            title="Paketi değiştir"
-            description="Aktif abonelik hemen yeni pakete geçer. Bekleyen değişiklik ya da planlı iptal varsa açık onay gerekir."
+            title={t('actions.change_title', {
+                defaultValue: 'Paketi değiştir',
+            })}
+            description={t('actions.change_desc', {
+                defaultValue:
+                    'Aktif abonelik hemen yeni pakete geçer. Bekleyen değişiklik ya da planlı iptal varsa açık onay gerekir.',
+            })}
         >
             <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
                 <PlanSelect
@@ -207,8 +249,10 @@ export function ChangeForm({ tenantId }: { tenantId: number }) {
                         }
                         className="mt-1 size-4 shrink-0 accent-[#18251C]"
                     />
-                    Bekleyen değişiklik ya da planlı iptal varsa açık onayla
-                    değiştir
+                    {t('actions.confirm_pending', {
+                        defaultValue:
+                            'Bekleyen değişiklik ya da planlı iptal varsa açık onayla değiştir',
+                    })}
                 </label>
                 <FieldError message={errors.confirm_pending} />
                 <div>
@@ -217,7 +261,13 @@ export function ChangeForm({ tenantId }: { tenantId: number }) {
                         disabled={processing}
                         className="min-h-[44px]"
                     >
-                        {processing ? 'Kaydediliyor' : 'Paketi değiştir'}
+                        {processing
+                            ? tUi('saving', {
+                                  defaultValue: 'Kaydediliyor',
+                              })
+                            : t('actions.change', {
+                                  defaultValue: 'Paketi değiştir',
+                              })}
                     </Button>
                 </div>
             </form>
@@ -226,6 +276,8 @@ export function ChangeForm({ tenantId }: { tenantId: number }) {
 }
 
 export function ExtendForm({ tenantId }: { tenantId: number }) {
+    const { t } = useTranslation('admin');
+    const { t: tUi } = useTranslation('ui');
     const { data, setData, post, processing, errors } = useTenantAction(
         '/admin/abonelikler/uzat',
         tenantId,
@@ -237,15 +289,24 @@ export function ExtendForm({ tenantId }: { tenantId: number }) {
     };
     return (
         <ActionShell
-            title="Süreyi uzat"
-            description="Bitiş tarihi en fazla 2 yıl ileriye alınabilir; mevcut bitişten sonra olmalı."
+            title={t('actions.extend_title', {
+                defaultValue: 'Süreyi uzat',
+            })}
+            description={t('actions.extend_desc', {
+                defaultValue:
+                    'Bitiş tarihi en fazla 2 yıl ileriye alınabilir; mevcut bitişten sonra olmalı.',
+            })}
         >
             <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
                 <label
                     htmlFor={`uzat-ends-${tenantId}`}
                     className="flex min-w-0 flex-col gap-1.5 text-sm"
                 >
-                    <span className="font-medium">Yeni bitiş</span>
+                    <span className="font-medium">
+                        {t('actions.new_end', {
+                            defaultValue: 'Yeni bitiş',
+                        })}
+                    </span>
                     <input
                         id={`uzat-ends-${tenantId}`}
                         type="datetime-local"
@@ -270,7 +331,13 @@ export function ExtendForm({ tenantId }: { tenantId: number }) {
                         disabled={processing}
                         className="min-h-[44px]"
                     >
-                        {processing ? 'Kaydediliyor' : 'Süreyi uzat'}
+                        {processing
+                            ? tUi('saving', {
+                                  defaultValue: 'Kaydediliyor',
+                              })
+                            : t('actions.extend', {
+                                  defaultValue: 'Süreyi uzat',
+                              })}
                     </Button>
                 </div>
             </form>
@@ -279,6 +346,8 @@ export function ExtendForm({ tenantId }: { tenantId: number }) {
 }
 
 export function RenewAdminForm({ tenantId }: { tenantId: number }) {
+    const { t } = useTranslation('admin');
+    const { t: tUi } = useTranslation('ui');
     const { data, setData, post, processing, errors } = useTenantAction(
         '/admin/abonelikler/yenile',
         tenantId,
@@ -290,8 +359,13 @@ export function RenewAdminForm({ tenantId }: { tenantId: number }) {
     };
     return (
         <ActionShell
-            title="Aboneliği yenile"
-            description="Aktif abonelik uzar; süresi dolmuşsa aynı paketle yeni dönem başlar."
+            title={t('actions.renew_title', {
+                defaultValue: 'Aboneliği yenile',
+            })}
+            description={t('actions.renew_desc', {
+                defaultValue:
+                    'Aktif abonelik uzar; süresi dolmuşsa aynı paketle yeni dönem başlar.',
+            })}
         >
             <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
                 <label
@@ -299,9 +373,11 @@ export function RenewAdminForm({ tenantId }: { tenantId: number }) {
                     className="flex min-w-0 flex-col gap-1.5 text-sm"
                 >
                     <span className="font-medium">
-                        Periyot{' '}
+                        {t('actions.cycle', { defaultValue: 'Periyot' })}{' '}
                         <span className="font-normal text-muted-foreground">
-                            (boş = aynı periyot)
+                            {t('actions.cycle_hint', {
+                                defaultValue: '(boş = aynı periyot)',
+                            })}
                         </span>
                     </span>
                     <select
@@ -312,9 +388,17 @@ export function RenewAdminForm({ tenantId }: { tenantId: number }) {
                         }
                         className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 text-[15px]"
                     >
-                        <option value="">Aynı periyot</option>
-                        <option value="monthly">Aylık</option>
-                        <option value="yearly">Yıllık</option>
+                        <option value="">
+                            {t('actions.same_cycle', {
+                                defaultValue: 'Aynı periyot',
+                            })}
+                        </option>
+                        <option value="monthly">
+                            {t('monthly', { defaultValue: 'Aylık' })}
+                        </option>
+                        <option value="yearly">
+                            {t('yearly', { defaultValue: 'Yıllık' })}
+                        </option>
                     </select>
                     <FieldError message={errors.cycle} />
                 </label>
@@ -331,7 +415,13 @@ export function RenewAdminForm({ tenantId }: { tenantId: number }) {
                         disabled={processing}
                         className="min-h-[44px]"
                     >
-                        {processing ? 'Kaydediliyor' : 'Aboneliği yenile'}
+                        {processing
+                            ? tUi('saving', {
+                                  defaultValue: 'Kaydediliyor',
+                              })
+                            : t('actions.renew', {
+                                  defaultValue: 'Aboneliği yenile',
+                              })}
                     </Button>
                 </div>
             </form>
@@ -340,6 +430,8 @@ export function RenewAdminForm({ tenantId }: { tenantId: number }) {
 }
 
 export function ScheduleCancelAdminForm({ tenantId }: { tenantId: number }) {
+    const { t } = useTranslation('admin');
+    const { t: tUi } = useTranslation('ui');
     const { data, setData, post, processing, errors } = useTenantAction(
         '/admin/abonelikler/iptal-planla',
         tenantId,
@@ -351,8 +443,13 @@ export function ScheduleCancelAdminForm({ tenantId }: { tenantId: number }) {
     };
     return (
         <ActionShell
-            title="Dönem sonu iptali planla"
-            description="İptal hemen uygulanmaz; mevcut dönem sonuna kadar kullanım sürer."
+            title={t('actions.schedule_title', {
+                defaultValue: 'Dönem sonu iptali planla',
+            })}
+            description={t('actions.schedule_desc', {
+                defaultValue:
+                    'İptal hemen uygulanmaz; mevcut dönem sonuna kadar kullanım sürer.',
+            })}
         >
             <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
                 <ReasonInput
@@ -368,7 +465,13 @@ export function ScheduleCancelAdminForm({ tenantId }: { tenantId: number }) {
                         disabled={processing}
                         className="min-h-[44px]"
                     >
-                        {processing ? 'Kaydediliyor' : 'İptali planla'}
+                        {processing
+                            ? tUi('saving', {
+                                  defaultValue: 'Kaydediliyor',
+                              })
+                            : t('actions.schedule', {
+                                  defaultValue: 'İptali planla',
+                              })}
                     </Button>
                 </div>
             </form>
@@ -377,6 +480,8 @@ export function ScheduleCancelAdminForm({ tenantId }: { tenantId: number }) {
 }
 
 export function CancelPendingAdminForm({ tenantId }: { tenantId: number }) {
+    const { t } = useTranslation('admin');
+    const { t: tUi } = useTranslation('ui');
     const { data, setData, post, processing, errors } = useTenantAction(
         '/admin/abonelikler/bekleyen-iptal',
         tenantId,
@@ -388,8 +493,13 @@ export function CancelPendingAdminForm({ tenantId }: { tenantId: number }) {
     };
     return (
         <ActionShell
-            title="Bekleyen değişikliği iptal et"
-            description="Dönem sonuna planlı geçiş kaldırılır; mevcut paket sürer."
+            title={t('actions.cancel_pending_title', {
+                defaultValue: 'Bekleyen değişikliği iptal et',
+            })}
+            description={t('actions.cancel_pending_desc', {
+                defaultValue:
+                    'Dönem sonuna planlı geçiş kaldırılır; mevcut paket sürer.',
+            })}
         >
             <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
                 <ReasonInput
@@ -405,7 +515,13 @@ export function CancelPendingAdminForm({ tenantId }: { tenantId: number }) {
                         disabled={processing}
                         className="min-h-[44px]"
                     >
-                        {processing ? 'Kaydediliyor' : 'Bekleyeni iptal et'}
+                        {processing
+                            ? tUi('saving', {
+                                  defaultValue: 'Kaydediliyor',
+                              })
+                            : t('actions.cancel_pending', {
+                                  defaultValue: 'Bekleyeni iptal et',
+                              })}
                     </Button>
                 </div>
             </form>
@@ -414,6 +530,8 @@ export function CancelPendingAdminForm({ tenantId }: { tenantId: number }) {
 }
 
 export function MigrateLegacyForm({ tenantId }: { tenantId: number }) {
+    const { t } = useTranslation('admin');
+    const { t: tUi } = useTranslation('ui');
     const { data, setData, post, processing, errors } = useTenantAction(
         '/admin/abonelikler/legacy-gecis',
         tenantId,
@@ -425,8 +543,13 @@ export function MigrateLegacyForm({ tenantId }: { tenantId: number }) {
     };
     return (
         <ActionShell
-            title="Korunan kullanımdan aboneliğe geçir"
-            description="Yalnızca korunan kullanım durumundaki işletmeler için yeni abonelik başlatır."
+            title={t('actions.migrate_title', {
+                defaultValue: 'Korunan kullanımdan aboneliğe geçir',
+            })}
+            description={t('actions.migrate_desc', {
+                defaultValue:
+                    'Yalnızca korunan kullanım durumundaki işletmeler için yeni abonelik başlatır.',
+            })}
         >
             <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
                 <PlanSelect
@@ -447,7 +570,13 @@ export function MigrateLegacyForm({ tenantId }: { tenantId: number }) {
                         disabled={processing}
                         className="min-h-[44px]"
                     >
-                        {processing ? 'Kaydediliyor' : 'Aboneliğe geçir'}
+                        {processing
+                            ? tUi('saving', {
+                                  defaultValue: 'Kaydediliyor',
+                              })
+                            : t('actions.migrate', {
+                                  defaultValue: 'Aboneliğe geçir',
+                              })}
                     </Button>
                 </div>
             </form>

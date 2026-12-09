@@ -3,6 +3,8 @@ import { Building2 } from 'lucide-react';
 import type { FormEventHandler, ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import LanguageSwitcher from '@/components/language-switcher';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import type { PlatformAdmin } from '@/types/platform';
 import { cn } from '@/lib/utils';
 
@@ -12,6 +14,7 @@ type AdminLayoutProps = {
 };
 
 export default function AdminLayout({ admin, children }: AdminLayoutProps) {
+    const { t } = useTranslation('ui');
     const { post, processing } = useForm({});
     const { url } = usePage();
     const isBusinesses =
@@ -42,7 +45,12 @@ export default function AdminLayout({ admin, children }: AdminLayoutProps) {
                         </span>
                     </span>
                     <div className="ms-auto flex items-center gap-3">
-                        <nav aria-label="Platform">
+                        <LanguageSwitcher />
+                        <nav
+                            aria-label={t('admin.platform_nav', {
+                                defaultValue: 'Platform',
+                            })}
+                        >
                             <Link
                                 href="/admin"
                                 aria-current={isBusinesses ? 'page' : undefined}
@@ -57,7 +65,9 @@ export default function AdminLayout({ admin, children }: AdminLayoutProps) {
                                     className="size-4"
                                     aria-hidden="true"
                                 />
-                                İşletmeler
+                                {t('admin.businesses', {
+                                    defaultValue: 'İşletmeler',
+                                })}
                             </Link>
                         </nav>
                         <form onSubmit={logout}>
@@ -67,7 +77,13 @@ export default function AdminLayout({ admin, children }: AdminLayoutProps) {
                                 disabled={processing}
                                 className="min-h-[40px]"
                             >
-                                {processing ? 'Çıkış yapılıyor' : 'Çıkış yap'}
+                                {processing
+                                    ? t('logging_out', {
+                                          defaultValue: 'Çıkış yapılıyor',
+                                      })
+                                    : t('logout', {
+                                          defaultValue: 'Çıkış yap',
+                                      })}
                             </Button>
                         </form>
                     </div>
@@ -78,9 +94,16 @@ export default function AdminLayout({ admin, children }: AdminLayoutProps) {
             </main>
             <footer className="border-t border-border">
                 <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[13px] text-muted-foreground sm:px-6">
-                    <span>Platform yönetimi · menuvilla</span>
                     <span>
-                        Tenant taklidi ve içerik düzenleme bu panelde yoktur.
+                        {t('admin.footer_left', {
+                            defaultValue: 'Platform yönetimi · menuvilla',
+                        })}
+                    </span>
+                    <span>
+                        {t('admin.footer_right', {
+                            defaultValue:
+                                'Tenant taklidi ve içerik düzenleme bu panelde yoktur.',
+                        })}
                     </span>
                 </div>
             </footer>

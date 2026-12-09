@@ -7,6 +7,7 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import GuestLayout from '@/layouts/guest-layout';
 
 type RegisterProps = {
@@ -19,9 +20,9 @@ type PreselectedPlan = {
 };
 
 const PACKAGE_TR: Record<PreselectedPlan['packageKey'], string> = {
-    standard: 'Standart',
-    plus: 'Plus',
-    premium: 'Premium',
+    standard: 'package_standard',
+    plus: 'package_plus',
+    premium: 'package_premium',
 };
 
 function parsePreselectedPlan(): PreselectedPlan | null {
@@ -67,6 +68,8 @@ function parsePreselectedPlan(): PreselectedPlan | null {
 }
 
 export default function Register({ baseDomain }: RegisterProps) {
+    const { t } = useTranslation('auth');
+    const { t: tSub } = useTranslation('subscription');
     const { data, setData, post, processing, errors, reset, transform } =
         useForm({
             business_name: '',
@@ -83,7 +86,10 @@ export default function Register({ baseDomain }: RegisterProps) {
     }));
 
     const preview = data.slug.trim().toLowerCase();
-    const slugPreview = preview === '' ? 'adresiniz' : preview;
+    const slugPreview =
+        preview === ''
+            ? t('slug_placeholder', { defaultValue: 'adresiniz' })
+            : preview;
 
     const preselected = useMemo(() => parsePreselectedPlan(), []);
 
@@ -96,27 +102,58 @@ export default function Register({ baseDomain }: RegisterProps) {
 
     return (
         <GuestLayout
-            title="İşletme oluştur"
-            description="İşletme adresinizi seçin, sahip hesabınızı oluşturun."
+            title={t('register_title', {
+                defaultValue: 'İşletme oluştur',
+            })}
+            description={t('register_description', {
+                defaultValue:
+                    'İşletme adresinizi seçin, sahip hesabınızı oluşturun.',
+            })}
         >
-            <Head title="İşletme oluştur" />
+            <Head
+                title={t('register_title', {
+                    defaultValue: 'İşletme oluştur',
+                })}
+            />
             {preselected ? (
                 <p
                     role="status"
                     className="rounded-[12px] border border-border bg-muted px-3.5 py-3 text-sm leading-relaxed text-foreground"
                 >
                     <span className="font-semibold">
-                        Seçtiğiniz paket: {PACKAGE_TR[preselected.packageKey]} (
-                        {preselected.cycle === 'monthly' ? 'Aylık' : 'Yıllık'})
+                        {t('preselected_plan', {
+                            package: tSub(PACKAGE_TR[preselected.packageKey], {
+                                defaultValue:
+                                    preselected.packageKey === 'standard'
+                                        ? 'Standart'
+                                        : preselected.packageKey === 'plus'
+                                          ? 'Plus'
+                                          : 'Premium',
+                            }),
+                            cycle:
+                                preselected.cycle === 'monthly'
+                                    ? tSub('monthly', {
+                                          defaultValue: 'Aylık',
+                                      })
+                                    : tSub('yearly', {
+                                          defaultValue: 'Yıllık',
+                                      }),
+                            defaultValue: `Seçtiğiniz paket: ${preselected.packageKey} (${preselected.cycle})`,
+                        })}
                     </span>{' '}
-                    — kayıt ücretsizdir ve hemen tamamlanır. Paket seçimi
-                    kayıttan sonra panelde yapılır; bu sayfada ödeme alınmaz ve
-                    paket etkinleştirilmez.
+                    {t('preselected_note', {
+                        defaultValue:
+                            '— kayıt ücretsizdir ve hemen tamamlanır. Paket seçimi kayıttan sonra panelde yapılır; bu sayfada ödeme alınmaz ve paket etkinleştirilmez.',
+                    })}
                 </p>
             ) : null}
             <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="business_name">İşletme adı</Label>
+                    <Label htmlFor="business_name">
+                        {t('business_name', {
+                            defaultValue: 'İşletme adı',
+                        })}
+                    </Label>
                     <Input
                         id="business_name"
                         type="text"
@@ -134,7 +171,9 @@ export default function Register({ baseDomain }: RegisterProps) {
                         required
                     />
                     <p id="business_name-help" className="mv-field-hint">
-                        Menüde görünecek ad.
+                        {t('business_name_help', {
+                            defaultValue: 'Menüde görünecek ad.',
+                        })}
                     </p>
                     <InputError
                         message={errors.business_name}
@@ -143,7 +182,9 @@ export default function Register({ baseDomain }: RegisterProps) {
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-2">
-                    <Label htmlFor="slug">İnternet adresi</Label>
+                    <Label htmlFor="slug">
+                        {t('slug', { defaultValue: 'İnternet adresi' })}
+                    </Label>
                     <Input
                         id="slug"
                         type="text"
@@ -162,9 +203,10 @@ export default function Register({ baseDomain }: RegisterProps) {
                         required
                     />
                     <p id="slug-help" className="mv-field-hint">
-                        3 ile 40 karakter, küçük harf, rakam ve tire. Başta ve
-                        sonda tire olmaz. Bu adres sonradan değiştirilemez. Son
-                        hali:{' '}
+                        {t('slug_help', {
+                            defaultValue:
+                                '3 ile 40 karakter, küçük harf, rakam ve tire. Başta ve sonda tire olmaz. Bu adres sonradan değiştirilemez. Son hali:',
+                        })}{' '}
                         <span className="font-medium break-words text-foreground">
                             {slugPreview}.{baseDomain}
                         </span>
@@ -173,7 +215,9 @@ export default function Register({ baseDomain }: RegisterProps) {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="name">Adınız</Label>
+                    <Label htmlFor="name">
+                        {t('name', { defaultValue: 'Adınız' })}
+                    </Label>
                     <Input
                         id="name"
                         type="text"
@@ -189,13 +233,18 @@ export default function Register({ baseDomain }: RegisterProps) {
                         required
                     />
                     <p id="name-help" className="mv-field-hint">
-                        İşletme sahibi olarak kaydolursunuz.
+                        {t('name_help', {
+                            defaultValue:
+                                'İşletme sahibi olarak kaydolursunuz.',
+                        })}
                     </p>
                     <InputError message={errors.name} id="name-error" />
                 </div>
 
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="email">E-posta</Label>
+                    <Label htmlFor="email">
+                        {t('email', { defaultValue: 'E-posta' })}
+                    </Label>
                     <Input
                         id="email"
                         type="email"
@@ -214,7 +263,9 @@ export default function Register({ baseDomain }: RegisterProps) {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="password">Şifre</Label>
+                    <Label htmlFor="password">
+                        {t('password', { defaultValue: 'Şifre' })}
+                    </Label>
                     <PasswordInput
                         id="password"
                         autoComplete="new-password"
@@ -230,14 +281,18 @@ export default function Register({ baseDomain }: RegisterProps) {
                         required
                     />
                     <p id="password-help" className="mv-field-hint">
-                        En az 12 karakter.
+                        {t('password_min', {
+                            defaultValue: 'En az 12 karakter.',
+                        })}
                     </p>
                     <InputError message={errors.password} id="password-error" />
                 </div>
 
                 <div className="flex flex-col gap-2">
                     <Label htmlFor="password_confirmation">
-                        Şifre (tekrar)
+                        {t('password_confirmation', {
+                            defaultValue: 'Şifre (tekrar)',
+                        })}
                     </Label>
                     <PasswordInput
                         id="password_confirmation"
@@ -262,16 +317,24 @@ export default function Register({ baseDomain }: RegisterProps) {
                 </div>
 
                 <Button type="submit" size="lg" disabled={processing}>
-                    {processing ? 'Oluşturuluyor' : 'İşletme oluştur'}
+                    {processing
+                        ? t('creating', { defaultValue: 'Oluşturuluyor' })
+                        : t('create_business', {
+                              defaultValue: 'İşletme oluştur',
+                          })}
                 </Button>
 
                 <p className="mv-field-hint text-center">
-                    Adresinizi biliyor musunuz?{' '}
+                    {t('know_address', {
+                        defaultValue: 'Adresinizi biliyor musunuz?',
+                    })}{' '}
                     <Link
                         href="/giris"
                         className="text-foreground underline underline-offset-4"
                     >
-                        Girişe gidin
+                        {t('go_to_login', {
+                            defaultValue: 'Girişe gidin',
+                        })}
                     </Link>
                 </p>
             </form>

@@ -10,19 +10,17 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import {
-    COMPARE_GROUPS,
-    PACKAGE_AUDIENCE,
-    PACKAGE_BULLETS,
-    PACKAGE_TR,
+    COMPARE_GROUPS_KEYS,
+    PACKAGE_AUDIENCE_KEY,
+    PACKAGE_BULLETS_KEYS,
+    PACKAGE_KEY,
+    resolveCompareValue,
     type BillingCycle,
     type PackageKey,
 } from '@/components/subscription/plan-copy';
-import {
-    formatMonthlyEquiv,
-    formatWholeTl,
-    planEntryFor,
-    type PlanEntry,
-} from '@/types/subscription';
+import { formatNumber, formatPrice } from '@/lib/i18n/format';
+import { useTranslation } from '@/lib/i18n/use-translation';
+import { planEntryFor, type PlanEntry } from '@/types/subscription';
 
 export const PACKAGES: PackageKey[] = ['standard', 'plus', 'premium'];
 
@@ -41,6 +39,7 @@ export function PlanCompare({
     billing,
     onChange,
 }: PlanCompareProps) {
+    const { t, locale } = useTranslation('subscription');
     const [compareOpen, setCompareOpen] = useState(false);
 
     const savings = plans
@@ -49,20 +48,29 @@ export function PlanCompare({
 
     return (
         <SectionCard
-            title="Paketleri karşılaştır"
-            description="Fiyatlar katalogdan gelir; seçim yalnızca önizleme içindir, bu ekranda değişiklik yapılmaz."
+            title={t('compare.title', {
+                defaultValue: 'Paketleri karşılaştır',
+            })}
+            description={t('compare.description', {
+                defaultValue:
+                    'Fiyatlar katalogdan gelir; seçim yalnızca önizleme içindir, bu ekranda değişiklik yapılmaz.',
+            })}
         >
             <fieldset>
-                <legend className="mv-eyebrow">Periyot</legend>
+                <legend className="mv-eyebrow">
+                    {t('compare.period', { defaultValue: 'Periyot' })}
+                </legend>
                 <div
                     role="radiogroup"
-                    aria-label="Ödeme periyodu"
+                    aria-label={t('compare.billing_label', {
+                        defaultValue: 'Ödeme periyodu',
+                    })}
                     className="mt-2 inline-flex rounded-full border border-border bg-muted p-1"
                 >
                     {(
                         [
-                            { value: 'monthly', label: 'Aylık' },
-                            { value: 'yearly', label: 'Yıllık' },
+                            { value: 'monthly', labelKey: 'monthly' },
+                            { value: 'yearly', labelKey: 'yearly' },
                         ] as const
                     ).map((opt) => {
                         const checked = billing === opt.value;
@@ -83,21 +91,33 @@ export function PlanCompare({
                                     onChange={() => onChange(pkg, opt.value)}
                                     className="sr-only"
                                 />
-                                {opt.label}
+                                {t(opt.labelKey, {
+                                    defaultValue:
+                                        opt.value === 'monthly'
+                                            ? 'Aylık'
+                                            : 'Yıllık',
+                                })}
                             </label>
                         );
                     })}
                 </div>
                 {billing === 'yearly' && savings.length > 0 ? (
                     <p className="mv-field-hint mt-2">
-                        Yıllıkta %{Math.min(...savings)}–%
-                        {Math.max(...savings)} avantajla peşin ödeme.
+                        {t('savings_range', {
+                            min: Math.min(...savings),
+                            max: Math.max(...savings),
+                            defaultValue: `Yıllıkta %${Math.min(...savings)}–%${Math.max(...savings)} avantajla peşin ödeme.`,
+                        })}
                     </p>
                 ) : null}
             </fieldset>
 
             <fieldset className="mt-5">
-                <legend className="mv-eyebrow">Paket seçin</legend>
+                <legend className="mv-eyebrow">
+                    {t('compare.package_legend', {
+                        defaultValue: 'Paket seçin',
+                    })}
+                </legend>
                 <div className="mt-3 grid gap-3 lg:grid-cols-3">
                     {PACKAGES.map((key) => {
                         const checked = pkg === key;
@@ -125,78 +145,123 @@ export function PlanCompare({
                                 />
                                 <span className="flex flex-wrap items-center gap-2">
                                     <span className="font-brand-display text-lg font-bold">
-                                        {PACKAGE_TR[key]}
+                                        {t(PACKAGE_KEY[key], {
+                                            defaultValue:
+                                                key === 'standard'
+                                                    ? 'Standart'
+                                                    : key === 'plus'
+                                                      ? 'Plus'
+                                                      : 'Premium',
+                                        })}
                                     </span>
                                     {key === 'plus' ? (
-                                        <Badge>Önerilen</Badge>
+                                        <Badge>
+                                            {t('compare.recommended', {
+                                                defaultValue: 'Önerilen',
+                                            })}
+                                        </Badge>
                                     ) : null}
                                     {isCurrent ? (
                                         <Badge variant="secondary">
-                                            Mevcut paketiniz
+                                            {t('compare.current_package', {
+                                                defaultValue:
+                                                    'Mevcut paketiniz',
+                                            })}
                                         </Badge>
                                     ) : null}
                                     {checked && !isCurrent ? (
                                         <Badge variant="outline">
                                             <Check aria-hidden="true" />
-                                            Seçili
+                                            {t('compare.selected', {
+                                                defaultValue: 'Seçili',
+                                            })}
                                         </Badge>
                                     ) : null}
                                 </span>
                                 <span className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                                    {PACKAGE_AUDIENCE[key]}
+                                    {t(PACKAGE_AUDIENCE_KEY[key], {
+                                        defaultValue: key,
+                                    })}
                                 </span>
                                 <span
                                     className="mv-price mv-sub-price mt-3 text-2xl font-extrabold tracking-tight"
                                     aria-live="polite"
                                 >
                                     {entry
-                                        ? formatWholeTl(entry.price_kurus)
+                                        ? formatPrice(
+                                              locale,
+                                              entry.price_kurus / 100,
+                                          )
                                         : '—'}
                                     <span className="ml-1 align-middle text-sm font-semibold text-muted-foreground">
-                                        {billing === 'monthly' ? '/ay' : '/yıl'}
+                                        {billing === 'monthly'
+                                            ? t('per_month', {
+                                                  defaultValue: '/ay',
+                                              })
+                                            : t('per_year', {
+                                                  defaultValue: '/yıl',
+                                              })}
                                     </span>
                                 </span>
                                 <span className="mv-field-hint mt-1">
                                     {entry ? (
                                         billing === 'yearly' ? (
                                             <>
-                                                Yıllık peşin · ayda{' '}
-                                                {formatMonthlyEquiv(
-                                                    entry.price_kurus,
-                                                )}
+                                                {t('yearly_prepaid', {
+                                                    amount: formatNumber(
+                                                        locale,
+                                                        entry.price_kurus /
+                                                            100 /
+                                                            12,
+                                                        {
+                                                            minimumFractionDigits: 2,
+                                                            maximumFractionDigits: 2,
+                                                        },
+                                                    ),
+                                                    defaultValue: `Yıllık peşin · ayda ${entry.price_kurus} · avantajlı`,
+                                                })}
                                                 {entry.yearly_savings_percent !==
                                                 null ? (
                                                     <>
                                                         {' '}
-                                                        · %
-                                                        {
-                                                            entry.yearly_savings_percent
-                                                        }{' '}
-                                                        avantajlı
+                                                        {t('advantage', {
+                                                            percent:
+                                                                entry.yearly_savings_percent,
+                                                            defaultValue: `· %${entry.yearly_savings_percent} avantajlı`,
+                                                        })}
                                                     </>
                                                 ) : null}
                                             </>
                                         ) : (
-                                            'Aylık ödeme · KDV dahil'
+                                            t('monthly_payment', {
+                                                defaultValue:
+                                                    'Aylık ödeme · KDV dahil',
+                                            })
                                         )
                                     ) : (
-                                        'Fiyat bilgisi yok'
+                                        t('no_price', {
+                                            defaultValue: 'Fiyat bilgisi yok',
+                                        })
                                     )}
                                 </span>
                                 <span className="mt-3 border-t border-border pt-3">
                                     <ul className="flex flex-col gap-1.5 text-[13px] leading-relaxed">
-                                        {PACKAGE_BULLETS[key].map((line) => (
-                                            <li
-                                                key={line}
-                                                className="flex items-start gap-2"
-                                            >
-                                                <Check
-                                                    className="mt-0.5 size-4 shrink-0 text-brand-success"
-                                                    aria-hidden="true"
-                                                />
-                                                {line}
-                                            </li>
-                                        ))}
+                                        {PACKAGE_BULLETS_KEYS[key].map(
+                                            (bulletKey) => (
+                                                <li
+                                                    key={bulletKey}
+                                                    className="flex items-start gap-2"
+                                                >
+                                                    <Check
+                                                        className="mt-0.5 size-4 shrink-0 text-brand-success"
+                                                        aria-hidden="true"
+                                                    />
+                                                    {t(bulletKey, {
+                                                        defaultValue: bulletKey,
+                                                    })}
+                                                </li>
+                                            ),
+                                        )}
                                     </ul>
                                 </span>
                             </label>
@@ -217,19 +282,27 @@ export function PlanCompare({
                         aria-expanded={compareOpen}
                         className="min-h-[44px] w-fit"
                     >
-                        Tüm özellikleri karşılaştır
+                        {t('compare.compare_all', {
+                            defaultValue: 'Tüm özellikleri karşılaştır',
+                        })}
                     </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="mv-sub-compare">
                     <div
                         tabIndex={0}
                         role="region"
-                        aria-label="Paket karşılaştırma tablosu — yatay kaydırılabilir"
+                        aria-label={t('compare.region', {
+                            defaultValue:
+                                'Paket karşılaştırma tablosu — yatay kaydırılabilir',
+                        })}
                         className="mt-3 overflow-x-auto rounded-[12px] border border-border"
                     >
                         <table className="w-full min-w-[560px] border-collapse text-sm">
                             <caption className="sr-only">
-                                Standart, Plus ve Premium paket karşılaştırması
+                                {t('compare.caption', {
+                                    defaultValue:
+                                        'Standart, Plus ve Premium paket karşılaştırması',
+                                })}
                             </caption>
                             <thead>
                                 <tr className="border-b border-border bg-muted">
@@ -237,7 +310,11 @@ export function PlanCompare({
                                         scope="col"
                                         className="px-3 py-2.5 text-left font-semibold"
                                     >
-                                        <span className="sr-only">Özellik</span>
+                                        <span className="sr-only">
+                                            {t('compare.feature_col', {
+                                                defaultValue: 'Özellik',
+                                            })}
+                                        </span>
                                     </th>
                                     {PACKAGES.map((p) => (
                                         <th
@@ -245,39 +322,45 @@ export function PlanCompare({
                                             scope="col"
                                             className="px-3 py-2.5 text-center font-brand-display font-bold"
                                         >
-                                            {PACKAGE_TR[p]}
+                                            {t(PACKAGE_KEY[p], {
+                                                defaultValue: p,
+                                            })}
                                         </th>
                                     ))}
                                 </tr>
                             </thead>
-                            {COMPARE_GROUPS.map((g) => (
-                                <tbody key={g.group}>
+                            {COMPARE_GROUPS_KEYS.map((g) => (
+                                <tbody key={g.groupKey}>
                                     <tr className="bg-muted/60">
                                         <th
                                             scope="rowgroup"
                                             colSpan={4}
                                             className="px-3 py-2 text-left text-xs font-bold tracking-wide text-muted-foreground uppercase"
                                         >
-                                            {g.group}
+                                            {t(g.groupKey, {
+                                                defaultValue: g.groupKey,
+                                            })}
                                         </th>
                                     </tr>
                                     {g.rows.map((row) => (
                                         <tr
-                                            key={row.label}
+                                            key={row.labelKey}
                                             className="border-t border-border"
                                         >
                                             <th
                                                 scope="row"
                                                 className="px-3 py-2 text-left font-medium"
                                             >
-                                                {row.label}
+                                                {t(row.labelKey, {
+                                                    defaultValue: row.labelKey,
+                                                })}
                                             </th>
                                             {row.values.map((v, i) => (
                                                 <td
-                                                    key={`${row.label}-${i}`}
+                                                    key={`${row.labelKey}-${i}`}
                                                     className="px-3 py-2 text-center tabular-nums"
                                                 >
-                                                    {v}
+                                                    {resolveCompareValue(t, v)}
                                                 </td>
                                             ))}
                                         </tr>

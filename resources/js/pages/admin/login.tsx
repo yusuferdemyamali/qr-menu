@@ -7,6 +7,7 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import GuestLayout from '@/layouts/guest-layout';
 
 type AdminLoginProps = {
@@ -14,6 +15,7 @@ type AdminLoginProps = {
 };
 
 export default function AdminLogin({ status }: AdminLoginProps) {
+    const { t } = useTranslation('auth');
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
@@ -28,10 +30,19 @@ export default function AdminLogin({ status }: AdminLoginProps) {
 
     return (
         <GuestLayout
-            title="Platform girişi"
-            description="İşletmeleri görüntülemek ve durumlarını yönetmek için platform hesabınızla giriş yapın."
+            title={t('platform_title', {
+                defaultValue: 'Platform girişi',
+            })}
+            description={t('platform_description', {
+                defaultValue:
+                    'İşletmeleri görüntülemek ve durumlarını yönetmek için platform hesabınızla giriş yapın.',
+            })}
         >
-            <Head title="Platform girişi" />
+            <Head
+                title={t('platform_title', {
+                    defaultValue: 'Platform girişi',
+                })}
+            />
             {status ? <StatusNote>{status}</StatusNote> : null}
             <form
                 onSubmit={submit}
@@ -39,7 +50,9 @@ export default function AdminLogin({ status }: AdminLoginProps) {
                 noValidate
             >
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="email">E-posta</Label>
+                    <Label htmlFor="email">
+                        {t('email', { defaultValue: 'E-posta' })}
+                    </Label>
                     <Input
                         id="email"
                         type="email"
@@ -59,7 +72,9 @@ export default function AdminLogin({ status }: AdminLoginProps) {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="password">Şifre</Label>
+                    <Label htmlFor="password">
+                        {t('password', { defaultValue: 'Şifre' })}
+                    </Label>
                     <PasswordInput
                         id="password"
                         autoComplete="current-password"
@@ -78,7 +93,11 @@ export default function AdminLogin({ status }: AdminLoginProps) {
                 </div>
 
                 <Button type="submit" size="lg" disabled={processing}>
-                    {processing ? 'Giriş yapılıyor' : 'Giriş yap'}
+                    {processing
+                        ? t('logging_in', {
+                              defaultValue: 'Giriş yapılıyor',
+                          })
+                        : t('login', { defaultValue: 'Giriş yap' })}
                 </Button>
             </form>
         </GuestLayout>

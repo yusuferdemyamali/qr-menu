@@ -4,15 +4,16 @@ import { BadgeCheck, Check, History } from 'lucide-react';
 import { SectionCard } from '@/components/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { formatDate } from '@/lib/i18n/format';
 import {
-    PACKAGE_TR,
+    useTranslation,
+    type UseTranslation,
+} from '@/lib/i18n/use-translation';
+import {
+    PACKAGE_KEY,
     type PackageKey,
 } from '@/components/subscription/plan-copy';
 import {
-    cycleTr,
-    formatDateTr,
-    LIFECYCLE_STATUS_TR,
-    planDisplayName,
     type LastSubscription,
     type LifecycleStatus,
     type PendingChange,
@@ -30,73 +31,137 @@ type SummaryProps = {
     pendingChange?: PendingChange | null;
 };
 
-function SimulationNote() {
-    return (
-        <p className="mv-field-hint mt-4">
-            Bu bir simülasyondur; gerçek ödeme alınmadı.
-        </p>
-    );
+const PACKAGE_TR_FALLBACK: Record<PackageKey, string> = {
+    standard: 'Standart',
+    plus: 'Plus',
+    premium: 'Premium',
+};
+
+/** Paket anahtarı → yerelleştirilmiş ad; bilinmeyende ham değer, boşta "—". */
+function packageName(t: UseTranslation['t'], plan: string | null): string {
+    if (plan === 'standard' || plan === 'plus' || plan === 'premium') {
+        return t(PACKAGE_KEY[plan], {
+            defaultValue: PACKAGE_TR_FALLBACK[plan],
+        });
+    }
+    return plan ?? '—';
+}
+
+/** "monthly" → yerelleştirilmiş Aylık, diğer her şey → Yıllık. */
+function cycleName(
+    t: UseTranslation['t'],
+    cycle: string | null | undefined,
+): string {
+    return cycle === 'monthly'
+        ? t('monthly', { defaultValue: 'Aylık' })
+        : t('yearly', { defaultValue: 'Yıllık' });
+}
+
+function SimulationNote({ text }: { text: string }) {
+    return <p className="mv-field-hint mt-4">{text}</p>;
 }
 
 function ActiveSummary({
     subscription,
     simulated,
+    t,
+    tChoice,
+    locale,
 }: {
     subscription: SubscriptionDetail;
     simulated: boolean;
+    t: UseTranslation['t'];
+    tChoice: UseTranslation['tChoice'];
+    locale: UseTranslation['locale'];
 }) {
     return (
         <>
             <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 <div>
-                    <dt className="mv-eyebrow">Aktif paket</dt>
+                    <dt className="mv-eyebrow">
+                        {t('summary.active_package', {
+                            defaultValue: 'Aktif paket',
+                        })}
+                    </dt>
                     <dd className="mt-1 text-[15px] font-semibold">
-                        {planDisplayName(subscription.plan, PACKAGE_TR)}
+                        {packageName(t, subscription.plan)}
                     </dd>
                 </div>
                 <div>
-                    <dt className="mv-eyebrow">Periyot</dt>
+                    <dt className="mv-eyebrow">
+                        {t('summary.period', { defaultValue: 'Periyot' })}
+                    </dt>
                     <dd className="mt-1 text-[15px] font-medium">
-                        {cycleTr(subscription.cycle)}
+                        {cycleName(t, subscription.cycle)}
                     </dd>
                 </div>
                 <div>
-                    <dt className="mv-eyebrow">Başlangıç</dt>
+                    <dt className="mv-eyebrow">
+                        {t('summary.start', { defaultValue: 'Başlangıç' })}
+                    </dt>
                     <dd className="mt-1 text-[15px] font-medium tabular-nums">
-                        {formatDateTr(subscription.starts_at)}
+                        {formatDate(locale, subscription.starts_at)}
                     </dd>
                 </div>
                 <div>
-                    <dt className="mv-eyebrow">Bitiş</dt>
+                    <dt className="mv-eyebrow">
+                        {t('summary.end', { defaultValue: 'Bitiş' })}
+                    </dt>
                     <dd className="mt-1 text-[15px] font-medium tabular-nums">
-                        {formatDateTr(subscription.ends_at)}
+                        {formatDate(locale, subscription.ends_at)}
                     </dd>
                 </div>
                 <div>
-                    <dt className="mv-eyebrow">Abonelik fiyatı</dt>
+                    <dt className="mv-eyebrow">
+                        {t('summary.price', {
+                            defaultValue: 'Abonelik fiyatı',
+                        })}
+                    </dt>
                     <dd className="mv-price mt-1 text-[15px] font-semibold">
                         {subscription.price_tl ?? '—'}
                         {subscription.price_tl !== null ? (
                             <span className="ml-1 text-[13px] font-normal text-muted-foreground">
-                                · kabul edilen fiyat
+                                {t('summary.accepted_price', {
+                                    defaultValue: '· kabul edilen fiyat',
+                                })}
                             </span>
                         ) : null}
                     </dd>
                 </div>
                 <div>
-                    <dt className="mv-eyebrow">Geçerlilik</dt>
+                    <dt className="mv-eyebrow">
+                        {t('summary.validity', {
+                            defaultValue: 'Geçerlilik',
+                        })}
+                    </dt>
                     <dd className="mt-1 inline-flex items-center gap-1.5 text-[15px] font-medium">
                         <Check
                             className="size-4 text-brand-success"
                             aria-hidden="true"
                         />
                         {subscription.remaining_days !== null
-                            ? `${subscription.remaining_days} gün kaldı`
-                            : 'Geçerli'}
+                            ? tChoice(
+                                  'summary.days_left',
+                                  subscription.remaining_days,
+                                  {
+                                      count: subscription.remaining_days,
+                                      defaultValue: `${subscription.remaining_days} gün kaldı`,
+                                  },
+                              )
+                            : t('summary.valid_now', {
+                                  defaultValue: 'Geçerli',
+                              })}
                     </dd>
                 </div>
             </dl>
-            {simulated ? <SimulationNote /> : null}
+            {simulated ? (
+                <SimulationNote
+                    text={t('summary.sim_note', {
+                        defaultValue:
+                            'Bu bir simülasyondur; gerçek ödeme alınmadı.',
+                    })}
+                />
+            ) : null}
         </>
     );
 }
@@ -111,18 +176,26 @@ export function SubscriptionSummary({
     cancellationScheduled = false,
     pendingChange = null,
 }: SummaryProps) {
+    const { t, tChoice, locale } = useTranslation('subscription');
+    const simNote = t('summary.sim_note', {
+        defaultValue: 'Bu bir simülasyondur; gerçek ödeme alınmadı.',
+    });
     if (legacy) {
         const pkgName =
-            subscription !== null
-                ? planDisplayName(subscription.plan, PACKAGE_TR)
-                : null;
+            subscription !== null ? packageName(t, subscription.plan) : null;
         return (
             <SectionCard
-                title="Mevcut durum"
-                description="Aboneliğinizin güncel hali."
+                title={t('summary.title', {
+                    defaultValue: 'Mevcut durum',
+                })}
+                description={t('summary.desc_default', {
+                    defaultValue: 'Aboneliğinizin güncel hali.',
+                })}
                 actions={
                     simulated ? (
-                        <Badge variant="secondary">Simülasyon</Badge>
+                        <Badge variant="secondary">
+                            {t('simulated', { defaultValue: 'Simülasyon' })}
+                        </Badge>
                     ) : undefined
                 }
             >
@@ -136,12 +209,20 @@ export function SubscriptionSummary({
                     />
                     <span>
                         <span className="font-bold">
-                            Mevcut kullanımınız korunuyor.
+                            {t('summary.legacy_kept', {
+                                defaultValue: 'Mevcut kullanımınız korunuyor.',
+                            })}
                         </span>{' '}
-                        Eski koşullarla devam ediyorsunuz; paket ataması
-                        yapılmadı
-                        {pkgName !== null ? ` (görünen paket: ${pkgName})` : ''}
-                        . Limit değişikliği yok.
+                        {t('summary.legacy_desc', {
+                            visible:
+                                pkgName !== null
+                                    ? t('summary.legacy_visible', {
+                                          name: pkgName,
+                                          defaultValue: ` (görünen paket: ${pkgName})`,
+                                      })
+                                    : '',
+                            defaultValue: `Eski koşullarla devam ediyorsunuz; paket ataması yapılmadı${pkgName !== null ? ` (görünen paket: ${pkgName})` : ''}. Limit değişikliği yok.`,
+                        })}
                     </span>
                 </p>
                 {active && subscription !== null ? (
@@ -149,10 +230,13 @@ export function SubscriptionSummary({
                         <ActiveSummary
                             subscription={subscription}
                             simulated={simulated}
+                            t={t}
+                            tChoice={tChoice}
+                            locale={locale}
                         />
                     </div>
                 ) : (
-                    simulated && <SimulationNote />
+                    simulated && <SimulationNote text={simNote} />
                 )}
             </SectionCard>
         );
@@ -160,13 +244,24 @@ export function SubscriptionSummary({
 
     if (active && subscription !== null) {
         const statusLabel =
-            status !== null && status in LIFECYCLE_STATUS_TR
-                ? LIFECYCLE_STATUS_TR[status]
+            status !== null &&
+            (status === 'no_subscription' ||
+                status === 'legacy' ||
+                status === 'active' ||
+                status === 'cancellation_scheduled' ||
+                status === 'expired')
+                ? t(`status_${status}`, {
+                      defaultValue: status,
+                  })
                 : null;
         return (
             <SectionCard
-                title="Mevcut durum"
-                description="Paketiniz ve geçerlilik durumunuz."
+                title={t('summary.title', {
+                    defaultValue: 'Mevcut durum',
+                })}
+                description={t('summary.desc_active', {
+                    defaultValue: 'Paketiniz ve geçerlilik durumunuz.',
+                })}
                 actions={
                     <span className="flex flex-wrap items-center gap-2">
                         {statusLabel !== null ? (
@@ -181,7 +276,11 @@ export function SubscriptionSummary({
                             </Badge>
                         ) : null}
                         {simulated ? (
-                            <Badge variant="secondary">Simülasyon</Badge>
+                            <Badge variant="secondary">
+                                {t('simulated', {
+                                    defaultValue: 'Simülasyon',
+                                })}
+                            </Badge>
                         ) : undefined}
                     </span>
                 }
@@ -197,11 +296,14 @@ export function SubscriptionSummary({
                         />
                         <span>
                             <span className="font-bold">
-                                Dönem sonunda bitecek.
+                                {t('summary.cancel_soon', {
+                                    defaultValue: 'Dönem sonunda bitecek.',
+                                })}
                             </span>{' '}
-                            Bitiş tarihi olan{' '}
-                            {formatDateTr(subscription.ends_at)}
-                            'e kadar kullanım sürer; içerik silinmez.
+                            {t('summary.cancel_soon_body', {
+                                date: formatDate(locale, subscription.ends_at),
+                                defaultValue: `Bitiş tarihi olan ${formatDate(locale, subscription.ends_at)} tarihine kadar kullanım sürer; içerik silinmez.`,
+                            })}
                         </span>
                     </p>
                 ) : null}
@@ -210,31 +312,43 @@ export function SubscriptionSummary({
                         role="status"
                         className="mb-4 inline-flex items-start gap-2.5 rounded-[12px] border border-border bg-muted px-3.5 py-3 text-sm leading-relaxed text-muted-foreground"
                     >
-                        Bekleyen değişiklik:{' '}
-                        {formatDateTr(pendingChange.effective_at)} tarihinde
-                        yürürlüğe girer. Ayrıntı aşağıdaki kartta.
+                        {t('summary.pending_change', {
+                            date: formatDate(
+                                locale,
+                                pendingChange.effective_at,
+                            ),
+                            defaultValue: `Bekleyen değişiklik: ${formatDate(locale, pendingChange.effective_at)} tarihinde yürürlüğe girer. Ayrıntı aşağıdaki kartta.`,
+                        })}
                     </p>
                 ) : null}
                 <ActiveSummary
                     subscription={subscription}
                     simulated={simulated}
+                    t={t}
+                    tChoice={tChoice}
+                    locale={locale}
                 />
             </SectionCard>
         );
     }
 
     if (!active && lastSubscription !== null) {
-        const pkgName =
-            lastSubscription.plan in PACKAGE_TR
-                ? PACKAGE_TR[lastSubscription.plan as PackageKey]
-                : lastSubscription.plan;
+        const pkgName = packageName(t, lastSubscription.plan);
         return (
             <SectionCard
-                title="Mevcut durum"
-                description="Aboneliğinizin güncel hali."
+                title={t('summary.title', {
+                    defaultValue: 'Mevcut durum',
+                })}
+                description={t('summary.desc_default', {
+                    defaultValue: 'Aboneliğinizin güncel hali.',
+                })}
                 actions={
                     simulated ? (
-                        <Badge variant="secondary">Simülasyon</Badge>
+                        <Badge variant="secondary">
+                            {t('simulated', {
+                                defaultValue: 'Simülasyon',
+                            })}
+                        </Badge>
                     ) : undefined
                 }
             >
@@ -248,55 +362,75 @@ export function SubscriptionSummary({
                     />
                     <span>
                         <span className="font-bold">
-                            {pkgName} aboneliğiniz sona erdi.
+                            {t('summary.expired_title', {
+                                name: pkgName,
+                                defaultValue: `${pkgName} aboneliğiniz sona erdi.`,
+                            })}
                         </span>{' '}
-                        Aşağıdaki yenileme kartından aynı paketle yeni dönem
-                        başlatabilirsiniz; yönetim çalışmaya devam eder.
+                        {t('summary.expired_body', {
+                            defaultValue:
+                                'Aşağıdaki yenileme kartından aynı paketle yeni dönem başlatabilirsiniz; yönetim çalışmaya devam eder.',
+                        })}
                     </span>
                 </p>
                 <dl className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
                     <div>
-                        <dt className="mv-eyebrow">Son paket</dt>
+                        <dt className="mv-eyebrow">
+                            {t('summary.last_package', {
+                                defaultValue: 'Son paket',
+                            })}
+                        </dt>
                         <dd className="mt-1 text-[15px] font-semibold">
-                            {pkgName} ({cycleTr(lastSubscription.cycle)})
+                            {pkgName} ({cycleName(t, lastSubscription.cycle)})
                         </dd>
                     </div>
                     <div>
-                        <dt className="mv-eyebrow">Son geçerlilik</dt>
+                        <dt className="mv-eyebrow">
+                            {t('summary.last_validity', {
+                                defaultValue: 'Son geçerlilik',
+                            })}
+                        </dt>
                         <dd className="mt-1 text-[15px] font-medium tabular-nums">
-                            {formatDateTr(lastSubscription.starts_at)} –{' '}
-                            {formatDateTr(lastSubscription.ends_at)}
+                            {formatDate(locale, lastSubscription.starts_at)} –{' '}
+                            {formatDate(locale, lastSubscription.ends_at)}
                         </dd>
                     </div>
                 </dl>
-                {simulated ? <SimulationNote /> : null}
+                {simulated ? <SimulationNote text={simNote} /> : null}
             </SectionCard>
         );
     }
 
     return (
         <SectionCard
-            title="Mevcut durum"
-            description="Henüz bir abonelik kaydı yok."
+            title={t('summary.title', { defaultValue: 'Mevcut durum' })}
+            description={t('summary.desc_none', {
+                defaultValue: 'Henüz bir abonelik kaydı yok.',
+            })}
             actions={
                 simulated ? (
-                    <Badge variant="secondary">Simülasyon</Badge>
+                    <Badge variant="secondary">
+                        {t('simulated', { defaultValue: 'Simülasyon' })}
+                    </Badge>
                 ) : undefined
             }
         >
             <p className="max-w-[62ch] text-[15px] leading-relaxed">
-                İhtiyacınıza uygun paketi seçin. Kayıt ve menü kullanımı
-                etkilenmez; seçim yalnızca bir simülasyondur ve gerçek ödeme
-                alınmaz.
+                {t('summary.none_body', {
+                    defaultValue:
+                        'İhtiyacınıza uygun paketi seçin. Kayıt ve menü kullanımı etkilenmez; seçim yalnızca bir simülasyondur ve gerçek ödeme alınmaz.',
+                })}
             </p>
             <div className="mt-4">
                 <Button asChild>
                     <Link href="/yonetim">
-                        Genel Bakış&apos;ta aboneliği başlat
+                        {t('summary.start_in_overview', {
+                            defaultValue: 'Genel Bakış’ta aboneliği başlat',
+                        })}
                     </Link>
                 </Button>
             </div>
-            {simulated ? <SimulationNote /> : null}
+            {simulated ? <SimulationNote text={simNote} /> : null}
         </SectionCard>
     );
 }

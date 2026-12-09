@@ -14,20 +14,17 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import {
-    PACKAGE_TR,
+    PACKAGE_KEY,
     type BillingCycle,
     type PackageKey,
 } from '@/components/subscription/plan-copy';
+import { formatDate, formatPrice } from '@/lib/i18n/format';
 import {
-    cycleTr,
-    featureTr,
-    formatDateTr,
-    formatWholeTl,
-    PERIOD_END_NOTE,
-    planDisplayName,
+    useTranslation,
+    type UseTranslation,
+} from '@/lib/i18n/use-translation';
+import {
     planRank,
-    REMAINING_NOT_CARRIED_NOTE,
-    SIMULATION_CHARGE_NOTE,
     type DowngradeServerPreview,
     type LifecycleServerPreview,
     type LifecycleStatus,
@@ -72,22 +69,39 @@ function targetSlug(pkg: PackageKey, billing: BillingCycle): string {
     return `${pkg}-${billing}`;
 }
 
-function packageOfSlug(slug: string | null): string {
+function packageOfSlug(t: UseTranslation['t'], slug: string | null): string {
     if (slug === null) {
         return '—';
     }
     const head = slug.split('-')[0] ?? slug;
-    if (head in PACKAGE_TR) {
-        return PACKAGE_TR[head as PackageKey];
+    if (head === 'standard' || head === 'plus' || head === 'premium') {
+        return t(PACKAGE_KEY[head], { defaultValue: head });
     }
     return head;
 }
 
-function SimulationLine({ text = SIMULATION_CHARGE_NOTE }: { text?: string }) {
+function cycleName(
+    t: UseTranslation['t'],
+    cycle: string | null | undefined,
+): string {
+    return cycle === 'monthly'
+        ? t('monthly', { defaultValue: 'Aylık' })
+        : t('yearly', { defaultValue: 'Yıllık' });
+}
+
+function featureName(t: UseTranslation['t'], key: string): string {
+    return t(`feature_${key}`, { defaultValue: key });
+}
+
+function SimulationLine({ text }: { text?: string }) {
+    const { t } = useTranslation('subscription');
     return (
         <p className="mv-field-hint mt-3 flex items-start gap-2">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            {text}
+            {text ??
+                t('preview.sim_line', {
+                    defaultValue: 'Gerçek ödeme alınmaz (simülasyon).',
+                })}
         </p>
     );
 }
@@ -104,6 +118,7 @@ function FieldError({ message }: { message: string | null }) {
 }
 
 async function postLifecycle(
+    t: UseTranslation['t'],
     path: string,
     body: Record<string, unknown>,
     extraHeaders: Record<string, string> = {},
@@ -133,10 +148,17 @@ async function postLifecycle(
         throw new Error(
             firstError ??
                 data?.message ??
-                'İşlem tamamlanamadı. Tekrar deneyin.',
+                t('preview.action_failed', {
+                    defaultValue: 'İşlem tamamlanamadı. Tekrar deneyin.',
+                }),
         );
     }
-    return { ok: true, message: data?.message ?? 'Kaydedildi.' };
+    return {
+        ok: true,
+        message:
+            data?.message ??
+            t('preview.saved', { defaultValue: 'Kaydedildi.' }),
+    };
 }
 
 /**
@@ -157,6 +179,8 @@ export function UpgradePreview({
     pendingChange = null,
     simulated = false,
 }: UpgradePreviewProps) {
+    const { t, locale } = useTranslation('subscription');
+    const { t: tUi } = useTranslation('ui');
     const selectedSlug = targetSlug(pkg, billing);
     const currentSlug = subscription?.plan_slug ?? null;
     const currentPlan = subscription?.plan ?? null;
@@ -235,7 +259,10 @@ export function UpgradePreview({
                 if (!response.ok) {
                     throw new Error(
                         (data as { message?: string })?.message ??
-                            'Önizleme alınamadı. Tekrar deneyin.',
+                            t('preview.preview_failed', {
+                                defaultValue:
+                                    'Önizleme alınamadı. Tekrar deneyin.',
+                            }),
                     );
                 }
                 return data;
@@ -250,7 +277,10 @@ export function UpgradePreview({
                     setPreviewError(
                         error instanceof Error
                             ? error.message
-                            : 'Önizleme alınamadı. Tekrar deneyin.',
+                            : t('preview.preview_failed', {
+                                  defaultValue:
+                                      'Önizleme alınamadı. Tekrar deneyin.',
+                              }),
                     );
                 }
             })
@@ -262,7 +292,7 @@ export function UpgradePreview({
         return () => {
             cancelled = true;
         };
-    }, [previewType, selectedSlug, currentSlug]);
+    }, [t, previewType, selectedSlug, currentSlug]);
 
     const isExpired = status === 'expired';
     const showRenew = (active && subscription !== null && !legacy) || isExpired;
@@ -286,10 +316,16 @@ export function UpgradePreview({
 
     const confirmTitle =
         mode === 'upgrade'
-            ? 'Yükseltmeyi onayla'
+            ? t('preview.confirm_upgrade', {
+                  defaultValue: 'Yükseltmeyi onayla',
+              })
             : mode === 'downgrade'
-              ? 'Düşürmeyi planla'
-              : 'Periyot değişikliğini planla';
+              ? t('preview.confirm_downgrade', {
+                    defaultValue: 'Düşürmeyi planla',
+                })
+              : t('preview.confirm_cycle', {
+                    defaultValue: 'Periyot değişikliğini planla',
+                });
 
     const submitChange: FormEventHandler = (event) => {
         event.preventDefault();
@@ -298,7 +334,10 @@ export function UpgradePreview({
         }
         if (needsReplaceAck && !confirmReplace) {
             setActionError(
-                'Bekleyen bir değişiklik var. Devam etmek için açık onayı işaretleyin.',
+                t('preview.need_replace_ack', {
+                    defaultValue:
+                        'Bekleyen bir değişiklik var. Devam etmek için açık onayı işaretleyin.',
+                }),
             );
             return;
         }
@@ -314,12 +353,17 @@ export function UpgradePreview({
             mode === 'upgrade'
                 ? { plan: selectedSlug }
                 : { plan: selectedSlug, confirm_replace: confirmReplace };
-        postLifecycle(path, body)
+        postLifecycle(t, path, body)
             .then(() => {
                 setActionDone(
                     mode === 'upgrade'
-                        ? 'Paket hemen yükseltildi.'
-                        : 'Değişiklik dönem sonuna planlandı.',
+                        ? t('preview.upgraded_done', {
+                              defaultValue: 'Paket hemen yükseltildi.',
+                          })
+                        : t('preview.planned_done', {
+                              defaultValue:
+                                  'Değişiklik dönem sonuna planlandı.',
+                          }),
                 );
                 setConfirmOpen(false);
                 router.reload({
@@ -335,7 +379,10 @@ export function UpgradePreview({
                 setActionError(
                     error instanceof Error
                         ? error.message
-                        : 'İşlem tamamlanamadı. Tekrar deneyin.',
+                        : t('preview.action_failed', {
+                              defaultValue:
+                                  'İşlem tamamlanamadı. Tekrar deneyin.',
+                          }),
                 );
             })
             .finally(() => {
@@ -350,7 +397,10 @@ export function UpgradePreview({
         }
         if (pendingChange !== null && !renewConfirmPending) {
             setRenewError(
-                'Bekleyen değişiklik dönem sonuna taşınacak. Devam etmek için açık onayı işaretleyin.',
+                t('preview.pending_carry_error', {
+                    defaultValue:
+                        'Bekleyen değişiklik dönem sonuna taşınacak. Devam etmek için açık onayı işaretleyin.',
+                }),
             );
             return;
         }
@@ -361,6 +411,7 @@ export function UpgradePreview({
                 ? crypto.randomUUID()
                 : `${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
         postLifecycle(
+            t,
             '/yonetim/abonelik/yenile',
             {
                 ...(renewCycle === 'same' ? {} : { cycle: renewCycle }),
@@ -379,7 +430,10 @@ export function UpgradePreview({
                 setRenewError(
                     error instanceof Error
                         ? error.message
-                        : 'Yenileme tamamlanamadı. Tekrar deneyin.',
+                        : t('preview.renew_failed', {
+                              defaultValue:
+                                  'Yenileme tamamlanamadı. Tekrar deneyin.',
+                          }),
                 );
             })
             .finally(() => {
@@ -394,13 +448,16 @@ export function UpgradePreview({
         }
         if (pendingChange !== null && !cancelDropPending) {
             setCancelError(
-                'Bekleyen bir değişiklik var. İptal onu kaldırmaz; devam etmek için açık onayı işaretleyin.',
+                t('preview.cancel_pending_error', {
+                    defaultValue:
+                        'Bekleyen bir değişiklik var. İptal onu kaldırmaz; devam etmek için açık onayı işaretleyin.',
+                }),
             );
             return;
         }
         setCancelBusy(true);
         setCancelError(null);
-        postLifecycle('/yonetim/abonelik/iptal-planla', {
+        postLifecycle(t, '/yonetim/abonelik/iptal-planla', {
             confirm_drop_pending: cancelDropPending,
         })
             .then(() => {
@@ -411,7 +468,10 @@ export function UpgradePreview({
                 setCancelError(
                     error instanceof Error
                         ? error.message
-                        : 'İptal planlanamadı. Tekrar deneyin.',
+                        : t('preview.cancel_failed', {
+                              defaultValue:
+                                  'İptal planlanamadı. Tekrar deneyin.',
+                          }),
                 );
             })
             .finally(() => {
@@ -425,7 +485,7 @@ export function UpgradePreview({
         }
         setSimpleBusy(key);
         setSimpleError(null);
-        postLifecycle(path, {})
+        postLifecycle(t, path, {})
             .then(() => {
                 router.reload();
             })
@@ -433,7 +493,10 @@ export function UpgradePreview({
                 setSimpleError(
                     error instanceof Error
                         ? error.message
-                        : 'İşlem tamamlanamadı. Tekrar deneyin.',
+                        : t('preview.action_failed', {
+                              defaultValue:
+                                  'İşlem tamamlanamadı. Tekrar deneyin.',
+                          }),
                 );
                 setSimpleBusy(null);
             });
@@ -442,8 +505,13 @@ export function UpgradePreview({
     if (legacy) {
         return (
             <SectionCard
-                title="Paket değişikliği önizlemesi"
-                description="Mevcut kullanımınız korunuyor; karşılaştırma bilgi amaçlıdır."
+                title={t('preview.title', {
+                    defaultValue: 'Paket değişikliği önizlemesi',
+                })}
+                description={t('preview.legacy_desc', {
+                    defaultValue:
+                        'Mevcut kullanımınız korunuyor; karşılaştırma bilgi amaçlıdır.',
+                })}
             >
                 <p
                     role="note"
@@ -453,8 +521,10 @@ export function UpgradePreview({
                         className="mt-0.5 size-4 shrink-0"
                         aria-hidden="true"
                     />
-                    Eski koşullarla devam ediyorsunuz; bu ekranda paket
-                    değişikliği yapılmaz.
+                    {t('preview.legacy_note', {
+                        defaultValue:
+                            'Eski koşullarla devam ediyorsunuz; bu ekranda paket değişikliği yapılmaz.',
+                    })}
                 </p>
             </SectionCard>
         );
@@ -465,28 +535,49 @@ export function UpgradePreview({
             {/* Bekleyen değişiklik — kompakt kart */}
             {pendingChange !== null ? (
                 <SectionCard
-                    title="Bekleyen değişiklik"
-                    description="Dönem sonunda yürürlüğe girecek planlı geçiş."
-                    actions={<Badge variant="secondary">Planlandı</Badge>}
+                    title={t('preview.pending_title', {
+                        defaultValue: 'Bekleyen değişiklik',
+                    })}
+                    description={t('preview.pending_desc', {
+                        defaultValue:
+                            'Dönem sonunda yürürlüğe girecek planlı geçiş.',
+                    })}
+                    actions={
+                        <Badge variant="secondary">
+                            {t('preview.planned', {
+                                defaultValue: 'Planlandı',
+                            })}
+                        </Badge>
+                    }
                 >
                     <div className="mv-sub-card rounded-[12px] border border-border bg-background px-4 py-3.5">
                         <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
                             <span>
-                                {packageOfSlug(currentSlug)} →{' '}
-                                {packageOfSlug(pendingChange.target_plan_slug)}
+                                {packageOfSlug(t, currentSlug)} →{' '}
+                                {packageOfSlug(
+                                    t,
+                                    pendingChange.target_plan_slug,
+                                )}
                             </span>
                             <ArrowRight
                                 className="size-4 text-muted-foreground"
                                 aria-hidden="true"
                             />
                             <span className="mv-price font-normal text-muted-foreground tabular-nums">
-                                {formatDateTr(pendingChange.effective_at)}
-                                'de geçerli
+                                {t('preview.valid_on', {
+                                    date: formatDate(
+                                        locale,
+                                        pendingChange.effective_at,
+                                    ),
+                                    defaultValue: `${formatDate(locale, pendingChange.effective_at)} tarihinde geçerli`,
+                                })}
                             </span>
                         </p>
                         <p className="mv-field-hint mt-1.5">
-                            O tarihe kadar mevcut haklarınız aynen sürer; içerik
-                            korunur.
+                            {t('preview.rights_continue', {
+                                defaultValue:
+                                    'O tarihe kadar mevcut haklarınız aynen sürer; içerik korunur.',
+                            })}
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2.5">
                             <Button
@@ -501,8 +592,13 @@ export function UpgradePreview({
                                 }
                             >
                                 {simpleBusy === 'pending-cancel'
-                                    ? 'Kaldırılıyor'
-                                    : 'Bekleyen değişikliği kaldır'}
+                                    ? t('preview.removing', {
+                                          defaultValue: 'Kaldırılıyor',
+                                      })
+                                    : t('preview.remove_pending', {
+                                          defaultValue:
+                                              'Bekleyen değişikliği kaldır',
+                                      })}
                             </Button>
                         </div>
                     </div>
@@ -513,27 +609,56 @@ export function UpgradePreview({
             {/* Süresi dolmuş — yönetim açık, yenileme burada */}
             {isExpired ? (
                 <SectionCard
-                    title="Süresi dolmuş"
-                    description="Son paketiniz sona erdi. Menü ve sayfa yönetimi çalışmaya devam eder."
-                    actions={<Badge variant="secondary">Süresi dolmuş</Badge>}
+                    title={t('preview.expired_title', {
+                        defaultValue: 'Süresi dolmuş',
+                    })}
+                    description={t('preview.expired_desc', {
+                        defaultValue:
+                            'Son paketiniz sona erdi. Menü ve sayfa yönetimi çalışmaya devam eder.',
+                    })}
+                    actions={
+                        <Badge variant="secondary">
+                            {t('preview.expired_title', {
+                                defaultValue: 'Süresi dolmuş',
+                            })}
+                        </Badge>
+                    }
                 >
                     <p className="max-w-[62ch] text-[15px] leading-relaxed">
-                        Dilerseniz aynı paketle yenileyebilirsiniz. Yenileme
-                        yeni bir dönem başlatır; geçmiş içerik korunur.
+                        {t('preview.expired_body', {
+                            defaultValue:
+                                'Dilerseniz aynı paketle yenileyebilirsiniz. Yenileme yeni bir dönem başlatır; geçmiş içerik korunur.',
+                        })}
                     </p>
-                    <SimulationLine text="Gerçek ödeme alınmaz (simülasyon). Yenileme yeni dönem başlatır." />
+                    <SimulationLine
+                        text={t('preview.expired_renew_note', {
+                            defaultValue:
+                                'Gerçek ödeme alınmaz (simülasyon). Yenileme yeni dönem başlatır.',
+                        })}
+                    />
                 </SectionCard>
             ) : null}
 
             {/* Önizleme + onay */}
             <SectionCard
-                title="Paket değişikliği önizlemesi"
+                title={t('preview.title', {
+                    defaultValue: 'Paket değişikliği önizlemesi',
+                })}
                 description={
                     mode === 'none'
-                        ? 'Aktif bir aboneliğiniz yok; aşağıda seçtiğiniz paketin katalog karşılığı görünür.'
+                        ? t('preview.desc_none', {
+                              defaultValue:
+                                  'Aktif bir aboneliğiniz yok; aşağıda seçtiğiniz paketin katalog karşılığı görünür.',
+                          })
                         : mode === 'same'
-                          ? 'Mevcut seçiminizle aboneliğinizin farkı.'
-                          : 'Seçtiğiniz paketin sunucu önizlemesi ve onayı.'
+                          ? t('preview.desc_same', {
+                                defaultValue:
+                                    'Mevcut seçiminizle aboneliğinizin farkı.',
+                            })
+                          : t('preview.desc_selected', {
+                                defaultValue:
+                                    'Seçtiğiniz paketin sunucu önizlemesi ve onayı.',
+                            })
                 }
             >
                 {mode === 'none' ? (
@@ -541,61 +666,91 @@ export function UpgradePreview({
                         {selectedEntry !== null ? (
                             <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                                 <div>
-                                    <dt className="mv-eyebrow">Seçili paket</dt>
+                                    <dt className="mv-eyebrow">
+                                        {t('preview.selected_package', {
+                                            defaultValue: 'Seçili paket',
+                                        })}
+                                    </dt>
                                     <dd className="mt-1 text-[15px] font-semibold">
-                                        {planDisplayName(
-                                            selectedEntry.plan,
-                                            PACKAGE_TR,
+                                        {packageOfSlug(
+                                            t,
+                                            `${selectedEntry.plan}-${selectedEntry.cycle}`,
                                         )}{' '}
-                                        ({cycleTr(selectedEntry.cycle)})
+                                        ({cycleName(t, selectedEntry.cycle)})
                                     </dd>
                                 </div>
                                 <div>
                                     <dt className="mv-eyebrow">
-                                        Katalog fiyatı
+                                        {t('preview.catalog_price', {
+                                            defaultValue: 'Katalog fiyatı',
+                                        })}
                                     </dt>
                                     <dd className="mv-price mt-1 text-[15px] font-semibold">
-                                        {formatWholeTl(
-                                            selectedEntry.price_kurus,
+                                        {formatPrice(
+                                            locale,
+                                            selectedEntry.price_kurus / 100,
                                         )}
                                         {billing === 'monthly'
-                                            ? ' /ay'
-                                            : ' /yıl'}{' '}
-                                        · KDV dahil
+                                            ? t('per_month', {
+                                                  defaultValue: ' /ay',
+                                              })
+                                            : t('per_year', {
+                                                  defaultValue: ' /yıl',
+                                              })}{' '}
+                                        {t('preview.fee_suffix', {
+                                            defaultValue: '· KDV dahil',
+                                        })}
                                     </dd>
                                 </div>
                             </dl>
                         ) : (
                             <p className="text-sm leading-relaxed text-muted-foreground">
-                                Seçili paket için katalog fiyatı bulunamadı.
+                                {t('preview.catalog_missing', {
+                                    defaultValue:
+                                        'Seçili paket için katalog fiyatı bulunamadı.',
+                                })}
                             </p>
                         )}
                         <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
-                            İlk abonelik Genel Bakış ekranından başlatılır; bu
-                            ekranda değişiklik yapılmaz.
+                            {t('preview.first_in_overview', {
+                                defaultValue:
+                                    'İlk abonelik Genel Bakış ekranından başlatılır; bu ekranda değişiklik yapılmaz.',
+                            })}
                         </p>
                     </>
                 ) : mode === 'same' ? (
                     <p className="text-[15px] leading-relaxed">
-                        Seçili paket mevcut aboneliğinizle aynı (
-                        {packageOfSlug(currentSlug)} ·{' '}
-                        {cycleTr(subscription?.cycle)}). Farklı bir paket ya da
-                        periyot seçtiğinizde sunucu önizlemesi burada görünür.
+                        {t('preview.same_msg', {
+                            package: packageOfSlug(t, currentSlug),
+                            cycle: cycleName(t, subscription?.cycle),
+                            defaultValue: `Seçili paket mevcut aboneliğinizle aynı (${packageOfSlug(t, currentSlug)} · ${cycleName(t, subscription?.cycle)}). Farklı bir paket ya da periyot seçtiğinizde sunucu önizlemesi burada görünür.`,
+                        })}
                     </p>
                 ) : (
                     <div className="flex flex-col gap-4">
                         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                             <div>
-                                <dt className="mv-eyebrow">Mevcut paket</dt>
+                                <dt className="mv-eyebrow">
+                                    {t('preview.current_package', {
+                                        defaultValue: 'Mevcut paket',
+                                    })}
+                                </dt>
                                 <dd className="mt-1 text-[15px] font-medium">
-                                    {packageOfSlug(currentSlug)} (
-                                    {cycleTr(subscription?.cycle)})
+                                    {packageOfSlug(t, currentSlug)} (
+                                    {cycleName(t, subscription?.cycle)})
                                 </dd>
                             </div>
                             <div>
-                                <dt className="mv-eyebrow">Seçili paket</dt>
+                                <dt className="mv-eyebrow">
+                                    {t('preview.selected_package', {
+                                        defaultValue: 'Seçili paket',
+                                    })}
+                                </dt>
                                 <dd className="mt-1 text-[15px] font-semibold">
-                                    {PACKAGE_TR[pkg]} ({cycleTr(billing)})
+                                    {t(PACKAGE_KEY[pkg], {
+                                        defaultValue: pkg,
+                                    })}{' '}
+                                    ({cycleName(t, billing)})
                                 </dd>
                             </div>
                         </dl>
@@ -605,7 +760,9 @@ export function UpgradePreview({
                                 aria-busy="true"
                                 className="text-sm text-muted-foreground"
                             >
-                                Sunucu önizlemesi alınıyor…
+                                {t('preview.fetching', {
+                                    defaultValue: 'Sunucu önizlemesi alınıyor…',
+                                })}
                             </p>
                         ) : null}
                         <FieldError message={previewError} />
@@ -618,23 +775,34 @@ export function UpgradePreview({
                                 <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
                                     <div>
                                         <dt className="mv-eyebrow">
-                                            Yeni fiyat
+                                            {t('preview.new_price', {
+                                                defaultValue: 'Yeni fiyat',
+                                            })}
                                         </dt>
                                         <dd className="mv-price mt-1 text-[15px] font-semibold tabular-nums">
-                                            {formatWholeTl(
-                                                upgradePreview.price_kurus,
+                                            {formatPrice(
+                                                locale,
+                                                upgradePreview.price_kurus /
+                                                    100,
                                             )}
                                             {billing === 'monthly'
-                                                ? ' /ay'
-                                                : ' /yıl'}
+                                                ? t('per_month', {
+                                                      defaultValue: ' /ay',
+                                                  })
+                                                : t('per_year', {
+                                                      defaultValue: ' /yıl',
+                                                  })}
                                         </dd>
                                     </div>
                                     <div>
                                         <dt className="mv-eyebrow">
-                                            Mevcut bitiş
+                                            {t('preview.current_end', {
+                                                defaultValue: 'Mevcut bitiş',
+                                            })}
                                         </dt>
                                         <dd className="mt-1 text-[15px] font-medium tabular-nums">
-                                            {formatDateTr(
+                                            {formatDate(
+                                                locale,
                                                 upgradePreview.current_ends_at,
                                             )}
                                         </dd>
@@ -645,8 +813,14 @@ export function UpgradePreview({
                                         className="mt-0.5 size-4 shrink-0 text-brand-warning"
                                         aria-hidden="true"
                                     />
-                                    {REMAINING_NOT_CARRIED_NOTE} Yeni dönem onay
-                                    anında başlar.
+                                    {t('preview.remaining_note', {
+                                        defaultValue:
+                                            'Yükseltme hemen başlar; kalan süreniz yeni döneme eklenmez.',
+                                    })}{' '}
+                                    {t('preview.remaining_suffix', {
+                                        defaultValue:
+                                            'Yeni dönem onay anında başlar.',
+                                    })}
                                 </p>
                                 <SimulationLine />
                             </div>
@@ -659,24 +833,33 @@ export function UpgradePreview({
                             >
                                 <p className="text-[15px] font-semibold">
                                     {packageOfSlug(
+                                        t,
                                         periodPreview.preview.current_plan !==
                                             null
                                             ? `${periodPreview.preview.current_plan}-x`
                                             : currentSlug,
                                     )}{' '}
-                                    → {PACKAGE_TR[pkg]} ·{' '}
+                                    →{' '}
+                                    {t(PACKAGE_KEY[pkg], { defaultValue: pkg })}{' '}
+                                    ·{' '}
                                     <span className="font-normal text-muted-foreground">
-                                        {formatDateTr(
-                                            periodPreview.preview.effective_at,
-                                        )}
-                                        'de geçerli
+                                        {t('preview.valid_on', {
+                                            date: formatDate(
+                                                locale,
+                                                periodPreview.preview
+                                                    .effective_at,
+                                            ),
+                                            defaultValue: `${formatDate(locale, periodPreview.preview.effective_at)} tarihinde geçerli`,
+                                        })}
                                     </span>
                                 </p>
                                 {periodPreview.preview.lost_features.length >
                                 0 ? (
                                     <div className="mt-3">
                                         <p className="mv-eyebrow">
-                                            Değişen haklar
+                                            {t('preview.lost_rights', {
+                                                defaultValue: 'Değişen haklar',
+                                            })}
                                         </p>
                                         <ul className="mt-1.5 flex flex-col gap-1 text-sm leading-relaxed">
                                             {periodPreview.preview.lost_features.map(
@@ -689,7 +872,7 @@ export function UpgradePreview({
                                                             aria-hidden="true"
                                                             className="mt-[7px] size-1.5 shrink-0 rounded-full bg-muted-foreground"
                                                         />
-                                                        {featureTr(key)}
+                                                        {featureName(t, key)}
                                                     </li>
                                                 ),
                                             )}
@@ -697,22 +880,21 @@ export function UpgradePreview({
                                     </div>
                                 ) : (
                                     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                                        Kaybedilen özellik yok; limitler
-                                        aşağıda.
+                                        {t('preview.no_lost', {
+                                            defaultValue:
+                                                'Kaybedilen özellik yok; limitler aşağıda.',
+                                        })}
                                     </p>
                                 )}
                                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                                     {(
                                         [
-                                            ['products', 'Ürün'],
-                                            ['categories', 'Kategori'],
-                                            ['pages', 'Sayfa'],
-                                            [
-                                                'storage_bytes',
-                                                'Depolama (bayt)',
-                                            ],
+                                            ['products', 'limit_products'],
+                                            ['categories', 'limit_categories'],
+                                            ['pages', 'limit_pages'],
+                                            ['storage_bytes', 'limit_storage'],
                                         ] as const
-                                    ).map(([key, label]) => {
+                                    ).map(([key, labelKey]) => {
                                         const limit =
                                             periodPreview.preview.new_limits[
                                                 key
@@ -730,19 +912,32 @@ export function UpgradePreview({
                                                 className="rounded-[10px] border border-border bg-card px-3 py-2 text-[13px] leading-relaxed"
                                             >
                                                 <span className="font-semibold">
-                                                    {label}:
+                                                    {t(`preview.${labelKey}`, {
+                                                        defaultValue: labelKey,
+                                                    })}
+                                                    :
                                                 </span>{' '}
                                                 <span className="mv-price tabular-nums">
                                                     {used}
                                                     {limit === null
-                                                        ? ' · sınırsız'
+                                                        ? t(
+                                                              'unlimited_suffix',
+                                                              {
+                                                                  defaultValue:
+                                                                      ' · sınırsız',
+                                                              },
+                                                          )
                                                         : ` / ${limit}`}
                                                 </span>
                                                 {over ? (
                                                     <span className="mt-0.5 block text-muted-foreground">
-                                                        Limit üstü kullanım
-                                                        korunur; yenisi
-                                                        eklenemez.
+                                                        {t(
+                                                            'preview.over_quota',
+                                                            {
+                                                                defaultValue:
+                                                                    'Limit üstü kullanım korunur; yenisi eklenemez.',
+                                                            },
+                                                        )}
                                                     </span>
                                                 ) : null}
                                             </p>
@@ -773,9 +968,17 @@ export function UpgradePreview({
                                         className="mt-0.5 size-4 shrink-0 text-brand-warning"
                                         aria-hidden="true"
                                     />
-                                    {PERIOD_END_NOTE}
+                                    {t('preview.period_note', {
+                                        defaultValue:
+                                            'Değişiklik dönem sonunda yürürlüğe girer; o tarihe kadar mevcut haklarınız aynen sürer.',
+                                    })}
                                 </p>
-                                <SimulationLine text="Şimdi ödeme alınmaz; yeni dönem fiyatı dönem başında geçerli olur. Gerçek ödeme alınmaz (simülasyon)." />
+                                <SimulationLine
+                                    text={t('preview.defer_note', {
+                                        defaultValue:
+                                            'Şimdi ödeme alınmaz; yeni dönem fiyatı dönem başında geçerli olur. Gerçek ödeme alınmaz (simülasyon).',
+                                    })}
+                                />
                             </div>
                         ) : null}
 
@@ -801,10 +1004,19 @@ export function UpgradePreview({
                                 }}
                             >
                                 {mode === 'upgrade'
-                                    ? 'Yükseltmeyi gözden geçir'
+                                    ? t('preview.review_upgrade', {
+                                          defaultValue:
+                                              'Yükseltmeyi gözden geçir',
+                                      })
                                     : mode === 'downgrade'
-                                      ? 'Düşürmeyi gözden geçir'
-                                      : 'Periyot değişikliğini gözden geçir'}
+                                      ? t('preview.review_downgrade', {
+                                            defaultValue:
+                                                'Düşürmeyi gözden geçir',
+                                        })
+                                      : t('preview.review_cycle', {
+                                            defaultValue:
+                                                'Periyot değişikliğini gözden geçir',
+                                        })}
                             </Button>
                         </div>
                     </div>
@@ -814,38 +1026,63 @@ export function UpgradePreview({
             {/* Yenileme */}
             {showRenew ? (
                 <SectionCard
-                    title="Yenileme"
+                    title={t('preview.renew_title', {
+                        defaultValue: 'Yenileme',
+                    })}
                     description={
                         isExpired
-                            ? 'Aynı paketle yeni dönem başlatın.'
-                            : 'Mevcut paketi bir dönem uzatın. Kalan süre korunur.'
+                            ? t('preview.renew_desc_expired', {
+                                  defaultValue:
+                                      'Aynı paketle yeni dönem başlatın.',
+                              })
+                            : t('preview.renew_desc_active', {
+                                  defaultValue:
+                                      'Mevcut paketi bir dönem uzatın. Kalan süre korunur.',
+                              })
                     }
                     actions={
                         simulated ? (
-                            <Badge variant="secondary">Simülasyon</Badge>
+                            <Badge variant="secondary">
+                                {t('simulated', {
+                                    defaultValue: 'Simülasyon',
+                                })}
+                            </Badge>
                         ) : undefined
                     }
                 >
                     <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                         <div>
-                            <dt className="mv-eyebrow">Paket</dt>
+                            <dt className="mv-eyebrow">
+                                {t('preview.renew_package', {
+                                    defaultValue: 'Paket',
+                                })}
+                            </dt>
                             <dd className="mt-1 text-[15px] font-semibold">
                                 {isExpired
                                     ? packageOfSlug(
+                                          t,
                                           subscription?.plan_slug ?? null,
                                       )
-                                    : packageOfSlug(currentSlug)}{' '}
-                                ({cycleTr(subscription?.cycle)})
+                                    : packageOfSlug(t, currentSlug)}{' '}
+                                ({cycleName(t, subscription?.cycle)})
                             </dd>
                         </div>
                         <div>
-                            <dt className="mv-eyebrow">Mevcut bitiş</dt>
+                            <dt className="mv-eyebrow">
+                                {t('preview.renew_end', {
+                                    defaultValue: 'Mevcut bitiş',
+                                })}
+                            </dt>
                             <dd className="mt-1 text-[15px] font-medium tabular-nums">
-                                {formatDateTr(subscription?.ends_at)}
+                                {formatDate(locale, subscription?.ends_at)}
                             </dd>
                         </div>
                         <div>
-                            <dt className="mv-eyebrow">Kabul edilen fiyat</dt>
+                            <dt className="mv-eyebrow">
+                                {t('preview.renew_price', {
+                                    defaultValue: 'Kabul edilen fiyat',
+                                })}
+                            </dt>
                             <dd className="mv-price mt-1 text-[15px] font-semibold tabular-nums">
                                 {subscription?.price_tl ?? '—'}
                             </dd>
@@ -862,7 +1099,9 @@ export function UpgradePreview({
                             }}
                         >
                             <RefreshCw aria-hidden="true" />
-                            Yenilemeyi gözden geçir
+                            {t('preview.review_renew', {
+                                defaultValue: 'Yenilemeyi gözden geçir',
+                            })}
                         </Button>
                     </div>
                 </SectionCard>
@@ -871,26 +1110,44 @@ export function UpgradePreview({
             {/* İptal / geri alma */}
             {showCancel ? (
                 <SectionCard
-                    title="Dönem sonu iptali"
+                    title={t('preview.cancel_title', {
+                        defaultValue: 'Dönem sonu iptali',
+                    })}
                     description={
                         cancellationScheduled
-                            ? 'İptal dönem sonuna planlı; o tarihe kadar her şey çalışır.'
-                            : 'Aboneliği dönem sonunda bitirin. İçerik silinmez.'
+                            ? t('preview.cancel_desc_planned', {
+                                  defaultValue:
+                                      'İptal dönem sonuna planlı; o tarihe kadar her şey çalışır.',
+                              })
+                            : t('preview.cancel_desc_open', {
+                                  defaultValue:
+                                      'Aboneliği dönem sonunda bitirin. İçerik silinmez.',
+                              })
                     }
                     actions={
                         cancellationScheduled ? (
-                            <Badge variant="secondary">İptal planlı</Badge>
+                            <Badge variant="secondary">
+                                {t('preview.cancel_planned', {
+                                    defaultValue: 'İptal planlı',
+                                })}
+                            </Badge>
                         ) : undefined
                     }
                 >
                     {cancellationScheduled ? (
                         <div className="flex flex-col gap-3">
                             <p className="max-w-[62ch] text-[15px] leading-relaxed">
-                                Bitiş tarihi:{' '}
+                                {t('preview.end_date', {
+                                    defaultValue: 'Bitiş tarihi:',
+                                })}{' '}
                                 <span className="mv-price font-semibold tabular-nums">
-                                    {formatDateTr(subscription?.ends_at)}
+                                    {formatDate(locale, subscription?.ends_at)}
                                 </span>
-                                . Vazgeçerseniz abonelik aynen sürer.
+                                .{' '}
+                                {t('preview.keep_going', {
+                                    defaultValue:
+                                        'Vazgeçerseniz abonelik aynen sürer.',
+                                })}
                             </p>
                             <div>
                                 <Button
@@ -905,16 +1162,22 @@ export function UpgradePreview({
                                     }
                                 >
                                     {simpleBusy === 'revoke'
-                                        ? 'Geri alınıyor'
-                                        : 'İptali geri al'}
+                                        ? t('preview.revoking', {
+                                              defaultValue: 'Geri alınıyor',
+                                          })
+                                        : t('preview.revoke_cancel', {
+                                              defaultValue: 'İptali geri al',
+                                          })}
                                 </Button>
                             </div>
                         </div>
                     ) : (
                         <div className="flex flex-col gap-3">
                             <p className="max-w-[62ch] text-[15px] leading-relaxed">
-                                İptal hemen uygulanmaz; mevcut dönem sonuna
-                                kadar kullanım sürer.
+                                {t('preview.cancel_open_body', {
+                                    defaultValue:
+                                        'İptal hemen uygulanmaz; mevcut dönem sonuna kadar kullanım sürer.',
+                                })}
                             </p>
                             <div>
                                 <Button
@@ -925,7 +1188,9 @@ export function UpgradePreview({
                                         setCancelOpen(true);
                                     }}
                                 >
-                                    İptali gözden geçir
+                                    {t('preview.review_cancel', {
+                                        defaultValue: 'İptali gözden geçir',
+                                    })}
                                 </Button>
                             </div>
                         </div>
@@ -941,8 +1206,14 @@ export function UpgradePreview({
                         <DialogTitle>{confirmTitle}</DialogTitle>
                         <DialogDescription>
                             {mode === 'upgrade'
-                                ? 'Yükseltme onay anında başlar. Devam etmeden önce özeti kontrol edin.'
-                                : 'Değişiklik dönem sonunda yürürlüğe girer. Devam etmeden önce özeti kontrol edin.'}
+                                ? t('preview.dialog_upgrade_desc', {
+                                      defaultValue:
+                                          'Yükseltme onay anında başlar. Devam etmeden önce özeti kontrol edin.',
+                                  })
+                                : t('preview.dialog_other_desc', {
+                                      defaultValue:
+                                          'Değişiklik dönem sonunda yürürlüğe girer. Devam etmeden önce özeti kontrol edin.',
+                                  })}
                         </DialogDescription>
                     </DialogHeader>
                     <form
@@ -951,26 +1222,49 @@ export function UpgradePreview({
                     >
                         <dl className="grid gap-x-6 gap-y-3 rounded-[12px] border border-border bg-muted px-4 py-3.5 text-sm sm:grid-cols-2">
                             <div>
-                                <dt className="mv-eyebrow">Mevcut</dt>
+                                <dt className="mv-eyebrow">
+                                    {t('preview.current', {
+                                        defaultValue: 'Mevcut',
+                                    })}
+                                </dt>
                                 <dd className="mt-0.5 font-medium">
-                                    {packageOfSlug(currentSlug)} (
-                                    {cycleTr(subscription?.cycle)})
+                                    {packageOfSlug(t, currentSlug)} (
+                                    {cycleName(t, subscription?.cycle)})
                                 </dd>
                             </div>
                             <div>
-                                <dt className="mv-eyebrow">Yeni</dt>
+                                <dt className="mv-eyebrow">
+                                    {t('preview.new', {
+                                        defaultValue: 'Yeni',
+                                    })}
+                                </dt>
                                 <dd className="mt-0.5 font-semibold">
-                                    {PACKAGE_TR[pkg]} ({cycleTr(billing)})
+                                    {t(PACKAGE_KEY[pkg], {
+                                        defaultValue: pkg,
+                                    })}{' '}
+                                    ({cycleName(t, billing)})
                                 </dd>
                             </div>
                             {upgradePreview !== null ? (
                                 <div className="sm:col-span-2">
-                                    <dt className="mv-eyebrow">Ücret</dt>
+                                    <dt className="mv-eyebrow">
+                                        {t('preview.fee', {
+                                            defaultValue: 'Ücret',
+                                        })}
+                                    </dt>
                                     <dd className="mv-price mt-0.5 font-semibold tabular-nums">
-                                        {formatWholeTl(
-                                            upgradePreview.price_kurus,
+                                        {formatPrice(
+                                            locale,
+                                            upgradePreview.price_kurus / 100,
                                         )}{' '}
-                                        · KDV dahil · {SIMULATION_CHARGE_NOTE}
+                                        {t('preview.fee_suffix', {
+                                            defaultValue: '· KDV dahil',
+                                        })}{' '}
+                                        ·{' '}
+                                        {t('preview.sim_line', {
+                                            defaultValue:
+                                                'Gerçek ödeme alınmaz (simülasyon).',
+                                        })}
                                     </dd>
                                 </div>
                             ) : null}
@@ -981,12 +1275,24 @@ export function UpgradePreview({
                                 aria-hidden="true"
                             />
                             {mode === 'upgrade'
-                                ? REMAINING_NOT_CARRIED_NOTE
-                                : PERIOD_END_NOTE}
+                                ? t('preview.remaining_note', {
+                                      defaultValue:
+                                          'Yükseltme hemen başlar; kalan süreniz yeni döneme eklenmez.',
+                                  })
+                                : t('preview.period_note', {
+                                      defaultValue:
+                                          'Değişiklik dönem sonunda yürürlüğe girer; o tarihe kadar mevcut haklarınız aynen sürer.',
+                                  })}
                         </p>
                         {mode !== 'upgrade' ? (
                             <p className="text-sm leading-relaxed text-muted-foreground">
-                                Şimdi ödeme alınmaz. {SIMULATION_CHARGE_NOTE}
+                                {t('preview.now_no_charge', {
+                                    defaultValue: 'Şimdi ödeme alınmaz.',
+                                })}{' '}
+                                {t('preview.sim_line', {
+                                    defaultValue:
+                                        'Gerçek ödeme alınmaz (simülasyon).',
+                                })}
                             </p>
                         ) : null}
                         {needsReplaceAck ? (
@@ -999,7 +1305,10 @@ export function UpgradePreview({
                                     }
                                     className="mt-1 size-4 shrink-0 accent-[#18251C]"
                                 />
-                                Bekleyen değişikliği açık onayla değiştiriyorum.
+                                {t('preview.replace_ack', {
+                                    defaultValue:
+                                        'Bekleyen değişikliği açık onayla değiştiriyorum.',
+                                })}
                             </label>
                         ) : null}
                         <FieldError message={actionError} />
@@ -1010,10 +1319,16 @@ export function UpgradePreview({
                                 disabled={busy}
                                 onClick={() => setConfirmOpen(false)}
                             >
-                                Vazgeç
+                                {tUi('cancel', { defaultValue: 'Vazgeç' })}
                             </Button>
                             <Button type="submit" disabled={busy}>
-                                {busy ? 'Kaydediliyor' : 'Onayla'}
+                                {busy
+                                    ? tUi('saving', {
+                                          defaultValue: 'Kaydediliyor',
+                                      })
+                                    : tUi('confirm', {
+                                          defaultValue: 'Onayla',
+                                      })}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1024,11 +1339,21 @@ export function UpgradePreview({
             <Dialog open={renewOpen} onOpenChange={setRenewOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Yenilemeyi onayla</DialogTitle>
+                        <DialogTitle>
+                            {t('preview.renew_dialog_title', {
+                                defaultValue: 'Yenilemeyi onayla',
+                            })}
+                        </DialogTitle>
                         <DialogDescription>
                             {isExpired
-                                ? 'Yeni dönem şimdi başlar; aynı paket korunur.'
-                                : 'Yeni bitiş mevcut bitişe bir dönem eklenerek uzar.'}
+                                ? t('preview.renew_desc_same', {
+                                      defaultValue:
+                                          'Yeni dönem şimdi başlar; aynı paket korunur.',
+                                  })
+                                : t('preview.renew_desc_extend', {
+                                      defaultValue:
+                                          'Yeni bitiş mevcut bitişe bir dönem eklenerek uzar.',
+                                  })}
                         </DialogDescription>
                     </DialogHeader>
                     <form
@@ -1037,16 +1362,22 @@ export function UpgradePreview({
                     >
                         <fieldset>
                             <legend className="mv-eyebrow">
-                                Yenileme periyodu
+                                {t('preview.renew_period', {
+                                    defaultValue: 'Yenileme periyodu',
+                                })}
                             </legend>
                             <div className="mt-2 flex flex-wrap gap-2">
                                 {(
                                     [
-                                        ['same', 'Aynı periyot'],
-                                        ['monthly', 'Aylık'],
-                                        ['yearly', 'Yıllık'],
+                                        [
+                                            'same',
+                                            'preview.same_period',
+                                            'Aynı periyot',
+                                        ],
+                                        ['monthly', 'monthly', 'Aylık'],
+                                        ['yearly', 'yearly', 'Yıllık'],
                                     ] as const
-                                ).map(([value, label]) => (
+                                ).map(([value, key, fallback]) => (
                                     <label
                                         key={value}
                                         className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-4 text-sm font-medium ${
@@ -1065,14 +1396,20 @@ export function UpgradePreview({
                                             }
                                             className="sr-only"
                                         />
-                                        {label}
+                                        {t(key, { defaultValue: fallback })}
                                     </label>
                                 ))}
                             </div>
                         </fieldset>
                         <p className="text-sm leading-relaxed text-muted-foreground">
-                            {SIMULATION_CHARGE_NOTE} Yenileme yeni bir dönem
-                            başlatır ya da uzatır; geçmiş fiyatlar değişmez.
+                            {t('preview.sim_line', {
+                                defaultValue:
+                                    'Gerçek ödeme alınmaz (simülasyon).',
+                            })}{' '}
+                            {t('preview.renew_note', {
+                                defaultValue:
+                                    'Yenileme yeni bir dönem başlatır ya da uzatır; geçmiş fiyatlar değişmez.',
+                            })}
                         </p>
                         {pendingChange !== null ? (
                             <label className="flex min-h-[44px] cursor-pointer items-start gap-2.5 text-sm leading-relaxed">
@@ -1086,8 +1423,10 @@ export function UpgradePreview({
                                     }
                                     className="mt-1 size-4 shrink-0 accent-[#18251C]"
                                 />
-                                Bekleyen değişikliğin yeni bitişe taşınmasını
-                                onaylıyorum.
+                                {t('preview.pending_carry_ack', {
+                                    defaultValue:
+                                        'Bekleyen değişikliğin yeni bitişe taşınmasını onaylıyorum.',
+                                })}
                             </label>
                         ) : null}
                         <FieldError message={renewError} />
@@ -1098,12 +1437,16 @@ export function UpgradePreview({
                                 disabled={renewBusy}
                                 onClick={() => setRenewOpen(false)}
                             >
-                                Vazgeç
+                                {tUi('cancel', { defaultValue: 'Vazgeç' })}
                             </Button>
                             <Button type="submit" disabled={renewBusy}>
                                 {renewBusy
-                                    ? 'Yenileniyor'
-                                    : 'Yenilemeyi onayla'}
+                                    ? t('preview.renewing', {
+                                          defaultValue: 'Yenileniyor',
+                                      })
+                                    : t('preview.renew_now', {
+                                          defaultValue: 'Yenilemeyi onayla',
+                                      })}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1114,10 +1457,16 @@ export function UpgradePreview({
             <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Dönem sonu iptalini onayla</DialogTitle>
+                        <DialogTitle>
+                            {t('preview.cancel_dialog_title', {
+                                defaultValue: 'Dönem sonu iptalini onayla',
+                            })}
+                        </DialogTitle>
                         <DialogDescription>
-                            İptal hemen uygulanmaz; mevcut dönem sonuna kadar
-                            kullanım sürer. İçerik silinmez.
+                            {t('preview.cancel_dialog_desc', {
+                                defaultValue:
+                                    'İptal hemen uygulanmaz; mevcut dönem sonuna kadar kullanım sürer. İçerik silinmez.',
+                            })}
                         </DialogDescription>
                     </DialogHeader>
                     <form
@@ -1136,8 +1485,10 @@ export function UpgradePreview({
                                     }
                                     className="mt-1 size-4 shrink-0 accent-[#18251C]"
                                 />
-                                Bekleyen değişiklik varken iptal için açık onay
-                                veriyorum.
+                                {t('preview.cancel_pending_ack', {
+                                    defaultValue:
+                                        'Bekleyen değişiklik varken iptal için açık onay veriyorum.',
+                                })}
                             </label>
                         ) : null}
                         <FieldError message={cancelError} />
@@ -1148,7 +1499,7 @@ export function UpgradePreview({
                                 disabled={cancelBusy}
                                 onClick={() => setCancelOpen(false)}
                             >
-                                Vazgeç
+                                {tUi('cancel', { defaultValue: 'Vazgeç' })}
                             </Button>
                             <Button
                                 type="submit"
@@ -1156,8 +1507,12 @@ export function UpgradePreview({
                                 disabled={cancelBusy}
                             >
                                 {cancelBusy
-                                    ? 'Kaydediliyor'
-                                    : 'Dönem sonunda bitir'}
+                                    ? tUi('saving', {
+                                          defaultValue: 'Kaydediliyor',
+                                      })
+                                    : t('preview.end_at_end', {
+                                          defaultValue: 'Dönem sonunda bitir',
+                                      })}
                             </Button>
                         </DialogFooter>
                     </form>

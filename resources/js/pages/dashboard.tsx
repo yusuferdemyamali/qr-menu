@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { PageHeader, SectionCard } from '@/components/panel';
 import { SubscriptionSection } from '@/components/subscription/subscription-section';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import ManagementLayout from '@/layouts/management-layout';
 
 type DashboardProps = {
@@ -20,42 +21,59 @@ type DashboardProps = {
 const QUICK_ACTIONS = [
     {
         href: '/yonetim/menu',
-        label: 'Menüyü yönet',
-        description: 'Kategori, ürün, fiyat ve görünürlük',
+        labelKey: 'quick.menu_label',
+        descKey: 'quick.menu_desc',
+        labelFallback: 'Menüyü yönet',
+        descFallback: 'Kategori, ürün, fiyat ve görünürlük',
         icon: UtensilsCrossed,
     },
     {
         href: '/yonetim/sayfalar',
-        label: 'Sayfaları yönet',
-        description: 'Tanıtım sayfaları ve içerik blokları',
+        labelKey: 'quick.pages_label',
+        descKey: 'quick.pages_desc',
+        labelFallback: 'Sayfaları yönet',
+        descFallback: 'Tanıtım sayfaları ve içerik blokları',
         icon: FileText,
     },
     {
         href: '/yonetim/gorunum',
-        label: 'Görünümü düzenle',
-        description: 'Tema, renk ve yazı tipi',
+        labelKey: 'quick.appearance_label',
+        descKey: 'quick.appearance_desc',
+        labelFallback: 'Görünümü düzenle',
+        descFallback: 'Tema, renk ve yazı tipi',
         icon: Palette,
     },
     {
         href: '/yonetim/qr-kod',
-        label: 'QR kodu indir',
-        description: 'PNG ve SVG baskı dosyaları',
+        labelKey: 'quick.qr_label',
+        descKey: 'quick.qr_desc',
+        labelFallback: 'QR kodu indir',
+        descFallback: 'PNG ve SVG baskı dosyaları',
         icon: QrCode,
     },
 ] as const;
 
 export default function Dashboard({ tenant, owner }: DashboardProps) {
+    const { t } = useTranslation('dashboard');
+    const { t: tUi } = useTranslation('ui');
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
-            <Head title="Genel Bakış" />
+            <Head title={t('head_title', { defaultValue: 'Genel Bakış' })} />
             <PageHeader
-                eyebrow="İşletme paneli"
-                title="Genel Bakış"
-                description="Menünüzü güncel tutmak için buradan başlayın. Yayınlanan menünüz her zaman aynı adreste kalır."
+                eyebrow={t('header.eyebrow', {
+                    defaultValue: 'İşletme paneli',
+                })}
+                title={t('header.title', { defaultValue: 'Genel Bakış' })}
+                description={t('header.description', {
+                    defaultValue:
+                        'Menünüzü güncel tutmak için buradan başlayın. Yayınlanan menünüz her zaman aynı adreste kalır.',
+                })}
                 actions={
                     <Button asChild>
                         <a href="/">
-                            Yayınlanan menüyü gör
+                            {tUi('view_published_menu', {
+                                defaultValue: 'Yayınlanan menüyü gör',
+                            })}
                             <ArrowUpRight
                                 className="size-4"
                                 aria-hidden="true"
@@ -68,20 +86,30 @@ export default function Dashboard({ tenant, owner }: DashboardProps) {
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <SectionCard
                     labelledBy="isletme-baslik"
-                    title="İşletme"
-                    description="Ziyaretçilerin gördüğü ad ve adres."
+                    title={t('business_card.title', {
+                        defaultValue: 'İşletme',
+                    })}
+                    description={t('business_card.description', {
+                        defaultValue: 'Ziyaretçilerin gördüğü ad ve adres.',
+                    })}
                 >
                     <dl className="flex flex-col gap-3">
                         <div>
                             <dt id="isletme-baslik" className="mv-eyebrow">
-                                Adı
+                                {t('business_card.name_label', {
+                                    defaultValue: 'Adı',
+                                })}
                             </dt>
                             <dd className="mt-1 text-[15px] font-medium break-words">
                                 {tenant.name}
                             </dd>
                         </div>
                         <div>
-                            <dt className="mv-eyebrow">İnternet adresi</dt>
+                            <dt className="mv-eyebrow">
+                                {t('business_card.url_label', {
+                                    defaultValue: 'İnternet adresi',
+                                })}
+                            </dt>
                             <dd className="mt-1 text-[15px] font-medium break-all tabular-nums">
                                 {tenant.slug}
                             </dd>
@@ -89,7 +117,9 @@ export default function Dashboard({ tenant, owner }: DashboardProps) {
                         <div>
                             <Button asChild variant="outline" size="sm">
                                 <Link href="/yonetim/isletme-ayarlari">
-                                    İşletme ayarları
+                                    {t('business_card.settings', {
+                                        defaultValue: 'İşletme ayarları',
+                                    })}
                                 </Link>
                             </Button>
                         </div>
@@ -98,20 +128,30 @@ export default function Dashboard({ tenant, owner }: DashboardProps) {
 
                 <SectionCard
                     labelledBy="hesap-baslik"
-                    title="Hesap"
-                    description="Bu panele giriş yapan sahip."
+                    title={t('account_card.title', {
+                        defaultValue: 'Hesap',
+                    })}
+                    description={t('account_card.description', {
+                        defaultValue: 'Bu panele giriş yapan sahip.',
+                    })}
                 >
                     <dl className="flex flex-col gap-3">
                         <div>
                             <dt id="hesap-baslik" className="mv-eyebrow">
-                                Adınız
+                                {t('account_card.name_label', {
+                                    defaultValue: 'Adınız',
+                                })}
                             </dt>
                             <dd className="mt-1 text-[15px] font-medium break-words">
                                 {owner.name}
                             </dd>
                         </div>
                         <div>
-                            <dt className="mv-eyebrow">E-posta</dt>
+                            <dt className="mv-eyebrow">
+                                {t('account_card.email_label', {
+                                    defaultValue: 'E-posta',
+                                })}
+                            </dt>
                             <dd className="mt-1 text-[15px] font-medium break-all">
                                 {owner.email}
                             </dd>
@@ -122,8 +162,13 @@ export default function Dashboard({ tenant, owner }: DashboardProps) {
 
             <SectionCard
                 labelledBy="hizli-islemler"
-                title="Hızlı işlemler"
-                description="Günlük işlerin çoğu bu dört alandan birinde biter."
+                title={t('quick.title', {
+                    defaultValue: 'Hızlı işlemler',
+                })}
+                description={t('quick.description', {
+                    defaultValue:
+                        'Günlük işlerin çoğu bu dört alandan birinde biter.',
+                })}
                 className="mt-4"
             >
                 <ul id="hizli-islemler" className="grid gap-3 sm:grid-cols-2">
@@ -143,14 +188,20 @@ export default function Dashboard({ tenant, owner }: DashboardProps) {
                                     </span>
                                     <span className="min-w-0">
                                         <span className="flex items-center gap-1 font-brand-display text-[15px] font-bold">
-                                            {action.label}
+                                            {t(action.labelKey, {
+                                                defaultValue:
+                                                    action.labelFallback,
+                                            })}
                                             <ArrowUpRight
                                                 className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                                                 aria-hidden="true"
                                             />
                                         </span>
                                         <span className="mt-0.5 block text-sm text-muted-foreground">
-                                            {action.description}
+                                            {t(action.descKey, {
+                                                defaultValue:
+                                                    action.descFallback,
+                                            })}
                                         </span>
                                     </span>
                                 </Link>
@@ -167,7 +218,9 @@ export default function Dashboard({ tenant, owner }: DashboardProps) {
                         href="/yonetim/abonelik"
                         className="font-medium underline underline-offset-4 hover:text-brand-forest"
                     >
-                        Aboneliğimi görüntüle
+                        {t('subscription_link', {
+                            defaultValue: 'Aboneliğimi görüntüle',
+                        })}
                     </Link>
                 </p>
             </div>
