@@ -119,7 +119,7 @@ class MenuMediaTest extends TestCase
                 'image' => $this->png(),
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Ürün eklendi.');
+            ->assertSessionHas('status', 'Product added.');
 
         $made['tenant']->makeCurrent();
 

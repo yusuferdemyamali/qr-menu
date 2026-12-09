@@ -7,6 +7,8 @@
      the selected variant (plus the chosen font when distinct). --}}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:locale" content="{{ \App\Modules\I18n\Locales::ogLocale() }}">
+<meta property="og:locale:alternate" content="{{ app()->getLocale() === 'tr' ? 'en_US' : 'tr_TR' }}">
 <title>{{ $headTitle }}</title>
 <meta name="description" content="{{ $headDescription }}">
 @if(!empty($isPreview))

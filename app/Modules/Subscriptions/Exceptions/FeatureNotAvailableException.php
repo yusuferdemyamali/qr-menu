@@ -16,7 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
  * SUBSCRIPTION_REQUIRED when there is no usable subscription at all, and
  * SUBSCRIPTION_EXPIRED when the subscription lapsed. The payload carries
  * feature and required_plan (current package, or null) — never another
- * tenant's data. Messages are Turkish; no stack traces leak.
+ * tenant's data. Messages are locale-aware (errors.feature.*); no stack
+ * traces leak.
  */
 final class FeatureNotAvailableException extends RuntimeException
 {
@@ -32,7 +33,7 @@ final class FeatureNotAvailableException extends RuntimeException
         ?string $message = null,
         public readonly string $errorCode = self::CODE,
     ) {
-        parent::__construct($message ?? "Bu özellik paketinizde kullanılamıyor ({$feature}).");
+        parent::__construct($message ?? __('errors.feature.unavailable', ['feature' => $feature]));
     }
 
     public static function forFeature(FeatureKey|string $feature, ?string $requiredPlan = null): self
@@ -47,7 +48,7 @@ final class FeatureNotAvailableException extends RuntimeException
         return new self(
             $feature ?? 'subscription',
             null,
-            'Bu işlem için aktif bir abonelik gerekli.',
+            __('errors.feature.subscription_required'),
             self::REQUIRED_CODE
         );
     }
@@ -57,7 +58,7 @@ final class FeatureNotAvailableException extends RuntimeException
         return new self(
             $feature ?? 'subscription',
             $requiredPlan,
-            'Aboneliğinizin süresi dolmuş. Devam etmek için paketinizi yenileyin.',
+            __('errors.feature.expired'),
             self::EXPIRED_CODE
         );
     }

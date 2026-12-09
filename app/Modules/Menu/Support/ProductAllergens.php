@@ -37,6 +37,26 @@ final class ProductAllergens
     ];
 
     /**
+     * @var array<string, string>
+     */
+    private const array LABELS_EN = [
+        'gluten' => 'Cereals containing gluten',
+        'crustaceans' => 'Crustaceans',
+        'eggs' => 'Eggs',
+        'fish' => 'Fish',
+        'peanut' => 'Peanuts',
+        'soy' => 'Soy',
+        'milk' => 'Milk and dairy products',
+        'nuts' => 'Tree nuts',
+        'celery' => 'Celery',
+        'mustard' => 'Mustard',
+        'sesame' => 'Sesame',
+        'sulphites' => 'Sulphur dioxide and sulphites',
+        'lupin' => 'Lupin',
+        'molluscs' => 'Molluscs',
+    ];
+
+    /**
      * @return list<array{key: string, label: string}>
      */
     public static function options(): array
@@ -57,19 +77,49 @@ final class ProductAllergens
      * contract: unset renders as an empty list, never as "allergen-free").
      * Unknown keys are skipped defensively.
      *
+     * The real tenant path stays intentionally Turkish-unconditional
+     * (stored tenant data renders untouched); locale-aware demo content
+     * goes through ::labelsFor().
+     *
      * @param  array<int, mixed>|null  $keys
      * @return list<string>
      */
     public static function labels(?array $keys): array
     {
+        return self::labelsFor($keys, 'tr');
+    }
+
+    /**
+     * Map stored keys to display labels for the given locale (i18n Phase
+     * 01: 'en' or 'tr', anything else falls back to 'tr').
+     *
+     * Used by locale-aware demo content (live preview) only; the real
+     * tenant menu keeps ::labels(). Unknown keys are skipped
+     * defensively, exactly like ::labels().
+     *
+     * @param  array<int, mixed>|null  $keys
+     * @return list<string>
+     */
+    public static function labelsFor(?array $keys, ?string $locale = null): array
+    {
         if ($keys === null || $keys === []) {
             return [];
         }
 
+        $locale = is_string($locale) ? strtolower(trim($locale)) : '';
+
+        if ($locale !== 'en' && $locale !== 'tr') {
+            $locale = strtolower(trim((string) app()->getLocale()));
+        }
+
         $byKey = [];
 
-        foreach (self::CATALOG as $row) {
-            $byKey[$row['key']] = $row['label'];
+        if ($locale === 'en') {
+            $byKey = self::LABELS_EN;
+        } else {
+            foreach (self::CATALOG as $row) {
+                $byKey[$row['key']] = $row['label'];
+            }
         }
 
         $labels = [];

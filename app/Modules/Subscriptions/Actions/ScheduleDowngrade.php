@@ -43,15 +43,15 @@ final class ScheduleDowngrade
         $targetCycle = PlanCatalog::cycleFor($targetPlanSlug);
 
         if ($targetKey === null || $targetCycle === null) {
-            throw new LogicException("Geçersiz paket [{$targetPlanSlug}].");
+            throw new LogicException(__('errors.subscription.invalid_plan_slug', ['slug' => $targetPlanSlug]));
         }
 
         if ($source !== 'admin' && (string) config('subscription.activation_mode', 'disabled') !== 'simulated') {
-            throw new LogicException('Simülasyon kapalıyken paket değişikliği planlanamaz.');
+            throw new LogicException(__('errors.subscription.simulation_locked_downgrade'));
         }
 
         if (! $tenant->is_active) {
-            throw new LogicException('Pasif işletmede abonelik değiştirilemez.');
+            throw new LogicException(__('errors.subscription.passive_change'));
         }
 
         $result = DB::transaction(function () use ($tenant, $targetPlanSlug, $targetKey, $targetCycle, $actor, $actorId, $source, $reason, $confirmReplace): SubscriptionScheduledChange {
@@ -59,7 +59,7 @@ final class ScheduleDowngrade
             $locked = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $locked->is_active) {
-                throw new LogicException('Pasif işletmede abonelik değiştirilemez.');
+                throw new LogicException(__('errors.subscription.passive_change'));
             }
 
             PlanCatalogSync::sync();
@@ -67,33 +67,33 @@ final class ScheduleDowngrade
             $active = $this->subscriptions->activeFor($locked);
 
             if ($active === null || $active->ends_at === null) {
-                throw new LogicException('Aktif abonelik yok; değişiklik planlanamaz.');
+                throw new LogicException(__('errors.subscription.no_active_plan_downgrade'));
             }
 
             $currentSlug = (string) $active->plan->slug;
             $currentKey = PlanCatalog::planKeyFor($currentSlug);
 
             if ($currentKey === null) {
-                throw new LogicException('Mevcut paket çözümlenemedi.');
+                throw new LogicException(__('errors.subscription.plan_unresolvable'));
             }
 
             if ($currentSlug === $targetPlanSlug) {
-                throw new LogicException('Aynı paket için değişiklik planlanamaz.');
+                throw new LogicException(__('errors.subscription.same_plan_downgrade'));
             }
 
             if (! PlanCatalog::isDowngrade($currentKey, $targetKey)) {
-                throw new LogicException('Bu endpoint yalnızca paket düşürme planlaması içindir.');
+                throw new LogicException(__('errors.subscription.downgrade_only_endpoint'));
             }
 
             if ($active->canceled_at !== null) {
-                throw new LogicException('Dönem sonu iptali varken değişiklik planlanamaz; önce iptali geri alın.');
+                throw new LogicException(__('errors.subscription.cancel_blocks_downgrade'));
             }
 
             $existing = $this->lifecycle->pendingChange($locked);
 
             if ($existing !== null) {
                 if (! $confirmReplace) {
-                    throw new LogicException('Bekleyen bir değişiklik var; değiştirmek için açık onay gerekli.');
+                    throw new LogicException(__('errors.subscription.pending_confirm_change'));
                 }
                 $existing->update(['status' => SubscriptionScheduledChange::STATUS_CANCELLED]);
                 $this->lifecycle->audit($locked, 'pending_change_cancelled', $actor, $actorId, $active, $existing->target_plan_slug, null, null, null, null, $source, 'Açık onayla değiştirildi.');

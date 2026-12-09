@@ -1,4 +1,5 @@
 import { SectionCard } from '@/components/panel';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import {
     formatBytesTr,
     quotaLabel,
@@ -52,20 +53,25 @@ function UsageRow({
     missing?: boolean;
     unlimited?: boolean;
 }) {
+    const { t } = useTranslation('subscription');
     return (
         <li className="rounded-[12px] border border-border bg-card p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-[15px] font-semibold">{title}</p>
                 {missing ? (
                     <p className="text-sm font-medium text-muted-foreground">
-                        Paketinizde yok
+                        {t('usage.not_in_package', {
+                            defaultValue: 'Paketinizde yok',
+                        })}
                     </p>
                 ) : (
                     <p className="mv-price text-sm font-medium tabular-nums">
                         {counter}
                         {unlimited ? (
                             <span className="ml-1 font-normal text-muted-foreground">
-                                · sınırsız
+                                {t('unlimited_suffix', {
+                                    defaultValue: '· sınırsız',
+                                })}
                             </span>
                         ) : null}
                     </p>
@@ -76,9 +82,18 @@ function UsageRow({
                     <Meter
                         id={meterId}
                         percent={percent}
-                        label={`${title} kullanımı: ${counter}`}
+                        label={t('usage.meter_label', {
+                            title,
+                            counter,
+                            defaultValue: `${title} kullanımı: ${counter}`,
+                        })}
                     />
-                    <p className="mv-field-hint mt-1.5">%{percent} dolu</p>
+                    <p className="mv-field-hint mt-1.5">
+                        {t('usage.percent_full', {
+                            percent,
+                            defaultValue: `%${percent} dolu`,
+                        })}
+                    </p>
                 </div>
             ) : null}
             {hint ? <p className="mv-field-hint mt-1.5">{hint}</p> : null}
@@ -101,6 +116,7 @@ export function ResourceUsage({
     pagesEnabled,
     storage,
 }: ResourceUsageProps) {
+    const { t } = useTranslation('subscription');
     const pagesMissing =
         !pagesEnabled || pages === null || (pages.limit ?? 1) <= 0;
     const productsPercent = products ? quotaPercent(products) : null;
@@ -119,26 +135,44 @@ export function ResourceUsage({
 
     return (
         <SectionCard
-            title="Kullanım"
-            description="Paket limitlerine göre güncel tüketiminiz."
+            title={t('usage.title', { defaultValue: 'Kullanım' })}
+            description={t('usage.description', {
+                defaultValue: 'Paket limitlerine göre güncel tüketiminiz.',
+            })}
         >
             <ul className="grid gap-3 sm:grid-cols-2">
                 <UsageRow
-                    title="Ürün"
-                    counter={products ? quotaLabel(products) : 'Bilgi yok'}
+                    title={t('usage.products', { defaultValue: 'Ürün' })}
+                    counter={
+                        products
+                            ? quotaLabel(products)
+                            : t('usage.no_info', {
+                                  defaultValue: 'Bilgi yok',
+                              })
+                    }
                     meterId="kullanim-urun"
                     percent={productsPercent}
                     unlimited={products?.limit === null}
                 />
                 <UsageRow
-                    title="Kategori"
-                    counter={categories ? quotaLabel(categories) : 'Bilgi yok'}
+                    title={t('usage.categories', {
+                        defaultValue: 'Kategori',
+                    })}
+                    counter={
+                        categories
+                            ? quotaLabel(categories)
+                            : t('usage.no_info', {
+                                  defaultValue: 'Bilgi yok',
+                              })
+                    }
                     meterId="kullanim-kategori"
                     percent={categoriesPercent}
                     unlimited={categories?.limit === null}
                 />
                 <UsageRow
-                    title="Tanıtım sayfası"
+                    title={t('usage.pages', {
+                        defaultValue: 'Tanıtım sayfası',
+                    })}
                     counter={pages && !pagesMissing ? quotaLabel(pages) : ''}
                     meterId="kullanim-sayfa"
                     percent={pagesPercent}
@@ -146,18 +180,25 @@ export function ResourceUsage({
                     unlimited={!pagesMissing && pages?.limit === null}
                     hint={
                         pagesMissing
-                            ? 'Plus ve Premium paketlerde açılır.'
+                            ? t('usage.pages_hint', {
+                                  defaultValue:
+                                      'Plus ve Premium paketlerde açılır.',
+                              })
                             : undefined
                     }
                 />
                 <UsageRow
-                    title="Görsel depolama"
+                    title={t('usage.storage', {
+                        defaultValue: 'Görsel depolama',
+                    })}
                     counter={
                         storage
                             ? storageUnlimited
                                 ? formatBytesTr(storage.usedBytes)
                                 : `${formatBytesTr(storage.usedBytes)} / ${formatBytesTr(storage.limitBytes ?? 0)}`
-                            : 'Bilgi yok'
+                            : t('usage.no_info', {
+                                  defaultValue: 'Bilgi yok',
+                              })
                     }
                     meterId="kullanim-depolama"
                     percent={storagePercent}

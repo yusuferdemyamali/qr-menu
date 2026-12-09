@@ -32,6 +32,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    useTranslation,
+    type UseTranslation,
+} from '@/lib/i18n/use-translation';
 
 type BlockType = 'heading' | 'text' | 'image' | 'gallery';
 
@@ -91,21 +95,29 @@ type BlockRequestForm = {
 
 const FILE_ACCEPT = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
 
-const CONFIRM_CLOSE_MESSAGE =
-    'Kaydedilmemiş değişiklikler var. Kapatmak istiyor musunuz?';
+const BLOCK_LABELS: Record<BlockType, string> = {
+    heading: 'blocks.type_heading',
+    text: 'blocks.type_text',
+    image: 'blocks.type_image',
+    gallery: 'blocks.type_gallery',
+};
+
+const BLOCK_TR: Record<BlockType, string> = {
+    heading: 'Başlık',
+    text: 'Metin',
+    image: 'Görsel',
+    gallery: 'Galeri',
+};
+
+function blockTypeName(t: UseTranslation['t'], type: BlockType): string {
+    return t(BLOCK_LABELS[type], { defaultValue: BLOCK_TR[type] });
+}
 
 const SELECT_CLASS =
     'flex min-h-[44px] w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
 
 const TEXTAREA_CLASS =
     'flex min-h-[96px] w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
-
-const BLOCK_LABELS: Record<BlockType, string> = {
-    heading: 'Başlık',
-    text: 'Metin',
-    image: 'Görsel',
-    gallery: 'Galeri',
-};
 
 function useDirtyGuard(
     isDirty: boolean,
@@ -181,23 +193,39 @@ function strippedDataForEdit(block: PageBlock): BlockDataPayload {
     return { items };
 }
 
-function blockSummary(block: PageBlock): string {
+function blockSummary(t: UseTranslation['t'], block: PageBlock): string {
     const data = block.data ?? {};
     if (block.type === 'heading') {
         const text = typeof data.text === 'string' ? data.text : '';
-        return text === '' ? 'Boş başlık' : text.slice(0, 120);
+        return text === ''
+            ? t('blocks.summary_empty_heading', {
+                  defaultValue: 'Boş başlık',
+              })
+            : text.slice(0, 120);
     }
     if (block.type === 'text') {
         const text = typeof data.text === 'string' ? data.text : '';
-        return text === '' ? 'Boş metin' : text.slice(0, 120);
+        return text === ''
+            ? t('blocks.summary_empty_text', {
+                  defaultValue: 'Boş metin',
+              })
+            : text.slice(0, 120);
     }
     if (block.type === 'image') {
         const alt = typeof data.alt === 'string' ? data.alt : '';
-        return alt === '' ? 'Alt metni yok' : alt.slice(0, 120);
+        return alt === ''
+            ? t('blocks.summary_no_alt', {
+                  defaultValue: 'Alt metni yok',
+              })
+            : alt.slice(0, 120);
     }
     const items = Array.isArray(data.items) ? data.items : [];
     const storedCount = block.image_urls.filter((url) => url !== '').length;
-    return `${storedCount} görsel, ${items.length} açıklama`;
+    return t('blocks.summary_gallery', {
+        images: storedCount,
+        captions: items.length,
+        defaultValue: `${storedCount} görsel, ${items.length} açıklama`,
+    });
 }
 
 function BlockDialog({
@@ -217,6 +245,8 @@ function BlockDialog({
     nextOrder: number;
     locked: boolean;
 }) {
+    const { t } = useTranslation('pages');
+    const { t: tUi } = useTranslation('ui');
     const isEdit = initial !== null;
     const resolvedType: BlockType = initial?.type ?? defaultType;
 
@@ -236,7 +266,14 @@ function BlockDialog({
     const galleryRef = useRef<HTMLInputElement>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [galleryPreviews, setGalleryPreviews] = useState<string[]>([]);
-    useDirtyGuard(isDirty, submittingRef);
+    useDirtyGuard(
+        isDirty,
+        submittingRef,
+        tUi('unsaved_leave', {
+            defaultValue:
+                'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?',
+        }),
+    );
 
     const dialogErrors = usePage().props.errors as
         | Record<string, string>
@@ -282,7 +319,14 @@ function BlockDialog({
             return;
         }
         if (isDirty) {
-            if (!window.confirm(CONFIRM_CLOSE_MESSAGE)) {
+            if (
+                !window.confirm(
+                    tUi('confirm_close', {
+                        defaultValue:
+                            'Kaydedilmemiş değişiklikler var. Kapatmak istiyor musunuz?',
+                    }),
+                )
+            ) {
                 return;
             }
         }
@@ -381,12 +425,19 @@ function BlockDialog({
                 <DialogHeader>
                     <DialogTitle>
                         {initial
-                            ? `${BLOCK_LABELS[initial.type]} bloğunu düzenle`
-                            : 'Yeni içerik bloğu'}
+                            ? t('blocks.edit_title', {
+                                  type: blockTypeName(t, initial.type),
+                                  defaultValue: `${BLOCK_TR[initial.type]} bloğunu düzenle`,
+                              })
+                            : t('blocks.new_title', {
+                                  defaultValue: 'Yeni içerik bloğu',
+                              })}
                     </DialogTitle>
                     <DialogDescription>
-                        Başlık, metin, görsel veya galeri ekleyin. Bloklar
-                        yukarı/aşağı düğmeleriyle sıralanır.
+                        {t('blocks.description', {
+                            defaultValue:
+                                'Başlık, metin, görsel veya galeri ekleyin. Bloklar yukarı/aşağı düğmeleriyle sıralanır.',
+                        })}
                     </DialogDescription>
                 </DialogHeader>
                 <form
@@ -400,15 +451,23 @@ function BlockDialog({
 
                     {isEdit && initial ? (
                         <p className="text-sm break-words text-muted-foreground">
-                            Tür:{' '}
+                            {t('blocks.type_locked_prefix', {
+                                defaultValue: 'Tür:',
+                            })}{' '}
                             <Badge variant="secondary">
-                                {BLOCK_LABELS[initial.type]}
+                                {blockTypeName(t, initial.type)}
                             </Badge>{' '}
-                            Tür sonradan değiştirilemez.
+                            {t('blocks.type_locked', {
+                                defaultValue: 'Tür sonradan değiştirilemez.',
+                            })}
                         </p>
                     ) : (
                         <div className="flex min-w-0 flex-col gap-2">
-                            <Label htmlFor="block-type">Blok türü</Label>
+                            <Label htmlFor="block-type">
+                                {t('blocks.type_label', {
+                                    defaultValue: 'Blok türü',
+                                })}
+                            </Label>
                             <select
                                 id="block-type"
                                 value={data.type}
@@ -424,17 +483,35 @@ function BlockDialog({
                                 disabled={busy}
                                 className={SELECT_CLASS}
                             >
-                                <option value="heading">Başlık</option>
-                                <option value="text">Metin</option>
-                                <option value="image">Görsel</option>
-                                <option value="gallery">Galeri</option>
+                                <option value="heading">
+                                    {t('blocks.type_heading', {
+                                        defaultValue: 'Başlık',
+                                    })}
+                                </option>
+                                <option value="text">
+                                    {t('blocks.type_text', {
+                                        defaultValue: 'Metin',
+                                    })}
+                                </option>
+                                <option value="image">
+                                    {t('blocks.type_image', {
+                                        defaultValue: 'Görsel',
+                                    })}
+                                </option>
+                                <option value="gallery">
+                                    {t('blocks.type_gallery', {
+                                        defaultValue: 'Galeri',
+                                    })}
+                                </option>
                             </select>
                             <p
                                 id="block-type-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                Görsel ve galeri için dosya yüklenir; metin
-                                alanlarında HTML çalışmaz.
+                                {t('blocks.type_help', {
+                                    defaultValue:
+                                        'Görsel ve galeri için dosya yüklenir; metin alanlarında HTML çalışmaz.',
+                                })}
                             </p>
                             <InputError
                                 message={errors.type}
@@ -447,7 +524,9 @@ function BlockDialog({
                         <>
                             <div className="flex min-w-0 flex-col gap-2">
                                 <Label htmlFor="block-heading-text">
-                                    Başlık metni
+                                    {t('blocks.heading_text', {
+                                        defaultValue: 'Başlık metni',
+                                    })}
                                 </Label>
                                 <Input
                                     id="block-heading-text"
@@ -474,8 +553,10 @@ function BlockDialog({
                                     id="block-heading-help"
                                     className="text-sm text-muted-foreground"
                                 >
-                                    En fazla 200 karakter. ({headingText.length}
-                                    /200)
+                                    {t('blocks.heading_help', {
+                                        count: headingText.length,
+                                        defaultValue: `En fazla 200 karakter. (${headingText.length}/200)`,
+                                    })}
                                 </p>
                                 <InputError
                                     message={errors['data.text']}
@@ -484,7 +565,9 @@ function BlockDialog({
                             </div>
                             <div className="flex min-w-0 flex-col gap-2">
                                 <Label htmlFor="block-heading-level">
-                                    Başlık düzeyi
+                                    {t('blocks.heading_level', {
+                                        defaultValue: 'Başlık düzeyi',
+                                    })}
                                 </Label>
                                 <select
                                     id="block-heading-level"
@@ -505,9 +588,15 @@ function BlockDialog({
                                     className={SELECT_CLASS}
                                 >
                                     <option value={2}>
-                                        H2 — bölüm başlığı
+                                        {t('blocks.h2', {
+                                            defaultValue: 'H2 — bölüm başlığı',
+                                        })}
                                     </option>
-                                    <option value={3}>H3 — alt başlık</option>
+                                    <option value={3}>
+                                        {t('blocks.h3', {
+                                            defaultValue: 'H3 — alt başlık',
+                                        })}
+                                    </option>
                                 </select>
                                 <InputError
                                     message={errors['data.level']}
@@ -519,7 +608,11 @@ function BlockDialog({
 
                     {data.type === 'text' ? (
                         <div className="flex min-w-0 flex-col gap-2">
-                            <Label htmlFor="block-text-body">Metin</Label>
+                            <Label htmlFor="block-text-body">
+                                {t('blocks.body_label', {
+                                    defaultValue: 'Metin',
+                                })}
+                            </Label>
                             <textarea
                                 id="block-text-body"
                                 rows={5}
@@ -537,15 +630,19 @@ function BlockDialog({
                                         : 'block-text-help'
                                 }
                                 disabled={busy}
-                                placeholder="Sayfa metnini yazın"
+                                placeholder={t('blocks.body_placeholder', {
+                                    defaultValue: 'Sayfa metnini yazın',
+                                })}
                                 className={TEXTAREA_CLASS}
                             />
                             <p
                                 id="block-text-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                En fazla 5000 karakter. ({textBody.length}/5000)
-                                Satır sonları korunur, HTML çalışmaz.
+                                {t('blocks.body_help', {
+                                    count: textBody.length,
+                                    defaultValue: `En fazla 5000 karakter. (${textBody.length}/5000) Satır sonları korunur, HTML çalışmaz.`,
+                                })}
                             </p>
                             <InputError
                                 message={errors['data.text']}
@@ -557,7 +654,9 @@ function BlockDialog({
                     {data.type === 'image' ? (
                         <div className="flex min-w-0 flex-col gap-2">
                             <Label htmlFor="block-image-alt">
-                                Alternatif metin
+                                {t('blocks.alt_label', {
+                                    defaultValue: 'Alternatif metin',
+                                })}
                             </Label>
                             <Input
                                 id="block-image-alt"
@@ -584,14 +683,19 @@ function BlockDialog({
                                 id="block-image-alt-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                En fazla 200 karakter. ({imageAlt.length}/200)
+                                {t('blocks.alt_help', {
+                                    count: imageAlt.length,
+                                    defaultValue: `En fazla 200 karakter. (${imageAlt.length}/200)`,
+                                })}
                             </p>
                             <InputError
                                 message={errors['data.alt']}
                                 id="block-image-alt-error"
                             />
                             <Label htmlFor="block-image-caption">
-                                Açıklama (isteğe bağlı)
+                                {t('blocks.caption_label', {
+                                    defaultValue: 'Açıklama (isteğe bağlı)',
+                                })}
                             </Label>
                             <Input
                                 id="block-image-caption"
@@ -617,8 +721,10 @@ function BlockDialog({
                                 id="block-image-caption-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                En fazla 300 karakter. ({imageCaption.length}
-                                /300)
+                                {t('blocks.caption_help', {
+                                    count: imageCaption.length,
+                                    defaultValue: `En fazla 300 karakter. (${imageCaption.length}/300)`,
+                                })}
                             </p>
                             <InputError
                                 message={errors['data.caption']}
@@ -627,22 +733,31 @@ function BlockDialog({
                             {imagePreview ? (
                                 <img
                                     src={imagePreview}
-                                    alt="Seçilen yeni görsel önizlemesi"
+                                    alt={t('blocks.alt_new', {
+                                        defaultValue:
+                                            'Seçilen yeni görsel önizlemesi',
+                                    })}
                                     className="h-24 w-full rounded-md border border-border object-cover"
                                 />
                             ) : savedImageUrls[0] ? (
                                 <img
                                     src={savedImageUrls[0]}
-                                    alt="Kayıtlı blok görseli"
+                                    alt={t('blocks.alt_saved', {
+                                        defaultValue: 'Kayıtlı blok görseli',
+                                    })}
                                     className="h-24 w-full rounded-md border border-border object-cover"
                                 />
                             ) : (
                                 <p className="text-sm break-words text-muted-foreground">
-                                    Henüz görsel yok.
+                                    {t('blocks.image_none', {
+                                        defaultValue: 'Henüz görsel yok.',
+                                    })}
                                 </p>
                             )}
                             <Label htmlFor="block-image-file">
-                                Görsel dosyası
+                                {t('blocks.image_file', {
+                                    defaultValue: 'Görsel dosyası',
+                                })}
                             </Label>
                             <Input
                                 id="block-image-file"
@@ -662,10 +777,19 @@ function BlockDialog({
                                 id="block-image-file-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                JPG, PNG veya WebP. En fazla 2 MB.
+                                {t('blocks.image_help', {
+                                    defaultValue:
+                                        'JPG, PNG veya WebP. En fazla 2 MB.',
+                                })}
                                 {isEdit
-                                    ? ' Yeni dosya seçmezseniz mevcut görsel korunur.'
-                                    : ' Oluştururken görsel zorunludur.'}
+                                    ? t('blocks.image_keep', {
+                                          defaultValue:
+                                              ' Yeni dosya seçmezseniz mevcut görsel korunur.',
+                                      })
+                                    : t('blocks.image_required', {
+                                          defaultValue:
+                                              ' Oluştururken görsel zorunludur.',
+                                      })}
                             </p>
                             <InputError message={errors.image} />
                         </div>
@@ -674,11 +798,10 @@ function BlockDialog({
                     {data.type === 'gallery' ? (
                         <div className="flex min-w-0 flex-col gap-2">
                             <p className="rounded-md border border-border bg-muted px-3 py-2 text-sm leading-relaxed break-words text-muted-foreground">
-                                Galeri değişimi tüm görselleri değiştirir: yeni
-                                dosya seçerseniz kayıtlı galerinin tamamı
-                                silinir ve seçtikleriniz kaydedilir. Dosya
-                                seçmezseniz mevcut galeri aynen korunur. Öğe
-                                sayısı ile dosya sayısı eşleşmelidir.
+                                {t('blocks.gallery_notice', {
+                                    defaultValue:
+                                        'Galeri değişimi tüm görselleri değiştirir: yeni dosya seçerseniz kayıtlı galerinin tamamı silinir ve seçtikleriniz kaydedilir. Dosya seçmezseniz mevcut galeri aynen korunur. Öğe sayısı ile dosya sayısı eşleşmelidir.',
+                                })}
                             </p>
                             {savedImageUrls.length > 0 ? (
                                 <div className="flex flex-wrap gap-2">
@@ -703,14 +826,19 @@ function BlockDialog({
                                         <img
                                             key={`${url}-${index}`}
                                             src={url}
-                                            alt={`Seçilen yeni galeri görseli ${index + 1}`}
+                                            alt={t('blocks.gallery_alt_new', {
+                                                n: index + 1,
+                                                defaultValue: `Seçilen yeni galeri görseli ${index + 1}`,
+                                            })}
                                             className="h-14 w-14 rounded-md border border-border object-cover"
                                         />
                                     ))}
                                 </div>
                             ) : null}
                             <Label htmlFor="block-gallery-files">
-                                Galeri dosyaları
+                                {t('blocks.gallery_files', {
+                                    defaultValue: 'Galeri dosyaları',
+                                })}
                             </Label>
                             <Input
                                 id="block-gallery-files"
@@ -742,11 +870,16 @@ function BlockDialog({
                                 id="block-gallery-files-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                En fazla 12 görsel; her biri JPG, PNG veya WebP,
-                                en fazla 2 MB.
+                                {t('blocks.gallery_help', {
+                                    defaultValue:
+                                        'En fazla 12 görsel; her biri JPG, PNG veya WebP, en fazla 2 MB.',
+                                })}
                                 {isEdit
                                     ? ''
-                                    : ' Oluştururken en az bir görsel zorunludur.'}
+                                    : t('blocks.gallery_required', {
+                                          defaultValue:
+                                              ' Oluştururken en az bir görsel zorunludur.',
+                                      })}
                             </p>
                             <InputError
                                 message={errors.images}
@@ -770,9 +903,11 @@ function BlockDialog({
                                     role="alert"
                                     className="text-sm text-red-600 dark:text-red-400"
                                 >
-                                    Seçilen dosya sayısı ({data.images.length})
-                                    öğe sayısıyla ({galleryItems.length})
-                                    eşleşmeli.
+                                    {t('blocks.gallery_mismatch', {
+                                        files: data.images.length,
+                                        items: galleryItems.length,
+                                        defaultValue: `Seçilen dosya sayısı (${data.images.length}) öğe sayısıyla (${galleryItems.length}) eşleşmeli.`,
+                                    })}
                                 </p>
                             ) : null}
                             <div className="flex flex-col gap-3">
@@ -791,12 +926,18 @@ function BlockDialog({
                                             className="flex min-w-0 flex-col gap-2 rounded-md border border-border p-2"
                                         >
                                             <p className="text-sm font-medium">
-                                                {index + 1}. öğe
+                                                {t('blocks.item_nth', {
+                                                    n: index + 1,
+                                                    defaultValue: `${index + 1}. öğe`,
+                                                })}
                                             </p>
                                             <Label
                                                 htmlFor={`gallery-alt-${index}`}
                                             >
-                                                Alternatif metin
+                                                {t('blocks.alt_label', {
+                                                    defaultValue:
+                                                        'Alternatif metin',
+                                                })}
                                             </Label>
                                             <Input
                                                 id={`gallery-alt-${index}`}
@@ -832,7 +973,10 @@ function BlockDialog({
                                             <Label
                                                 htmlFor={`gallery-caption-${index}`}
                                             >
-                                                Açıklama (isteğe bağlı)
+                                                {t('blocks.caption_label', {
+                                                    defaultValue:
+                                                        'Açıklama (isteğe bağlı)',
+                                                })}
                                             </Label>
                                             <Input
                                                 id={`gallery-caption-${index}`}
@@ -885,7 +1029,10 @@ function BlockDialog({
                                                     }
                                                     className="min-h-[44px]"
                                                 >
-                                                    Öğeyi kaldır
+                                                    {t('blocks.remove_item', {
+                                                        defaultValue:
+                                                            'Öğeyi kaldır',
+                                                    })}
                                                 </Button>
                                             </div>
                                         </div>
@@ -910,15 +1057,19 @@ function BlockDialog({
                                     className="min-h-[44px] active:scale-[0.98]"
                                 >
                                     <Plus />
-                                    Açıklama satırı ekle ({galleryItems.length}
-                                    /12)
+                                    {t('blocks.add_caption_row', {
+                                        count: galleryItems.length,
+                                        defaultValue: `Açıklama satırı ekle (${galleryItems.length}/12)`,
+                                    })}
                                 </Button>
                             </div>
                         </div>
                     ) : null}
 
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="block-order">Sıralama</Label>
+                        <Label htmlFor="block-order">
+                            {t('order.label', { defaultValue: 'Sıralama' })}
+                        </Label>
                         <Input
                             id="block-order"
                             type="number"
@@ -944,7 +1095,9 @@ function BlockDialog({
                             id="block-order-help"
                             className="text-sm text-muted-foreground"
                         >
-                            Küçük sayı üstte görünür.
+                            {t('order.help', {
+                                defaultValue: 'Küçük sayı üstte görünür.',
+                            })}
                         </p>
                         <InputError
                             message={errors.sort_order}
@@ -960,7 +1113,7 @@ function BlockDialog({
                             disabled={busy}
                             className="min-h-[44px] active:scale-[0.98]"
                         >
-                            Vazgeç
+                            {tUi('cancel', { defaultValue: 'Vazgeç' })}
                         </Button>
                         <Button
                             type="submit"
@@ -968,10 +1121,16 @@ function BlockDialog({
                             className="min-h-[44px] active:scale-[0.98]"
                         >
                             {processing
-                                ? 'Kaydediliyor'
+                                ? tUi('saving', {
+                                      defaultValue: 'Kaydediliyor',
+                                  })
                                 : initial
-                                  ? 'Değişiklikleri kaydet'
-                                  : 'Bloğu ekle'}
+                                  ? tUi('save_changes', {
+                                        defaultValue: 'Değişiklikleri kaydet',
+                                    })
+                                  : t('blocks.add_block', {
+                                        defaultValue: 'Bloğu ekle',
+                                    })}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -995,6 +1154,7 @@ function DeleteConfirm({
     pending: boolean;
     onConfirm: () => void;
 }) {
+    const { t: tUi } = useTranslation('ui');
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent>
@@ -1010,7 +1170,7 @@ function DeleteConfirm({
                         disabled={pending}
                         className="min-h-[44px]"
                     >
-                        Vazgeç
+                        {tUi('cancel', { defaultValue: 'Vazgeç' })}
                     </Button>
                     <Button
                         type="button"
@@ -1019,7 +1179,11 @@ function DeleteConfirm({
                         disabled={pending}
                         className="min-h-[44px]"
                     >
-                        {pending ? 'Siliniyor' : 'Evet, sil'}
+                        {pending
+                            ? tUi('deleting', { defaultValue: 'Siliniyor' })
+                            : tUi('yes_delete', {
+                                  defaultValue: 'Evet, sil',
+                              })}
                     </Button>
                 </DialogFooter>
             </DialogContent>
@@ -1033,6 +1197,8 @@ export default function PageEdit({
     page,
     status,
 }: PageEditProps) {
+    const { t, tChoice } = useTranslation('pages');
+    const { t: tUi } = useTranslation('ui');
     const pageErrors = usePage().props.errors as
         | Record<string, string>
         | undefined;
@@ -1055,7 +1221,10 @@ export default function PageEdit({
     useDirtyGuard(
         meta.isDirty,
         metaSubmittingRef,
-        'Kaydedilmemiş sayfa bilgileri var. Devam ederseniz bu değişiklikler kaybolur. Devam edilsin mi?',
+        t('unsaved_meta_leave', {
+            defaultValue:
+                'Kaydedilmemiş sayfa bilgileri var. Devam ederseniz bu değişiklikler kaybolur. Devam edilsin mi?',
+        }),
     );
 
     const sortedBlocks = useMemo(
@@ -1154,28 +1323,43 @@ export default function PageEdit({
 
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
-            <Head title={`${page.title} — Sayfa düzenle`} />
+            <Head
+                title={t('edit_head_title', {
+                    title: page.title,
+                    defaultValue: `${page.title} — Sayfa düzenle`,
+                })}
+            />
             <PageHeader
-                eyebrow="Yönetim"
+                eyebrow={t('meta.eyebrow', { defaultValue: 'Yönetim' })}
                 title={page.title}
                 description={
                     page.is_published
-                        ? `/${page.slug} adresinde yayında.`
-                        : `/${page.slug} — taslak, yayınlanınca bu adreste görünür.`
+                        ? t('meta.published_at', {
+                              slug: page.slug,
+                              defaultValue: `/${page.slug} adresinde yayında.`,
+                          })
+                        : t('meta.draft_at', {
+                              slug: page.slug,
+                              defaultValue: `/${page.slug} — taslak, yayınlanınca bu adreste görünür.`,
+                          })
                 }
                 actions={
                     <>
                         <Button variant="outline" asChild>
                             <Link href="/yonetim/sayfalar">
                                 <ArrowLeft />
-                                Listeye dön
+                                {t('meta.back', {
+                                    defaultValue: 'Listeye dön',
+                                })}
                             </Link>
                         </Button>
                         {page.is_published ? (
                             <Button variant="secondary" asChild>
                                 <a href={`/${page.slug}`}>
                                     <ExternalLink />
-                                    Yayınlanan sayfayı gör
+                                    {t('meta.view_published', {
+                                        defaultValue: 'Yayınlanan sayfayı gör',
+                                    })}
                                 </a>
                             </Button>
                         ) : null}
@@ -1195,8 +1379,13 @@ export default function PageEdit({
 
             <div className="mt-6">
                 <SectionCard
-                    title="Sayfa bilgileri"
-                    description="Başlık ve adres yayınlanan sayfada görünür."
+                    title={t('meta.title', {
+                        defaultValue: 'Sayfa bilgileri',
+                    })}
+                    description={t('meta.description', {
+                        defaultValue:
+                            'Başlık ve adres yayınlanan sayfada görünür.',
+                    })}
                 >
                     <form
                         onSubmit={submitMeta}
@@ -1204,7 +1393,11 @@ export default function PageEdit({
                         noValidate
                     >
                         <div className="flex min-w-0 flex-col gap-2">
-                            <Label htmlFor="edit-title">Sayfa başlığı</Label>
+                            <Label htmlFor="edit-title">
+                                {t('meta.title_label', {
+                                    defaultValue: 'Sayfa başlığı',
+                                })}
+                            </Label>
                             <Input
                                 id="edit-title"
                                 type="text"
@@ -1229,7 +1422,11 @@ export default function PageEdit({
                             />
                         </div>
                         <div className="flex min-w-0 flex-col gap-2">
-                            <Label htmlFor="edit-slug">Sayfa adresi</Label>
+                            <Label htmlFor="edit-slug">
+                                {t('meta.slug_label', {
+                                    defaultValue: 'Sayfa adresi',
+                                })}
+                            </Label>
                             <Input
                                 id="edit-slug"
                                 type="text"
@@ -1251,8 +1448,10 @@ export default function PageEdit({
                                 id="edit-slug-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                Küçük harf, rakam ve tire; en fazla 60 karakter.
-                                "yonetim" gibi sistem yolları kullanılamaz.
+                                {t('meta.slug_help', {
+                                    defaultValue:
+                                        'Küçük harf, rakam ve tire; en fazla 60 karakter. "yonetim" gibi sistem yolları kullanılamaz.',
+                                })}
                             </p>
                             <InputError
                                 message={pageErrors?.slug}
@@ -1261,7 +1460,11 @@ export default function PageEdit({
                         </div>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="flex min-w-0 flex-col gap-2">
-                                <Label htmlFor="edit-order">Sıralama</Label>
+                                <Label htmlFor="edit-order">
+                                    {t('order.label', {
+                                        defaultValue: 'Sıralama',
+                                    })}
+                                </Label>
                                 <Input
                                     id="edit-order"
                                     type="number"
@@ -1306,7 +1509,9 @@ export default function PageEdit({
                                         className="size-4 shrink-0 accent-primary"
                                     />
                                     <Label htmlFor="edit-published">
-                                        Yayınlansın
+                                        {t('dialog.published_short', {
+                                            defaultValue: 'Yayınlansın',
+                                        })}
                                     </Label>
                                 </div>
                                 <div className="flex min-h-[44px] items-center gap-2">
@@ -1324,7 +1529,10 @@ export default function PageEdit({
                                         className="size-4 shrink-0 accent-primary"
                                     />
                                     <Label htmlFor="edit-nav">
-                                        Navigasyonda gösterilsin
+                                        {t('dialog.in_nav_short', {
+                                            defaultValue:
+                                                'Navigasyonda gösterilsin',
+                                        })}
                                     </Label>
                                 </div>
                             </div>
@@ -1336,8 +1544,13 @@ export default function PageEdit({
                                 className="active:scale-[0.98]"
                             >
                                 {meta.processing
-                                    ? 'Kaydediliyor'
-                                    : 'Sayfa bilgisini kaydet'}
+                                    ? tUi('saving', {
+                                          defaultValue: 'Kaydediliyor',
+                                      })
+                                    : t('meta.save', {
+                                          defaultValue:
+                                              'Sayfa bilgisini kaydet',
+                                      })}
                             </Button>
                         </div>
                     </form>
@@ -1346,16 +1559,25 @@ export default function PageEdit({
 
             <div className="mt-6">
                 <SectionCard
-                    title="İçerik blokları"
+                    title={t('blocks.title', {
+                        defaultValue: 'İçerik blokları',
+                    })}
                     description={
                         sortedBlocks.length === 0
-                            ? 'Henüz blok yok.'
-                            : `${sortedBlocks.length} blok. Sıralama yukarı/aşağı ile değişir.`
+                            ? t('blocks.empty', {
+                                  defaultValue: 'Henüz blok yok.',
+                              })
+                            : tChoice('blocks.count', sortedBlocks.length, {
+                                  count: sortedBlocks.length,
+                                  defaultValue: `${sortedBlocks.length} blok. Sıralama yukarı/aşağı ile değişir.`,
+                              })
                     }
                     actions={
                         <div
                             role="group"
-                            aria-label="Blok ekle"
+                            aria-label={t('blocks.add_group', {
+                                defaultValue: 'Blok ekle',
+                            })}
                             className="flex flex-wrap gap-2"
                         >
                             {(
@@ -1382,7 +1604,10 @@ export default function PageEdit({
                                     className="min-h-[44px] active:scale-[0.98]"
                                 >
                                     <Plus />
-                                    {BLOCK_LABELS[type]} ekle
+                                    {t('blocks.add_type', {
+                                        type: blockTypeName(t, type),
+                                        defaultValue: `${BLOCK_TR[type]} ekle`,
+                                    })}
                                 </Button>
                             ))}
                         </div>
@@ -1390,9 +1615,10 @@ export default function PageEdit({
                 >
                     {sortedBlocks.length === 0 ? (
                         <p className="text-sm leading-relaxed break-words text-muted-foreground">
-                            Henüz blok yok. Yukarıdaki düğmelerle başlık, metin,
-                            görsel veya galeri ekleyin. Bloklar kaydedilince
-                            aynı sırada yayınlanır.
+                            {t('blocks.empty_desc', {
+                                defaultValue:
+                                    'Henüz blok yok. Yukarıdaki düğmelerle başlık, metin, görsel veya galeri ekleyin. Bloklar kaydedilince aynı sırada yayınlanır.',
+                            })}
                         </p>
                     ) : (
                         <ul className="flex flex-col gap-3">
@@ -1413,17 +1639,20 @@ export default function PageEdit({
                                                 aria-hidden="true"
                                                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border bg-muted px-1 text-center text-xs text-muted-foreground"
                                             >
-                                                {BLOCK_LABELS[block.type]}
+                                                {blockTypeName(t, block.type)}
                                             </span>
                                         )}
                                         <span className="flex min-w-0 flex-1 flex-col gap-1">
                                             <span className="flex flex-wrap items-center gap-1">
                                                 <Badge variant="secondary">
-                                                    {BLOCK_LABELS[block.type]}
+                                                    {blockTypeName(
+                                                        t,
+                                                        block.type,
+                                                    )}
                                                 </Badge>
                                             </span>
                                             <span className="truncate text-sm break-words text-muted-foreground">
-                                                {blockSummary(block)}
+                                                {blockSummary(t, block)}
                                             </span>
                                         </span>
                                     </div>
@@ -1432,7 +1661,13 @@ export default function PageEdit({
                                             type="button"
                                             variant="ghost"
                                             size="icon"
-                                            aria-label={`${BLOCK_LABELS[block.type]} bloğunu yukarı taşı`}
+                                            aria-label={t('blocks_aria.up', {
+                                                type: blockTypeName(
+                                                    t,
+                                                    block.type,
+                                                ),
+                                                defaultValue: `${BLOCK_TR[block.type]} bloğunu yukarı taşı`,
+                                            })}
                                             onClick={() =>
                                                 moveBlock(block.id, -1)
                                             }
@@ -1447,7 +1682,13 @@ export default function PageEdit({
                                             type="button"
                                             variant="ghost"
                                             size="icon"
-                                            aria-label={`${BLOCK_LABELS[block.type]} bloğunu aşağı taşı`}
+                                            aria-label={t('blocks_aria.down', {
+                                                type: blockTypeName(
+                                                    t,
+                                                    block.type,
+                                                ),
+                                                defaultValue: `${BLOCK_TR[block.type]} bloğunu aşağı taşı`,
+                                            })}
                                             onClick={() =>
                                                 moveBlock(block.id, 1)
                                             }
@@ -1464,7 +1705,13 @@ export default function PageEdit({
                                             type="button"
                                             variant="ghost"
                                             size="icon"
-                                            aria-label={`${BLOCK_LABELS[block.type]} bloğunu düzenle`}
+                                            aria-label={t('blocks_aria.edit', {
+                                                type: blockTypeName(
+                                                    t,
+                                                    block.type,
+                                                ),
+                                                defaultValue: `${BLOCK_TR[block.type]} bloğunu düzenle`,
+                                            })}
                                             onClick={() =>
                                                 setBlockDialog({
                                                     open: true,
@@ -1481,7 +1728,16 @@ export default function PageEdit({
                                             type="button"
                                             variant="ghost"
                                             size="icon"
-                                            aria-label={`${BLOCK_LABELS[block.type]} bloğunu sil`}
+                                            aria-label={t(
+                                                'blocks_aria.delete',
+                                                {
+                                                    type: blockTypeName(
+                                                        t,
+                                                        block.type,
+                                                    ),
+                                                    defaultValue: `${BLOCK_TR[block.type]} bloğunu sil`,
+                                                },
+                                            )}
                                             onClick={() =>
                                                 setDeletingBlock(block)
                                             }
@@ -1500,8 +1756,13 @@ export default function PageEdit({
 
             <div className="mt-6">
                 <SectionCard
-                    title="Tehlikeli bölge"
-                    description="Sayfa ve tüm bloklar kalıcı olarak silinir. Bu işlem geri alınamaz."
+                    title={t('danger.title', {
+                        defaultValue: 'Tehlikeli bölge',
+                    })}
+                    description={t('danger.description', {
+                        defaultValue:
+                            'Sayfa ve tüm bloklar kalıcı olarak silinir. Bu işlem geri alınamaz.',
+                    })}
                 >
                     <Button
                         type="button"
@@ -1511,7 +1772,9 @@ export default function PageEdit({
                         className="min-h-[44px]"
                     >
                         <Trash2 />
-                        Sayfayı sil
+                        {t('danger.delete_page', {
+                            defaultValue: 'Sayfayı sil',
+                        })}
                     </Button>
                 </SectionCard>
             </div>
@@ -1541,8 +1804,13 @@ export default function PageEdit({
                         setDeletingBlock(null);
                     }
                 }}
-                title="Bloğu sil"
-                description="Bu içerik bloğunu silmek istiyor musunuz? Bu işlem geri alınamaz."
+                title={t('danger.delete_block_title', {
+                    defaultValue: 'Bloğu sil',
+                })}
+                description={t('danger.delete_block_description', {
+                    defaultValue:
+                        'Bu içerik bloğunu silmek istiyor musunuz? Bu işlem geri alınamaz.',
+                })}
                 pending={deletePending}
                 onConfirm={confirmDeleteBlock}
             />
@@ -1554,8 +1822,13 @@ export default function PageEdit({
                         setConfirmDeletePage(false);
                     }
                 }}
-                title="Sayfayı sil"
-                description={`“${page.title}” sayfasını ve tüm bloklarını silmek istiyor musunuz? Bu işlem geri alınamaz.`}
+                title={t('delete.title', {
+                    defaultValue: 'Sayfayı sil',
+                })}
+                description={t('delete.description', {
+                    title: page.title,
+                    defaultValue: `“${page.title}” sayfasını ve tüm bloklarını silmek istiyor musunuz? Bu işlem geri alınamaz.`,
+                })}
                 pending={deletePending}
                 onConfirm={confirmDeleteCurrentPage}
             />

@@ -16,7 +16,7 @@ use Tests\TestCase;
  *
  * Standard allows 10 categories, plus 30, premium unlimited. Over-limit
  * stores are denied by QuotaExceededException (Turkish message, e.g.
- * "10 kategori"); update/reorder never consume quota; hard deletes free
+ * "10 category"); update/reorder never consume quota; hard deletes free
  * quota immediately.
  */
 class CategoryQuotaTest extends TestCase
@@ -91,7 +91,7 @@ class CategoryQuotaTest extends TestCase
         $response->assertJsonPath('code', 'QUOTA_EXCEEDED');
         $response->assertJsonPath('meta.resource', 'categories');
         $response->assertJsonPath('meta.limit', 10);
-        $this->assertStringContainsString('10 kategori', (string) $response->json('message'));
+        $this->assertStringContainsString('10 category', (string) $response->json('message'));
 
         $this->assertSame(10, $this->categoryCount($tenant->fresh()));
 
@@ -116,7 +116,7 @@ class CategoryQuotaTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJsonPath('code', 'QUOTA_EXCEEDED');
-        $this->assertStringContainsString('30 kategori', (string) $response->json('message'));
+        $this->assertStringContainsString('30 category', (string) $response->json('message'));
         $this->assertSame(30, $this->categoryCount($tenant->fresh()));
     }
 

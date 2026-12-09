@@ -50,11 +50,11 @@ final class ReplaceSubscriptionImmediately
         $targetCycle = PlanCatalog::cycleFor($targetPlanSlug);
 
         if ($targetKey === null || $targetCycle === null) {
-            throw new LogicException("Geçersiz paket [{$targetPlanSlug}].");
+            throw new LogicException(__('errors.subscription.invalid_plan_slug', ['slug' => $targetPlanSlug]));
         }
 
         if (! $tenant->is_active) {
-            throw new LogicException('Pasif işletmede abonelik değiştirilemez.');
+            throw new LogicException(__('errors.subscription.passive_change'));
         }
 
         $result = DB::transaction(function () use ($tenant, $targetPlanSlug, $targetKey, $targetCycle, $actor, $actorId, $source, $reason, $confirmPending, $revokeCancel): array {
@@ -62,7 +62,7 @@ final class ReplaceSubscriptionImmediately
             $locked = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $locked->is_active) {
-                throw new LogicException('Pasif işletmede abonelik değiştirilemez.');
+                throw new LogicException(__('errors.subscription.passive_change'));
             }
 
             PlanCatalogSync::sync();
@@ -70,13 +70,13 @@ final class ReplaceSubscriptionImmediately
             $active = $this->subscriptions->activeFor($locked);
 
             if ($active === null) {
-                throw new LogicException('Aktif abonelik yok; önce paket atayın.');
+                throw new LogicException(__('errors.subscription.no_active_assign_first'));
             }
 
             $currentSlug = (string) $active->plan->slug;
 
             if ($currentSlug === $targetPlanSlug) {
-                throw new LogicException('Aynı paket yeniden atanamaz.');
+                throw new LogicException(__('errors.subscription.same_plan'));
             }
 
             // Atomic reconciliation inside the same lock: a pending change
@@ -85,7 +85,7 @@ final class ReplaceSubscriptionImmediately
             $pending = $this->lifecycle->pendingChange($locked);
 
             if ($pending !== null && ! $confirmPending) {
-                throw new LogicException('Bekleyen değişiklik varken admin değişimi için açık onay gerekli.');
+                throw new LogicException(__('errors.subscription.pending_confirm_admin'));
             }
 
             if ($pending !== null) {
@@ -94,7 +94,7 @@ final class ReplaceSubscriptionImmediately
             }
 
             if ($active->getAttribute('canceled_at') !== null && ! $revokeCancel) {
-                throw new LogicException('Dönem sonu iptali varken admin değişimi için açık onay gerekli.');
+                throw new LogicException(__('errors.subscription.cancel_confirm_admin'));
             }
 
             if ($active->getAttribute('canceled_at') !== null) {

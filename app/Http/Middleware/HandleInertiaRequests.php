@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\I18n\Locales;
+use App\Modules\I18n\TranslationScope;
 use App\Modules\Subscriptions\Services\PlanCatalog;
 use App\Modules\Subscriptions\Services\SubscriptionService;
 use App\Modules\Tenancy\TenantContext;
@@ -41,6 +43,12 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            // i18n Phase 01: always shared. `translations` is scoped per
+            // route (landing/auth/common + page-specific namespaces only),
+            // never the whole dictionary.
+            'locale' => app()->getLocale(),
+            'availableLocales' => Locales::supported(),
+            'translations' => fn () => TranslationScope::forRequest($request),
             'auth' => [
                 'user' => fn () => $request->user(),
             ],

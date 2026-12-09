@@ -22,6 +22,11 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { formatDate } from '@/lib/i18n/format';
+import {
+    useTranslation,
+    type UseTranslation,
+} from '@/lib/i18n/use-translation';
 import AdminLayout from '@/layouts/admin-layout';
 import type {
     AdminBusinessDetail,
@@ -29,7 +34,6 @@ import type {
     AdminSubscriptionHistoryRow,
     PlatformAdmin,
 } from '@/types/platform';
-import { ADMIN_SUBSCRIPTION_STATUS_TR } from '@/types/platform';
 
 type AdminBusinessShowProps = {
     admin: PlatformAdmin;
@@ -39,32 +43,23 @@ type AdminBusinessShowProps = {
     status?: string | null;
 };
 
-function formatDateTime(value: string | null): string {
-    if (value === null) {
-        return '—';
-    }
-    const parsed = new Date(value);
-    if (Number.isNaN(parsed.getTime())) {
-        return '—';
-    }
-    return new Intl.DateTimeFormat('tr-TR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    }).format(parsed);
-}
+const DATETIME_OPTIONS: Intl.DateTimeFormatOptions = {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+};
 
-function planTr(plan: string | null): string {
+function planName(t: UseTranslation['t'], plan: string | null): string {
     if (plan === 'standard') {
-        return 'Standart';
+        return t('plan_standard', { defaultValue: 'Standart' });
     }
     if (plan === 'plus') {
-        return 'Plus';
+        return t('plan_plus', { defaultValue: 'Plus' });
     }
     if (plan === 'premium') {
-        return 'Premium';
+        return t('plan_premium', { defaultValue: 'Premium' });
     }
     return plan ?? '—';
 }
@@ -76,6 +71,8 @@ export default function AdminBusinessShow({
     subscription_history,
     status,
 }: AdminBusinessShowProps) {
+    const { t, tChoice, locale } = useTranslation('admin');
+    const { t: tUi } = useTranslation('ui');
     const pageErrors = usePage().props.errors as
         | Record<string, string>
         | undefined;
@@ -105,16 +102,25 @@ export default function AdminBusinessShow({
 
     return (
         <AdminLayout admin={admin}>
-            <Head title={`${business.name} — İşletme detayı`} />
+            <Head
+                title={t('show.head_title', {
+                    name: business.name,
+                    defaultValue: `${business.name} — İşletme detayı`,
+                })}
+            />
             <Link
                 href="/admin"
                 className="inline-flex min-h-[44px] items-center text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:opacity-70"
             >
-                ← İşletme listesine dön
+                {t('show.back', {
+                    defaultValue: '← İşletme listesine dön',
+                })}
             </Link>
             <div className="mt-2">
                 <PageHeader
-                    eyebrow="Platform · İşletme detayı"
+                    eyebrow={t('show.eyebrow', {
+                        defaultValue: 'Platform · İşletme detayı',
+                    })}
                     title={business.name}
                 />
             </div>
@@ -126,11 +132,15 @@ export default function AdminBusinessShow({
             </div>
 
             <div className="mt-6 flex flex-col gap-5">
-                <SectionCard title="İşletme bilgileri">
+                <SectionCard
+                    title={t('show.info_title', {
+                        defaultValue: 'İşletme bilgileri',
+                    })}
+                >
                     <dl className="flex flex-col gap-4">
                         <div>
                             <dt className="text-[13px] font-medium text-muted-foreground">
-                                Adı
+                                {t('show.name', { defaultValue: 'Adı' })}
                             </dt>
                             <dd className="mt-0.5 text-[15px] break-words">
                                 {business.name}
@@ -138,31 +148,43 @@ export default function AdminBusinessShow({
                         </div>
                         <div>
                             <dt className="text-[13px] font-medium text-muted-foreground">
-                                Açıklama
+                                {t('show.description', {
+                                    defaultValue: 'Açıklama',
+                                })}
                             </dt>
                             <dd className="mt-0.5 text-[15px] leading-relaxed break-words">
                                 {business.description &&
                                 business.description.trim() !== ''
                                     ? business.description
-                                    : 'Açıklama eklenmemiş.'}
+                                    : t('show.no_description', {
+                                          defaultValue: 'Açıklama eklenmemiş.',
+                                      })}
                             </dd>
                         </div>
                         <div>
                             <dt className="text-[13px] font-medium text-muted-foreground">
-                                Oluşturulma
+                                {t('show.created', {
+                                    defaultValue: 'Oluşturulma',
+                                })}
                             </dt>
                             <dd className="mt-0.5 text-[15px]">
                                 <time
                                     dateTime={business.created_at}
                                     className="mv-price"
                                 >
-                                    {formatDateTime(business.created_at)}
+                                    {formatDate(
+                                        locale,
+                                        business.created_at,
+                                        DATETIME_OPTIONS,
+                                    )}
                                 </time>
                             </dd>
                         </div>
                         <div>
                             <dt className="text-[13px] font-medium text-muted-foreground">
-                                İnternet adresi
+                                {t('show.url', {
+                                    defaultValue: 'İnternet adresi',
+                                })}
                             </dt>
                             <dd className="mt-0.5 min-w-0 text-[15px]">
                                 <span className="block break-all">
@@ -172,7 +194,9 @@ export default function AdminBusinessShow({
                                     href={business.public_url}
                                     className="mt-1.5 inline-flex min-h-[44px] items-center text-sm font-medium underline underline-offset-4 hover:text-foreground active:opacity-70"
                                 >
-                                    Yayınlanan menüyü aç
+                                    {t('show.open_menu', {
+                                        defaultValue: 'Yayınlanan menüyü aç',
+                                    })}
                                 </a>
                             </dd>
                         </div>
@@ -180,8 +204,13 @@ export default function AdminBusinessShow({
                 </SectionCard>
 
                 <SectionCard
-                    title="Abonelik durumu"
-                    description="Paket, dönem ve planlı geçişler. Bu panelde pazarlama içeriği yoktur."
+                    title={t('show.sub_title', {
+                        defaultValue: 'Abonelik durumu',
+                    })}
+                    description={t('show.sub_desc', {
+                        defaultValue:
+                            'Paket, dönem ve planlı geçişler. Bu panelde pazarlama içeriği yoktur.',
+                    })}
                     actions={
                         <Badge
                             variant={
@@ -190,71 +219,104 @@ export default function AdminBusinessShow({
                                     : 'secondary'
                             }
                         >
-                            {ADMIN_SUBSCRIPTION_STATUS_TR[subscription.status]}
+                            {t(`status.${subscription.status}`, {
+                                defaultValue: subscription.status,
+                            })}
                         </Badge>
                     }
                 >
                     <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                         <div>
                             <dt className="text-[13px] font-medium text-muted-foreground">
-                                Paket
+                                {t('show.package', { defaultValue: 'Paket' })}
                             </dt>
                             <dd className="mt-0.5 text-[15px] font-semibold">
                                 {subscription.plan_slug ??
                                     subscription.last_plan_slug ??
                                     (subscription.legacy
-                                        ? 'Korunan kullanım'
+                                        ? t('show.kept', {
+                                              defaultValue: 'Korunan kullanım',
+                                          })
                                         : '—')}
                             </dd>
                         </div>
                         <div>
                             <dt className="text-[13px] font-medium text-muted-foreground">
-                                Paket adı
+                                {t('show.package_name', {
+                                    defaultValue: 'Paket adı',
+                                })}
                             </dt>
                             <dd className="mt-0.5 text-[15px]">
-                                {planTr(subscription.plan)} ·{' '}
+                                {planName(t, subscription.plan)} ·{' '}
                                 {subscription.cycle === 'monthly'
-                                    ? 'Aylık'
+                                    ? t('monthly', { defaultValue: 'Aylık' })
                                     : subscription.cycle === 'yearly'
-                                      ? 'Yıllık'
+                                      ? t('yearly', {
+                                            defaultValue: 'Yıllık',
+                                        })
                                       : '—'}
                             </dd>
                         </div>
                         <div>
                             <dt className="text-[13px] font-medium text-muted-foreground">
-                                Başlangıç
+                                {t('show.start', {
+                                    defaultValue: 'Başlangıç',
+                                })}
                             </dt>
                             <dd className="mv-price mt-0.5 text-[15px] tabular-nums">
-                                {formatDateTime(subscription.starts_at)}
+                                {formatDate(
+                                    locale,
+                                    subscription.starts_at,
+                                    DATETIME_OPTIONS,
+                                )}
                             </dd>
                         </div>
                         <div>
                             <dt className="text-[13px] font-medium text-muted-foreground">
-                                Bitiş
+                                {t('show.end', { defaultValue: 'Bitiş' })}
                             </dt>
                             <dd className="mv-price mt-0.5 text-[15px] tabular-nums">
-                                {formatDateTime(subscription.ends_at)}
+                                {formatDate(
+                                    locale,
+                                    subscription.ends_at,
+                                    DATETIME_OPTIONS,
+                                )}
                             </dd>
                         </div>
                         {subscription.canceled_at !== null ? (
                             <div>
                                 <dt className="text-[13px] font-medium text-muted-foreground">
-                                    İptal planı
+                                    {t('show.cancel_plan', {
+                                        defaultValue: 'İptal planı',
+                                    })}
                                 </dt>
                                 <dd className="mv-price mt-0.5 text-[15px] tabular-nums">
-                                    Dönem sonunda bitecek ·{' '}
-                                    {formatDateTime(subscription.canceled_at)}
+                                    {t('show.cancel_plan_value', {
+                                        date: formatDate(
+                                            locale,
+                                            subscription.canceled_at,
+                                            DATETIME_OPTIONS,
+                                        ),
+                                        defaultValue: `Dönem sonunda bitecek · ${formatDate(locale, subscription.canceled_at, DATETIME_OPTIONS)}`,
+                                    })}
                                 </dd>
                             </div>
                         ) : null}
                         <div>
                             <dt className="text-[13px] font-medium text-muted-foreground">
-                                Kullanım tipi
+                                {t('show.usage_type', {
+                                    defaultValue: 'Kullanım tipi',
+                                })}
                             </dt>
                             <dd className="mt-0.5 text-[15px]">
                                 {subscription.legacy
-                                    ? 'Korunan kullanım (legacy)'
-                                    : 'Standart abonelik'}
+                                    ? t('show.usage_legacy', {
+                                          defaultValue:
+                                              'Korunan kullanım (legacy)',
+                                      })
+                                    : t('show.usage_standard', {
+                                          defaultValue: 'Standart abonelik',
+                                      })}
                             </dd>
                         </div>
                     </dl>
@@ -264,25 +326,36 @@ export default function AdminBusinessShow({
                             className="mt-4 inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-[12px] border border-border bg-muted px-3.5 py-2.5 text-sm leading-relaxed"
                         >
                             <span className="font-semibold">
-                                Bekleyen geçiş:
+                                {t('show.pending_label', {
+                                    defaultValue: 'Bekleyen geçiş:',
+                                })}
                             </span>
                             <span className="mv-price tabular-nums">
                                 {subscription.pending.target_plan_slug} ·{' '}
-                                {formatDateTime(
+                                {formatDate(
+                                    locale,
                                     subscription.pending.effective_at,
+                                    DATETIME_OPTIONS,
                                 )}
                             </span>
                         </p>
                     ) : (
                         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                            Bekleyen geçiş yok.
+                            {t('show.no_pending', {
+                                defaultValue: 'Bekleyen geçiş yok.',
+                            })}
                         </p>
                     )}
                 </SectionCard>
 
                 <SectionCard
-                    title="Abonelik işlemleri"
-                    description="Her işlem gerekçe ister ve denetim kaydına yazılır. İşletme açık/kapalı durumu değişmez."
+                    title={t('show.actions_title', {
+                        defaultValue: 'Abonelik işlemleri',
+                    })}
+                    description={t('show.actions_desc', {
+                        defaultValue:
+                            'Her işlem gerekçe ister ve denetim kaydına yazılır. İşletme açık/kapalı durumu değişmez.',
+                    })}
                 >
                     <div className="grid gap-3 lg:grid-cols-2">
                         <AssignForm tenantId={business.id} />
@@ -297,34 +370,52 @@ export default function AdminBusinessShow({
                     </div>
                     {!subscription.legacy ? (
                         <p className="mv-field-hint mt-4">
-                            Korunan kullanımda olmayan işletmelerde geçiş formu
-                            gösterilmez.
+                            {t('show.legacy_only_note', {
+                                defaultValue:
+                                    'Korunan kullanımda olmayan işletmelerde geçiş formu gösterilmez.',
+                            })}
                         </p>
                     ) : null}
                 </SectionCard>
 
                 <SectionCard
-                    title="İşlem geçmişi"
+                    title={t('show.history_title', {
+                        defaultValue: 'İşlem geçmişi',
+                    })}
                     description={
                         history.length === 0
-                            ? 'Kayıtlı abonelik işlemi yok.'
-                            : `Son ${history.length} kayıt.`
+                            ? t('show.history_empty', {
+                                  defaultValue: 'Kayıtlı abonelik işlemi yok.',
+                              })
+                            : tChoice('show.history_count', history.length, {
+                                  count: history.length,
+                                  defaultValue: `Son ${history.length} kayıt.`,
+                              })
                     }
                 >
                     {history.length === 0 ? (
                         <p className="text-sm leading-relaxed text-muted-foreground">
-                            Bu işletme için denetim kaydı bulunamadı.
+                            {t('show.history_none', {
+                                defaultValue:
+                                    'Bu işletme için denetim kaydı bulunamadı.',
+                            })}
                         </p>
                     ) : (
                         <div
                             tabIndex={0}
                             role="region"
-                            aria-label="Abonelik işlem geçmişi — yatay kaydırılabilir"
+                            aria-label={t('show.history_region', {
+                                defaultValue:
+                                    'Abonelik işlem geçmişi — yatay kaydırılabilir',
+                            })}
                             className="overflow-x-auto rounded-[12px] border border-border"
                         >
                             <table className="w-full min-w-[640px] border-collapse text-sm">
                                 <caption className="sr-only">
-                                    Abonelik denetim kayıtları
+                                    {t('show.history_caption', {
+                                        defaultValue:
+                                            'Abonelik denetim kayıtları',
+                                    })}
                                 </caption>
                                 <thead>
                                     <tr className="border-b border-border bg-muted">
@@ -332,31 +423,41 @@ export default function AdminBusinessShow({
                                             scope="col"
                                             className="px-3 py-2.5 text-left font-semibold"
                                         >
-                                            Tarih
+                                            {t('show.th_date', {
+                                                defaultValue: 'Tarih',
+                                            })}
                                         </th>
                                         <th
                                             scope="col"
                                             className="px-3 py-2.5 text-left font-semibold"
                                         >
-                                            Olay
+                                            {t('show.th_event', {
+                                                defaultValue: 'Olay',
+                                            })}
                                         </th>
                                         <th
                                             scope="col"
                                             className="px-3 py-2.5 text-left font-semibold"
                                         >
-                                            Aktör
+                                            {t('show.th_actor', {
+                                                defaultValue: 'Aktör',
+                                            })}
                                         </th>
                                         <th
                                             scope="col"
                                             className="px-3 py-2.5 text-left font-semibold"
                                         >
-                                            Geçiş
+                                            {t('show.th_transition', {
+                                                defaultValue: 'Geçiş',
+                                            })}
                                         </th>
                                         <th
                                             scope="col"
                                             className="px-3 py-2.5 text-left font-semibold"
                                         >
-                                            Gerekçe
+                                            {t('show.th_reason', {
+                                                defaultValue: 'Gerekçe',
+                                            })}
                                         </th>
                                     </tr>
                                 </thead>
@@ -367,7 +468,11 @@ export default function AdminBusinessShow({
                                             className="border-t border-border"
                                         >
                                             <td className="mv-price px-3 py-2 whitespace-nowrap tabular-nums">
-                                                {formatDateTime(row.created_at)}
+                                                {formatDate(
+                                                    locale,
+                                                    row.created_at,
+                                                    DATETIME_OPTIONS,
+                                                )}
                                             </td>
                                             <td className="px-3 py-2 font-medium">
                                                 {row.event}
@@ -394,24 +499,44 @@ export default function AdminBusinessShow({
                 </SectionCard>
 
                 <SectionCard
-                    title="Durum"
+                    title={t('show.status_title', {
+                        defaultValue: 'Durum',
+                    })}
                     description={
                         business.is_active
-                            ? 'Bu işletme şu anda aktif.'
-                            : 'Bu işletme şu anda pasif.'
+                            ? t('show.status_active_desc', {
+                                  defaultValue: 'Bu işletme şu anda aktif.',
+                              })
+                            : t('show.status_passive_desc', {
+                                  defaultValue: 'Bu işletme şu anda pasif.',
+                              })
                     }
                 >
                     <div className="flex flex-wrap items-center gap-2.5">
                         {business.is_active ? (
-                            <Badge>Aktif</Badge>
+                            <Badge>
+                                {t('badges.active', {
+                                    defaultValue: 'Aktif',
+                                })}
+                            </Badge>
                         ) : (
-                            <Badge variant="secondary">Pasif</Badge>
+                            <Badge variant="secondary">
+                                {t('badges.passive', {
+                                    defaultValue: 'Pasif',
+                                })}
+                            </Badge>
                         )}
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                         {business.is_active
-                            ? 'Pasif yaptığınızda menü ve sayfalar yayından kalkar, işletme sahibinin yönetim paneline erişimi kapanır. İçerik silinmez; yeniden aktif ettiğinizde erişim açılır.'
-                            : 'Yeniden aktif ettiğinizde menü ve sayfalar yayınlanır, işletme sahibinin yönetim paneline erişimi açılır. Kayıtlı içerik korunur.'}
+                            ? t('show.status_active_body', {
+                                  defaultValue:
+                                      'Pasif yaptığınızda menü ve sayfalar yayından kalkar, işletme sahibinin yönetim paneline erişimi kapanır. İçerik silinmez; yeniden aktif ettiğinizde erişim açılır.',
+                              })
+                            : t('show.status_passive_body', {
+                                  defaultValue:
+                                      'Yeniden aktif ettiğinizde menü ve sayfalar yayınlanır, işletme sahibinin yönetim paneline erişimi açılır. Kayıtlı içerik korunur.',
+                              })}
                     </p>
                     <div className="mt-4">
                         <Button
@@ -424,8 +549,12 @@ export default function AdminBusinessShow({
                             className="min-h-[44px]"
                         >
                             {business.is_active
-                                ? 'Pasif yap'
-                                : 'Yeniden aktif et'}
+                                ? t('show.deactivate', {
+                                      defaultValue: 'Pasif yap',
+                                  })
+                                : t('show.reactivate', {
+                                      defaultValue: 'Yeniden aktif et',
+                                  })}
                         </Button>
                     </div>
                 </SectionCard>
@@ -436,13 +565,24 @@ export default function AdminBusinessShow({
                     <DialogHeader>
                         <DialogTitle>
                             {business.is_active
-                                ? 'İşletmeyi pasif yap'
-                                : 'İşletmeyi yeniden aktif et'}
+                                ? t('show.dialog_deactivate_title', {
+                                      defaultValue: 'İşletmeyi pasif yap',
+                                  })
+                                : t('show.dialog_reactivate_title', {
+                                      defaultValue:
+                                          'İşletmeyi yeniden aktif et',
+                                  })}
                         </DialogTitle>
                         <DialogDescription>
                             {business.is_active
-                                ? 'Menü ve sayfalar yayından kalkacak, işletme sahibinin yönetim paneline erişimi kapanacak. İçerik silinmeyecek.'
-                                : 'Menü ve sayfalar yayınlanacak, işletme sahibinin yönetim paneline erişimi açılacak. Kayıtlı içerik korunacak.'}
+                                ? t('show.dialog_deactivate_desc', {
+                                      defaultValue:
+                                          'Menü ve sayfalar yayından kalkacak, işletme sahibinin yönetim paneline erişimi kapanacak. İçerik silinmeyecek.',
+                                  })
+                                : t('show.dialog_reactivate_desc', {
+                                      defaultValue:
+                                          'Menü ve sayfalar yayınlanacak, işletme sahibinin yönetim paneline erişimi açılacak. Kayıtlı içerik korunacak.',
+                                  })}
                         </DialogDescription>
                     </DialogHeader>
                     <form
@@ -461,7 +601,7 @@ export default function AdminBusinessShow({
                                 disabled={processing}
                                 className="min-h-[44px]"
                             >
-                                Vazgeç
+                                {tUi('cancel', { defaultValue: 'Vazgeç' })}
                             </Button>
                             <Button
                                 type="submit"
@@ -474,10 +614,17 @@ export default function AdminBusinessShow({
                                 className="min-h-[44px]"
                             >
                                 {processing
-                                    ? 'Kaydediliyor'
+                                    ? tUi('saving', {
+                                          defaultValue: 'Kaydediliyor',
+                                      })
                                     : business.is_active
-                                      ? 'Pasif yapmayı onayla'
-                                      : 'Aktif etmeyi onayla'}
+                                      ? t('show.confirm_deactivate', {
+                                            defaultValue:
+                                                'Pasif yapmayı onayla',
+                                        })
+                                      : t('show.confirm_reactivate', {
+                                            defaultValue: 'Aktif etmeyi onayla',
+                                        })}
                             </Button>
                         </DialogFooter>
                     </form>

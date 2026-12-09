@@ -9,7 +9,7 @@
 @section('shell-main')
 @php
   $pageData = is_array($page ?? null) ? $page : [];
-  $pageTitle = $pageData['title'] ?? 'Sayfa';
+  $pageTitle = $pageData['title'] ?? __('themes.default_page_title');
   $pageBlocks = isset($pageData['blocks']) && is_array($pageData['blocks']) ? $pageData['blocks'] : [];
 @endphp
 <article class="mv-article">

@@ -29,10 +29,10 @@ class TenantResetPasswordNotification extends BaseResetPassword
             : TenantUrl::root('/yonetim/sifre-sifirla/'.$this->token.'?email='.urlencode($email));
 
         return (new MailMessage)
-            ->subject('Şifre sıfırlama bağlantınız')
-            ->line('Bu e-posta, şifre sıfırlama isteğiniz üzerine gönderildi.')
-            ->action('Şifreyi Sıfırla', $url)
-            ->line('Bu bağlantı 60 dakika geçerlidir.')
-            ->line('Şifre sıfırlama talebinde bulunmadıysanız işlem yapmanız gerekmez.');
+            ->subject(__('passwords.reset_subject'))
+            ->line(__('passwords.reset_intro'))
+            ->action(__('passwords.reset_action'), $url)
+            ->line(__('passwords.reset_expiry'))
+            ->line(__('passwords.reset_no_action'));
     }
 }

@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
 
+import { useTranslation } from '@/lib/i18n/use-translation';
 import { isQuotaFull, type QuotaDetail } from '@/types/subscription';
 
 type UpgradeHintProps = {
@@ -22,6 +23,7 @@ export function UpgradeHint({
     pages,
     pagesEnabled,
 }: UpgradeHintProps) {
+    const { t } = useTranslation('subscription');
     if (isPremium) {
         return null;
     }
@@ -29,18 +31,36 @@ export function UpgradeHint({
     const reasons: string[] = [];
     if (products && isQuotaFull(products)) {
         reasons.push(
-            `Ürün limiti doldu (${products.used} / ${products.limit})`,
+            t('hint_product_full', {
+                used: products.used,
+                limit: products.limit ?? 0,
+                defaultValue: `Ürün limiti doldu (${products.used} / ${products.limit})`,
+            }),
         );
     }
     if (categories && isQuotaFull(categories)) {
         reasons.push(
-            `Kategori limiti doldu (${categories.used} / ${categories.limit})`,
+            t('hint_category_full', {
+                used: categories.used,
+                limit: categories.limit ?? 0,
+                defaultValue: `Kategori limiti doldu (${categories.used} / ${categories.limit})`,
+            }),
         );
     }
     if (!pagesEnabled || (pages !== null && (pages.limit ?? 1) <= 0)) {
-        reasons.push('Tanıtım sayfaları paketinizde yok');
+        reasons.push(
+            t('hint_pages_missing', {
+                defaultValue: 'Tanıtım sayfaları paketinizde yok',
+            }),
+        );
     } else if (pages && isQuotaFull(pages)) {
-        reasons.push(`Sayfa limiti doldu (${pages.used} / ${pages.limit})`);
+        reasons.push(
+            t('hint_page_full', {
+                used: pages.used,
+                limit: pages.limit ?? 0,
+                defaultValue: `Sayfa limiti doldu (${pages.used} / ${pages.limit})`,
+            }),
+        );
     }
 
     if (reasons.length === 0) {
@@ -57,7 +77,9 @@ export function UpgradeHint({
                 href="/yonetim/abonelik#planlar"
                 className="inline-flex min-h-[44px] items-center gap-1 font-semibold underline underline-offset-4"
             >
-                Paketleri karşılaştır
+                {t('hint_compare', {
+                    defaultValue: 'Paketleri karşılaştır',
+                })}
                 <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
         </p>

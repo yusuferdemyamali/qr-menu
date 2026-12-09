@@ -37,7 +37,7 @@ final class ScheduleCancellation
         bool $confirmDropPending = false,
     ): Subscription {
         if (! $tenant->is_active) {
-            throw new LogicException('Pasif işletmede abonelik işlemi yapılamaz.');
+            throw new LogicException(__('errors.subscription.passive_operation'));
         }
 
         $result = DB::transaction(function () use ($tenant, $actor, $actorId, $source, $reason, $confirmDropPending) {
@@ -45,23 +45,23 @@ final class ScheduleCancellation
             $locked = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $locked->is_active) {
-                throw new LogicException('Pasif işletmede abonelik işlemi yapılamaz.');
+                throw new LogicException(__('errors.subscription.passive_operation'));
             }
 
             $active = $this->subscriptions->activeFor($locked);
 
             if ($active === null) {
-                throw new LogicException('İptal edilecek aktif abonelik yok.');
+                throw new LogicException(__('errors.subscription.no_active_cancel'));
             }
 
             if ($active->canceled_at !== null) {
-                throw new LogicException('Abonelik zaten dönem sonunda iptal planlı.');
+                throw new LogicException(__('errors.subscription.already_cancel_scheduled'));
             }
 
             $pending = $this->lifecycle->pendingChange($locked);
 
             if ($pending !== null && ! $confirmDropPending) {
-                throw new LogicException('Bekleyen değişiklik varken iptal için açık onay gerekli.');
+                throw new LogicException(__('errors.subscription.pending_confirm_cancel'));
             }
 
             if ($pending !== null) {

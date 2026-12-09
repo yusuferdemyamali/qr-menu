@@ -97,15 +97,15 @@ final class SubscriptionLifecycleService
 
         $notes = [];
         if ($target === PlanKey::Standard) {
-            $notes[] = 'Tanıtım sayfaları public erişime kapatılır; içerik korunur.';
-            $notes[] = 'Menuvilla ibaresi public menüde gösterilir.';
-            $notes[] = 'Temanın varsayılan yazı tipi ve temel renkleri uygulanır.';
+            $notes[] = __('notifications.downgrade_notes.pages_closed');
+            $notes[] = __('notifications.downgrade_notes.branding_shown');
+            $notes[] = __('notifications.downgrade_notes.theme_defaults');
         }
         if ($newLimits['products'] !== null && $usage['products'] > $newLimits['products']) {
-            $notes[] = 'Mevcut ürünler korunur; limit altına inmeden yeni ürün eklenemez.';
+            $notes[] = __('notifications.downgrade_notes.products_kept');
         }
         if ($newLimits['categories'] !== null && $usage['categories'] > $newLimits['categories']) {
-            $notes[] = 'Mevcut kategoriler korunur; limit altına inmeden yeni kategori eklenemez.';
+            $notes[] = __('notifications.downgrade_notes.categories_kept');
         }
 
         return [

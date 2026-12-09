@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ app()->getLocale() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Erişim izni yok · menuvilla</title>
+<title>{{ __('errors.403.title') }} {{ __('errors.title_suffix') }}</title>
 <link rel="icon" href="/logo/favicon.ico" sizes="any">
 <style>
 :root{--forest:#18251c;--lime:#c5f36b;--lime-hover:#b5e655;--ivory:#f7f8f2;--sage:#68736c;--border:#dce2d8;--inverse-muted:#d1dad0}
@@ -31,10 +31,10 @@ p.text{margin:8px 0 0;color:var(--sage);font-size:15px;line-height:1.6}
 <div class="panel">
 <div class="band"><img src="/logo/logo-wordmark-dark.svg" alt="menuvilla" width="124" height="28" style="height:26px;width:auto"><span class="code">403</span></div>
 <div class="body">
-<h1>Bu sayfaya erişiminiz yok</h1>
-<p class="text">Bu işlemi yapmaya yetkiniz yok. Doğru hesapla giriş yaptığınızdan emin olun.</p>
+<h1>{{ __('errors.403.heading') }}</h1>
+<p class="text">{{ __('errors.403.message') }}</p>
 @php($isPlatform = request()->getHost() === (string) config('app.base_domain'))
-<div class="actions"><a class="primary" href="/">Ana sayfaya dön</a>@if($isPlatform)<a class="secondary" href="/admin/giris">Platform girişine dön</a>@else<a class="secondary" href="/yonetim/giris">Yönetim girişine dön</a>@endif</div>
+<div class="actions"><a class="primary" href="/">{{ __('errors.home') }}</a>@if($isPlatform)<a class="secondary" href="/admin/giris">{{ __('errors.platform_login') }}</a>@else<a class="secondary" href="/yonetim/giris">{{ __('errors.login') }}</a>@endif</div>
 </div>
 </div>
 </main>

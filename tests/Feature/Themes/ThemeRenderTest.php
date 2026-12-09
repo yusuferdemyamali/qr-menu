@@ -106,7 +106,7 @@ class ThemeRenderTest extends TestCase
         ]);
         $save->assertRedirect();
         $save->assertSessionHasNoErrors();
-        $save->assertSessionHas('status', 'Görünüm kaydedildi.');
+        $save->assertSessionHas('status', 'Appearance saved.');
 
         $fresh = $made['tenant']->fresh();
         $this->assertSame('riviera', $fresh->theme_key);
@@ -190,11 +190,11 @@ class ThemeRenderTest extends TestCase
                 "Theme {$themeKey} must render the business name in an h1."
             );
             $this->assertStringNotContainsString('noindex', $html, 'Public pages must stay indexable.');
-            $this->assertStringContainsString('İçeriğe atla', $html, "Theme {$themeKey} must offer a skip link.");
+            $this->assertStringContainsString('Skip to content', $html, "Theme {$themeKey} must offer a skip link.");
 
             $this->assertMatchesRegularExpression('#<h2[^>]*>.*Kahvaltı.*</h2>#s', $html);
             $this->assertStringContainsString('Menemen', $html);
-            $this->assertStringContainsString('Tükendi', $html);
+            $this->assertStringContainsString('Sold out', $html);
             $this->assertStringContainsString('1.250,00 ₺', $html);
             $this->assertStringContainsString((string) $readerMenu['business']['logo_url'], $html);
             $this->assertStringContainsString((string) $readerMenu['business']['cover_url'], $html);
@@ -245,7 +245,7 @@ class ThemeRenderTest extends TestCase
             $this->assertStringContainsString('Görsel Ürün', $html, "Theme {$themeKey} must show the imaged product.");
             $this->assertStringContainsString((string) $strings['imageUrl'], $html, "Theme {$themeKey} must carry the identical stored image URL.");
             $this->assertStringContainsString($strings['longName'], $html, "Theme {$themeKey} must render long unbroken names.");
-            $this->assertStringContainsString('Tükendi', $html, "Theme {$themeKey} must mark unavailable products.");
+            $this->assertStringContainsString('Sold out', $html, "Theme {$themeKey} must mark unavailable products.");
             $this->assertStringContainsString('99,90 ₺', $html);
             $this->assertStringNotContainsString('Saklı Ürün', $html, "Theme {$themeKey} must hide invisible products.");
             $this->assertStringNotContainsString('Gizli Kat', $html, "Theme {$themeKey} must hide invisible categories.");

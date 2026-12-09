@@ -244,7 +244,7 @@ class PublicMenuTest extends TestCase
 
         $html = (string) $response->getContent();
         $this->assertStringContainsString('Tükenen Dürüm', $html);
-        $this->assertStringContainsString('Tükendi', $html);
+        $this->assertStringContainsString('Sold out', $html);
         $this->assertStringContainsString('99,90 ₺', $html);
     }
 

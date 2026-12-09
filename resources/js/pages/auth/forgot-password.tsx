@@ -6,6 +6,7 @@ import { StatusNote } from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import GuestLayout from '@/layouts/guest-layout';
 
 type TenantSummary = {
@@ -22,6 +23,7 @@ export default function ForgotPassword({
     tenant,
     status,
 }: ForgotPasswordProps) {
+    const { t } = useTranslation('auth');
     const { data, setData, post, processing, errors } = useForm({
         email: '',
     });
@@ -33,10 +35,15 @@ export default function ForgotPassword({
 
     return (
         <GuestLayout
-            title="Şifremi unuttum"
-            description={`${tenant.name} hesabınız için sıfırlama bağlantısı alın.`}
+            title={t('forgot_title', { defaultValue: 'Şifremi unuttum' })}
+            description={t('forgot_description', {
+                name: tenant.name,
+                defaultValue: `${tenant.name} hesabınız için sıfırlama bağlantısı alın.`,
+            })}
         >
-            <Head title="Şifremi unuttum" />
+            <Head
+                title={t('forgot_title', { defaultValue: 'Şifremi unuttum' })}
+            />
             {status ? <StatusNote>{status}</StatusNote> : null}
             <form
                 onSubmit={submit}
@@ -44,7 +51,9 @@ export default function ForgotPassword({
                 noValidate
             >
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="email">E-posta</Label>
+                    <Label htmlFor="email">
+                        {t('email', { defaultValue: 'E-posta' })}
+                    </Label>
                     <Input
                         id="email"
                         type="email"
@@ -69,8 +78,10 @@ export default function ForgotPassword({
                     className="w-full"
                 >
                     {processing
-                        ? 'Gönderiliyor'
-                        : 'Sıfırlama bağlantısı gönder'}
+                        ? t('sending', { defaultValue: 'Gönderiliyor' })
+                        : t('send_reset_link', {
+                              defaultValue: 'Sıfırlama bağlantısı gönder',
+                          })}
                 </Button>
 
                 <p className="text-center text-sm text-muted-foreground">
@@ -78,7 +89,9 @@ export default function ForgotPassword({
                         href="/yonetim/giris"
                         className="text-foreground underline underline-offset-4"
                     >
-                        Girişe dön
+                        {t('back_to_login', {
+                            defaultValue: 'Girişe dön',
+                        })}
                     </Link>
                 </p>
             </form>

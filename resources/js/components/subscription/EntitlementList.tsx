@@ -1,6 +1,7 @@
 import { Check, Minus } from 'lucide-react';
 
 import { SectionCard } from '@/components/panel';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import type { SubscriptionEntitlements } from '@/types/subscription';
 
 function Row({
@@ -40,15 +41,22 @@ export function EntitlementList({
 }: {
     entitlements: SubscriptionEntitlements | null;
 }) {
+    const { t } = useTranslation('subscription');
     if (entitlements === null) {
         return (
             <SectionCard
-                title="Paket özellikleri"
-                description="Bu paketle gelen tasarım ve içerik hakları."
+                title={t('entitlements.title', {
+                    defaultValue: 'Paket özellikleri',
+                })}
+                description={t('entitlements.description', {
+                    defaultValue: 'Bu paketle gelen tasarım ve içerik hakları.',
+                })}
             >
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                    Özellik bilgisi alınamadı. Bağlantınızı kontrol edip sayfayı
-                    yenileyin.
+                    {t('entitlements.fetch_error', {
+                        defaultValue:
+                            'Özellik bilgisi alınamadı. Bağlantınızı kontrol edip sayfayı yenileyin.',
+                    })}
                 </p>
             </SectionCard>
         );
@@ -56,59 +64,100 @@ export function EntitlementList({
 
     const themeValue =
         entitlements.allowedThemes === null
-            ? 'Bilgi alınamadı'
-            : `${entitlements.allowedThemes.length} hazır tema`;
+            ? t('entitlements.theme_unknown', {
+                  defaultValue: 'Bilgi alınamadı',
+              })
+            : t('entitlements.theme_count', {
+                  count: entitlements.allowedThemes.length,
+                  defaultValue: `${entitlements.allowedThemes.length} hazır tema`,
+              });
 
     return (
         <SectionCard
-            title="Paket özellikleri"
-            description="Bu paketle gelen tasarım ve içerik hakları."
+            title={t('entitlements.title', {
+                defaultValue: 'Paket özellikleri',
+            })}
+            description={t('entitlements.description', {
+                defaultValue: 'Bu paketle gelen tasarım ve içerik hakları.',
+            })}
         >
             <ul className="grid gap-2.5 sm:grid-cols-2">
                 <Row
-                    label="Hazır tema"
+                    label={t('entitlements.theme', {
+                        defaultValue: 'Hazır tema',
+                    })}
                     value={
                         entitlements.allowedThemes === null
                             ? themeValue
-                            : `${themeValue} kullanılabilir`
+                            : t('entitlements.theme_available', {
+                                  count: entitlements.allowedThemes.length,
+                                  defaultValue: `${themeValue} kullanılabilir`,
+                              })
                     }
                     included={entitlements.allowedThemes === null ? null : true}
                 />
                 <Row
-                    label="Yazı tipi"
+                    label={t('entitlements.fonts', {
+                        defaultValue: 'Yazı tipi',
+                    })}
                     value={
                         entitlements.customFonts
-                            ? 'Tüm yazı tipleri seçilebilir'
-                            : 'Temanın varsayılan yazı tipi'
+                            ? t('entitlements.fonts_all', {
+                                  defaultValue: 'Tüm yazı tipleri seçilebilir',
+                              })
+                            : t('entitlements.fonts_theme', {
+                                  defaultValue: 'Temanın varsayılan yazı tipi',
+                              })
                     }
                     included={entitlements.customFonts}
                 />
                 <Row
-                    label="Renk özelleştirme"
+                    label={t('entitlements.colors', {
+                        defaultValue: 'Renk özelleştirme',
+                    })}
                     value={
                         entitlements.advancedColors
-                            ? 'Gelişmiş renk seçenekleri'
-                            : 'Temel renk'
+                            ? t('entitlements.colors_advanced', {
+                                  defaultValue: 'Gelişmiş renk seçenekleri',
+                              })
+                            : t('entitlements.colors_basic', {
+                                  defaultValue: 'Temel renk',
+                              })
                     }
                     included={entitlements.advancedColors}
                 />
                 <Row
-                    label="Marka ibaresi"
+                    label={t('entitlements.branding', {
+                        defaultValue: 'Marka ibaresi',
+                    })}
                     value={
                         entitlements.removeBranding
                             ? entitlements.currentBranding
-                                ? 'Kaldırılabilir (şu an menüde görünüyor)'
-                                : 'Kaldırılmış'
-                            : 'Menüde görünüyor'
+                                ? t('entitlements.branding_removable_visible', {
+                                      defaultValue:
+                                          'Kaldırılabilir (şu an menüde görünüyor)',
+                                  })
+                                : t('entitlements.branding_removed', {
+                                      defaultValue: 'Kaldırılmış',
+                                  })
+                            : t('entitlements.branding_visible', {
+                                  defaultValue: 'Menüde görünüyor',
+                              })
                     }
                     included={entitlements.removeBranding}
                 />
                 <Row
-                    label="Kendi temanı oluşturma"
+                    label={t('entitlements.builder', {
+                        defaultValue: 'Kendi temanı oluşturma',
+                    })}
                     value={
                         entitlements.customThemeBuilder
-                            ? 'Açık'
-                            : 'Bu pakette kapalı'
+                            ? t('entitlements.builder_on', {
+                                  defaultValue: 'Açık',
+                              })
+                            : t('entitlements.builder_off', {
+                                  defaultValue: 'Bu pakette kapalı',
+                              })
                     }
                     included={entitlements.customThemeBuilder}
                 />

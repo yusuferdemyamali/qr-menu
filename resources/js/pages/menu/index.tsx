@@ -30,7 +30,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatPriceTr } from '@/lib/format';
+import { formatPrice } from '@/lib/i18n/format';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import { QuotaCounter, QuotaLimitNote } from '@/components/subscription/quota';
 import { isQuotaFull, type ResourceQuota } from '@/types/subscription';
 import ManagementLayout from '@/layouts/management-layout';
@@ -97,9 +98,6 @@ type ProductForm = {
 
 const FILE_ACCEPT = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
 
-const CONFIRM_CLOSE_MESSAGE =
-    'Kaydedilmemiş değişiklikler var. Kapatmak istiyor musunuz?';
-
 const CATEGORY_ERROR_KEYS = ['name', 'sort_order', 'is_visible'];
 
 const PRODUCT_ERROR_KEYS = [
@@ -127,6 +125,7 @@ function useDirtyGuard(
     submittingRef: {
         current: boolean;
     },
+    leaveMessage: string,
 ) {
     useEffect(() => {
         if (!isDirty) {
@@ -136,11 +135,7 @@ function useDirtyGuard(
             if (submittingRef.current) {
                 return;
             }
-            if (
-                !window.confirm(
-                    'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?',
-                )
-            ) {
+            if (!window.confirm(leaveMessage)) {
                 return false;
             }
         });
@@ -168,6 +163,8 @@ function CategoryDialog({
     nextOrder: number;
     locked: boolean;
 }) {
+    const { t } = useTranslation('menu');
+    const { t: tUi } = useTranslation('ui');
     const form = useForm<CategoryForm>({
         name: initial?.name ?? '',
         sort_order: initial?.sort_order ?? nextOrder,
@@ -175,7 +172,14 @@ function CategoryDialog({
     });
     const { data, setData, post, patch, processing, errors, isDirty } = form;
     const submittingRef = useRef(false);
-    useDirtyGuard(isDirty, submittingRef);
+    useDirtyGuard(
+        isDirty,
+        submittingRef,
+        tUi('unsaved_leave', {
+            defaultValue:
+                'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?',
+        }),
+    );
 
     const dialogErrors = usePage().props.errors as
         | Record<string, string>
@@ -189,7 +193,14 @@ function CategoryDialog({
             return;
         }
         if (isDirty) {
-            if (!window.confirm(CONFIRM_CLOSE_MESSAGE)) {
+            if (
+                !window.confirm(
+                    tUi('confirm_close', {
+                        defaultValue:
+                            'Kaydedilmemiş değişiklikler var. Kapatmak istiyor musunuz?',
+                    }),
+                )
+            ) {
                 return;
             }
         }
@@ -228,10 +239,19 @@ function CategoryDialog({
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>
-                        {initial ? 'Kategoriyi düzenle' : 'Yeni kategori'}
+                        {initial
+                            ? t('categories.edit', {
+                                  defaultValue: 'Kategoriyi düzenle',
+                              })
+                            : t('categories.new', {
+                                  defaultValue: 'Yeni kategori',
+                              })}
                     </DialogTitle>
                     <DialogDescription>
-                        Kategori adı menüde başlık olarak görünür.
+                        {t('categories.description', {
+                            defaultValue:
+                                'Kategori adı menüde başlık olarak görünür.',
+                        })}
                     </DialogDescription>
                 </DialogHeader>
                 <form
@@ -243,7 +263,11 @@ function CategoryDialog({
                         <FormErrorSummary messages={dialogMessages} />
                     ) : null}
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="category-name">Kategori adı</Label>
+                        <Label htmlFor="category-name">
+                            {t('categories.name_label', {
+                                defaultValue: 'Kategori adı',
+                            })}
+                        </Label>
                         <Input
                             id="category-name"
                             type="text"
@@ -266,7 +290,11 @@ function CategoryDialog({
                             id="category-name-help"
                             className="text-sm text-muted-foreground"
                         >
-                            En fazla 120 karakter. ({data.name.length}/120)
+                            {t('categories.name_help', {
+                                max: 120,
+                                count: data.name.length,
+                                defaultValue: `En fazla 120 karakter. (${data.name.length}/120)`,
+                            })}
                         </p>
                         <InputError
                             message={errors.name}
@@ -274,7 +302,11 @@ function CategoryDialog({
                         />
                     </div>
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="category-order">Sıralama</Label>
+                        <Label htmlFor="category-order">
+                            {t('order.label', {
+                                defaultValue: 'Sıralama',
+                            })}
+                        </Label>
                         <Input
                             id="category-order"
                             type="number"
@@ -300,7 +332,9 @@ function CategoryDialog({
                             id="category-order-help"
                             className="text-sm text-muted-foreground"
                         >
-                            Küçük sayı üstte görünür.
+                            {t('order.help', {
+                                defaultValue: 'Küçük sayı üstte görünür.',
+                            })}
                         </p>
                         <InputError
                             message={errors.sort_order}
@@ -324,7 +358,9 @@ function CategoryDialog({
                             className="size-4 shrink-0 accent-primary"
                         />
                         <Label htmlFor="category-visible">
-                            Menüde görünsün
+                            {t('visible', {
+                                defaultValue: 'Menüde görünsün',
+                            })}
                         </Label>
                     </div>
                     <InputError
@@ -339,7 +375,7 @@ function CategoryDialog({
                             disabled={busy}
                             className="min-h-[44px] active:scale-[0.98]"
                         >
-                            Vazgeç
+                            {tUi('cancel', { defaultValue: 'Vazgeç' })}
                         </Button>
                         <Button
                             type="submit"
@@ -347,10 +383,16 @@ function CategoryDialog({
                             className="min-h-[44px] active:scale-[0.98]"
                         >
                             {processing
-                                ? 'Kaydediliyor'
+                                ? tUi('saving', {
+                                      defaultValue: 'Kaydediliyor',
+                                  })
                                 : initial
-                                  ? 'Değişiklikleri kaydet'
-                                  : 'Kategoriyi ekle'}
+                                  ? tUi('save_changes', {
+                                        defaultValue: 'Değişiklikleri kaydet',
+                                    })
+                                  : t('categories.add', {
+                                        defaultValue: 'Kategoriyi ekle',
+                                    })}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -378,6 +420,8 @@ function ProductDialog({
     nextOrder: number;
     locked: boolean;
 }) {
+    const { t } = useTranslation('menu');
+    const { t: tUi } = useTranslation('ui');
     const form = useForm<ProductForm>({
         category_id: initial?.category_id ?? defaultCategoryId ?? 0,
         name: initial?.name ?? '',
@@ -397,7 +441,14 @@ function ProductDialog({
     const submittingRef = useRef(false);
     const fileRef = useRef<HTMLInputElement>(null);
     const [preview, setPreview] = useState<string | null>(null);
-    useDirtyGuard(isDirty, submittingRef);
+    useDirtyGuard(
+        isDirty,
+        submittingRef,
+        tUi('unsaved_leave', {
+            defaultValue:
+                'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?',
+        }),
+    );
 
     const dialogErrors = usePage().props.errors as
         | Record<string, string>
@@ -411,7 +462,14 @@ function ProductDialog({
             return;
         }
         if (isDirty) {
-            if (!window.confirm(CONFIRM_CLOSE_MESSAGE)) {
+            if (
+                !window.confirm(
+                    tUi('confirm_close', {
+                        defaultValue:
+                            'Kaydedilmemiş değişiklikler var. Kapatmak istiyor musunuz?',
+                    }),
+                )
+            ) {
                 return;
             }
         }
@@ -471,10 +529,19 @@ function ProductDialog({
             <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>
-                        {initial ? 'Ürünü düzenle' : 'Yeni ürün'}
+                        {initial
+                            ? t('products.edit', {
+                                  defaultValue: 'Ürünü düzenle',
+                              })
+                            : t('products.new', {
+                                  defaultValue: 'Yeni ürün',
+                              })}
                     </DialogTitle>
                     <DialogDescription>
-                        Fiyat, açıklama ve görsel menüde aynen görünür.
+                        {t('products.description', {
+                            defaultValue:
+                                'Fiyat, açıklama ve görsel menüde aynen görünür.',
+                        })}
                     </DialogDescription>
                 </DialogHeader>
                 <form
@@ -486,7 +553,11 @@ function ProductDialog({
                         <FormErrorSummary messages={dialogMessages} />
                     ) : null}
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="product-category">Kategori</Label>
+                        <Label htmlFor="product-category">
+                            {t('products.category_label', {
+                                defaultValue: 'Kategori',
+                            })}
+                        </Label>
                         <select
                             id="product-category"
                             value={data.category_id}
@@ -517,7 +588,11 @@ function ProductDialog({
                         />
                     </div>
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="product-name">Ürün adı</Label>
+                        <Label htmlFor="product-name">
+                            {t('products.name_label', {
+                                defaultValue: 'Ürün adı',
+                            })}
+                        </Label>
                         <Input
                             id="product-name"
                             type="text"
@@ -540,7 +615,11 @@ function ProductDialog({
                             id="product-name-help"
                             className="text-sm text-muted-foreground"
                         >
-                            En fazla 160 karakter. ({data.name.length}/160)
+                            {t('products.name_help', {
+                                max: 160,
+                                count: data.name.length,
+                                defaultValue: `En fazla 160 karakter. (${data.name.length}/160)`,
+                            })}
                         </p>
                         <InputError
                             message={errors.name}
@@ -548,7 +627,11 @@ function ProductDialog({
                         />
                     </div>
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="product-description">Açıklama</Label>
+                        <Label htmlFor="product-description">
+                            {t('products.desc_label', {
+                                defaultValue: 'Açıklama',
+                            })}
+                        </Label>
                         <textarea
                             id="product-description"
                             rows={3}
@@ -564,15 +647,20 @@ function ProductDialog({
                                     : 'product-description-help'
                             }
                             disabled={busy}
-                            placeholder="İsteğe bağlı"
+                            placeholder={t('products.optional', {
+                                defaultValue: 'İsteğe bağlı',
+                            })}
                             className={TEXTAREA_CLASS}
                         />
                         <p
                             id="product-description-help"
                             className="text-sm text-muted-foreground"
                         >
-                            İsteğe bağlı, en fazla 2000 karakter. (
-                            {data.description.length}/2000)
+                            {t('products.desc_help', {
+                                max: 2000,
+                                count: data.description.length,
+                                defaultValue: `İsteğe bağlı, en fazla 2000 karakter. (${data.description.length}/2000)`,
+                            })}
                         </p>
                         <InputError
                             message={errors.description}
@@ -584,17 +672,28 @@ function ProductDialog({
                         className="flex min-w-0 flex-col gap-4 rounded-[12px] border border-border bg-muted/40 p-3.5"
                     >
                         <legend className="px-1 text-sm font-semibold">
-                            İçerik ve Besin Bilgileri
+                            {t('products.nutrition', {
+                                defaultValue: 'İçerik ve Besin Bilgileri',
+                            })}
                         </legend>
                         <div className="flex min-w-0 flex-col gap-2">
-                            <Label htmlFor="product-calories">Kalori</Label>
+                            <Label htmlFor="product-calories">
+                                {t('products.calories', {
+                                    defaultValue: 'Kalori',
+                                })}
+                            </Label>
                             <span className="flex min-w-0 items-center gap-2">
                                 <Input
                                     id="product-calories"
                                     type="text"
                                     inputMode="decimal"
                                     autoComplete="off"
-                                    placeholder="örn. 650"
+                                    placeholder={t(
+                                        'products.calories_example',
+                                        {
+                                            defaultValue: 'örn. 650',
+                                        },
+                                    )}
                                     value={data.calories}
                                     onChange={(event) =>
                                         setData('calories', event.target.value)
@@ -620,8 +719,10 @@ function ProductDialog({
                                 id="product-calories-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                Bir porsiyon ürünün toplam enerji değerini
-                                giriniz.
+                                {t('products.calories_help', {
+                                    defaultValue:
+                                        'Bir porsiyon ürünün toplam enerji değerini giriniz.',
+                                })}
                             </p>
                             <InputError
                                 message={errors.calories}
@@ -630,7 +731,9 @@ function ProductDialog({
                         </div>
                         <div className="flex min-w-0 flex-col gap-2">
                             <Label htmlFor="product-ingredients">
-                                İçindekiler
+                                {t('products.ingredients', {
+                                    defaultValue: 'İçindekiler',
+                                })}
                             </Label>
                             <textarea
                                 id="product-ingredients"
@@ -647,15 +750,20 @@ function ProductDialog({
                                         : 'product-ingredients-help'
                                 }
                                 disabled={busy}
-                                placeholder="İsteğe bağlı"
+                                placeholder={t('products.optional', {
+                                    defaultValue: 'İsteğe bağlı',
+                                })}
                                 className={TEXTAREA_CLASS}
                             />
                             <p
                                 id="product-ingredients-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                İsteğe bağlı, en fazla 2000 karakter. (
-                                {data.ingredients.length}/2000)
+                                {t('products.desc_help', {
+                                    max: 2000,
+                                    count: data.ingredients.length,
+                                    defaultValue: `İsteğe bağlı, en fazla 2000 karakter. (${data.ingredients.length}/2000)`,
+                                })}
                             </p>
                             <InputError
                                 message={errors.ingredients}
@@ -667,11 +775,16 @@ function ProductDialog({
                                 id="product-allergens-label"
                                 className="text-sm font-medium"
                             >
-                                Alerjenler
+                                {t('products.allergens', {
+                                    defaultValue: 'Alerjenler',
+                                })}
                             </span>
                             {allergenOptions.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
-                                    Alerjen listesi yüklenemedi.
+                                    {t('products.allergens_empty', {
+                                        defaultValue:
+                                            'Alerjen listesi yüklenemedi.',
+                                    })}
                                 </p>
                             ) : (
                                 <span
@@ -733,8 +846,10 @@ function ProductDialog({
                                 id="product-allergens-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                Üründe bulunan alerjenleri işaretleyin. Seçim
-                                yapılmazsa menüde alerjen bilgisi gösterilmez.
+                                {t('products.allergens_help', {
+                                    defaultValue:
+                                        'Üründe bulunan alerjenleri işaretleyin. Seçim yapılmazsa menüde alerjen bilgisi gösterilmez.',
+                                })}
                             </p>
                             <InputError
                                 message={errors.allergens}
@@ -744,13 +859,19 @@ function ProductDialog({
                     </fieldset>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="flex min-w-0 flex-col gap-2">
-                            <Label htmlFor="product-price">Fiyat (₺)</Label>
+                            <Label htmlFor="product-price">
+                                {t('products.price_label', {
+                                    defaultValue: 'Fiyat (₺)',
+                                })}
+                            </Label>
                             <Input
                                 id="product-price"
                                 type="text"
                                 inputMode="decimal"
                                 autoComplete="off"
-                                placeholder="örn. 120 veya 89,50"
+                                placeholder={t('products.price_example', {
+                                    defaultValue: 'örn. 120 veya 89,50',
+                                })}
                                 value={data.price}
                                 onChange={(event) =>
                                     setData('price', event.target.value)
@@ -769,7 +890,10 @@ function ProductDialog({
                                 id="product-price-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                Nokta veya virgül, en fazla 2 ondalık.
+                                {t('products.price_help', {
+                                    defaultValue:
+                                        'Nokta veya virgül, en fazla 2 ondalık.',
+                                })}
                             </p>
                             <InputError
                                 message={errors.price}
@@ -777,7 +901,11 @@ function ProductDialog({
                             />
                         </div>
                         <div className="flex min-w-0 flex-col gap-2">
-                            <Label htmlFor="product-order">Sıralama</Label>
+                            <Label htmlFor="product-order">
+                                {t('order.label', {
+                                    defaultValue: 'Sıralama',
+                                })}
+                            </Label>
                             <Input
                                 id="product-order"
                                 type="number"
@@ -803,7 +931,9 @@ function ProductDialog({
                                 id="product-order-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                Küçük sayı üstte görünür.
+                                {t('order.help', {
+                                    defaultValue: 'Küçük sayı üstte görünür.',
+                                })}
                             </p>
                             <InputError
                                 message={errors.sort_order}
@@ -812,22 +942,33 @@ function ProductDialog({
                         </div>
                     </div>
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="product-image">Görsel</Label>
+                        <Label htmlFor="product-image">
+                            {t('products.image_label', {
+                                defaultValue: 'Görsel',
+                            })}
+                        </Label>
                         {preview ? (
                             <img
                                 src={preview}
-                                alt="Seçilen yeni ürün görseli önizlemesi"
+                                alt={t('products.image_alt_new', {
+                                    defaultValue:
+                                        'Seçilen yeni ürün görseli önizlemesi',
+                                })}
                                 className="h-20 w-20 rounded-md border border-border object-cover"
                             />
                         ) : initial?.image_url ? (
                             <img
                                 src={initial.image_url}
-                                alt="Kayıtlı ürün görseli"
+                                alt={t('products.image_alt_saved', {
+                                    defaultValue: 'Kayıtlı ürün görseli',
+                                })}
                                 className="h-20 w-20 rounded-md border border-border object-cover"
                             />
                         ) : (
                             <p className="text-sm break-words text-muted-foreground">
-                                Henüz görsel eklenmedi.
+                                {t('products.image_none', {
+                                    defaultValue: 'Henüz görsel eklenmedi.',
+                                })}
                             </p>
                         )}
                         <Input
@@ -854,8 +995,10 @@ function ProductDialog({
                             id="product-image-help"
                             className="text-sm text-muted-foreground"
                         >
-                            JPG, PNG veya WebP. En fazla 2 MB, en fazla
-                            4096x4096 piksel.
+                            {t('products.image_help', {
+                                defaultValue:
+                                    'JPG, PNG veya WebP. En fazla 2 MB, en fazla 4096x4096 piksel.',
+                            })}
                         </p>
                         <InputError
                             message={errors.image}
@@ -881,7 +1024,9 @@ function ProductDialog({
                                     className="size-4 shrink-0 accent-primary"
                                 />
                                 <Label htmlFor="product-remove-image">
-                                    Mevcut görseli kaldır
+                                    {t('products.remove_image', {
+                                        defaultValue: 'Mevcut görseli kaldır',
+                                    })}
                                 </Label>
                             </div>
                         ) : null}
@@ -904,7 +1049,9 @@ function ProductDialog({
                                 className="size-4 shrink-0 accent-primary"
                             />
                             <Label htmlFor="product-visible">
-                                Menüde görünsün
+                                {t('visible', {
+                                    defaultValue: 'Menüde görünsün',
+                                })}
                             </Label>
                         </div>
                         <InputError
@@ -931,7 +1078,10 @@ function ProductDialog({
                                 className="size-4 shrink-0 accent-primary"
                             />
                             <Label htmlFor="product-available">
-                                Stokta var (kapalıysa Tükendi görünür)
+                                {t('products.available', {
+                                    defaultValue:
+                                        'Stokta var (kapalıysa Tükendi görünür)',
+                                })}
                             </Label>
                         </div>
                         <InputError
@@ -944,7 +1094,10 @@ function ProductDialog({
                             role="status"
                             className="text-sm text-muted-foreground"
                         >
-                            Yükleniyor: %{progress.percentage}
+                            {tUi('upload_progress', {
+                                percent: progress.percentage ?? 0,
+                                defaultValue: `Yükleniyor: ${progress.percentage ?? 0}`,
+                            })}
                         </p>
                     ) : null}
                     <DialogFooter>
@@ -955,7 +1108,7 @@ function ProductDialog({
                             disabled={busy}
                             className="min-h-[44px] active:scale-[0.98]"
                         >
-                            Vazgeç
+                            {tUi('cancel', { defaultValue: 'Vazgeç' })}
                         </Button>
                         <Button
                             type="submit"
@@ -963,10 +1116,16 @@ function ProductDialog({
                             className="min-h-[44px] active:scale-[0.98]"
                         >
                             {processing
-                                ? 'Kaydediliyor'
+                                ? tUi('saving', {
+                                      defaultValue: 'Kaydediliyor',
+                                  })
                                 : initial
-                                  ? 'Değişiklikleri kaydet'
-                                  : 'Ürünü ekle'}
+                                  ? tUi('save_changes', {
+                                        defaultValue: 'Değişiklikleri kaydet',
+                                    })
+                                  : t('products.add', {
+                                        defaultValue: 'Ürünü ekle',
+                                    })}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -990,6 +1149,7 @@ function DeleteConfirm({
     pending: boolean;
     onConfirm: () => void;
 }) {
+    const { t: tUi } = useTranslation('ui');
     const pageErrors = usePage().props.errors as
         | Record<string, string>
         | undefined;
@@ -1018,7 +1178,7 @@ function DeleteConfirm({
                         disabled={pending}
                         className="min-h-[44px]"
                     >
-                        Vazgeç
+                        {tUi('cancel', { defaultValue: 'Vazgeç' })}
                     </Button>
                     <Button
                         type="button"
@@ -1027,7 +1187,11 @@ function DeleteConfirm({
                         disabled={pending}
                         className="min-h-[44px]"
                     >
-                        {pending ? 'Siliniyor' : 'Evet, sil'}
+                        {pending
+                            ? tUi('deleting', { defaultValue: 'Siliniyor' })
+                            : tUi('yes_delete', {
+                                  defaultValue: 'Evet, sil',
+                              })}
                     </Button>
                 </DialogFooter>
             </DialogContent>
@@ -1044,6 +1208,8 @@ export default function MenuIndex({
     quotas,
     status,
 }: MenuProps) {
+    const { t, tChoice, locale } = useTranslation('menu');
+    const { t: tUi } = useTranslation('ui');
     const pageErrors = usePage().props.errors as
         | Record<string, string>
         | undefined;
@@ -1180,14 +1346,30 @@ export default function MenuIndex({
 
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
-            <Head title="Menü Yönetimi" />
+            <Head
+                title={t('head_title', {
+                    defaultValue: 'Menü Yönetimi',
+                })}
+            />
             <PageHeader
-                eyebrow="Menü yönetimi"
-                title="Menü Yönetimi"
-                description="Kategorileri ve ürünleri aynı alanda yönetin. Gizli öğeler ve tükenen ürünler yayında doğru görünür."
+                eyebrow={t('header.eyebrow', {
+                    defaultValue: 'Menü yönetimi',
+                })}
+                title={t('header.title', {
+                    defaultValue: 'Menü Yönetimi',
+                })}
+                description={t('header.description', {
+                    defaultValue:
+                        'Kategorileri ve ürünleri aynı alanda yönetin. Gizli öğeler ve tükenen ürünler yayında doğru görünür.',
+                })}
                 actions={
                     <Button asChild variant="outline">
-                        <a href="/">Yayınlanan menüyü gör ↗</a>
+                        <a href="/">
+                            {tUi('view_published_menu', {
+                                defaultValue: 'Yayınlanan menüyü gör',
+                            })}{' '}
+                            ↗
+                        </a>
                     </Button>
                 }
             />
@@ -1212,20 +1394,38 @@ export default function MenuIndex({
                     <CardHeader className="border-b border-border bg-muted/40">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <CardTitle>Kategoriler</CardTitle>
+                                <CardTitle>
+                                    {t('categories.title', {
+                                        defaultValue: 'Kategoriler',
+                                    })}
+                                </CardTitle>
                                 <CardDescription>
                                     {sortedCategories.length === 0
-                                        ? 'Henüz kategori yok.'
-                                        : `${sortedCategories.length} kategori. Sıralama yukarı/aşağı ile değişir.`}
+                                        ? t('categories.empty', {
+                                              defaultValue:
+                                                  'Henüz kategori yok.',
+                                          })
+                                        : tChoice(
+                                              'categories.count',
+                                              sortedCategories.length,
+                                              {
+                                                  count: sortedCategories.length,
+                                                  defaultValue: `${sortedCategories.length} kategori. Sıralama yukarı/aşağı ile değişir.`,
+                                              },
+                                          )}
                                 </CardDescription>
                                 <QuotaCounter
                                     slice={quotas?.categories ?? null}
-                                    noun="kategori"
+                                    noun={t('categories.quota_noun', {
+                                        defaultValue: 'kategori',
+                                    })}
                                     className="mt-1.5"
                                 />
                                 <QuotaLimitNote
                                     slice={quotas?.categories ?? null}
-                                    noun="Kategori"
+                                    noun={t('categories.quota_noun_capital', {
+                                        defaultValue: 'Kategori',
+                                    })}
                                     describedById="kategori-limit-notu"
                                 />
                             </div>
@@ -1247,15 +1447,19 @@ export default function MenuIndex({
                                 className="min-h-[44px] active:scale-[0.98]"
                             >
                                 <Plus />
-                                Yeni kategori
+                                {t('categories.new', {
+                                    defaultValue: 'Yeni kategori',
+                                })}
                             </Button>
                         </div>
                     </CardHeader>
                     <CardContent>
                         {sortedCategories.length === 0 ? (
                             <p className="text-sm leading-relaxed break-words text-muted-foreground">
-                                Henüz kategori yok. Önce kategori ekleyin, sonra
-                                ürün ekleyebilirsiniz.
+                                {t('categories.list_empty', {
+                                    defaultValue:
+                                        'Henüz kategori yok. Önce kategori ekleyin, sonra ürün ekleyebilirsiniz.',
+                                })}
                             </p>
                         ) : (
                             <ul className="flex flex-col gap-2">
@@ -1286,14 +1490,24 @@ export default function MenuIndex({
                                                 <span className="flex flex-wrap items-center gap-1">
                                                     {!category.is_visible ? (
                                                         <Badge variant="secondary">
-                                                            Gizli
+                                                            {t(
+                                                                'badges.hidden',
+                                                                {
+                                                                    defaultValue:
+                                                                        'Gizli',
+                                                                },
+                                                            )}
                                                         </Badge>
                                                     ) : null}
                                                     <span className="text-xs text-muted-foreground">
-                                                        {
-                                                            category.products_count
-                                                        }{' '}
-                                                        ürün
+                                                        {tChoice(
+                                                            'categories.product_count',
+                                                            category.products_count,
+                                                            {
+                                                                count: category.products_count,
+                                                                defaultValue: `${category.products_count} ürün`,
+                                                            },
+                                                        )}
                                                     </span>
                                                 </span>
                                             </button>
@@ -1302,7 +1516,13 @@ export default function MenuIndex({
                                                     type="button"
                                                     variant="ghost"
                                                     size="icon"
-                                                    aria-label={`${category.name} kategorisini yukarı taşı`}
+                                                    aria-label={t(
+                                                        'aria.category_up',
+                                                        {
+                                                            name: category.name,
+                                                            defaultValue: `${category.name} kategorisini yukarı taşı`,
+                                                        },
+                                                    )}
                                                     onClick={() =>
                                                         moveCategory(
                                                             category.id,
@@ -1321,7 +1541,13 @@ export default function MenuIndex({
                                                     type="button"
                                                     variant="ghost"
                                                     size="icon"
-                                                    aria-label={`${category.name} kategorisini aşağı taşı`}
+                                                    aria-label={t(
+                                                        'aria.category_down',
+                                                        {
+                                                            name: category.name,
+                                                            defaultValue: `${category.name} kategorisini aşağı taşı`,
+                                                        },
+                                                    )}
                                                     onClick={() =>
                                                         moveCategory(
                                                             category.id,
@@ -1342,7 +1568,13 @@ export default function MenuIndex({
                                                     type="button"
                                                     variant="ghost"
                                                     size="icon"
-                                                    aria-label={`${category.name} kategorisini düzenle`}
+                                                    aria-label={t(
+                                                        'aria.category_edit',
+                                                        {
+                                                            name: category.name,
+                                                            defaultValue: `${category.name} kategorisini düzenle`,
+                                                        },
+                                                    )}
                                                     onClick={() =>
                                                         setCategoryDialog({
                                                             open: true,
@@ -1358,7 +1590,13 @@ export default function MenuIndex({
                                                     type="button"
                                                     variant="ghost"
                                                     size="icon"
-                                                    aria-label={`${category.name} kategorisini sil`}
+                                                    aria-label={t(
+                                                        'aria.category_delete',
+                                                        {
+                                                            name: category.name,
+                                                            defaultValue: `${category.name} kategorisini sil`,
+                                                        },
+                                                    )}
                                                     onClick={() =>
                                                         setDeleting({
                                                             kind: 'category',
@@ -1384,20 +1622,34 @@ export default function MenuIndex({
                     <CardHeader className="border-b border-border bg-muted/40">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <CardTitle>Ürünler</CardTitle>
+                                <CardTitle>
+                                    {t('products.title', {
+                                        defaultValue: 'Ürünler',
+                                    })}
+                                </CardTitle>
                                 <CardDescription>
                                     {selectedCategory
-                                        ? `${selectedCategory.name} kategorisindeki ürünler.`
-                                        : 'Ürün eklemek için önce kategori seçin.'}
+                                        ? t('products.in_category', {
+                                              name: selectedCategory.name,
+                                              defaultValue: `${selectedCategory.name} kategorisindeki ürünler.`,
+                                          })
+                                        : t('products.no_category', {
+                                              defaultValue:
+                                                  'Ürün eklemek için önce kategori seçin.',
+                                          })}
                                 </CardDescription>
                                 <QuotaCounter
                                     slice={quotas?.products ?? null}
-                                    noun="ürün"
+                                    noun={t('products.quota_noun', {
+                                        defaultValue: 'ürün',
+                                    })}
                                     className="mt-1.5"
                                 />
                                 <QuotaLimitNote
                                     slice={quotas?.products ?? null}
-                                    noun="Ürün"
+                                    noun={t('products.quota_noun_capital', {
+                                        defaultValue: 'Ürün',
+                                    })}
                                     describedById="urun-limit-notu"
                                 />
                             </div>
@@ -1421,20 +1673,26 @@ export default function MenuIndex({
                                 className="min-h-[44px] active:scale-[0.98]"
                             >
                                 <Plus />
-                                Yeni ürün
+                                {t('products.new', {
+                                    defaultValue: 'Yeni ürün',
+                                })}
                             </Button>
                         </div>
                     </CardHeader>
                     <CardContent>
                         {selectedId === null ? (
                             <p className="text-sm leading-relaxed break-words text-muted-foreground">
-                                Henüz kategori yok. Ürün eklemeden önce kategori
-                                oluşturun.
+                                {t('products.no_category_yet', {
+                                    defaultValue:
+                                        'Henüz kategori yok. Ürün eklemeden önce kategori oluşturun.',
+                                })}
                             </p>
                         ) : selectedProducts.length === 0 ? (
                             <p className="text-sm leading-relaxed break-words text-muted-foreground">
-                                Bu kategoride henüz ürün yok. Yeni ürün
-                                düğmesiyle ekleyin.
+                                {t('products.none', {
+                                    defaultValue:
+                                        'Bu kategoride henüz ürün yok. Yeni ürün düğmesiyle ekleyin.',
+                                })}
                             </p>
                         ) : (
                             <ul className="flex flex-col gap-2">
@@ -1455,7 +1713,9 @@ export default function MenuIndex({
                                                     aria-hidden="true"
                                                     className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-xs text-muted-foreground"
                                                 >
-                                                    Yok
+                                                    {t('badges.no_image', {
+                                                        defaultValue: 'Yok',
+                                                    })}
                                                 </span>
                                             )}
                                             <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -1464,18 +1724,44 @@ export default function MenuIndex({
                                                 </span>
                                                 <span className="flex flex-wrap items-center gap-1.5">
                                                     <span className="mv-price text-sm font-semibold tabular-nums">
-                                                        {formatPriceTr(
-                                                            product.price,
-                                                        )}
+                                                        {(() => {
+                                                            const normalized =
+                                                                Number(
+                                                                    product.price.replace(
+                                                                        ',',
+                                                                        '.',
+                                                                    ),
+                                                                );
+                                                            return Number.isFinite(
+                                                                normalized,
+                                                            )
+                                                                ? formatPrice(
+                                                                      locale,
+                                                                      normalized,
+                                                                  )
+                                                                : product.price;
+                                                        })()}
                                                     </span>
                                                     {!product.is_visible ? (
                                                         <Badge variant="secondary">
-                                                            Gizli
+                                                            {t(
+                                                                'badges.hidden',
+                                                                {
+                                                                    defaultValue:
+                                                                        'Gizli',
+                                                                },
+                                                            )}
                                                         </Badge>
                                                     ) : null}
                                                     {!product.is_available ? (
                                                         <Badge variant="destructive">
-                                                            Tükendi
+                                                            {t(
+                                                                'badges.sold_out',
+                                                                {
+                                                                    defaultValue:
+                                                                        'Tükendi',
+                                                                },
+                                                            )}
                                                         </Badge>
                                                     ) : null}
                                                 </span>
@@ -1486,7 +1772,13 @@ export default function MenuIndex({
                                                 type="button"
                                                 variant="ghost"
                                                 size="icon"
-                                                aria-label={`${product.name} ürününü yukarı taşı`}
+                                                aria-label={t(
+                                                    'aria.product_up',
+                                                    {
+                                                        name: product.name,
+                                                        defaultValue: `${product.name} ürününü yukarı taşı`,
+                                                    },
+                                                )}
                                                 onClick={() =>
                                                     moveProduct(product.id, -1)
                                                 }
@@ -1504,7 +1796,13 @@ export default function MenuIndex({
                                                 type="button"
                                                 variant="ghost"
                                                 size="icon"
-                                                aria-label={`${product.name} ürününü aşağı taşı`}
+                                                aria-label={t(
+                                                    'aria.product_down',
+                                                    {
+                                                        name: product.name,
+                                                        defaultValue: `${product.name} ürününü aşağı taşı`,
+                                                    },
+                                                )}
                                                 onClick={() =>
                                                     moveProduct(product.id, 1)
                                                 }
@@ -1524,7 +1822,13 @@ export default function MenuIndex({
                                                 type="button"
                                                 variant="ghost"
                                                 size="icon"
-                                                aria-label={`${product.name} ürününü düzenle`}
+                                                aria-label={t(
+                                                    'aria.product_edit',
+                                                    {
+                                                        name: product.name,
+                                                        defaultValue: `${product.name} ürününü düzenle`,
+                                                    },
+                                                )}
                                                 onClick={() =>
                                                     setProductDialog({
                                                         open: true,
@@ -1540,7 +1844,13 @@ export default function MenuIndex({
                                                 type="button"
                                                 variant="ghost"
                                                 size="icon"
-                                                aria-label={`${product.name} ürününü sil`}
+                                                aria-label={t(
+                                                    'aria.product_delete',
+                                                    {
+                                                        name: product.name,
+                                                        defaultValue: `${product.name} ürününü sil`,
+                                                    },
+                                                )}
                                                 onClick={() =>
                                                     setDeleting({
                                                         kind: 'product',
@@ -1606,13 +1916,23 @@ export default function MenuIndex({
                 }}
                 title={
                     deleting?.kind === 'category'
-                        ? 'Kategoriyi sil'
-                        : 'Ürünü sil'
+                        ? t('delete.category_title', {
+                              defaultValue: 'Kategoriyi sil',
+                          })
+                        : t('delete.product_title', {
+                              defaultValue: 'Ürünü sil',
+                          })
                 }
                 description={
                     deleting?.kind === 'category'
-                        ? `“${deleting?.name}” kategorisini silmek istiyor musunuz? Ürünü olan kategori silinemez.`
-                        : `“${deleting?.name}” ürününü silmek istiyor musunuz? Bu işlem geri alınamaz.`
+                        ? t('delete.category_description', {
+                              name: deleting?.name ?? '',
+                              defaultValue: `“${deleting?.name}” kategorisini silmek istiyor musunuz? Ürünü olan kategori silinemez.`,
+                          })
+                        : t('delete.product_description', {
+                              name: deleting?.name ?? '',
+                              defaultValue: `“${deleting?.name}” ürününü silmek istiyor musunuz? Bu işlem geri alınamaz.`,
+                          })
                 }
                 pending={deletePending}
                 onConfirm={confirmDelete}

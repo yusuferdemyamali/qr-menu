@@ -47,8 +47,8 @@ class TenantPasswordResetController
         $validated = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
         ], [
-            'email.required' => 'E-posta zorunludur.',
-            'email.email' => 'Geçerli bir e-posta adresi girin.',
+            'email.required' => __('validation.auth.email_required'),
+            'email.email' => __('validation.auth.email_invalid'),
         ]);
 
         $email = mb_strtolower(trim($validated['email']));
@@ -70,7 +70,7 @@ class TenantPasswordResetController
         // Generic acknowledgement: never reveal whether the address exists.
         return back()->with(
             'status',
-            'Bu adres kayıtlıysa şifre sıfırlama bağlantısı gönderildi.'
+            __('passwords.sent')
         );
     }
 
@@ -100,10 +100,10 @@ class TenantPasswordResetController
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', Password::defaults(), 'confirmed'],
         ], [
-            'email.required' => 'E-posta zorunludur.',
-            'email.email' => 'Geçerli bir e-posta adresi girin.',
-            'password.required' => 'Şifre zorunludur.',
-            'password.confirmed' => 'Şifre onayı eşleşmiyor.',
+            'email.required' => __('validation.auth.email_required'),
+            'email.email' => __('validation.auth.email_invalid'),
+            'password.required' => __('validation.auth.password_required'),
+            'password.confirmed' => __('validation.auth.password_confirmed'),
         ]);
 
         $status = PasswordBroker::reset(
@@ -128,11 +128,11 @@ class TenantPasswordResetController
         if ($status === PasswordBroker::PASSWORD_RESET) {
             return redirect()
                 ->to('/yonetim/giris')
-                ->with('status', 'Şifreniz güncellendi. Yeni şifrenizle giriş yapabilirsiniz.');
+                ->with('status', __('passwords.reset'));
         }
 
         return back()->withErrors([
-            'email' => 'Bu sıfırlama bağlantısı geçersiz veya süresi dolmuş.',
+            'email' => __('passwords.token'),
         ])->withInput($request->only('email'));
     }
 }

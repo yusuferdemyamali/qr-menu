@@ -14,6 +14,7 @@ import { ResourceUsage } from '@/components/subscription/ResourceUsage';
 import { SubscriptionSummary } from '@/components/subscription/SubscriptionSummary';
 import { UpgradeHint } from '@/components/subscription/UpgradeHint';
 import { UpgradePreview } from '@/components/subscription/UpgradePreview';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import ManagementLayout from '@/layouts/management-layout';
 import type {
     ActivationMode,
@@ -67,6 +68,7 @@ function slugParts(slug: string): {
 }
 
 export default function SubscriptionIndex(props: SubscriptionPageProps) {
+    const { t } = useTranslation('subscription');
     const {
         tenant,
         owner,
@@ -136,14 +138,29 @@ export default function SubscriptionIndex(props: SubscriptionPageProps) {
 
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
-            <Head title="Abonelik ve Paket" />
+            <Head
+                title={t('head_title', {
+                    defaultValue: 'Abonelik ve Paket',
+                })}
+            />
             <PageHeader
-                eyebrow="Abonelik"
-                title="Abonelik ve Paket"
-                description="Paketiniz, kullanımınız ve paket karşılaştırması tek ekranda."
+                eyebrow={t('header.eyebrow', {
+                    defaultValue: 'Abonelik',
+                })}
+                title={t('header.title', {
+                    defaultValue: 'Abonelik ve Paket',
+                })}
+                description={t('header.description', {
+                    defaultValue:
+                        'Paketiniz, kullanımınız ve paket karşılaştırması tek ekranda.',
+                })}
                 actions={
                     isSimulated ? (
-                        <Badge variant="secondary">Simülasyon</Badge>
+                        <Badge variant="secondary">
+                            {t('simulated', {
+                                defaultValue: 'Simülasyon',
+                            })}
+                        </Badge>
                     ) : undefined
                 }
             />
@@ -199,12 +216,18 @@ export default function SubscriptionIndex(props: SubscriptionPageProps) {
                     </div>
                 ) : (
                     <SectionCard
-                        title="Paketleri karşılaştır"
-                        description="Katalog bilgisi alınamadı."
+                        title={t('catalog_missing_title', {
+                            defaultValue: 'Paketleri karşılaştır',
+                        })}
+                        description={t('catalog_missing_desc', {
+                            defaultValue: 'Katalog bilgisi alınamadı.',
+                        })}
                     >
                         <p className="text-sm leading-relaxed text-muted-foreground">
-                            Paket listesi yüklenemedi. Bağlantınızı kontrol edip
-                            sayfayı yenileyin; fiyat uydurulmuyor.
+                            {t('catalog_missing_body', {
+                                defaultValue:
+                                    'Paket listesi yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin; fiyat uydurulmuyor.',
+                            })}
                         </p>
                     </SectionCard>
                 )}

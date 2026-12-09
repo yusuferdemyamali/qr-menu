@@ -101,7 +101,7 @@ class BusinessSettingsTest extends TestCase
 
         $response->assertStatus(303);
         $response->assertRedirect('/yonetim/isletme-ayarlari');
-        $response->assertSessionHas('status', 'İşletme bilgileri kaydedildi.');
+        $response->assertSessionHas('status', 'Business details saved.');
 
         $fresh = $made['tenant']->fresh();
         $this->assertSame('Yeni Kafe Adı', $fresh->name);

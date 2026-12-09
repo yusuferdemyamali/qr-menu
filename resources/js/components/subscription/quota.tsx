@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 
+import { useTranslation } from '@/lib/i18n/use-translation';
 import { quotaLabel, type QuotaSlice } from '@/types/subscription';
 import { cn } from '@/lib/utils';
 
@@ -12,6 +13,7 @@ function QuotaCount({
     noun: string;
     className?: string;
 }) {
+    const { t } = useTranslation('subscription');
     const unlimited = slice.limit === null;
     return (
         <span
@@ -28,7 +30,9 @@ function QuotaCount({
                 {quotaLabel(slice)} {noun}
                 {unlimited ? (
                     <span className="ml-1 text-muted-foreground">
-                        · sınırsız
+                        {t('unlimited_suffix', {
+                            defaultValue: '· sınırsız',
+                        })}
                     </span>
                 ) : null}
             </span>
@@ -43,6 +47,7 @@ function LimitNote({
     reason: string;
     describedById: string;
 }) {
+    const { t } = useTranslation('subscription');
     return (
         <p
             id={describedById}
@@ -53,7 +58,10 @@ function LimitNote({
                 href="/yonetim/abonelik#planlar"
                 className="font-medium text-foreground underline underline-offset-4 hover:text-brand-forest"
             >
-                Abonelik durumunuzu Abonelik ekranında görebilirsiniz
+                {t('view_in_subscription', {
+                    defaultValue:
+                        'Abonelik durumunuzu Abonelik ekranında görebilirsiniz',
+                })}
             </Link>
             .
         </p>
@@ -84,12 +92,18 @@ export function QuotaLimitNote({
     noun: string;
     describedById: string;
 }) {
+    const { t } = useTranslation('subscription');
     if (!slice || slice.limit === null || slice.used < slice.limit) {
         return null;
     }
     return (
         <LimitNote
-            reason={`${noun} limitine ulaşıldı (${slice.used} / ${slice.limit}); yeni ekleme kapalı.`}
+            reason={t('limit_reached', {
+                noun,
+                used: slice.used,
+                limit: slice.limit,
+                defaultValue: `${noun} limitine ulaşıldı (${slice.used} / ${slice.limit}); yeni ekleme kapalı.`,
+            })}
             describedById={describedById}
         />
     );

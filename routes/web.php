@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LocaleController;
 use App\Modules\Auth\Http\Controllers\FindBusinessController;
 use App\Modules\Auth\Http\Controllers\RegistrationController;
 use App\Modules\PlatformAdmin\Http\Controllers\AdminBusinessController;
@@ -53,3 +54,14 @@ Route::domain($baseDomain)->group(function (): void {
         Route::post('/admin/cikis', [AdminLoginController::class, 'destroy'])->name('admin.logout');
     });
 });
+
+/*
+|--------------------------------------------------------------------------
+| Explicit locale switch (i18n Phase 01)
+|--------------------------------------------------------------------------
+|
+| Host-agnostic on purpose: the same route serves BASE_DOMAIN and every
+| tenant host, so the switch redirects back on the SAME host/page and can
+| never carry a session across tenants. Validated input (in:en,tr) only.
+*/
+Route::match(['post', 'put'], '/locale', [LocaleController::class, 'update'])->name('locale.update');

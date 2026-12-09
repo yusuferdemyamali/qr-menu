@@ -137,7 +137,7 @@ class ProductQuotaTest extends TestCase
         $response->assertJsonPath('code', 'QUOTA_EXCEEDED');
         $response->assertJsonPath('meta.resource', 'products');
         $response->assertJsonPath('meta.limit', 75);
-        $this->assertStringContainsString('75 ürün', (string) $response->json('message'));
+        $this->assertStringContainsString('75 product', (string) $response->json('message'));
 
         $this->assertSame(75, $this->productCount($tenant->fresh()));
 
@@ -163,7 +163,7 @@ class ProductQuotaTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJsonPath('code', 'QUOTA_EXCEEDED');
-        $this->assertStringContainsString('300 ürün', (string) $response->json('message'));
+        $this->assertStringContainsString('300 product', (string) $response->json('message'));
         $this->assertSame(300, $this->productCount($tenant->fresh()));
     }
 

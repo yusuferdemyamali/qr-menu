@@ -10,6 +10,11 @@ import {
 } from '@/components/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { formatDate } from '@/lib/i18n/format';
+import {
+    useTranslation,
+    type UseTranslation,
+} from '@/lib/i18n/use-translation';
 import AdminLayout from '@/layouts/admin-layout';
 import type {
     AdminBusinessSummary,
@@ -17,7 +22,6 @@ import type {
     AdminSubscriptionSummary,
     PlatformAdmin,
 } from '@/types/platform';
-import { ADMIN_SUBSCRIPTION_STATUS_TR } from '@/types/platform';
 
 type AdminBusinessRow = AdminBusinessSummary & {
     subscription: AdminSubscriptionSummary;
@@ -30,37 +34,35 @@ type AdminBusinessesIndexProps = {
     status?: string | null;
 };
 
-function formatDateTime(value: string | null): string {
-    if (value === null) {
-        return '—';
-    }
-    const parsed = new Date(value);
-    if (Number.isNaN(parsed.getTime())) {
-        return '—';
-    }
-    return new Intl.DateTimeFormat('tr-TR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    }).format(parsed);
-}
+const DATETIME_OPTIONS: Intl.DateTimeFormatOptions = {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+};
 
-function planLabel(row: AdminBusinessRow): string {
+function planLabel(t: UseTranslation['t'], row: AdminBusinessRow): string {
     if (row.subscription.plan === null) {
-        return row.subscription.legacy ? 'Mevcut kullanım korunuyor' : '—';
+        return row.subscription.legacy
+            ? t('plan_legacy_kept', {
+                  defaultValue: 'Mevcut kullanım korunuyor',
+              })
+            : '—';
     }
-    const cycle = row.subscription.cycle === 'monthly' ? 'Aylık' : 'Yıllık';
-    const name =
+    const cycle =
+        row.subscription.cycle === 'monthly'
+            ? t('monthly', { defaultValue: 'Aylık' })
+            : t('yearly', { defaultValue: 'Yıllık' });
+    const plan =
         row.subscription.plan === 'standard'
-            ? 'Standart'
+            ? t('plan_standard', { defaultValue: 'Standart' })
             : row.subscription.plan === 'plus'
-              ? 'Plus'
+              ? t('plan_plus', { defaultValue: 'Plus' })
               : row.subscription.plan === 'premium'
-                ? 'Premium'
+                ? t('plan_premium', { defaultValue: 'Premium' })
                 : row.subscription.plan;
-    return `${name} · ${cycle}`;
+    return `${plan} · ${cycle}`;
 }
 
 export default function AdminBusinessesIndex({
@@ -69,6 +71,8 @@ export default function AdminBusinessesIndex({
     filters,
     status,
 }: AdminBusinessesIndexProps) {
+    const { t, tChoice, locale } = useTranslation('admin');
+    const { t: tUi } = useTranslation('ui');
     const pageErrors = usePage().props.errors as
         | Record<string, string>
         | undefined;
@@ -107,11 +111,18 @@ export default function AdminBusinessesIndex({
 
     return (
         <AdminLayout admin={admin}>
-            <Head title="İşletmeler" />
+            <Head title={t('head_title', { defaultValue: 'İşletmeler' })} />
             <PageHeader
-                eyebrow="Platform"
-                title="İşletmeler"
-                description="Kayıtlı işletmeleri görüntüleyin ve durumlarını yönetin."
+                eyebrow={t('header.eyebrow', {
+                    defaultValue: 'Platform',
+                })}
+                title={t('header.title', {
+                    defaultValue: 'İşletmeler',
+                })}
+                description={t('header.description', {
+                    defaultValue:
+                        'Kayıtlı işletmeleri görüntüleyin ve durumlarını yönetin.',
+                })}
             />
 
             {status ? <StatusNote>{status}</StatusNote> : null}
@@ -122,12 +133,19 @@ export default function AdminBusinessesIndex({
 
             <div className="mt-6 flex flex-col gap-5">
                 <SectionCard
-                    title="Süzgeçler"
-                    description="Plan, durum, periyot ve kullanım tipine göre listeleyin."
+                    title={t('filters.title', {
+                        defaultValue: 'Süzgeçler',
+                    })}
+                    description={t('filters.description', {
+                        defaultValue:
+                            'Plan, durum, periyot ve kullanım tipine göre listeleyin.',
+                    })}
                 >
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                         <label className="flex min-w-0 flex-col gap-1.5 text-sm">
-                            <span className="font-medium">Paket</span>
+                            <span className="font-medium">
+                                {t('filters.plan', { defaultValue: 'Paket' })}
+                            </span>
                             <select
                                 value={plan}
                                 onChange={(event) =>
@@ -135,15 +153,37 @@ export default function AdminBusinessesIndex({
                                 }
                                 className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 text-[15px]"
                             >
-                                <option value="">Tümü</option>
-                                <option value="standard">Standart</option>
-                                <option value="plus">Plus</option>
-                                <option value="premium">Premium</option>
-                                <option value="none">Aboneliksiz</option>
+                                <option value="">
+                                    {t('filters.all', {
+                                        defaultValue: 'Tümü',
+                                    })}
+                                </option>
+                                <option value="standard">
+                                    {t('plan_standard', {
+                                        defaultValue: 'Standart',
+                                    })}
+                                </option>
+                                <option value="plus">
+                                    {t('plan_plus', { defaultValue: 'Plus' })}
+                                </option>
+                                <option value="premium">
+                                    {t('plan_premium', {
+                                        defaultValue: 'Premium',
+                                    })}
+                                </option>
+                                <option value="none">
+                                    {t('filters.no_plan', {
+                                        defaultValue: 'Aboneliksiz',
+                                    })}
+                                </option>
                             </select>
                         </label>
                         <label className="flex min-w-0 flex-col gap-1.5 text-sm">
-                            <span className="font-medium">Durum</span>
+                            <span className="font-medium">
+                                {t('filters.status', {
+                                    defaultValue: 'Durum',
+                                })}
+                            </span>
                             <select
                                 value={statusFilter}
                                 onChange={(event) =>
@@ -151,22 +191,45 @@ export default function AdminBusinessesIndex({
                                 }
                                 className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 text-[15px]"
                             >
-                                <option value="">Tümü</option>
-                                <option value="active">Aktif</option>
-                                <option value="cancellation_scheduled">
-                                    Dönem sonunda bitecek
+                                <option value="">
+                                    {t('filters.all', {
+                                        defaultValue: 'Tümü',
+                                    })}
                                 </option>
-                                <option value="expired">Süresi dolmuş</option>
+                                <option value="active">
+                                    {t('status.active', {
+                                        defaultValue: 'Aktif',
+                                    })}
+                                </option>
+                                <option value="cancellation_scheduled">
+                                    {t('status.cancellation_scheduled', {
+                                        defaultValue: 'Dönem sonunda bitecek',
+                                    })}
+                                </option>
+                                <option value="expired">
+                                    {t('status.expired', {
+                                        defaultValue: 'Süresi dolmuş',
+                                    })}
+                                </option>
                                 <option value="legacy">
-                                    Mevcut kullanım korunuyor
+                                    {t('status.legacy', {
+                                        defaultValue:
+                                            'Mevcut kullanım korunuyor',
+                                    })}
                                 </option>
                                 <option value="no_subscription">
-                                    Abonelik yok
+                                    {t('status.no_subscription', {
+                                        defaultValue: 'Abonelik yok',
+                                    })}
                                 </option>
                             </select>
                         </label>
                         <label className="flex min-w-0 flex-col gap-1.5 text-sm">
-                            <span className="font-medium">Periyot</span>
+                            <span className="font-medium">
+                                {t('filters.cycle', {
+                                    defaultValue: 'Periyot',
+                                })}
+                            </span>
                             <select
                                 value={cycle}
                                 onChange={(event) =>
@@ -174,13 +237,25 @@ export default function AdminBusinessesIndex({
                                 }
                                 className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 text-[15px]"
                             >
-                                <option value="">Tümü</option>
-                                <option value="monthly">Aylık</option>
-                                <option value="yearly">Yıllık</option>
+                                <option value="">
+                                    {t('filters.all', {
+                                        defaultValue: 'Tümü',
+                                    })}
+                                </option>
+                                <option value="monthly">
+                                    {t('monthly', { defaultValue: 'Aylık' })}
+                                </option>
+                                <option value="yearly">
+                                    {t('yearly', { defaultValue: 'Yıllık' })}
+                                </option>
                             </select>
                         </label>
                         <label className="flex min-w-0 flex-col gap-1.5 text-sm">
-                            <span className="font-medium">Kullanım tipi</span>
+                            <span className="font-medium">
+                                {t('filters.legacy', {
+                                    defaultValue: 'Kullanım tipi',
+                                })}
+                            </span>
                             <select
                                 value={legacy}
                                 onChange={(event) =>
@@ -188,9 +263,21 @@ export default function AdminBusinessesIndex({
                                 }
                                 className="min-h-[44px] rounded-[12px] border border-input bg-card px-3 text-[15px]"
                             >
-                                <option value="">Tümü</option>
-                                <option value="1">Yalnızca korunuyor</option>
-                                <option value="0">Korunuyor hariç</option>
+                                <option value="">
+                                    {t('filters.all', {
+                                        defaultValue: 'Tümü',
+                                    })}
+                                </option>
+                                <option value="1">
+                                    {t('filters.only_legacy', {
+                                        defaultValue: 'Yalnızca korunuyor',
+                                    })}
+                                </option>
+                                <option value="0">
+                                    {t('filters.exclude_legacy', {
+                                        defaultValue: 'Korunuyor hariç',
+                                    })}
+                                </option>
                             </select>
                         </label>
                     </div>
@@ -200,7 +287,9 @@ export default function AdminBusinessesIndex({
                             onClick={applyFilters}
                             className="min-h-[44px]"
                         >
-                            Süzgeçleri uygula
+                            {t('filters.apply', {
+                                defaultValue: 'Süzgeçleri uygula',
+                            })}
                         </Button>
                         {hasFilter ? (
                             <Button
@@ -209,33 +298,55 @@ export default function AdminBusinessesIndex({
                                 onClick={clearFilters}
                                 className="min-h-[44px]"
                             >
-                                Temizle
+                                {tUi('clear', { defaultValue: 'Temizle' })}
                             </Button>
                         ) : null}
                     </div>
                 </SectionCard>
 
                 <SectionCard
-                    title="İşletme listesi"
+                    title={t('list.title', {
+                        defaultValue: 'İşletme listesi',
+                    })}
                     description={
                         businesses.length === 0
                             ? hasFilter
-                                ? 'Süzgeçlere uyan işletme yok.'
-                                : 'Henüz kayıtlı işletme yok.'
-                            : `${businesses.length} işletme.`
+                                ? t('list.empty_filtered', {
+                                      defaultValue:
+                                          'Süzgeçlere uyan işletme yok.',
+                                  })
+                                : t('list.empty_default', {
+                                      defaultValue:
+                                          'Henüz kayıtlı işletme yok.',
+                                  })
+                            : tChoice('list.count', businesses.length, {
+                                  count: businesses.length,
+                                  defaultValue: `${businesses.length} işletme.`,
+                              })
                     }
                 >
                     {businesses.length === 0 ? (
                         <EmptyState
                             title={
                                 hasFilter
-                                    ? 'Sonuç bulunamadı.'
-                                    : 'Henüz kayıtlı işletme yok.'
+                                    ? t('list.empty_title_filtered', {
+                                          defaultValue: 'Sonuç bulunamadı.',
+                                      })
+                                    : t('list.empty_title_default', {
+                                          defaultValue:
+                                              'Henüz kayıtlı işletme yok.',
+                                      })
                             }
                             description={
                                 hasFilter
-                                    ? 'Süzgeçleri temizleyip tekrar deneyin.'
-                                    : 'Yeni işletmeler ana domain üzerindeki kayıt formundan oluşur.'
+                                    ? t('list.empty_desc_filtered', {
+                                          defaultValue:
+                                              'Süzgeçleri temizleyip tekrar deneyin.',
+                                      })
+                                    : t('list.empty_desc_default', {
+                                          defaultValue:
+                                              'Yeni işletmeler ana domain üzerindeki kayıt formundan oluşur.',
+                                      })
                             }
                         />
                     ) : (
@@ -261,52 +372,76 @@ export default function AdminBusinessesIndex({
                                                         : 'secondary'
                                                 }
                                             >
-                                                {
-                                                    ADMIN_SUBSCRIPTION_STATUS_TR[
-                                                        business.subscription
-                                                            .status
-                                                    ]
-                                                }
+                                                {t(
+                                                    `status.${business.subscription.status}`,
+                                                    {
+                                                        defaultValue:
+                                                            business
+                                                                .subscription
+                                                                .status,
+                                                    },
+                                                )}
                                             </Badge>
                                             <span className="text-muted-foreground">
-                                                {planLabel(business)}
+                                                {planLabel(t, business)}
                                             </span>
                                             {business.subscription.pending !==
                                             null ? (
                                                 <span className="text-muted-foreground">
-                                                    · Bekleyen geçiş:{' '}
-                                                    {business.subscription
-                                                        .pending
-                                                        .target_plan_slug ??
-                                                        '—'}
+                                                    {t('list.pending', {
+                                                        slug:
+                                                            business
+                                                                .subscription
+                                                                .pending
+                                                                .target_plan_slug ??
+                                                            '—',
+                                                        defaultValue: `· Bekleyen geçiş: ${business.subscription.pending.target_plan_slug ?? '—'}`,
+                                                    })}
                                                 </span>
                                             ) : null}
                                         </p>
                                         <p className="mv-price mt-1 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                                            Bitiş:{' '}
-                                            {formatDateTime(
+                                            {t('list.ends', {
+                                                defaultValue: 'Bitiş:',
+                                            })}{' '}
+                                            {formatDate(
+                                                locale,
                                                 business.subscription.ends_at,
+                                                DATETIME_OPTIONS,
                                             )}{' '}
                                             ·{' '}
-                                            {formatDateTime(
+                                            {formatDate(
+                                                locale,
                                                 business.created_at,
+                                                DATETIME_OPTIONS,
                                             )}
                                         </p>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                                         {business.is_active ? (
-                                            <Badge>Aktif</Badge>
+                                            <Badge>
+                                                {t('badges.active', {
+                                                    defaultValue: 'Aktif',
+                                                })}
+                                            </Badge>
                                         ) : (
                                             <Badge variant="secondary">
-                                                Pasif
+                                                {t('badges.passive', {
+                                                    defaultValue: 'Pasif',
+                                                })}
                                             </Badge>
                                         )}
                                         <Link
                                             href={`/admin/isletmeler/${business.id}`}
-                                            aria-label={`${business.name} detayını aç`}
+                                            aria-label={t('list.open_detail', {
+                                                name: business.name,
+                                                defaultValue: `${business.name} detayını aç`,
+                                            })}
                                             className="inline-flex min-h-[44px] items-center rounded-[12px] border border-input bg-card px-4 text-sm font-medium underline-offset-4 shadow-xs hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:bg-muted"
                                         >
-                                            Detay
+                                            {t('list.detail', {
+                                                defaultValue: 'Detay',
+                                            })}
                                         </Link>
                                     </div>
                                 </li>

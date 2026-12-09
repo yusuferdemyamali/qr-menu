@@ -6,6 +6,7 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import GuestLayout from '@/layouts/guest-layout';
 
 type TenantSummary = {
@@ -24,6 +25,7 @@ export default function ResetPassword({
     email,
     token,
 }: ResetPasswordProps) {
+    const { t } = useTranslation('auth');
     const { data, setData, post, processing, errors, reset } = useForm({
         email: email,
         token: token,
@@ -40,15 +42,26 @@ export default function ResetPassword({
 
     return (
         <GuestLayout
-            title="Yeni şifre belirle"
-            description={`${tenant.name} hesabınız için yeni şifrenizi yazın.`}
+            title={t('reset_title', {
+                defaultValue: 'Yeni şifre belirle',
+            })}
+            description={t('reset_description', {
+                name: tenant.name,
+                defaultValue: `${tenant.name} hesabınız için yeni şifrenizi yazın.`,
+            })}
         >
-            <Head title="Yeni şifre belirle" />
+            <Head
+                title={t('reset_title', {
+                    defaultValue: 'Yeni şifre belirle',
+                })}
+            />
             <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
                 <input type="hidden" name="token" value={data.token} readOnly />
 
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="email">E-posta</Label>
+                    <Label htmlFor="email">
+                        {t('email', { defaultValue: 'E-posta' })}
+                    </Label>
                     <Input
                         id="email"
                         type="email"
@@ -67,7 +80,11 @@ export default function ResetPassword({
                 </div>
 
                 <div className="flex flex-col gap-2">
-                    <Label htmlFor="password">Yeni şifre</Label>
+                    <Label htmlFor="password">
+                        {t('new_password', {
+                            defaultValue: 'Yeni şifre',
+                        })}
+                    </Label>
                     <PasswordInput
                         id="password"
                         autoComplete="new-password"
@@ -83,14 +100,18 @@ export default function ResetPassword({
                         required
                     />
                     <p id="password-help" className="mv-field-hint">
-                        En az 12 karakter.
+                        {t('password_min', {
+                            defaultValue: 'En az 12 karakter.',
+                        })}
                     </p>
                     <InputError message={errors.password} id="password-error" />
                 </div>
 
                 <div className="flex flex-col gap-2">
                     <Label htmlFor="password_confirmation">
-                        Yeni şifre (tekrar)
+                        {t('new_password_confirmation', {
+                            defaultValue: 'Yeni şifre (tekrar)',
+                        })}
                     </Label>
                     <PasswordInput
                         id="password_confirmation"
@@ -115,7 +136,11 @@ export default function ResetPassword({
                 </div>
 
                 <Button type="submit" size="lg" disabled={processing}>
-                    {processing ? 'Kaydediliyor' : 'Şifreyi güncelle'}
+                    {processing
+                        ? t('saving', { defaultValue: 'Kaydediliyor' })
+                        : t('update_password', {
+                              defaultValue: 'Şifreyi güncelle',
+                          })}
                 </Button>
 
                 <p className="text-center text-sm text-muted-foreground">
@@ -123,7 +148,9 @@ export default function ResetPassword({
                         href="/yonetim/giris"
                         className="text-foreground underline underline-offset-4"
                     >
-                        Girişe dön
+                        {t('back_to_login', {
+                            defaultValue: 'Girişe dön',
+                        })}
                     </Link>
                 </p>
             </form>

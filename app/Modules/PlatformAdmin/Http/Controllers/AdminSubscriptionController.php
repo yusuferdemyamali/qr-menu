@@ -54,7 +54,7 @@ final class AdminSubscriptionController
                 $service = app(SubscriptionService::class);
 
                 if ($service->activeFor($locked) !== null) {
-                    throw new LogicException('Tenant zaten aktif aboneliğe sahip; atama yerine değiştirme kullanın.');
+                    throw new LogicException(__('errors.subscription.already_active'));
                 }
 
                 $subscription = app(ActivateSubscription::class)->handle($locked, $validated['plan']);
@@ -73,7 +73,7 @@ final class AdminSubscriptionController
         event(new SubscriptionChangedByAdmin($tenant, $subscription, 'admin', $this->adminId(), 'admin'));
         app(SubscriptionCacheInvalidator::class)->invalidate($tenant);
 
-        return $this->ok($request, $tenant, 'Paket atandı.');
+        return $this->ok($request, $tenant, __('notifications.subscription_assigned'));
     }
 
     public function change(Request $request): Response
@@ -95,13 +95,13 @@ final class AdminSubscriptionController
             $active = $service->activeFor($tenant);
 
             if ($active === null) {
-                throw new LogicException('Aktif abonelik yok; önce paket atayın.');
+                throw new LogicException(__('errors.subscription.no_active_assign_first'));
             }
 
             $currentSlug = (string) $active->plan->slug;
 
             if ($currentSlug === $validated['plan']) {
-                throw new LogicException('Aynı paket yeniden atanamaz.');
+                throw new LogicException(__('errors.subscription.same_plan'));
             }
 
             $subscription = app(ReplaceSubscriptionImmediately::class)->handle(
@@ -114,7 +114,7 @@ final class AdminSubscriptionController
 
         event(new SubscriptionChangedByAdmin($tenant, $subscription, 'admin', $this->adminId(), 'admin'));
 
-        return $this->ok($request, $tenant, 'Paket değiştirildi.');
+        return $this->ok($request, $tenant, __('notifications.subscription_changed'));
     }
 
     public function extend(Request $request): Response
@@ -137,17 +137,17 @@ final class AdminSubscriptionController
                 $active = $service->activeFor($locked);
 
                 if ($active === null || $active->ends_at === null) {
-                    throw new LogicException('Uzatılacak aktif abonelik yok.');
+                    throw new LogicException(__('errors.subscription.no_active_to_extend'));
                 }
 
                 $target = Carbon::parse($validated['ends_at']);
 
                 if ($target->lte($active->ends_at)) {
-                    throw new LogicException('Yeni bitiş mevcut bitişten sonra olmalı.');
+                    throw new LogicException(__('errors.subscription.ends_after_current'));
                 }
 
                 if ($target->gt(Carbon::now()->addYears(2))) {
-                    throw new LogicException('Bitiş en fazla 2 yıl ileriye uzatılabilir.');
+                    throw new LogicException(__('errors.subscription.ends_max_two_years'));
                 }
 
                 // Owner renew ile aynı kural: bekleyen değişiklik sessizce
@@ -156,7 +156,7 @@ final class AdminSubscriptionController
                 $pending = $lifecycle->pendingChange($locked);
 
                 if ($pending !== null && ! $confirmPending) {
-                    throw new LogicException('Bekleyen değişiklik varken uzatma için açık onay gerekli.');
+                    throw new LogicException(__('errors.subscription.pending_confirm_extend'));
                 }
 
                 $from = $active->ends_at;
@@ -187,7 +187,7 @@ final class AdminSubscriptionController
         event(new SubscriptionChangedByAdmin($tenant, $subscription, 'admin', $this->adminId(), 'admin'));
         app(SubscriptionCacheInvalidator::class)->invalidate($tenant);
 
-        return $this->ok($request, $tenant, 'Abonelik süresi uzatıldı.');
+        return $this->ok($request, $tenant, __('notifications.subscription_extended'));
     }
 
     public function renew(Request $request, RenewSubscription $renew): Response
@@ -214,7 +214,7 @@ final class AdminSubscriptionController
 
         event(new SubscriptionChangedByAdmin($tenant, $subscription, 'admin', $this->adminId(), 'admin'));
 
-        return $this->ok($request, $tenant, 'Abonelik yenilendi.');
+        return $this->ok($request, $tenant, __('notifications.subscription_renewed'));
     }
 
     public function scheduleCancel(Request $request, ScheduleCancellation $cancel): Response
@@ -234,7 +234,7 @@ final class AdminSubscriptionController
 
         event(new SubscriptionChangedByAdmin($tenant, $subscription, 'admin', $this->adminId(), 'admin'));
 
-        return $this->ok($request, $tenant, 'Dönem sonu iptali planlandı.');
+        return $this->ok($request, $tenant, __('notifications.subscription_cancel_scheduled'));
     }
 
     public function cancelPending(Request $request, CancelScheduledChange $action): Response
@@ -254,7 +254,7 @@ final class AdminSubscriptionController
 
         event(new SubscriptionChangedByAdmin($tenant, null, 'admin', $this->adminId(), 'admin'));
 
-        return $this->ok($request, $tenant, 'Bekleyen değişiklik iptal edildi.');
+        return $this->ok($request, $tenant, __('notifications.subscription_pending_cancelled'));
     }
 
     public function migrateLegacy(
@@ -272,7 +272,7 @@ final class AdminSubscriptionController
         $tenant = $this->findTenantOrFail((int) $validated['tenant_id']);
 
         if (! $legacy->isLegacy($tenant)) {
-            return $this->fail($request, $tenant, 'Tenant legacy değil.');
+            return $this->fail($request, $tenant, __('notifications.subscription_not_legacy'));
         }
 
         try {
@@ -287,7 +287,7 @@ final class AdminSubscriptionController
 
         event(new SubscriptionLegacyMigrated($tenant, $subscription, 'admin', $this->adminId(), 'admin'));
 
-        return $this->ok($request, $tenant, 'Legacy işletme aboneliğe geçirildi.');
+        return $this->ok($request, $tenant, __('notifications.subscription_legacy_migrated'));
     }
 
     /**
@@ -298,11 +298,11 @@ final class AdminSubscriptionController
     {
         /** @var array<string, mixed> $validated */
         $validated = $request->validate($rules, [
-            'tenant_id.required' => 'İşletme zorunludur.',
-            'plan.in' => 'Geçersiz paket.',
-            'reason.required' => 'Gerekçe zorunludur.',
-            'reason.min' => 'Gerekçe en az 3 karakter olmalı.',
-            'ends_at.after' => 'Bitiş bugünden sonra olmalı.',
+            'tenant_id.required' => __('validation.admin.tenant_required'),
+            'plan.in' => __('validation.admin.plan_invalid'),
+            'reason.required' => __('validation.admin.reason_required'),
+            'reason.min' => __('validation.admin.reason_min'),
+            'ends_at.after' => __('validation.admin.ends_after'),
         ]);
 
         return $validated;

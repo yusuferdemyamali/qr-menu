@@ -138,10 +138,10 @@ class SubscriptionController
                 'plan' => ['required', 'string', Rule::in(PlanCatalog::slugs())],
             ],
             [
-                'type.required' => 'Önizleme türü zorunludur.',
-                'type.in' => 'Geçersiz önizleme türü.',
-                'plan.required' => 'Paket seçimi zorunludur.',
-                'plan.in' => 'Geçersiz paket.',
+                'type.required' => __('validation.subscription.preview_type_required'),
+                'type.in' => __('validation.subscription.preview_type_in'),
+                'plan.required' => __('validation.subscription.plan_required'),
+                'plan.in' => __('validation.subscription.plan_invalid'),
             ]
         );
 
@@ -152,14 +152,14 @@ class SubscriptionController
         $cycle = PlanCatalog::cycleFor($planSlug);
 
         if ($key === null || $cycle === null) {
-            abort(422, 'Geçersiz paket.');
+            abort(422, __('errors.subscription.invalid_plan'));
         }
 
         $active = $subscriptions->activeFor($tenant);
 
         if ($validated['type'] === 'upgrade') {
             if ($active === null) {
-                return response()->json(['message' => 'Aktif abonelik yok.'], 422);
+                return response()->json(['message' => __('errors.subscription.no_active_subscription')], 422);
             }
 
             $currentSlug = (string) $active->plan->slug;
@@ -189,8 +189,8 @@ class SubscriptionController
         $validated = $request->validate(
             ['plan' => ['required', 'string', Rule::in(PlanCatalog::slugs())]],
             [
-                'plan.required' => 'Paket seçimi zorunludur.',
-                'plan.in' => 'Geçersiz paket.',
+                'plan.required' => __('validation.subscription.plan_required'),
+                'plan.in' => __('validation.subscription.plan_invalid'),
             ]
         );
 
@@ -216,8 +216,8 @@ class SubscriptionController
                 'reason' => ['sometimes', 'nullable', 'string', 'max:1000'],
             ],
             [
-                'plan.required' => 'Paket seçimi zorunludur.',
-                'plan.in' => 'Geçersiz paket.',
+                'plan.required' => __('validation.subscription.plan_required'),
+                'plan.in' => __('validation.subscription.plan_invalid'),
             ]
         );
 
@@ -249,8 +249,8 @@ class SubscriptionController
                 'reason' => ['sometimes', 'nullable', 'string', 'max:1000'],
             ],
             [
-                'plan.required' => 'Paket seçimi zorunludur.',
-                'plan.in' => 'Geçersiz paket.',
+                'plan.required' => __('validation.subscription.plan_required'),
+                'plan.in' => __('validation.subscription.plan_invalid'),
             ]
         );
 
@@ -376,15 +376,15 @@ class SubscriptionController
         $validated = $request->validate(
             ['plan' => ['required', 'string', Rule::in(PlanCatalog::slugs())]],
             [
-                'plan.required' => 'Paket seçimi zorunludur.',
-                'plan.in' => 'Geçersiz paket.',
+                'plan.required' => __('validation.subscription.plan_required'),
+                'plan.in' => __('validation.subscription.plan_invalid'),
             ]
         );
 
         $planSlug = $validated['plan'];
 
         if (! is_string($planSlug) || ! PlanCatalog::isValidSlug($planSlug)) {
-            abort(422, 'Geçersiz paket.');
+            abort(422, __('errors.subscription.invalid_plan'));
         }
 
         $tenant = TenantContext::require();

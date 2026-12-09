@@ -76,7 +76,7 @@ class PageController
                 "max:{$titleMax}",
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (is_string($value) && trim($value) === '') {
-                        $fail('Sayfa başlığı boş olamaz.');
+                        $fail(__('validation.page.title_blank'));
                     }
                 },
             ],
@@ -88,7 +88,7 @@ class PageController
                 $unique,
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (PageSlug::isReserved($value)) {
-                        $fail('Bu adres sistem tarafından kullanılıyor; başka bir adres seçin.');
+                        $fail(__('validation.page.slug_reserved'));
                     }
                 },
             ],
@@ -104,19 +104,19 @@ class PageController
     private function messages(): array
     {
         return [
-            'title.required' => 'Sayfa başlığı zorunludur.',
-            'title.string' => 'Sayfa başlığı metin olmalıdır.',
-            'title.max' => 'Sayfa başlığı en fazla 160 karakter olabilir.',
-            'slug.required' => 'Sayfa adresi zorunludur.',
-            'slug.string' => 'Sayfa adresi metin olmalıdır.',
-            'slug.max' => 'Sayfa adresi en fazla 60 karakter olabilir.',
-            'slug.regex' => 'Sayfa adresi küçük harf, rakam veya tire içermeli; başında/sonda tire olmamalıdır.',
-            'slug.unique' => 'Bu sayfa adresi zaten kullanılıyor.',
-            'is_published.boolean' => 'Geçersiz yayın seçimi.',
-            'show_in_navigation.boolean' => 'Geçersiz navigasyon seçimi.',
-            'sort_order.integer' => 'Sıralama sayı olmalıdır.',
-            'sort_order.min' => 'Sıralama 0 veya daha büyük olmalıdır.',
-            'sort_order.max' => 'Sıralama çok büyük.',
+            'title.required' => __('validation.page.title_required'),
+            'title.string' => __('validation.page.title_string'),
+            'title.max' => __('validation.page.title_max'),
+            'slug.required' => __('validation.page.slug_required'),
+            'slug.string' => __('validation.page.slug_string'),
+            'slug.max' => __('validation.page.slug_max'),
+            'slug.regex' => __('validation.page.slug_regex'),
+            'slug.unique' => __('validation.page.slug_unique'),
+            'is_published.boolean' => __('validation.page.published_boolean'),
+            'show_in_navigation.boolean' => __('validation.page.navigation_boolean'),
+            'sort_order.integer' => __('validation.page.sort_integer'),
+            'sort_order.min' => __('validation.page.sort_min'),
+            'sort_order.max' => __('validation.page.sort_max'),
         ];
     }
 
@@ -126,7 +126,7 @@ class PageController
 
         foreach (self::PROHIBITED as $field) {
             if ($request->has($field)) {
-                $forbidden[$field] = 'Bu alan değiştirilemez.';
+                $forbidden[$field] = __('validation.forbidden');
             }
         }
 
@@ -136,7 +136,7 @@ class PageController
             }
 
             if (! in_array($key, self::ALLOWED, true) && ! array_key_exists($key, $forbidden)) {
-                $forbidden[$key] = 'Bu alan kabul edilmiyor.';
+                $forbidden[$key] = __('validation.not_accepted');
             }
         }
 
@@ -230,14 +230,14 @@ class PageController
             // back to the exact field — never a partial record or a 500.
             if (in_array($e->getCode(), ['23505', '23000'], true)) {
                 throw ValidationException::withMessages([
-                    'slug' => 'Bu sayfa adresi zaten kullanılıyor.',
+                    'slug' => __('validation.page.slug_taken'),
                 ]);
             }
 
             throw $e;
         }
 
-        return redirect()->to('/yonetim/sayfalar/'.((int) $page->getKey()), 303)->with('status', 'Sayfa oluşturuldu.');
+        return redirect()->to('/yonetim/sayfalar/'.((int) $page->getKey()), 303)->with('status', __('notifications.page_created'));
     }
 
     // NOTE: {page} is read from the route explicitly because the {slug}
@@ -332,14 +332,14 @@ class PageController
         } catch (QueryException $e) {
             if (in_array($e->getCode(), ['23505', '23000'], true)) {
                 throw ValidationException::withMessages([
-                    'slug' => 'Bu sayfa adresi zaten kullanılıyor.',
+                    'slug' => __('validation.page.slug_taken'),
                 ]);
             }
 
             throw $e;
         }
 
-        return redirect()->to('/yonetim/sayfalar/'.$pageId, 303)->with('status', 'Sayfa güncellendi.');
+        return redirect()->to('/yonetim/sayfalar/'.$pageId, 303)->with('status', __('notifications.page_updated'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -368,7 +368,7 @@ class PageController
 
         $cleaner->deleteCollected($tenantId);
 
-        return redirect()->to('/yonetim/sayfalar', 303)->with('status', 'Sayfa silindi.');
+        return redirect()->to('/yonetim/sayfalar', 303)->with('status', __('notifications.page_deleted'));
     }
 
     public function reorder(Request $request): RedirectResponse
@@ -378,11 +378,11 @@ class PageController
             'ids' => ['required', 'array'],
             'ids.*' => ['required', 'integer', 'min:1'],
         ], [
-            'ids.required' => 'Sıralama için sayfa listesi zorunludur.',
-            'ids.array' => 'Sıralama listesi geçersiz.',
-            'ids.*.required' => 'Sıralama listesi geçersiz.',
-            'ids.*.integer' => 'Sıralama listesi geçersiz.',
-            'ids.*.min' => 'Sıralama listesi geçersiz.',
+            'ids.required' => __('validation.page.reorder_required'),
+            'ids.array' => __('validation.page.reorder_invalid'),
+            'ids.*.required' => __('validation.page.reorder_invalid'),
+            'ids.*.integer' => __('validation.page.reorder_invalid'),
+            'ids.*.min' => __('validation.page.reorder_invalid'),
         ]);
 
         /** @var array<int, int> $ids */
@@ -390,7 +390,7 @@ class PageController
 
         if (count($ids) !== count(array_unique($ids))) {
             throw ValidationException::withMessages([
-                'ids' => 'Sıralama, mevcut sayfaların tamamını ve yalnızca birer kez içermelidir.',
+                'ids' => __('validation.page.reorder_complete'),
             ]);
         }
 
@@ -420,7 +420,7 @@ class PageController
 
             if ($sortedIds !== $sortedCurrent) {
                 throw ValidationException::withMessages([
-                    'ids' => 'Sıralama, mevcut sayfaların tamamını ve yalnızca birer kez içermelidir.',
+                    'ids' => __('validation.page.reorder_complete'),
                 ]);
             }
 
@@ -429,7 +429,7 @@ class PageController
             }
         });
 
-        return redirect()->to('/yonetim/sayfalar', 303)->with('status', 'Sayfa sıralaması kaydedildi.');
+        return redirect()->to('/yonetim/sayfalar', 303)->with('status', __('notifications.page_reordered'));
     }
 
     /**

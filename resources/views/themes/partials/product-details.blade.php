@@ -11,7 +11,7 @@
      img src anywhere: the dialog carries no static image element. --}}
 <dialog id="mv-product-dialog" class="mv-dialog" data-product-dialog closedby="any" aria-labelledby="mv-dialog-title">
 <div class="mv-dialog-card">
-<div class="mv-dialog-actions mv-dialog-actions--top"><button type="button" class="mv-dialog-close" data-dialog-close autofocus>Kapat</button></div>
+<div class="mv-dialog-actions mv-dialog-actions--top"><button type="button" class="mv-dialog-close" data-dialog-close autofocus>{{ __('themes.dialog_close') }}</button></div>
 <div class="mv-dialog-body">
 <h1 id="mv-dialog-title" class="mv-dialog-title" data-dialog-title></h1>
 <p class="mv-dialog-price menu-price" data-dialog-price></p>

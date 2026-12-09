@@ -81,7 +81,7 @@ class MenuManagementTest extends TestCase
 
         $response->assertStatus(303);
         $response->assertRedirect('/yonetim/menu');
-        $response->assertSessionHas('status', 'Kategori eklendi.');
+        $response->assertSessionHas('status', 'Category added.');
 
         $made['tenant']->makeCurrent();
 
@@ -197,7 +197,7 @@ class MenuManagementTest extends TestCase
                 'is_visible' => false,
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Kategori güncellendi.');
+            ->assertSessionHas('status', 'Category updated.');
 
         $fresh = $categoryA->fresh();
         $this->assertSame('Serinletici Tatlılar', $fresh->name);
@@ -223,7 +223,7 @@ class MenuManagementTest extends TestCase
         $this->actingAs($made['owner'])
             ->delete($this->menuUrl('acme', "/yonetim/menu/kategoriler/{$empty->getKey()}"))
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Kategori silindi.');
+            ->assertSessionHas('status', 'Category deleted.');
 
         $this->assertNull($empty->fresh());
     }
@@ -244,7 +244,7 @@ class MenuManagementTest extends TestCase
                 'ids' => [$two->getKey(), $one->getKey()],
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Kategori sıralaması kaydedildi.');
+            ->assertSessionHas('status', 'Category order saved.');
 
         $this->assertSame(0, (int) $two->fresh()->sort_order);
         $this->assertSame(1, (int) $one->fresh()->sort_order);
@@ -307,7 +307,7 @@ class MenuManagementTest extends TestCase
                 'price' => $input,
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Ürün eklendi.');
+            ->assertSessionHas('status', 'Product added.');
 
         $made['tenant']->makeCurrent();
 
@@ -455,7 +455,7 @@ class MenuManagementTest extends TestCase
                 'is_available' => false,
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Ürün güncellendi.');
+            ->assertSessionHas('status', 'Product updated.');
 
         $fresh = $productA->fresh();
         $this->assertSame('Fırın Sütlaç', $fresh->name);
@@ -476,7 +476,7 @@ class MenuManagementTest extends TestCase
         $this->actingAs($madeA['owner'])
             ->delete($this->menuUrl('acme', "/yonetim/menu/urunler/{$productA->getKey()}"))
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Ürün silindi.');
+            ->assertSessionHas('status', 'Product deleted.');
 
         $this->assertNull($productA->fresh());
     }
@@ -498,7 +498,7 @@ class MenuManagementTest extends TestCase
                 'ids' => [$two->getKey(), $one->getKey()],
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Ürün sıralaması kaydedildi.');
+            ->assertSessionHas('status', 'Product order saved.');
 
         $this->assertSame(0, (int) $two->fresh()->sort_order);
         $this->assertSame(1, (int) $one->fresh()->sort_order);

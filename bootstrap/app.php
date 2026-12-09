@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetLocale;
 use App\Modules\Auth\Http\Middleware\EnsureNoTenantSessionOnRoot;
 use App\Modules\Tenancy\Http\Middleware\ResolveTenantHost;
 use App\Shared\Http\TrustedProxyParser;
@@ -58,6 +59,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // way IN, so tenant-bound auth replayed onto root must already
             // be cleared here (session is started by this point).
             EnsureNoTenantSessionOnRoot::class,
+            // i18n Phase 01: tenant already resolved (global), root
+            // session hygiene done, Inertia shares not yet built.
+            SetLocale::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

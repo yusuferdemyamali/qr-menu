@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ app()->getLocale() }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +34,7 @@
         <link rel="icon" href="/logo/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/logo/apple-touch-icon.png">
 
-        <meta name="description" content="menuvilla — işletmenize özel QR menü yönetim paneli. Yeni nesil menü.">
+        <meta name="description" content="{{ __('landing.app_description') }}">
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])

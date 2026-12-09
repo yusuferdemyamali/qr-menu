@@ -259,7 +259,7 @@ class StorageQuotaTest extends TestCase
                 'cover' => $this->sizedPng('yeni.png', 4 * self::MB),
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'İşletme bilgileri kaydedildi.');
+            ->assertSessionHas('status', 'Business details saved.');
 
         $newPath = (string) $tenant->fresh()->getAttribute('cover_path');
 

@@ -94,28 +94,28 @@ class PageBlockController
     private function messages(): array
     {
         return [
-            'type.required' => 'Blok türü zorunludur.',
-            'type.in' => 'Geçersiz blok türü.',
-            'data.required' => 'Blok içeriği zorunludur.',
-            'data.array' => 'Blok içeriği geçersiz.',
-            'sort_order.integer' => 'Sıralama sayı olmalıdır.',
-            'sort_order.min' => 'Sıralama 0 veya daha büyük olmalıdır.',
-            'sort_order.max' => 'Sıralama çok büyük.',
-            'image.file' => 'Görsel geçerli bir dosya olmalıdır.',
-            'image.image' => 'Görsel geçerli bir görsel dosyası olmalıdır.',
-            'image.mimes' => 'Görsel yalnızca JPG, PNG veya WebP olabilir.',
-            'image.extensions' => 'Görsel dosya uzantısı jpg, jpeg, png veya webp olmalıdır.',
-            'image.dimensions' => 'Görsel en fazla 4096x4096 piksel olabilir.',
-            'image.max' => 'Görsel dosyası en fazla 2 MB olabilir.',
-            'images.array' => 'Galeri görselleri geçersiz.',
-            'images.min' => 'Galeri için en az bir görsel zorunludur.',
-            'images.max' => 'Galeri en fazla 12 görsel içerebilir.',
-            'images.*.file' => 'Görsel geçerli bir dosya olmalıdır.',
-            'images.*.image' => 'Görsel geçerli bir görsel dosyası olmalıdır.',
-            'images.*.mimes' => 'Görsel yalnızca JPG, PNG veya WebP olabilir.',
-            'images.*.extensions' => 'Görsel dosya uzantısı jpg, jpeg, png veya webp olmalıdır.',
-            'images.*.dimensions' => 'Görsel en fazla 4096x4096 piksel olabilir.',
-            'images.*.max' => 'Görsel dosyası en fazla 2 MB olabilir.',
+            'type.required' => __('validation.block.type_required'),
+            'type.in' => __('validation.block.type_in'),
+            'data.required' => __('validation.block.data_required'),
+            'data.array' => __('validation.block.data_array'),
+            'sort_order.integer' => __('validation.block.sort_integer'),
+            'sort_order.min' => __('validation.block.sort_min'),
+            'sort_order.max' => __('validation.block.sort_max'),
+            'image.file' => __('validation.block.image_file'),
+            'image.image' => __('validation.block.image_image'),
+            'image.mimes' => __('validation.block.image_mimes'),
+            'image.extensions' => __('validation.block.image_extensions'),
+            'image.dimensions' => __('validation.block.image_dimensions'),
+            'image.max' => __('validation.block.image_max'),
+            'images.array' => __('validation.block.images_array'),
+            'images.min' => __('validation.block.images_min'),
+            'images.max' => __('validation.block.images_max'),
+            'images.*.file' => __('validation.block.image_file'),
+            'images.*.image' => __('validation.block.image_image'),
+            'images.*.mimes' => __('validation.block.image_mimes'),
+            'images.*.extensions' => __('validation.block.image_extensions'),
+            'images.*.dimensions' => __('validation.block.image_dimensions'),
+            'images.*.max' => __('validation.block.image_max'),
         ];
     }
 
@@ -128,7 +128,7 @@ class PageBlockController
 
         foreach (self::PROHIBITED as $field) {
             if ($request->has($field)) {
-                $forbidden[$field] = 'Bu alan değiştirilemez.';
+                $forbidden[$field] = __('validation.forbidden');
             }
         }
 
@@ -138,7 +138,7 @@ class PageBlockController
             }
 
             if (! in_array($key, $allowed, true) && ! array_key_exists($key, $forbidden)) {
-                $forbidden[$key] = 'Bu alan kabul edilmiyor.';
+                $forbidden[$key] = __('validation.not_accepted');
             }
         }
 
@@ -236,15 +236,15 @@ class PageBlockController
         $canonical = PageBlockData::validateForStore($type, $data, $hasImage, $imageCount);
 
         if ($type === PageBlockData::TYPE_IMAGE && $imageCount > 0) {
-            throw ValidationException::withMessages(['images' => 'Bu alan kabul edilmiyor.']);
+            throw ValidationException::withMessages(['images' => __('validation.not_accepted')]);
         }
 
         if ($type === PageBlockData::TYPE_GALLERY && $hasImage) {
-            throw ValidationException::withMessages(['image' => 'Bu alan kabul edilmiyor.']);
+            throw ValidationException::withMessages(['image' => __('validation.not_accepted')]);
         }
 
         if (! in_array($type, [PageBlockData::TYPE_IMAGE, PageBlockData::TYPE_GALLERY], true) && ($hasImage || $imageCount > 0)) {
-            throw ValidationException::withMessages(['image' => 'Bu blok türü görsel kabul etmiyor.']);
+            throw ValidationException::withMessages(['image' => __('validation.block.no_image_for_type')]);
         }
 
         $staged = $this->stageUploads($request, $tenantId, $type);
@@ -289,7 +289,7 @@ class PageBlockController
 
             if (in_array($e->getCode(), ['23503', '23000'], true)) {
                 throw ValidationException::withMessages([
-                    'page_id' => 'Seçilen sayfa geçersiz.',
+                    'page_id' => __('validation.page.page_invalid'),
                 ]);
             }
 
@@ -300,7 +300,7 @@ class PageBlockController
             throw $e;
         }
 
-        return redirect()->to($this->editUrl($pageId), 303)->with('status', 'Blok eklendi.');
+        return redirect()->to($this->editUrl($pageId), 303)->with('status', __('notifications.block_created'));
     }
 
     public function update(Request $request, QuotaService $quotas): RedirectResponse
@@ -319,7 +319,7 @@ class PageBlockController
 
         if ($request->has('type')) {
             if ($request->input('type') !== $storedType) {
-                throw ValidationException::withMessages(['type' => 'Blok türü değiştirilemez.']);
+                throw ValidationException::withMessages(['type' => __('validation.block.type_locked')]);
             }
 
             $allowed[] = 'type';
@@ -350,15 +350,15 @@ class PageBlockController
         $imageCount = $this->uploadedCount($request, 'images');
 
         if ($type === PageBlockData::TYPE_IMAGE && $imageCount > 0) {
-            throw ValidationException::withMessages(['images' => 'Bu alan kabul edilmiyor.']);
+            throw ValidationException::withMessages(['images' => __('validation.not_accepted')]);
         }
 
         if ($type === PageBlockData::TYPE_GALLERY && $hasImage) {
-            throw ValidationException::withMessages(['image' => 'Bu alan kabul edilmiyor.']);
+            throw ValidationException::withMessages(['image' => __('validation.not_accepted')]);
         }
 
         if (! in_array($type, [PageBlockData::TYPE_IMAGE, PageBlockData::TYPE_GALLERY], true) && ($hasImage || $imageCount > 0)) {
-            throw ValidationException::withMessages(['image' => 'Bu blok türü görsel kabul etmiyor.']);
+            throw ValidationException::withMessages(['image' => __('validation.block.no_image_for_type')]);
         }
 
         $storedPaths = PageBlockPresenter::slotPaths(
@@ -436,7 +436,7 @@ class PageBlockController
             TenantMediaLedger::sync($oldPath, $tenantId);
         }
 
-        return redirect()->to($this->editUrl($pageId), 303)->with('status', 'Blok güncellendi.');
+        return redirect()->to($this->editUrl($pageId), 303)->with('status', __('notifications.block_updated'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -477,7 +477,7 @@ class PageBlockController
             TenantMediaLedger::sync($oldPath, $tenantId);
         }
 
-        return redirect()->to($this->editUrl($pageId), 303)->with('status', 'Blok silindi.');
+        return redirect()->to($this->editUrl($pageId), 303)->with('status', __('notifications.block_deleted'));
     }
 
     public function reorder(Request $request): RedirectResponse
@@ -491,11 +491,11 @@ class PageBlockController
             'ids' => ['required', 'array'],
             'ids.*' => ['required', 'integer', 'min:1'],
         ], [
-            'ids.required' => 'Sıralama için blok listesi zorunludur.',
-            'ids.array' => 'Sıralama listesi geçersiz.',
-            'ids.*.required' => 'Sıralama listesi geçersiz.',
-            'ids.*.integer' => 'Sıralama listesi geçersiz.',
-            'ids.*.min' => 'Sıralama listesi geçersiz.',
+            'ids.required' => __('validation.block.reorder_required'),
+            'ids.array' => __('validation.block.reorder_invalid'),
+            'ids.*.required' => __('validation.block.reorder_invalid'),
+            'ids.*.integer' => __('validation.block.reorder_invalid'),
+            'ids.*.min' => __('validation.block.reorder_invalid'),
         ]);
 
         /** @var array<int, int> $ids */
@@ -503,7 +503,7 @@ class PageBlockController
 
         if (count($ids) !== count(array_unique($ids))) {
             throw ValidationException::withMessages([
-                'ids' => 'Sıralama, bu sayfadaki blokların tamamını ve yalnızca birer kez içermelidir.',
+                'ids' => __('validation.block.reorder_complete'),
             ]);
         }
 
@@ -532,7 +532,7 @@ class PageBlockController
 
             if ($sortedIds !== $sortedCurrent) {
                 throw ValidationException::withMessages([
-                    'ids' => 'Sıralama, bu sayfadaki blokların tamamını ve yalnızca birer kez içermelidir.',
+                    'ids' => __('validation.block.reorder_complete'),
                 ]);
             }
 
@@ -541,7 +541,7 @@ class PageBlockController
             }
         });
 
-        return redirect()->to($this->editUrl($pageId), 303)->with('status', 'Blok sıralaması kaydedildi.');
+        return redirect()->to($this->editUrl($pageId), 303)->with('status', __('notifications.block_reordered'));
     }
 
     /**
@@ -561,7 +561,7 @@ class PageBlockController
 
             if ($staged === null) {
                 throw ValidationException::withMessages([
-                    'image' => 'Görsel yüklenemedi, lütfen tekrar deneyin.',
+                    'image' => __('validation.block.image_upload_failed'),
                 ]);
             }
 
@@ -580,7 +580,7 @@ class PageBlockController
                     $this->deleteQuietly($staged, $tenantId);
 
                     throw ValidationException::withMessages([
-                        'images' => 'Görsel yüklenemedi, lütfen tekrar deneyin.',
+                        'images' => __('validation.block.image_upload_failed'),
                     ]);
                 }
 
