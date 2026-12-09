@@ -1,24 +1,39 @@
-import { createInertiaApp, usePage } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import { useEffect } from 'react';
-import type { AppLocale } from '@/types/i18n';
 
 const appName = import.meta.env.VITE_APP_NAME || 'QR Menü';
 
 /**
  * Paylaşımlı `locale` prop'unu `<html lang>` ile eşler (Faz 11 bridge).
  * Başlık davranışı değişmez; tam yeniden-render hilesi YOK.
+ *
+ * NOT: `withApp` Inertia provider'ının DIŞINDA çalışır, bu yüzden burada
+ * `usePage()` çağrılamaz (tüm React ağacını patlatır). Onun yerine
+ * sunucunun bastığı `<html lang>` + Inertia `navigate` olayı kullanılır.
  */
 function HtmlLangSync() {
-    const { props } = usePage();
-    const locale = (props as unknown as { locale?: unknown }).locale;
-    const lang: AppLocale = locale === 'tr' ? 'tr' : 'en';
-
     useEffect(() => {
-        document.documentElement.setAttribute('lang', lang);
-    }, [lang]);
+        const apply = (locale: unknown) => {
+            document.documentElement.setAttribute(
+                'lang',
+                locale === 'tr' ? 'tr' : 'en',
+            );
+        };
+
+        apply(document.documentElement.getAttribute('lang'));
+
+        return router.on('navigate', (event) => {
+            const page = (
+                event.detail as unknown as {
+                    page?: { props?: { locale?: unknown } };
+                }
+            )?.page;
+            apply(page?.props?.locale);
+        });
+    }, []);
 
     return null;
 }
