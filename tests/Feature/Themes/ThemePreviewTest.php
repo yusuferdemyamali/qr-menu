@@ -84,7 +84,7 @@ class ThemePreviewTest extends TestCase
             }
         }
 
-        $this->assertStringContainsString('Tükendi', $html);
+        $this->assertStringContainsString('Sold out', $html);
         $this->assertStringContainsString((string) $strings['imageUrl'], $html);
         $this->assertStringContainsString(e((string) $strings['evilName']), $html);
         $this->assertStringContainsString(e((string) $strings['evilDesc']), $html);

@@ -73,7 +73,7 @@ final class AdminSubscriptionTest extends TestCase
             'tenant_id' => $made['tenant']->getKey(),
             'plan' => 'plus-monthly',
             'reason' => 'Test ataması',
-        ])->assertOk()->assertJsonPath('message', 'Paket atandı.');
+        ])->assertOk()->assertJsonPath('message', 'Plan assigned.');
 
         $this->assertSame('plus-monthly', (string) app(SubscriptionService::class)->activeFor($made['tenant']->fresh())->plan->slug);
         $this->assertTrue(SubscriptionAudit::query()->where('tenant_id', $made['tenant']->getKey())
@@ -84,7 +84,7 @@ final class AdminSubscriptionTest extends TestCase
             'tenant_id' => $made['tenant']->getKey(),
             'plan' => 'standard-monthly',
             'reason' => 'Test değişimi',
-        ])->assertOk()->assertJsonPath('message', 'Paket değiştirildi.');
+        ])->assertOk()->assertJsonPath('message', 'Plan changed.');
         $this->assertSame('standard-monthly', (string) app(SubscriptionService::class)->activeFor($made['tenant']->fresh())->plan->slug);
 
         // Reason is mandatory.
@@ -99,7 +99,7 @@ final class AdminSubscriptionTest extends TestCase
             'tenant_id' => $made['tenant']->getKey(),
             'ends_at' => now()->addYear()->format('Y-m-d'),
             'reason' => 'Uzatma',
-        ])->assertOk()->assertJsonPath('message', 'Abonelik süresi uzatıldı.');
+        ])->assertOk()->assertJsonPath('message', 'Subscription extended.');
         $this->assertFalse($made['tenant']->fresh()->is_active);
     }
 
@@ -133,7 +133,7 @@ final class AdminSubscriptionTest extends TestCase
             'tenant_id' => $legacy['tenant']->getKey(),
             'plan' => 'standard-monthly',
             'reason' => 'Legacy geçişi',
-        ])->assertOk()->assertJsonPath('message', 'Legacy işletme aboneliğe geçirildi.');
+        ])->assertOk()->assertJsonPath('message', 'Legacy business moved to a subscription.');
 
         $tenant = $legacy['tenant']->fresh();
         $this->assertNotNull(app(SubscriptionService::class)->activeFor($tenant));

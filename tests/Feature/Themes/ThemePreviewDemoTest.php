@@ -68,11 +68,13 @@ class ThemePreviewDemoTest extends TestCase
 
         $before = $this->snapshotContent($made['tenant']);
 
-        $response = $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
-            'theme_key' => 'minimal',
-            'primary_color' => '#1F2937',
-            'font_key' => 'theme',
-        ]));
+        $response = $this->actingAs($made['owner'])
+            ->withCookie('menuvilla_locale', 'tr')
+            ->get($this->appearancePreviewUrl('acme', [
+                'theme_key' => 'minimal',
+                'primary_color' => '#1F2937',
+                'font_key' => 'theme',
+            ]));
 
         $response->assertOk();
         $response->assertViewIs('public.menu');
@@ -86,7 +88,7 @@ class ThemePreviewDemoTest extends TestCase
                 'logo_url' => is_string($readerBusiness['logo_url'] ?? null) ? $readerBusiness['logo_url'] : null,
                 'cover_url' => is_string($readerBusiness['cover_url'] ?? null) ? $readerBusiness['cover_url'] : null,
             ];
-            $expected = ThemeDemoMenu::forBusiness($business);
+            $expected = ThemeDemoMenu::forBusiness($business, 'tr');
             $this->assertEquals($expected, $menu, 'Empty preview $menu must be the synthetic demo menu.');
             $this->assertFalse((bool) ($menu['is_empty'] ?? true));
 
@@ -161,7 +163,7 @@ class ThemePreviewDemoTest extends TestCase
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
 
-        $response = $this->publicMenuResponse('acme');
+        $response = $this->withCookie('menuvilla_locale', 'tr')->get($this->tenantHost('acme', '/'));
         $response->assertOk();
         $response->assertViewIs('public.menu');
         $response->assertViewHas('menu', function (array $menu): bool {
@@ -222,11 +224,13 @@ class ThemePreviewDemoTest extends TestCase
         $this->assertCount(10, ThemeRegistry::themeKeys());
 
         foreach (ThemeRegistry::themeKeys() as $themeKey) {
-            $response = $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
-                'theme_key' => $themeKey,
-                'primary_color' => '#1F2937',
-                'font_key' => 'theme',
-            ]));
+            $response = $this->actingAs($made['owner'])
+                ->withCookie('menuvilla_locale', 'tr')
+                ->get($this->appearancePreviewUrl('acme', [
+                    'theme_key' => $themeKey,
+                    'primary_color' => '#1F2937',
+                    'font_key' => 'theme',
+                ]));
 
             $response->assertOk();
             $response->assertViewIs('public.menu');
@@ -261,7 +265,7 @@ class ThemePreviewDemoTest extends TestCase
             'cover_url' => null,
         ];
 
-        $demo = ThemeDemoMenu::forBusiness($business);
+        $demo = ThemeDemoMenu::forBusiness($business, 'tr');
 
         $this->assertSame(['business', 'categories', 'is_empty'], array_keys($demo));
         $this->assertSame($business, $demo['business'], 'Demo keeps the real business header untouched.');

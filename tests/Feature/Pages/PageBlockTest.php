@@ -132,7 +132,7 @@ class PageBlockTest extends TestCase
             'data' => ['text' => '  Vizyonumuz  '],
         ])->assertStatus(303)
             ->assertRedirect($this->editUrl('acme', $page))
-            ->assertSessionHas('status', 'Blok eklendi.');
+            ->assertSessionHas('status', 'Block added.');
 
         $block = $this->scoped($made, fn () => PageBlock::query()->firstOrFail());
         $this->assertSame(['text' => 'Vizyonumuz', 'level' => 2], $block->getAttribute('data'));

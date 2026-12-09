@@ -124,7 +124,7 @@ class ThemeEntitlementTest extends TestCase
                 ])
                 ->assertStatus(403)
                 ->assertJsonPath('code', 'FEATURE_NOT_AVAILABLE')
-                ->assertJsonPath('errors.allowed_themes.0', 'Bu tema Plus paketten itibaren kullanılabilir.');
+                ->assertJsonPath('errors.allowed_themes.0', 'This theme is available from the Plus plan onwards.');
 
             // Inertia form posts bounce back with errors, same gate.
             $this->actingAs($made['owner'])
@@ -315,7 +315,7 @@ class ThemeEntitlementTest extends TestCase
 
         $this->assertArrayNotHasKey('hide_branding', $this->tenantBySlug('acme')->theme_settings);
         $this->assertStringContainsString(
-            'menuvilla ile oluşturuldu',
+            'made with menuvilla',
             (string) $this->get($this->tenantHost('acme', '/'))->assertOk()->getContent()
         );
 
@@ -335,14 +335,14 @@ class ThemeEntitlementTest extends TestCase
 
         $this->assertTrue(($this->tenantBySlug('bcafe')->theme_settings['hide_branding'] ?? false));
         $this->assertStringNotContainsString(
-            'menuvilla ile oluşturuldu',
+            'made with menuvilla',
             (string) $this->get($this->tenantHost('bcafe', '/'))->assertOk()->getContent()
         );
 
         // CMS page shares the same shell: hidden there too.
         $this->seedPublishedPage($plus['tenant'], $plus['owner']);
         $this->assertStringNotContainsString(
-            'menuvilla ile oluşturuldu',
+            'made with menuvilla',
             (string) $this->get($this->tenantHost('bcafe', '/hakkimizda'))->assertOk()->getContent()
         );
 
@@ -476,9 +476,9 @@ class ThemeEntitlementTest extends TestCase
         $htmlB = (string) $this->get($this->tenantHost('bcafe', '/'))->assertOk()->getContent();
 
         $this->assertStringContainsString('data-theme="minimal"', $htmlA);
-        $this->assertStringContainsString('menuvilla ile oluşturuldu', $htmlA);
+        $this->assertStringContainsString('made with menuvilla', $htmlA);
         $this->assertStringContainsString('data-theme="sakura"', $htmlB);
-        $this->assertStringNotContainsString('menuvilla ile oluşturuldu', $htmlB);
+        $this->assertStringNotContainsString('made with menuvilla', $htmlB);
     }
 
     private function seedPublishedPage(Tenant $tenant, mixed $owner): void
@@ -571,7 +571,7 @@ class ThemeEntitlementTest extends TestCase
 
         // Public render falls back without leaking the stored preference.
         $content = (string) $this->get($this->tenantHost('dcafe', '/'))->assertOk()->getContent();
-        $this->assertStringContainsString('menuvilla ile oluşturuldu', $content);
+        $this->assertStringContainsString('made with menuvilla', $content);
         $this->assertStringContainsString('data-font="theme"', $content);
     }
 }

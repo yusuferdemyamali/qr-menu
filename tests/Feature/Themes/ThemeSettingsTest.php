@@ -194,7 +194,7 @@ class ThemeSettingsTest extends TestCase
 
         $response->assertStatus(303);
         $response->assertRedirect('/yonetim/gorunum');
-        $response->assertSessionHas('status', 'Görünüm kaydedildi.');
+        $response->assertSessionHas('status', 'Appearance saved.');
 
         $fresh = $this->tenantBySlug('acme');
         $this->assertSame('bistro', $fresh->theme_key);
