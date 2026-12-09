@@ -100,7 +100,7 @@ class ThemeSettingsController
 
         foreach (self::PROHIBITED as $field) {
             if ($request->has($field)) {
-                $forbidden[$field] = 'Bu alan değiştirilemez.';
+                $forbidden[$field] = __('validation.forbidden');
             }
         }
 
@@ -118,19 +118,19 @@ class ThemeSettingsController
                 'regex:/^#[0-9A-Fa-f]{6}$/',
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (! ThemeRegistry::isColor($value)) {
-                        $fail('İzin verilmeyen renk.');
+                        $fail(__('validation.theme.color_not_allowed'));
                     }
                 },
             ],
             'hide_branding' => ['sometimes', 'boolean'],
         ], [
-            'theme_key.required' => 'Tema seçimi zorunludur.',
-            'theme_key.in' => 'Geçersiz tema.',
-            'font_key.required' => 'Yazı tipi seçimi zorunludur.',
-            'font_key.in' => 'Geçersiz yazı tipi.',
-            'primary_color.required' => 'Ana renk seçimi zorunludur.',
-            'primary_color.regex' => 'Renk 6 haneli HEX biçiminde olmalıdır.',
-            'hide_branding.boolean' => 'Marka gizleme seçimi geçersiz.',
+            'theme_key.required' => __('validation.theme.theme_required'),
+            'theme_key.in' => __('validation.theme.theme_invalid'),
+            'font_key.required' => __('validation.theme.font_required'),
+            'font_key.in' => __('validation.theme.font_invalid'),
+            'primary_color.required' => __('validation.theme.color_required'),
+            'primary_color.regex' => __('validation.theme.color_regex'),
+            'hide_branding.boolean' => __('validation.theme.branding_boolean'),
         ]);
 
         $tenant = TenantContext::require();
@@ -146,7 +146,7 @@ class ThemeSettingsController
             throw new FeatureNotAvailableException(
                 FeatureKey::AllowedThemes->value,
                 PlanKey::Plus->value,
-                'Bu tema Plus paketten itibaren kullanılabilir.'
+                __('errors.feature.theme_locked')
             );
         }
 
@@ -209,6 +209,6 @@ class ThemeSettingsController
             $fresh->save();
         });
 
-        return redirect()->to('/yonetim/gorunum', 303)->with('status', 'Görünüm kaydedildi.');
+        return redirect()->to('/yonetim/gorunum', 303)->with('status', __('notifications.appearance_saved'));
     }
 }

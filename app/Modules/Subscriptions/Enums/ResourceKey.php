@@ -27,15 +27,14 @@ enum ResourceKey: string
     }
 
     /**
-     * Turkish unit noun used in quota error messages.
+     * Unit noun for quota messages (i18n Phase 01: locale-aware via
+     * errors.quota.units.*; Turkish under the 'tr' locale, English under
+     * 'en'). Values stay stable API strings; the display form translates.
      */
     public function unitName(): string
     {
-        return match ($this) {
-            self::Products => 'ürün',
-            self::Categories => 'kategori',
-            self::Pages => 'sayfa',
-            self::StorageBytes => 'depolama',
-        };
+        $unit = __('errors.quota.units.'.$this->value);
+
+        return is_string($unit) ? $unit : $this->value;
     }
 }

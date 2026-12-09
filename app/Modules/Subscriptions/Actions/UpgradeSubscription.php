@@ -51,15 +51,15 @@ final class UpgradeSubscription
         $targetCycle = PlanCatalog::cycleFor($targetPlanSlug);
 
         if ($targetKey === null || $targetCycle === null) {
-            throw new LogicException("Geçersiz paket [{$targetPlanSlug}].");
+            throw new LogicException(__('errors.subscription.invalid_plan_slug', ['slug' => $targetPlanSlug]));
         }
 
         if ($source !== 'admin' && (string) config('subscription.activation_mode', 'disabled') !== 'simulated') {
-            throw new LogicException('Simülasyon kapalıyken paket yükseltilemez.');
+            throw new LogicException(__('errors.subscription.simulation_locked_upgrade'));
         }
 
         if (! $tenant->is_active) {
-            throw new LogicException('Pasif işletmede abonelik değiştirilemez.');
+            throw new LogicException(__('errors.subscription.passive_change'));
         }
 
         $result = DB::transaction(function () use ($tenant, $targetPlanSlug, $targetKey, $targetCycle, $actor, $actorId, $source, $reason): array {
@@ -67,7 +67,7 @@ final class UpgradeSubscription
             $locked = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $locked->is_active) {
-                throw new LogicException('Pasif işletmede abonelik değiştirilemez.');
+                throw new LogicException(__('errors.subscription.passive_change'));
             }
 
             PlanCatalogSync::sync();
@@ -75,22 +75,22 @@ final class UpgradeSubscription
             $active = $this->subscriptions->activeFor($locked);
 
             if ($active === null) {
-                throw new LogicException('Aktif abonelik yok; önce ilk aktivasyon yapılmalı.');
+                throw new LogicException(__('errors.subscription.no_active_first_activation'));
             }
 
             $currentSlug = (string) $active->plan->slug;
             $currentKey = PlanCatalog::planKeyFor($currentSlug);
 
             if ($currentKey === null) {
-                throw new LogicException('Mevcut paket çözümlenemedi.');
+                throw new LogicException(__('errors.subscription.plan_unresolvable'));
             }
 
             if ($currentSlug === $targetPlanSlug) {
-                throw new LogicException('Aynı paket için yükseltme oluşturulamaz.');
+                throw new LogicException(__('errors.subscription.same_plan_upgrade'));
             }
 
             if (! PlanCatalog::isUpgrade($currentKey, $targetKey)) {
-                throw new LogicException('Bu endpoint yalnızca paket yükseltme içindir.');
+                throw new LogicException(__('errors.subscription.upgrade_only_endpoint'));
             }
 
             /** @var Plan $plan */

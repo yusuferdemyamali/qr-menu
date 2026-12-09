@@ -49,17 +49,17 @@ final class RenewSubscription
         bool $confirmPending = false,
     ): Subscription {
         if ($source !== 'admin' && (string) config('subscription.activation_mode', 'disabled') !== 'simulated') {
-            throw new LogicException('Simülasyon kapalıyken yenileme yapılamaz.');
+            throw new LogicException(__('errors.subscription.simulation_locked_renew'));
         }
 
         if (! $tenant->is_active) {
-            throw new LogicException('Pasif işletmenin aboneliği yenilenemez; önce işletme aktif edilmeli.');
+            throw new LogicException(__('errors.subscription.passive_renew'));
         }
 
         $requestedCycle = $cycle !== null ? BillingCycle::tryFrom($cycle) : null;
 
         if ($cycle !== null && $requestedCycle === null) {
-            throw new LogicException('Geçersiz yenileme periyodu.');
+            throw new LogicException(__('errors.subscription.invalid_renew_cycle'));
         }
 
         if ($idempotencyKey !== null) {
@@ -84,7 +84,7 @@ final class RenewSubscription
             $locked = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $locked->is_active) {
-                throw new LogicException('Pasif işletmenin aboneliği yenilenemez; önce işletme aktif edilmeli.');
+                throw new LogicException(__('errors.subscription.passive_renew'));
             }
 
             if ($idempotencyKey !== null) {
@@ -110,13 +110,13 @@ final class RenewSubscription
             $active = $this->subscriptions->activeFor($locked);
 
             if ($active !== null && $active->canceled_at !== null) {
-                throw new LogicException('Dönem sonu iptali varken yenileme yapılamaz; önce iptali geri alın.');
+                throw new LogicException(__('errors.subscription.cancel_blocks_renew'));
             }
 
             $pending = $this->lifecycle->pendingChange($locked);
 
             if ($pending !== null && ! $confirmPending) {
-                throw new LogicException('Bekleyen değişiklik varken yenileme için açık onay gerekli.');
+                throw new LogicException(__('errors.subscription.pending_confirm_renew'));
             }
 
             if ($active !== null) {
@@ -125,7 +125,7 @@ final class RenewSubscription
                 $currentCycle = PlanCatalog::cycleFor($currentSlug);
 
                 if ($currentKey === null || $currentCycle === null || $active->ends_at === null) {
-                    throw new LogicException('Mevcut abonelik çözümlenemedi.');
+                    throw new LogicException(__('errors.subscription.subscription_unresolvable'));
                 }
 
                 $useCycle = $requestedCycle ?? $currentCycle;
@@ -150,7 +150,7 @@ final class RenewSubscription
             $history = $this->subscriptions->latestMain($locked);
 
             if ($history === null) {
-                throw new LogicException('Yenilenecek abonelik geçmişi yok; önce ilk aktivasyon yapılmalı.');
+                throw new LogicException(__('errors.subscription.no_history_renew'));
             }
 
             $historySlug = (string) $history->plan->slug;
@@ -158,7 +158,7 @@ final class RenewSubscription
             $historyCycle = PlanCatalog::cycleFor($historySlug);
 
             if ($historyKey === null || $historyCycle === null) {
-                throw new LogicException('Geçmiş paket çözümlenemedi.');
+                throw new LogicException(__('errors.subscription.history_plan_unresolvable'));
             }
 
             $useCycle = $requestedCycle ?? $historyCycle;

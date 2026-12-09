@@ -91,7 +91,7 @@ class BusinessSettingsController
                 'max:120',
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (is_string($value) && trim($value) === '') {
-                        $fail('İşletme adı boş olamaz.');
+                        $fail(__('validation.business.name_blank'));
                     }
                 },
             ],
@@ -117,22 +117,22 @@ class BusinessSettingsController
             'remove_logo' => ['nullable', 'boolean'],
             'remove_cover' => ['nullable', 'boolean'],
         ], [
-            'name.required' => 'İşletme adı zorunludur.',
-            'name.max' => 'İşletme adı en fazla 120 karakter olabilir.',
-            'description.string' => 'Açıklama metin olmalıdır.',
-            'description.max' => 'Açıklama en fazla 1000 karakter olabilir.',
-            'logo.image' => 'Logo geçerli bir görsel dosyası olmalıdır.',
-            'logo.mimes' => 'Logo yalnızca JPG, PNG veya WebP olabilir.',
-            'logo.extensions' => 'Logo dosya uzantısı jpg, jpeg, png veya webp olmalıdır.',
-            'logo.dimensions' => 'Logo en fazla 4096x4096 piksel olabilir.',
-            'logo.max' => 'Logo dosyası en fazla 2 MB olabilir.',
-            'cover.image' => 'Kapak geçerli bir görsel dosyası olmalıdır.',
-            'cover.mimes' => 'Kapak yalnızca JPG, PNG veya WebP olabilir.',
-            'cover.extensions' => 'Kapak dosya uzantısı jpg, jpeg, png veya webp olmalıdır.',
-            'cover.dimensions' => 'Kapak en fazla 4096x4096 piksel olabilir.',
-            'cover.max' => 'Kapak dosyası en fazla 5 MB olabilir.',
-            'remove_logo.boolean' => 'Geçersiz seçim.',
-            'remove_cover.boolean' => 'Geçersiz seçim.',
+            'name.required' => __('validation.business.name_required'),
+            'name.max' => __('validation.business.name_max'),
+            'description.string' => __('validation.business.description_string'),
+            'description.max' => __('validation.business.description_max'),
+            'logo.image' => __('validation.business.logo_image'),
+            'logo.mimes' => __('validation.business.logo_mimes'),
+            'logo.extensions' => __('validation.business.logo_extensions'),
+            'logo.dimensions' => __('validation.business.logo_dimensions'),
+            'logo.max' => __('validation.business.logo_max'),
+            'cover.image' => __('validation.business.cover_image'),
+            'cover.mimes' => __('validation.business.cover_mimes'),
+            'cover.extensions' => __('validation.business.cover_extensions'),
+            'cover.dimensions' => __('validation.business.cover_dimensions'),
+            'cover.max' => __('validation.business.cover_max'),
+            'remove_logo.boolean' => __('validation.business.remove_invalid'),
+            'remove_cover.boolean' => __('validation.business.remove_invalid'),
         ]);
 
         // Server-owned fields: present means rejected (422 semantics),
@@ -141,7 +141,7 @@ class BusinessSettingsController
 
         foreach (self::PROHIBITED as $field) {
             if ($request->has($field)) {
-                $forbidden[$field] = 'Bu alan değiştirilemez.';
+                $forbidden[$field] = __('validation.forbidden');
             }
         }
 
@@ -154,13 +154,13 @@ class BusinessSettingsController
 
         if ($request->hasFile('logo') && $removeLogo) {
             throw ValidationException::withMessages([
-                'logo' => 'Yeni logo yüklerken kaldırma işaretini kaldırın.',
+                'logo' => __('validation.business.logo_conflict'),
             ]);
         }
 
         if ($request->hasFile('cover') && $removeCover) {
             throw ValidationException::withMessages([
-                'cover' => 'Yeni kapak yüklerken kaldırma işaretini kaldırın.',
+                'cover' => __('validation.business.cover_conflict'),
             ]);
         }
 
@@ -276,7 +276,7 @@ class BusinessSettingsController
 
         return redirect()
             ->to('/yonetim/isletme-ayarlari', 303)
-            ->with('status', 'İşletme bilgileri kaydedildi.');
+            ->with('status', __('notifications.business_saved'));
     }
 
     /**
@@ -294,10 +294,10 @@ class BusinessSettingsController
         if ($staged === null) {
             $this->deleteQuietly($siblingStaged, $tenantId);
 
-            $label = $field === 'logo' ? 'Logo' : 'Kapak';
+            $label = $field === 'logo' ? __('validation.business.logo_label') : __('validation.business.cover_label');
 
             throw ValidationException::withMessages([
-                $field => $label.' yüklenemedi, lütfen tekrar deneyin.',
+                $field => __('validation.business.upload_failed', ['label' => $label]),
             ]);
         }
 

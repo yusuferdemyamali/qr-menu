@@ -15,7 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Machine code is always QUOTA_EXCEEDED. The payload carries resource,
  * current_usage, limit, remaining and required_plan (current package, or
  * null for planless tenants) — never another tenant's data. Messages are
- * Turkish; no stack traces leak (render strips everything but the payload).
+ * locale-aware (errors.quota.*); no stack traces leak (render strips
+ * everything but the payload).
  */
 final class QuotaExceededException extends RuntimeException
 {
@@ -34,14 +35,17 @@ final class QuotaExceededException extends RuntimeException
     public static function defaultMessage(ResourceKey $resource, ?int $limit): string
     {
         if ($resource === ResourceKey::StorageBytes) {
-            return 'Paketinizin depolama limitine ulaştınız. Devam etmek için görsel silin.';
+            return __('errors.quota.storage_limit');
         }
 
         if ($limit === null || $limit <= 0) {
-            return 'Bu işlem için aktif bir abonelik paketi gerekli.';
+            return __('errors.quota.subscription_required');
         }
 
-        return "Paketinizin {$limit} {$resource->unitName()} limitine ulaştınız.";
+        return __('errors.quota.limit_reached', [
+            'limit' => $limit,
+            'unit' => __('errors.quota.units.'.$resource->value),
+        ]);
     }
 
     public function remaining(): ?int

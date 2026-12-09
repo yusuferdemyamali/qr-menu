@@ -203,14 +203,14 @@ class AdminBusinessController
         $extra = array_diff(array_keys($input), ['is_active']);
 
         if ($extra !== []) {
-            $this->reject($request, 'Yalnızca işletme durumu değiştirilebilir.');
+            $this->reject($request, __('validation.admin.only_change'));
         }
 
         $validator = Validator::make($input, [
             'is_active' => ['required', 'boolean'],
         ], [
-            'is_active.required' => 'İşletme durumu zorunludur.',
-            'is_active.boolean' => 'İşletme durumu geçersiz.',
+            'is_active.required' => __('validation.admin.status_required'),
+            'is_active.boolean' => __('validation.admin.status_boolean'),
         ]);
 
         if ($validator->fails()) {
@@ -237,8 +237,8 @@ class AdminBusinessController
         });
 
         $message = $tenant->getAttribute('is_active')
-            ? 'İşletme aktifleştirildi.'
-            : 'İşletme pasife alındı.';
+            ? __('notifications.business_activated')
+            : __('notifications.business_deactivated');
 
         // Fixed same-root detail target with 303 (never trust Referer).
         return redirect()->to(TenantUrl::root('/admin/isletmeler/'.$tenant->getKey()), 303)

@@ -36,8 +36,8 @@ class FindBusinessController
         $validated = $request->validate([
             'slug' => ['required', 'string', 'max:40', 'regex:/^[a-z0-9]([a-z0-9-]{1,38}[a-z0-9])$/'],
         ], [
-            'slug.required' => 'İşletme adresi zorunludur.',
-            'slug.regex' => 'Geçerli bir işletme adresi girin.',
+            'slug.required' => __('validation.auth.find_slug_required'),
+            'slug.regex' => __('validation.auth.find_slug_regex'),
         ]);
 
         $slug = $validated['slug'];
@@ -46,7 +46,7 @@ class FindBusinessController
 
         if ($tenant === null || ! $tenant->is_active) {
             return back()->withErrors([
-                'slug' => 'Bu adrese kayıtlı aktif bir işletme bulunamadı.',
+                'slug' => __('auth.business_not_found'),
             ])->withInput();
         }
 

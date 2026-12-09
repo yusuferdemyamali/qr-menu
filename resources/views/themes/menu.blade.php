@@ -25,8 +25,8 @@
 @endphp
 @if($isEmpty)
 <section aria-labelledby="bos-menu" class="mv-empty">
-<h2 id="bos-menu">Menü henüz hazır değil</h2>
-<p>Bu işletme menüsünü yakında yayınlayacak. Lütfen daha sonra tekrar bakın.</p>
+<h2 id="bos-menu">{{ __('themes.empty_title') }}</h2>
+<p>{{ __('themes.empty_text') }}</p>
 </section>
 @else
 @foreach($categories as $category)
@@ -39,7 +39,7 @@
 <div class="mv-section-head">
 <span class="mv-index" aria-hidden="true">{{ $catIndex }}</span>
 <h2 id="kategori-baslik-{{ $category['id'] ?? $loop->index }}" class="mv-section-title">{{ $catName }}</h2>
-<span class="mv-count">{{ count($catProducts) }} ürün</span>
+<span class="mv-count">{{ __('themes.products_count', ['count' => count($catProducts)]) }}</span>
 </div>
 <ul class="mv-products">
 @foreach($catProducts as $product)
@@ -70,7 +70,7 @@
 @endphp
 <li class="menu-product mv-product">
 <details class="mv-details" data-product-details data-product-id="{{ $productId }}">
-<summary class="mv-trigger" data-product-trigger aria-label="{{ $productName }} ürün detayını aç">
+<summary class="mv-trigger" data-product-trigger aria-label="{{ __('themes.detail_aria', ['name' => $productName]) }}">
 <article class="mv-card">
 @if($productImage !== null)
 <div class="menu-product-image mv-photo">@include('themes.partials.product-image', ['src' => $productImage, 'alt' => '', 'eager' => ($noCover && $loop->parent->first && $loop->first)])</div>
@@ -85,7 +85,7 @@
 <p class="mv-product-desc">{{ $productDesc }}</p>
 @endif
 @if(!$available)
-<p class="mv-soldout"><span>Tükendi</span></p>
+<p class="mv-soldout"><span>{{ __('themes.soldout') }}</span></p>
 @endif
 </div>
 </article>
@@ -97,16 +97,16 @@
 @endif
 <dl class="mv-full-list">
 @if($productCalories !== null)
-<div class="mv-full-row"><dt>Kalori</dt><dd class="mv-cal"><strong>{{ $productCalories }} kcal</strong></dd></div>
+<div class="mv-full-row"><dt>{{ __('themes.calories') }}</dt><dd class="mv-cal"><strong>{{ $productCalories }} kcal</strong></dd></div>
 @endif
 @if($productIngredients !== null)
-<div class="mv-full-row"><dt>İçindekiler</dt><dd class="mv-preline">{{ $productIngredients }}</dd></div>
+<div class="mv-full-row"><dt>{{ __('themes.ingredients') }}</dt><dd class="mv-preline">{{ $productIngredients }}</dd></div>
 @endif
 @if($productAllergenLabels !== [])
-<div class="mv-full-row"><dt>Alerjenler</dt><dd><ul class="mv-tags">@foreach($productAllergenLabels as $label)<li>{{ $label }}</li>@endforeach</ul></dd></div>
+<div class="mv-full-row"><dt>{{ __('themes.allergens') }}</dt><dd><ul class="mv-tags">@foreach($productAllergenLabels as $label)<li>{{ $label }}</li>@endforeach</ul></dd></div>
 @endif
 @if(!$available)
-<div class="mv-full-row"><dt>Durum</dt><dd>Tükendi</dd></div>
+<div class="mv-full-row"><dt>{{ __('themes.status_label') }}</dt><dd>{{ __('themes.soldout') }}</dd></div>
 @endif
 </dl>
 </div>

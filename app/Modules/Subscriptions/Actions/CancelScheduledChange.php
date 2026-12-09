@@ -33,7 +33,7 @@ final class CancelScheduledChange
         ?string $reason = null,
     ): SubscriptionScheduledChange {
         if (! $tenant->is_active) {
-            throw new LogicException('Pasif işletmede abonelik işlemi yapılamaz.');
+            throw new LogicException(__('errors.subscription.passive_operation'));
         }
 
         $result = DB::transaction(function () use ($tenant, $actor, $actorId, $source, $reason): SubscriptionScheduledChange {
@@ -41,13 +41,13 @@ final class CancelScheduledChange
             $locked = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $locked->is_active) {
-                throw new LogicException('Pasif işletmede abonelik işlemi yapılamaz.');
+                throw new LogicException(__('errors.subscription.passive_operation'));
             }
 
             $pending = $this->lifecycle->pendingChange($locked);
 
             if ($pending === null) {
-                throw new LogicException('İptal edilecek bekleyen değişiklik yok.');
+                throw new LogicException(__('errors.subscription.no_pending_cancel'));
             }
 
             $pending->update(['status' => SubscriptionScheduledChange::STATUS_CANCELLED]);

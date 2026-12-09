@@ -52,21 +52,21 @@ class RegistrationController
             'password' => ['required', 'string', Password::defaults(), 'confirmed'],
             // tenant_id, role, theme_key, theme_settings, is_active: never accepted.
         ], [
-            'business_name.required' => 'İşletme adı zorunludur.',
-            'slug.required' => 'Subdomain zorunludur.',
-            'slug.regex' => 'Subdomain 3-40 karakter, küçük harf, rakam veya tire olmalı; başında/sonunda tire olamaz.',
-            'name.required' => 'Adınız zorunludur.',
-            'email.required' => 'E-posta zorunludur.',
-            'email.email' => 'Geçerli bir e-posta adresi girin.',
-            'password.required' => 'Şifre zorunludur.',
-            'password.confirmed' => 'Şifre onayı eşleşmiyor.',
+            'business_name.required' => __('validation.auth.business_name_required'),
+            'slug.required' => __('validation.auth.slug_required'),
+            'slug.regex' => __('validation.auth.slug_regex'),
+            'name.required' => __('validation.auth.name_required'),
+            'email.required' => __('validation.auth.email_required'),
+            'email.email' => __('validation.auth.email_invalid'),
+            'password.required' => __('validation.auth.password_required'),
+            'password.confirmed' => __('validation.auth.password_confirmed'),
         ]);
 
         $slug = $validated['slug'];
         $email = $validated['email'];
 
         if (in_array($slug, config('tenancy.reserved_slugs', []), true)) {
-            return back()->withErrors(['slug' => 'Bu adres sistem tarafından kullanılıyor; başka bir adres seçin.'])->withInput();
+            return back()->withErrors(['slug' => __('auth.slug_reserved')])->withInput();
         }
 
         try {
@@ -136,9 +136,9 @@ class RegistrationController
         $message = $e->getMessage();
 
         if (str_contains($message, 'users') && str_contains($message, 'email')) {
-            return 'Bu e-posta ile zaten bir hesap var.';
+            return __('auth.email_taken');
         }
 
-        return 'Bu adres zaten alınmış; başka bir adres seçin.';
+        return __('auth.slug_taken');
     }
 }

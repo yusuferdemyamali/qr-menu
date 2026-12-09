@@ -33,7 +33,7 @@ final class RevokeCancellation
         ?string $reason = null,
     ): Subscription {
         if (! $tenant->is_active) {
-            throw new LogicException('Pasif işletmede abonelik işlemi yapılamaz.');
+            throw new LogicException(__('errors.subscription.passive_operation'));
         }
 
         $result = DB::transaction(function () use ($tenant, $actor, $actorId, $source, $reason) {
@@ -41,17 +41,17 @@ final class RevokeCancellation
             $locked = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
 
             if (! $locked->is_active) {
-                throw new LogicException('Pasif işletmede abonelik işlemi yapılamaz.');
+                throw new LogicException(__('errors.subscription.passive_operation'));
             }
 
             $active = $this->subscriptions->activeFor($locked);
 
             if ($active === null) {
-                throw new LogicException('Geri alınacak aktif abonelik yok.');
+                throw new LogicException(__('errors.subscription.no_active_revoke'));
             }
 
             if ($active->canceled_at === null) {
-                throw new LogicException('Bu abonelikte planlı iptal yok.');
+                throw new LogicException(__('errors.subscription.no_scheduled_cancel'));
             }
 
             $active->update(['canceled_at' => null]);
