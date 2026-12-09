@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Modules\Auth\Notifications\TenantResetPasswordNotification;
+use App\Modules\I18n\Locales;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
 use Database\Factories\UserFactory;
@@ -23,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $email
  * @property string $role
+ * @property string|null $locale Interface locale (en|tr, nullable = unset).
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $remember_token
@@ -101,10 +103,26 @@ class User extends Authenticatable implements CanResetPassword, MustVerifyEmail
     /**
      * Send the reset link synchronously (never queued) with a canonical
      * URL built from the USER's own tenant + trusted BASE_DOMAIN — never
-     * from the incoming request host.
+     * from the incoming request host. The mail renders in the recipient's
+     * own locale (users.locale, else the current request's host-only
+     * locale cookie, else 'en') via the notification locale, so one
+     * recipient's language can never leak into another's mail.
      */
     public function sendPasswordResetNotification($token): void
     {
-        $this->notify(new TenantResetPasswordNotification($token));
+        $locale = Locales::normalize($this->getAttribute('locale'))
+            ?? Locales::fromCookie(request())
+            ?? Locales::default();
+
+        $this->notify((new TenantResetPasswordNotification($token))->locale($locale));
+    }
+
+    /**
+     * Backup mail locale for any notification sent without an explicit
+     * ->locale(): the user's own stored locale, else the default.
+     */
+    public function preferredLocale(): string
+    {
+        return Locales::normalize($this->getAttribute('locale')) ?? Locales::default();
     }
 }
