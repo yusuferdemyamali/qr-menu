@@ -285,3 +285,15 @@ Finally scan **both downloaded PNG and SVG** on a real phone and record the corr
 4. Recheck liveness, apex/two-tenant SSR, login/admin separation, media and inactive503 after recovery. Restarting an unchanged image must not repeat migrations or regenerate keys. Keep logs restricted; do not publish reset URLs, credentials or session data.
 
 References: [FrankenPHP Docker](https://frankenphp.dev/docs/docker/), [Traefik host rules](https://doc.traefik.io/traefik/reference/routing-configuration/http/routing/rules-and-priority/), [Traefik DNS-01](https://doc.traefik.io/traefik/https/acme/#dnschallenge), [Cloudflare wildcard DNS](https://developers.cloudflare.com/dns/manage-dns-records/reference/wildcard-dns-records/), [Cloudflare Full (strict)](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/).
+
+## Self-host quick start (Docker)
+
+```sh
+cp .env.docker.example .env.docker   # then set APP_KEY, BASE_DOMAIN, secrets
+docker compose -f compose.selfhost.yaml up -d postgres redis
+docker compose -f compose.selfhost.yaml run --rm app php artisan migrate --force
+docker compose -f compose.selfhost.yaml up -d app
+docker compose -f compose.selfhost.yaml exec app php artisan menuvilla:demo   # optional demo content
+```
+
+Open `http://demo-bistro.qrmenu.localhost:8000/`. Operator docs: [docker](docs/deployment/docker.md), [configuration](docs/deployment/configuration.md), [production](docs/deployment/production.md), [backup & restore](docs/deployment/backup-restore.md), [troubleshooting](docs/deployment/troubleshooting.md).
