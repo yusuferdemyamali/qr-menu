@@ -7,6 +7,10 @@
 # libraries match. Node 26 is copied from the pinned node image into the
 # builder because `npm run build` invokes `php artisan wayfinder:generate`.
 
+# Build-time OCI metadata (populated by CI via --build-arg from git).
+ARG REVISION=unknown
+ARG VERSION=dev
+
 # ---------------------------------------------------------------- builder
 FROM docker.io/dunglas/frankenphp:1.14.0-php8.5.13-trixie AS builder
 
@@ -55,13 +59,25 @@ ENV APP_ENV=production \
     DB_PASSWORD=build \
     TRUSTED_PROXIES=
 
+# Dependency layers first: they rebuild ONLY when the lockfiles change.
+# composer install keeps --no-scripts (no artisan yet) but MUST generate
+# the autoloader here: `npm run build` invokes `php artisan
+# wayfinder:generate`, which cannot boot without vendor/autoload.php.
+# The authoritative dump below refreshes it once the full source is in.
+COPY composer.json composer.lock ./
+RUN composer install --no-interaction --prefer-dist --no-dev --no-scripts
+
+# .npmrc travels with the JS manifests: it carries registry/script policy
+# (ignore-scripts) that `npm ci` must honour.
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --allow-remote=all --no-audit --no-fund
+
+# Full source LAST: app edits never invalidate the dependency layers above.
 COPY . .
 
 RUN mkdir -p storage/app/private storage/app/public storage/logs \
         storage/framework/cache storage/framework/sessions storage/framework/views \
         bootstrap/cache \
-    && composer install --no-interaction --prefer-dist --no-dev --no-scripts \
-    && npm ci --allow-remote=all --no-audit --no-fund \
     && npm run build \
     && rm -rf node_modules \
     && composer dump-autoload --no-interaction --no-dev --optimize --classmap-authoritative \
@@ -69,6 +85,15 @@ RUN mkdir -p storage/app/private storage/app/public storage/logs \
 
 # ---------------------------------------------------------------- runtime
 FROM docker.io/dunglas/frankenphp:1.14.0-php8.5.13-trixie
+
+ARG REVISION=unknown
+ARG VERSION=dev
+
+LABEL org.opencontainers.image.title="QR Menu" \
+    org.opencontainers.image.description="QR Menu SaaS: single-service FrankenPHP production image (classic per-request mode)" \
+    org.opencontainers.image.source="https://github.com/yusuferdemyamali/qr-menu" \
+    org.opencontainers.image.revision="${REVISION}" \
+    org.opencontainers.image.version="${VERSION}"
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl libcap2-bin \
@@ -88,6 +113,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Start from the stock production php.ini; deploy/php.ini only overrides it.
+# opcache lives in deploy/php.ini alone — never duplicated here.
 # Drop the net-bind capability granted by the base image (port :8080 needs
 # no privileges). Deliberately NO broad `|| true` here: any failure in this
 # step must fail the build visibly.
@@ -98,12 +124,17 @@ RUN cp /usr/local/etc/php/php.ini-production /usr/local/etc/php/php.ini \
 
 WORKDIR /app
 
+# Only /app travels from the builder, so builder tooling (composer binary,
+# npm caches) and node_modules (removed above) never reach the runtime.
+# No config/route/view cache is baked here: the entrypoint warms those
+# caches at RUNTIME from operator env (see deploy/entrypoint.sh).
 COPY --from=builder /app /app
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 COPY deploy/php.ini /usr/local/etc/php/conf.d/50-qrmenu.ini
 COPY deploy/entrypoint.sh /usr/local/bin/qrmenu-entrypoint.sh
 
 # Code stays root-owned; only runtime-writable paths belong to www-data.
+# 0775 on dirs (never 777): www-data writes, root-owned code stays read-only.
 RUN chmod 0755 /usr/local/bin/qrmenu-entrypoint.sh \
     && mkdir -p storage/app/private storage/app/public storage/logs \
         storage/framework/cache storage/framework/sessions storage/framework/views \
@@ -127,7 +158,18 @@ ENV APP_ENV=production \
 
 EXPOSE 8080
 
+# Image-level liveness probe for orchestrators WITHOUT compose healthchecks
+# (plain `podman run` / `docker run`). Laravel's /up passes through the
+# global tenant-host middleware, which 404s unknown hosts — raw IPs
+# included — so the probe MUST send BASE_DOMAIN as Host, exactly like the
+# compose healthcheck does. Host validation is never weakened to satisfy a
+# probe: -f treats the 404-from-wrong-Host as failure instead.
+HEALTHCHECK --interval=15s --timeout=6s --start-period=60s --retries=5 \
+    CMD curl -fsS -m 5 -H "Host: ${BASE_DOMAIN:-localhost}" http://127.0.0.1:8080/up > /dev/null || exit 1
+
 USER www-data
 
+# exec-form entrypoint preserves signals (graceful shutdown); logs go to
+# stderr via LOG_CHANNEL=stderr + php.ini error_log=/dev/stderr.
 ENTRYPOINT ["/usr/local/bin/qrmenu-entrypoint.sh"]
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]

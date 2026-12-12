@@ -1,0 +1,32 @@
+# QR Menu image-only install overlay (no local build).
+#
+# ASSUMPTION (self-hosted base contract): the base file this overlays defines
+# an `app` service with `build:` + `image: ${APP_IMAGE:-...}` — the same
+# convention compose.dokploy.yaml already uses. (Lane A's self-hosted file
+# was not present when this overlay was written; it is designed against that
+# convention, and verified below against compose.dokploy.yaml.)
+#
+# DRY: this file changes ONLY the image source + pull behaviour. Every env
+# var, volume, network, healthcheck, restart policy and Traefik label comes
+# from the base file, so a source build (`... up -d --build`) and an image
+# install (`APP_IMAGE=... ... up -d`) behave identically. Services sharing
+# ${APP_IMAGE} (e.g. the Dokploy `scheduler`) follow the same image
+# automatically — rollback is `APP_IMAGE=<older tag|digest>` + `up -d`.
+#
+# Verified today against the Dokploy file (same convention):
+#   APP_IMAGE=ghcr.io/yusuferdemyamali/qr-menu:1.2.3 \
+#     docker compose -f compose.dokploy.yaml -f compose.ghcr.yaml config \
+#     | grep -E 'image:|pull_policy'
+#
+# Image-only install (replace <base> with the self-hosted file once Lane A
+# lands it; until then compose.dokploy.yaml works the same way):
+#   export APP_IMAGE=ghcr.io/yusuferdemyamali/qr-menu:1.2.3   # or :latest, or @sha256:<digest>
+#   docker compose -f <base> -f compose.ghcr.yaml pull
+#   docker compose -f <base> -f compose.ghcr.yaml up -d
+# Source build (identical behaviour, no overlay):
+#   docker compose -f <base> up -d --build
+
+services:
+  app:
+    image: ${APP_IMAGE:?APP_IMAGE is required, e.g. APP_IMAGE=ghcr.io/yusuferdemyamali/qr-menu:1.2.3}
+    pull_policy: always
