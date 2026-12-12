@@ -245,7 +245,7 @@ class MenuvillaDemoSeeder extends Seeder
                     }
 
                     $pageId = (int) $page->getKey();
-                    foreach (array_values($spec['blocks']) as $index => $block) {
+                    foreach ($spec['blocks'] as $index => $block) {
                         $existing = PageBlock::query()
                             ->where('tenant_id', $tenantId)
                             ->where('page_id', $pageId)
