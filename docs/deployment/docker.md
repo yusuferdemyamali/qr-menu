@@ -12,7 +12,7 @@ For every variable, see `configuration.md`. For going live, read
 | Name | Value |
 | --- | --- |
 | Compose file | `compose.selfhost.yaml` |
-| Image | `ghcr.io/yusuferdemyamli/qr-menu` |
+| Image | `ghcr.io/yusuferdemyamali/qr-menu` |
 | Env template | `.env.docker.example` |
 | Default base domain (local) | `qrmenu.localhost` |
 | Local HTTP | `127.0.0.1:8000` |

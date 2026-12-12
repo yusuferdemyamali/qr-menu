@@ -33,176 +33,177 @@
 # (hard-required APP_KEY/BASE_DOMAIN, no auto-migrate) is unchanged.
 
 x-selfhost-app-env: &selfhost-app-env
-  APP_NAME: ${APP_NAME:-QR Menu}
-  APP_ENV: ${APP_ENV:-local}
-  APP_DEBUG: ${APP_DEBUG:-false}
-  # Empty here = generated once by init, persisted in the secrets volume.
-  APP_KEY: ${APP_KEY:-}
-  APP_URL: ${APP_URL:-http://${BASE_DOMAIN:-qrmenu.localhost}:8000}
-  BASE_DOMAIN: ${BASE_DOMAIN:-qrmenu.localhost}
-  APP_LOCALE: ${APP_LOCALE:-tr}
-  APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE:-en}
-  LOG_CHANNEL: stderr
-  LOG_LEVEL: ${LOG_LEVEL:-info}
-  DB_CONNECTION: pgsql
-  DB_HOST: postgres
-  DB_PORT: '5432'
-  DB_DATABASE: ${DB_NAME:-qrmenu}
-  DB_USERNAME: ${DB_USERNAME:-qrmenu}
-  # Local-only defaults; change when the host is reachable from outside.
-  DB_PASSWORD: ${DB_PASSWORD:-qrmenu-local-db-change-me}
-  SESSION_DRIVER: database
-  # Plain-HTTP local default (entrypoint prod default true would break login).
-  SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
-  CACHE_STORE: redis
-  REDIS_CLIENT: predis
-  REDIS_HOST: redis
-  REDIS_PORT: '6379'
-  REDIS_PASSWORD: ${REDIS_PASSWORD:-qrmenu-local-redis-change-me}
-  QUEUE_CONNECTION: sync
-  MAIL_MAILER: ${MAIL_MAILER:-array}
-  FILESYSTEM_DISK: local
-  BUSINESS_MEDIA_DISK: local
-  SELFHOST_BOOTSTRAP: '1'
-  SELFHOST_SECRETS_DIR: /run/qrmenu-secrets
+    APP_NAME: ${APP_NAME:-QR Menu}
+    APP_ENV: ${APP_ENV:-local}
+    APP_DEBUG: ${APP_DEBUG:-false}
+    # Empty here = generated once by init, persisted in the secrets volume.
+    APP_KEY: ${APP_KEY:-}
+    APP_URL: ${APP_URL:-http://${BASE_DOMAIN:-qrmenu.localhost}:8000}
+    BASE_DOMAIN: ${BASE_DOMAIN:-qrmenu.localhost}
+    APP_LOCALE: ${APP_LOCALE:-tr}
+    APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE:-en}
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: '5432'
+    DB_DATABASE: ${DB_NAME:-qrmenu}
+    DB_USERNAME: ${DB_USERNAME:-qrmenu}
+    # Local-only defaults; change when the host is reachable from outside.
+    DB_PASSWORD: ${DB_PASSWORD:-qrmenu-local-db-change-me}
+    SESSION_DRIVER: database
+    # Plain-HTTP local default (entrypoint prod default true would break login).
+    SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+    CACHE_STORE: redis
+    REDIS_CLIENT: predis
+    REDIS_HOST: redis
+    REDIS_PORT: '6379'
+    REDIS_PASSWORD: ${REDIS_PASSWORD:-qrmenu-local-redis-change-me}
+    QUEUE_CONNECTION: sync
+    MAIL_MAILER: ${MAIL_MAILER:-array}
+    FILESYSTEM_DISK: local
+    BUSINESS_MEDIA_DISK: local
+    SELFHOST_BOOTSTRAP: '1'
+    SELFHOST_SECRETS_DIR: /run/qrmenu-secrets
 
 services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: ${APP_IMAGE:-qrmenu-app:selfhost}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      init:
-        condition: service_completed_successfully
-    environment:
-      <<: *selfhost-app-env
-    ports:
-      - ${HTTP_PORT:-8000}:8080
-    volumes:
-      - media:/app/storage/app/private
-      - secrets:/run/qrmenu-secrets
-    networks:
-      - qrmenu-internal
-    healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'curl -fsS -m 5 -H "Host: $${BASE_DOMAIN}" http://127.0.0.1:8080/up > /dev/null',
-        ]
-      interval: 15s
-      timeout: 6s
-      retries: 5
-      start_period: 60s
-    restart: unless-stopped
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        image: ${APP_IMAGE:-qrmenu-app:selfhost}
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+            init:
+                condition: service_completed_successfully
+        environment:
+            <<: *selfhost-app-env
+        ports:
+            - ${HTTP_PORT:-8000}:8080
+        volumes:
+            - media:/app/storage/app/private
+            - secrets:/run/qrmenu-secrets
+        networks:
+            - qrmenu-internal
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'curl -fsS -m 5 -H "Host: $${BASE_DOMAIN}" http://127.0.0.1:8080/up > /dev/null',
+                ]
+            interval: 15s
+            timeout: 6s
+            retries: 5
+            start_period: 60s
+        restart: unless-stopped
 
-  # Lifecycle scheduler (justified by routes/console.php): runs
-  # `schedule:work` (every-minute loop, due jobs only). Exactly ONE replica;
-  # overlapping hosts are additionally guarded by in-code mutexes
-  # (withoutOverlapping + onOneServer). Same image/env as app, no ports.
-  scheduler:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: ${APP_IMAGE:-qrmenu-app:selfhost}
-    command: ['php', 'artisan', 'schedule:work']
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      init:
-        condition: service_completed_successfully
-    environment:
-      <<: *selfhost-app-env
-    volumes:
-      - media:/app/storage/app/private
-      - secrets:/run/qrmenu-secrets
-    networks:
-      - qrmenu-internal
-    restart: unless-stopped
+    # Lifecycle scheduler (justified by routes/console.php): runs
+    # `schedule:work` (every-minute loop, due jobs only). Exactly ONE replica;
+    # overlapping hosts are additionally guarded by in-code mutexes
+    # (withoutOverlapping + onOneServer). Same image/env as app, no ports.
+    scheduler:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        image: ${APP_IMAGE:-qrmenu-app:selfhost}
+        command: ['php', 'artisan', 'schedule:work']
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+            init:
+                condition: service_completed_successfully
+        environment:
+            <<: *selfhost-app-env
+        volumes:
+            - media:/app/storage/app/private
+            - secrets:/run/qrmenu-secrets
+        networks:
+            - qrmenu-internal
+        restart: unless-stopped
 
-  # Idempotent one-shot bootstrap (see header). Single runner by construction:
-  # app/scheduler wait for service_completed_successfully.
-  init:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: ${APP_IMAGE:-qrmenu-app:selfhost}
-    command: ['selfhost-init']
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    environment:
-      <<: *selfhost-app-env
-    volumes:
-      - media:/app/storage/app/private
-      - secrets:/run/qrmenu-secrets
-    networks:
-      - qrmenu-internal
-    restart: 'no'
+    # Idempotent one-shot bootstrap (see header). Single runner by construction:
+    # app/scheduler wait for service_completed_successfully.
+    init:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        image: ${APP_IMAGE:-qrmenu-app:selfhost}
+        command: ['selfhost-init']
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        environment:
+            <<: *selfhost-app-env
+        volumes:
+            - media:/app/storage/app/private
+            - secrets:/run/qrmenu-secrets
+        networks:
+            - qrmenu-internal
+        restart: 'no'
 
-  postgres:
-    image: docker.io/library/postgres:18
-    environment:
-      POSTGRES_USER: ${DB_USERNAME:-qrmenu}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-qrmenu-local-db-change-me}
-      POSTGRES_DB: ${DB_NAME:-qrmenu}
-    volumes:
-      - pgdata:/var/lib/postgresql
-    networks:
-      - qrmenu-internal
-    healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"',
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-    restart: unless-stopped
+    postgres:
+        image: docker.io/library/postgres:18
+        environment:
+            POSTGRES_USER: ${DB_USERNAME:-qrmenu}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:-qrmenu-local-db-change-me}
+            POSTGRES_DB: ${DB_NAME:-qrmenu}
+        volumes:
+            - pgdata:/var/lib/postgresql
+        networks:
+            - qrmenu-internal
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"',
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 30s
+        restart: unless-stopped
 
-  redis:
-    image: docker.io/library/redis:7-alpine
-    # Password rendered into a conf file at runtime (never on a cmdline, so
-    # it stays out of `ps`/logs). Compose $$ escapes to runtime $.
-    command:
-      - sh
-      - -c
-      - >-
-        umask 077;
-        printf 'requirepass %s\nappendonly yes\n' "$$REDIS_PASSWORD" > /tmp/redis.conf
-        && exec redis-server /tmp/redis.conf
-    environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-qrmenu-local-redis-change-me}
-      # REDISCLI_AUTH feeds the healthcheck below without CLI flags.
-      REDISCLI_AUTH: ${REDIS_PASSWORD:-qrmenu-local-redis-change-me}
-    volumes:
-      - redisdata:/data
-    networks:
-      - qrmenu-internal
-    healthcheck:
-      test: ['CMD-SHELL', 'redis-cli --no-auth-warning ping | grep -q PONG']
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 20s
-    restart: unless-stopped
+    redis:
+        image: docker.io/library/redis:7-alpine
+        # Password rendered into a conf file at runtime (never on a cmdline, so
+        # it stays out of `ps`/logs). Compose $$ escapes to runtime $.
+        command:
+            - sh
+            - -c
+            - >-
+                umask 077;
+                printf 'requirepass %s\nappendonly yes\n' "$$REDIS_PASSWORD" > /tmp/redis.conf
+                && exec redis-server /tmp/redis.conf
+        environment:
+            REDIS_PASSWORD: ${REDIS_PASSWORD:-qrmenu-local-redis-change-me}
+            # REDISCLI_AUTH feeds the healthcheck below without CLI flags.
+            REDISCLI_AUTH: ${REDIS_PASSWORD:-qrmenu-local-redis-change-me}
+        volumes:
+            - redisdata:/data
+        networks:
+            - qrmenu-internal
+        healthcheck:
+            test:
+                ['CMD-SHELL', 'redis-cli --no-auth-warning ping | grep -q PONG']
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 20s
+        restart: unless-stopped
 
 networks:
-  qrmenu-internal:
-    internal: true
+    qrmenu-internal:
+        internal: true
 
 volumes:
-  pgdata:
-  redisdata:
-  media:
-  secrets:
+    pgdata:
+    redisdata:
+    media:
+    secrets:

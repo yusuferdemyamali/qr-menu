@@ -6,7 +6,7 @@ tickets — supply via a protected environment file or the platform's
 secret store.
 
 Conventions used here: Compose file `compose.selfhost.yaml`, image
-`ghcr.io/yusuferdemyamli/qr-menu`, env template `.env.docker.example`,
+`ghcr.io/yusuferdemyamali/qr-menu`, env template `.env.docker.example`,
 `BASE_DOMAIN` default `qrmenu.localhost`, local HTTP `127.0.0.1:8000`.
 
 ## Identity and URLs
