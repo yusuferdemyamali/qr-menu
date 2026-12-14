@@ -91,6 +91,7 @@ return [
         'count' => 'Choose from :count themes — your menu stays the same.',
         'demo_note' => 'Example: Avlu Mutfak.',
         'cta' => 'Browse themes',
+        'cta_demo' => 'Try the live demo',
         'stage_alt' => 'Sample :label theme: :description',
         'prev' => 'Previous theme',
         'next' => 'Next theme',

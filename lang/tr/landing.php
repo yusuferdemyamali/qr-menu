@@ -91,6 +91,7 @@ return [
         'count' => ':count farklı tema arasından seçin — menünüz aynı kalır.',
         'demo_note' => 'Örnek: Avlu Mutfak.',
         'cta' => 'Temaları inceleyin',
+        'cta_demo' => 'Canlı demoyu deneyin',
         'stage_alt' => 'Örnek :label teması: :description',
         'prev' => 'Önceki tema',
         'next' => 'Sonraki tema',
