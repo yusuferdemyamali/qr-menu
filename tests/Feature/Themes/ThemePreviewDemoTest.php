@@ -17,8 +17,8 @@ use Tests\TestCase;
  * Locked contract: the owner live preview (/yonetim/gorunum/onizleme)
  * reuses MenuThemeRenderer::preview. When the tenant's real menu is empty,
  * the preview swaps in the synthetic ThemeDemoMenu (same
- * BusinessMenuReader::toArray shape, real business header, 9 demo products
- * in 3 categories) and flags is_demo_preview so Blade shows the
+ * BusinessMenuReader::toArray shape, real business header, 24 demo products
+ * in 6 categories) and flags is_demo_preview so Blade shows the
  * informational marker. The demo is never persisted (no category/product
  * rows), never mixed with real rows, and never served on the public QR
  * menu — the public path always renders the untouched reader array with
@@ -46,12 +46,27 @@ class ThemePreviewDemoTest extends TestCase
             'Flat White',
             'Iced Latte',
             'Americano',
+            'Turkish Coffee',
             'Classic Burger',
             'Margherita Pizza',
             'Sezar Salata',
+            'Club Sandwich',
             'San Sebastian',
             'Çikolatalı Brownie',
             'Tiramisu',
+            'Cheesecake',
+            'Sucuk Menemen',
+            'Avocado Toast',
+            'Butter Croissant',
+            'Granola Bowl',
+            'Lemonade',
+            'Fresh Orange Juice',
+            'Iced Tea',
+            'Chocolate Milkshake',
+            'Truffle Fries',
+            'Hummus & Pita',
+            'Onion Rings',
+            'Garlic Bread',
         ];
     }
 
@@ -271,12 +286,12 @@ class ThemePreviewDemoTest extends TestCase
         $this->assertSame($business, $demo['business'], 'Demo keeps the real business header untouched.');
         $this->assertFalse($demo['is_empty']);
 
-        $this->assertSame(['Kahveler', 'Ana Yemekler', 'Tatlılar'], array_column($demo['categories'], 'name'));
+        $this->assertSame(['Kahveler', 'Ana Yemekler', 'Tatlılar', 'Kahvaltı', 'Soğuk İçecekler', 'Atıştırmalıklar'], array_column($demo['categories'], 'name'));
 
         $products = [];
         foreach ($demo['categories'] as $category) {
             $this->assertLessThan(0, $category['id'], 'Demo category ids are synthetic.');
-            $this->assertCount(3, $category['products']);
+            $this->assertCount(4, $category['products']);
 
             foreach ($category['products'] as $product) {
                 $this->assertLessThan(0, $product['id'], 'Demo product ids are synthetic.');

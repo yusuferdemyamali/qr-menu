@@ -1,0 +1,84 @@
+{
+  "generated": "2026-12-13T13:37:23.049Z",
+  "slug": "harbor-klrh",
+  "shots": [
+    {
+      "file": "registration-desktop.png",
+      "bytes": 105517,
+      "lang": "en",
+      "url": "http://qrmenu.localhost:8000/kayit"
+    },
+    {
+      "file": "dashboard-desktop.png",
+      "bytes": 112927,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim"
+    },
+    {
+      "file": "menu-desktop.png",
+      "bytes": 105889,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/menu"
+    },
+    {
+      "file": "appearance-desktop.png",
+      "bytes": 178659,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/gorunum"
+    },
+    {
+      "file": "qr-desktop.png",
+      "bytes": 105063,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/qr-kod"
+    },
+    {
+      "file": "visitor-desktop-en.png",
+      "bytes": 89486,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/"
+    },
+    {
+      "file": "registration-mobile.png",
+      "bytes": 138308,
+      "lang": "en",
+      "url": "http://qrmenu.localhost:8000/kayit"
+    },
+    {
+      "file": "dashboard-mobile.png",
+      "bytes": 115604,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim"
+    },
+    {
+      "file": "menu-mobile.png",
+      "bytes": 119366,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/menu"
+    },
+    {
+      "file": "appearance-mobile.png",
+      "bytes": 249041,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/gorunum"
+    },
+    {
+      "file": "qr-mobile.png",
+      "bytes": 90986,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/qr-kod"
+    },
+    {
+      "file": "visitor-mobile-en.png",
+      "bytes": 218393,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/"
+    },
+    {
+      "file": "visitor-mobile-tr.png",
+      "bytes": 216334,
+      "lang": "tr",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/"
+    }
+  ]
+}

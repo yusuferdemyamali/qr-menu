@@ -1,0 +1,157 @@
+{
+  "slug": "harbor-klrh",
+  "base": "http://qrmenu.localhost:8000",
+  "generated": "2026-12-13T13:37:23.048Z",
+  "videoD": "/tmp/opencode/qrmenu-showcase-video/page@fc773f99d31591395b5c687ef9bba97b.webm",
+  "videoM": "/tmp/opencode/qrmenu-showcase-video/page@3e9a381873e21b75ac30f589c96bb7e9.webm",
+  "downloads": [
+    {
+      "name": "qr.png",
+      "bytes": 6959,
+      "path": "/tmp/opencode/qrmenu-showcase-harbor-klrh.png"
+    },
+    {
+      "name": "qr.svg",
+      "bytes": 5612,
+      "path": "/tmp/opencode/qrmenu-showcase-harbor-klrh.svg"
+    }
+  ],
+  "shots": [
+    {
+      "file": "registration-desktop.png",
+      "bytes": 105517,
+      "lang": "en",
+      "url": "http://qrmenu.localhost:8000/kayit"
+    },
+    {
+      "file": "dashboard-desktop.png",
+      "bytes": 112927,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim"
+    },
+    {
+      "file": "menu-desktop.png",
+      "bytes": 105889,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/menu"
+    },
+    {
+      "file": "appearance-desktop.png",
+      "bytes": 178659,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/gorunum"
+    },
+    {
+      "file": "qr-desktop.png",
+      "bytes": 105063,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/qr-kod"
+    },
+    {
+      "file": "visitor-desktop-en.png",
+      "bytes": 89486,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/"
+    },
+    {
+      "file": "registration-mobile.png",
+      "bytes": 138308,
+      "lang": "en",
+      "url": "http://qrmenu.localhost:8000/kayit"
+    },
+    {
+      "file": "dashboard-mobile.png",
+      "bytes": 115604,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim"
+    },
+    {
+      "file": "menu-mobile.png",
+      "bytes": 119366,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/menu"
+    },
+    {
+      "file": "appearance-mobile.png",
+      "bytes": 249041,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/gorunum"
+    },
+    {
+      "file": "qr-mobile.png",
+      "bytes": 90986,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/yonetim/qr-kod"
+    },
+    {
+      "file": "visitor-mobile-en.png",
+      "bytes": 218393,
+      "lang": "en",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/"
+    },
+    {
+      "file": "visitor-mobile-tr.png",
+      "bytes": 216334,
+      "lang": "tr",
+      "url": "http://harbor-klrh.qrmenu.localhost:8000/"
+    }
+  ],
+  "milestones": [
+    {
+      "name": "launch",
+      "at_ms": 0
+    },
+    {
+      "name": "landing-en",
+      "at_ms": 278
+    },
+    {
+      "name": "registered",
+      "at_ms": 1939
+    },
+    {
+      "name": "logged-in",
+      "at_ms": 2786
+    },
+    {
+      "name": "activated",
+      "at_ms": 5243
+    },
+    {
+      "name": "categories",
+      "at_ms": 11066
+    },
+    {
+      "name": "products",
+      "at_ms": 16244
+    },
+    {
+      "name": "price-edit",
+      "at_ms": 18881
+    },
+    {
+      "name": "soldout-toggle",
+      "at_ms": 22643
+    },
+    {
+      "name": "appearance-saved",
+      "at_ms": 29693
+    },
+    {
+      "name": "qr",
+      "at_ms": 30788
+    },
+    {
+      "name": "visitor-en",
+      "at_ms": 31424
+    },
+    {
+      "name": "mobile-en",
+      "at_ms": 36455
+    },
+    {
+      "name": "mobile-tr",
+      "at_ms": 37203
+    }
+  ]
+}

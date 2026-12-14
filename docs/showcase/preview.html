@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showcase finals — local review (file://)</title>
+<style>
+  :root { --forest:#18251C; --lime:#C5F36B; --ivory:#F7F8F2; --sage:#68736C; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ivory); color:var(--forest);
+    font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { background:var(--forest); color:var(--ivory); padding:28px 32px; }
+  header h1 { margin:0 0 6px; font-size:26px; }
+  header p { margin:0; color:var(--lime); font-size:14px; }
+  main { max-width:1200px; margin:0 auto; padding:24px 20px 64px; }
+  section { margin:36px 0; }
+  h2 { font-size:20px; border-bottom:4px solid var(--lime); display:inline-block;
+    padding-bottom:4px; margin:0 0 6px; }
+  .note { color:var(--sage); font-size:13px; margin:0 0 12px; }
+  figure { margin:0 0 20px; background:#fff; border:1px solid #dfe3d8;
+    border-radius:12px; padding:12px; }
+  figcaption { font-size:13px; color:var(--sage); margin-top:8px;
+    word-break:break-all; }
+  figcaption code { color:var(--forest); }
+  img, video { max-width:100%; height:auto; display:block; border-radius:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:12px; }
+  .grid figure { margin:0; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:800px){ .row { grid-template-columns:1fr; } }
+  a { color:var(--forest); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Showcase finals — local review</h1>
+  <p>Static relative links only — open via file://, no app routes. Sources: docs/assets/ASSET_LOG.json</p>
+</header>
+<main>
+  <section>
+    <h2>Banner + social</h2>
+    <p class="note">1600×600 banner and 1280×640 social preview. EN composites of live captures.</p>
+    <figure><img src="../assets/branding/banner.png" alt="banner"><figcaption><code>docs/assets/branding/banner.png</code></figcaption></figure>
+    <figure><img src="../assets/branding/social-preview.png" alt="social preview"><figcaption><code>docs/assets/branding/social-preview.png</code></figcaption></figure>
+  </section>
+  <section>
+    <h2>Overview + menu management</h2>
+    <p class="note">1600×900 EN composites of the live walkthrough tenant.</p>
+    <figure><img src="../assets/branding/overview.png" alt="overview"><figcaption><code>docs/assets/branding/overview.png</code></figcaption></figure>
+    <figure><img src="../assets/branding/menu-management.png" alt="menu management"><figcaption><code>docs/assets/branding/menu-management.png</code></figcaption></figure>
+  </section>
+  <section>
+    <h2>Mobile preview</h2>
+    <p class="note">1200×900 — three 390×844 phones (dashboard, guest menu, menu management).</p>
+    <figure><img src="../assets/branding/mobile-preview.png" alt="mobile preview"><figcaption><code>docs/assets/branding/mobile-preview.png</code></figcaption></figure>
+  </section>
+  <section>
+    <h2>Theme showcase</h2>
+    <p class="note">5×2 grid plus the 10 individual finals (780×1280).</p>
+    <figure><img src="../assets/themes/theme-showcase.webp" alt="theme showcase grid"><figcaption><code>docs/assets/themes/theme-showcase.webp</code></figcaption></figure>
+    <div class="grid">
+      <figure><img loading="lazy" src="../assets/themes/canvas.webp" alt="Canvas"><figcaption>canvas</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/themes/espresso.webp" alt="Espresso"><figcaption>espresso</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/themes/noir.webp" alt="Noir"><figcaption>noir</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/themes/riviera.webp" alt="Riviera"><figcaption>riviera</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/themes/botanica.webp" alt="Botanica"><figcaption>botanica</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/themes/street.webp" alt="Street"><figcaption>street</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/themes/sakura.webp" alt="Sakura"><figcaption>sakura</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/themes/patisserie.webp" alt="Patisserie"><figcaption>patisserie</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/themes/azure.webp" alt="Azure"><figcaption>azure</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/themes/bistro.webp" alt="Bistro"><figcaption>bistro</figcaption></figure>
+    </div>
+  </section>
+  <section>
+    <h2>Demo video</h2>
+    <p class="note">1920×1080 H.264 with EN title cards (or EN stills slideshow if the live edit was blocked — see ASSET_LOG gaps).</p>
+    <div class="row">
+      <figure><video controls preload="metadata" src="../assets/demo/demo.mp4"></video><figcaption><code>docs/assets/demo/demo.mp4</code></figcaption></figure>
+      <figure><img loading="lazy" src="../assets/demo/demo.webp" alt="demo loop"><figcaption><code>docs/assets/demo/demo.webp</code></figcaption></figure>
+    </div>
+  </section>
+  <section>
+    <h2>Raw EN captures (provenance)</h2>
+    <p class="note">Unmodified Playwright screenshots — desktop 1440×900, mobile 390×844@2x. TR alternatives live in raw-tr/.</p>
+    <div class="grid">
+      <figure><img loading="lazy" src="../assets/raw/landing-desktop.png" alt="landing"><figcaption>raw/landing-desktop.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/registration-desktop.png" alt="registration"><figcaption>raw/registration-desktop.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/registration-mobile.png" alt="registration mobile"><figcaption>raw/registration-mobile.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/dashboard-desktop.png" alt="dashboard"><figcaption>raw/dashboard-desktop.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/dashboard-mobile.png" alt="dashboard mobile"><figcaption>raw/dashboard-mobile.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/menu-desktop.png" alt="menu"><figcaption>raw/menu-desktop.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/menu-mobile.png" alt="menu mobile"><figcaption>raw/menu-mobile.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/appearance-desktop.png" alt="appearance"><figcaption>raw/appearance-desktop.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/appearance-mobile.png" alt="appearance mobile"><figcaption>raw/appearance-mobile.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/qr-desktop.png" alt="qr"><figcaption>raw/qr-desktop.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/qr-mobile.png" alt="qr mobile"><figcaption>raw/qr-mobile.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/visitor-mobile-en.png" alt="visitor mobile EN"><figcaption>raw/visitor-mobile-en.png</figcaption></figure>
+      <figure><img loading="lazy" src="../assets/raw/visitor-mobile-tr.png" alt="visitor mobile TR"><figcaption>raw/visitor-mobile-tr.png</figcaption></figure>
+    </div>
+  </section>
+</main>
+</body>
+</html>
