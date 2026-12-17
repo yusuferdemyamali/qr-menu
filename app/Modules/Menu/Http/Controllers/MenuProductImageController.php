@@ -5,9 +5,11 @@ namespace App\Modules\Menu\Http\Controllers;
 use App\Modules\Menu\Models\Product;
 use App\Modules\Subscriptions\Services\PublicSubscriptionGate;
 use App\Modules\Tenancy\TenantContext;
+use App\Shared\Media\MediaResponse;
 use App\Shared\Media\TenantImageRendition;
 use App\Shared\Media\TenantMediaStorage;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -19,11 +21,15 @@ use Throwable;
  * (including hidden ones); the public route serves only images of visible
  * products in visible categories of the current host tenant.
  *
- * Phase 08: the PUBLIC route is private,no-store (never a long-lived
- * public/immutable cache) so deactivation or hiding cannot be bypassed by
- * a retained copy. Previously downloaded/cached bytes cannot be revoked;
- * this only stops NEW public responses from being retained. The owner
- * route stays private + short-lived.
+ * WS-C / PERF-002: every request still re-checks tenant, product and
+ * category visibility from fresh DB rows BEFORE any cache decision, so the
+ * PUBLIC route uses `private, max-age=0, must-revalidate` + a strong ETag:
+ * the browser must revalidate on every reuse (instant hiding/deactivation
+ * preserved) and a repeat view costs a 304 with zero body bytes instead of
+ * re-downloading the image. No long-lived public/immutable cache is used.
+ * Previously downloaded bytes cannot be revoked; a browser copy therefore
+ * lives only until its next revalidation. The owner route stays private +
+ * short-lived (also ETag-revalidated).
  */
 class MenuProductImageController
 {
@@ -31,7 +37,7 @@ class MenuProductImageController
     // domain placeholder occupies the first route parameter and non-class
     // controller arguments resolve positionally. Tenant-scoped explicit
     // binding (routes/tenant.php) turns foreign IDs into 404 before this.
-    public function owner(Request $request): StreamedResponse
+    public function owner(Request $request): StreamedResponse|Response
     {
         $product = $request->route('product');
 
@@ -49,10 +55,10 @@ class MenuProductImageController
             abort(404);
         }
 
-        return $this->stream($path, true);
+        return $this->stream($request, $path, true);
     }
 
-    public function public(Request $request, PublicSubscriptionGate $gate): StreamedResponse
+    public function public(Request $request, PublicSubscriptionGate $gate): StreamedResponse|Response
     {
         $gate->ensureAvailable();
 
@@ -85,10 +91,15 @@ class MenuProductImageController
             abort(404);
         }
 
-        return $this->stream($path, false, TenantImageRendition::requestedEdge($request, ['128', '256', '768']));
+        return $this->stream(
+            $request,
+            $path,
+            false,
+            TenantImageRendition::requestedEdge($request, ['128', '256', '768']),
+        );
     }
 
-    private function stream(string $path, bool $private, ?int $edge = null): StreamedResponse
+    private function stream(Request $request, string $path, bool $private, ?int $edge = null): StreamedResponse|Response
     {
         try {
             $disk = TenantMediaStorage::disk();
@@ -112,20 +123,14 @@ class MenuProductImageController
             abort(404);
         }
 
-        try {
-            [$send, $size] = TenantImageRendition::open($disk, $path, $size, $mime, $edge);
-        } catch (Throwable) {
-            abort(404);
-        }
-
-        return response()->stream($send, 200, [
-            'Content-Type' => $mime,
-            'Content-Length' => (string) $size,
-            'Content-Disposition' => 'inline',
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => $private
-                ? 'private, max-age=3600'
-                : 'private, no-store',
-        ]);
+        // ETag is conditional-checked BEFORE opening/rendering the bytes so
+        // a revalidation hit never streams or decodes the image.
+        return MediaResponse::image(
+            $request,
+            MediaResponse::etag($path, $edge, $size),
+            $mime,
+            $private ? MediaResponse::OWNER_CACHE : MediaResponse::PUBLIC_CACHE,
+            fn (): array => TenantImageRendition::open($disk, $path, $size, $mime, $edge),
+        );
     }
 }

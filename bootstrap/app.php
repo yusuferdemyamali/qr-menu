@@ -84,7 +84,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
             // Anonymous read-only public surfaces: stateless stack (no
             // StartSession, no DB session rows). Loaded outside the auto-
-            // web group of routes/web.php on purpose.
+            // web group of routes/web.php on purpose. Media routes load
+            // first (C-owned file) so /medya/* always beats the public
+            // page catchall; both use the single shared `public` group.
+            Route::middleware('public')->group(base_path('routes/media.php'));
             Route::middleware('public')->group(base_path('routes/public.php'));
 
             // Stateful tenant stack (auth + owner management). Files loaded

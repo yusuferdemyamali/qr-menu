@@ -1,9 +1,6 @@
 <?php
 
-use App\Modules\Business\Http\Controllers\BusinessMediaController;
-use App\Modules\Menu\Http\Controllers\MenuProductImageController;
 use App\Modules\Menu\Http\Controllers\PublicMenuController;
-use App\Modules\Pages\Http\Controllers\PageBlockImageController;
 use App\Modules\Pages\Http\Controllers\PublicPageController;
 use App\Modules\Pages\PageSlug;
 use App\Modules\Showcase\Http\Controllers\DemoController;
@@ -42,25 +39,8 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         ->middleware('throttle:public-menu')
         ->name('tenant.menu');
 
-    // Public branding images: current active host tenant only, no auth.
-    Route::get('/medya/{kind}', [BusinessMediaController::class, 'show'])
-        ->where('kind', 'logo|cover')
-        ->middleware('throttle:public-media')
-        ->name('tenant.media');
-
-    // Public product images: current tenant only AND visible product in a
-    // visible category, otherwise 404. No auth by design.
-    Route::get('/medya/urun/{product}', [MenuProductImageController::class, 'public'])
-        ->whereNumber('product')
-        ->middleware('throttle:public-media')
-        ->name('tenant.product-media');
-
-    // Public page block images (Phase 06): current tenant only AND the
-    // block's page published, otherwise 404. No auth by design.
-    Route::get('/medya/sayfa/{block}/{slot}', [PageBlockImageController::class, 'public'])
-        ->whereNumber(['block', 'slot'])
-        ->middleware('throttle:public-media')
-        ->name('tenant.page-media');
+    // Public media routes (/medya/*) live in routes/media.php (WS-C) and
+    // load under the same stateless `public` group.
 
     // Public page (Phase 06): published pages only (drafts 404, even for
     // the owner). Catchall LAST so /yonetim/* and /medya/* win; the menu

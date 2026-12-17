@@ -47,6 +47,10 @@ use Illuminate\Support\Facades\Route;
 $baseDomain = (string) config('app.base_domain');
 
 Route::domain('{slug}.'.$baseDomain)->group(function (): void {
+    // Anonymous public tenant routes (menu root, public pages and public
+    // media) live in routes/public.php and routes/media.php under the
+    // stateless `public` group. Only stateful auth/management routes stay
+    // here under `web`.
     Route::middleware([TenantGuest::class])->group(function (): void {
         Route::get('/yonetim/giris', [TenantLoginController::class, 'show'])->name('tenant.login');
         Route::post('/yonetim/giris', [TenantLoginController::class, 'store'])->middleware('throttle:tenant-login');

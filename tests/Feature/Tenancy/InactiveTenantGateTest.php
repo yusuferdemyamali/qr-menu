@@ -193,7 +193,8 @@ class InactiveTenantGateTest extends TestCase
         $pageImageUrl = $this->tenantHost('acme', '/medya/sayfa/'.$blockId.'/0');
 
         // Sanity while active: every surface is reachable, and all three
-        // media types serve private,no-store (never public/immutable).
+        // media types serve private, ETag-revalidated media (max-age=0):
+        // never public/immutable, and the browser must revalidate.
         $this->get($this->tenantHost('acme', '/'))->assertOk();
         $this->get($this->tenantHost('acme', '/hakkimizda'))->assertOk();
         $this->get($pageImageUrl)->assertOk();
@@ -201,9 +202,12 @@ class InactiveTenantGateTest extends TestCase
         foreach ([$this->tenantHost('acme', '/medya/logo'), $productImageUrl, $pageImageUrl] as $mediaUrl) {
             $media = $this->get($mediaUrl)->assertOk();
             $mediaCache = (string) $media->headers->get('Cache-Control');
-            $this->assertStringContainsString('no-store', $mediaCache, $mediaUrl.' must be no-store.');
             $this->assertStringContainsString('private', $mediaCache, $mediaUrl.' must be private.');
+            $this->assertStringContainsString('max-age=0', $mediaCache, $mediaUrl.' must revalidate.');
+            $this->assertStringContainsString('must-revalidate', $mediaCache, $mediaUrl.' must revalidate.');
+            $this->assertStringNotContainsString('no-store', $mediaCache, $mediaUrl.' should be revalidation-cacheable.');
             $this->assertStringNotContainsString('immutable', $mediaCache, $mediaUrl.' must not be immutable.');
+            $this->assertNotEmpty($media->headers->get('ETag'), $mediaUrl.' must carry an ETag.');
         }
 
         // THEN deactivate: the exact same cookie is replayed with no fallback.

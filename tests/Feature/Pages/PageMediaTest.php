@@ -65,9 +65,15 @@ class PageMediaTest extends TestCase
         $response->assertOk();
         $response->assertHeader('Content-Type', 'image/png');
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
-        // Symfony appends ", private" to no-store responses; assert the
-        // directive itself rather than the normalized full value.
-        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        // WS-C: public page media revalidates on every reuse via ETag
+        // (private, max-age=0, must-revalidate); directive order is
+        // normalized by Symfony, so assert directives individually.
+        $cache = (string) $response->headers->get('Cache-Control');
+        $this->assertStringContainsString('private', $cache);
+        $this->assertStringContainsString('max-age=0', $cache);
+        $this->assertStringContainsString('must-revalidate', $cache);
+        $this->assertStringNotContainsString('no-store', $cache);
+        $this->assertNotEmpty($response->headers->get('ETag'));
 
         $this->actingAs($made['owner'])
             ->get($this->ownerGorselUrl('acme', $page->getKey(), $block->getKey(), 0))
