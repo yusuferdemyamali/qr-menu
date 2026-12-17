@@ -130,13 +130,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             // SEC-001: response security headers (see SecurityHeaders).
             SecurityHeaders::class,
-            // SEC-003: a session whose stored password hash no longer
-            // matches the user row (password changed/reset elsewhere) is
-            // logged out on its next request — registered before
-            // HandleInertiaRequests so a revoked session never reaches a
-            // management page. Redirect target is wired via
-            // redirectGuestsTo above (host-aware).
-            AuthenticateSession::class,
             HandleAppearance::class,
             // Before HandleInertiaRequests: Inertia shares auth.user on the
             // way IN, so tenant-bound auth replayed onto root must already

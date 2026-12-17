@@ -67,6 +67,10 @@ class SessionRevocationTest extends TestCase
         $this->get($this->tenantHost('acme', '/yonetim'))
             ->assertRedirect($this->tenantHost('acme', '/yonetim/giris'));
 
+        // Review fix: the stale cookie must NOT lock the owner out of
+        // their own PUBLIC menu (AuthenticateSession is management-only).
+        $this->get($this->tenantHost('acme', '/'))->assertOk();
+
         // And the new password still works from a clean state.
         $this->freshClientState();
 

@@ -11,6 +11,7 @@ use App\Modules\Menu\Http\Controllers\MenuController;
 use App\Modules\Menu\Http\Controllers\MenuProductController;
 use App\Modules\Menu\Http\Controllers\MenuProductImageController;
 use App\Modules\Menu\Http\Controllers\PublicMenuController;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use App\Modules\Pages\Http\Controllers\PageBlockController;
 use App\Modules\Pages\Http\Controllers\PageBlockImageController;
 use App\Modules\Pages\Http\Controllers\PageController;
@@ -82,7 +83,12 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         Route::post('/yonetim/sifre-sifirla', [TenantPasswordResetController::class, 'resetStore'])->middleware('throttle:tenant-password');
     });
 
-    Route::middleware([RequiresTenantOwner::class])->group(function (): void {
+    // SEC-003: AuthenticateSession runs ONLY on management routes — a
+    // session whose password hash changed elsewhere (reset on another
+    // device) is revoked here and redirected to this host's login.
+    // Public routes intentionally skip it: a stale owner cookie must
+    // never block the public menu/media (treated as guest there).
+    Route::middleware([AuthenticateSession::class, RequiresTenantOwner::class])->group(function (): void {
         Route::get('/yonetim', [DashboardController::class, 'show'])->name('tenant.dashboard');
         Route::post('/yonetim/cikis', [TenantLoginController::class, 'destroy'])->name('tenant.logout');
 

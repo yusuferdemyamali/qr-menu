@@ -9,6 +9,7 @@ use App\Modules\PlatformAdmin\Http\Controllers\AdminSubscriptionController;
 use App\Modules\PlatformAdmin\Http\Middleware\PlatformAdminGuest;
 use App\Modules\PlatformAdmin\Http\Middleware\RequiresPlatformAdmin;
 use App\Modules\Showcase\Http\Controllers\DemoController;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -43,7 +44,8 @@ Route::domain($baseDomain)->group(function (): void {
         Route::post('/admin/giris', [AdminLoginController::class, 'store'])->middleware('throttle:admin-login');
     });
 
-    Route::middleware([RequiresPlatformAdmin::class])->group(function (): void {
+    // SEC-003: see tenant routes — revocation applies to admin panel only.
+    Route::middleware([AuthenticateSession::class, RequiresPlatformAdmin::class])->group(function (): void {
         Route::get('/admin', [AdminBusinessController::class, 'index'])->name('admin.businesses.index');
         Route::get('/admin/isletmeler/{tenant}', [AdminBusinessController::class, 'show'])
             ->whereNumber('tenant')

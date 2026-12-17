@@ -36,6 +36,14 @@ abstract class TestCase extends BaseTestCase
         }
 
         parent::setUp();
+
+        // WS-E made the rate limiter DB-backed by default. Committed
+        // cache rows (race-worker subprocesses, non-transactional tests)
+        // would otherwise bleed throttle counters across tests within
+        // the decay window. Each test starts from an empty cache table.
+        if (\Illuminate\Support\Facades\Schema::hasTable('cache')) {
+            \Illuminate\Support\Facades\DB::table('cache')->delete();
+        }
     }
 
     private function guardTestDatabase($app): void
