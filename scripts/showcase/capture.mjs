@@ -219,9 +219,7 @@ async function runPlaywright(jobs) {
             await page.goto(j.url, { waitUntil: 'domcontentloaded' });
             await page.evaluate(`document.fonts ? document.fonts.ready : 0`);
             await page.waitForLoadState('networkidle');
-            await pollReady((expr) =>
-                page.evaluate(new Function(`return (${expr})`)()),
-            );
+            await pollReady((expr) => page.evaluate(expr));
             await page.screenshot({ path: `${OUT}/${j.name}-${j.vp}.png` });
             console.log(`ok ${j.name} [${j.vp}]`);
             await ctx.close();
@@ -258,9 +256,9 @@ function cdpClient(webSocketDebuggerUrl) {
             );
             waiting.set(i, (m) => {
                 clearTimeout(t);
-                m.error
-                    ? err(new Error(method + ': ' + JSON.stringify(m.error)))
-                    : ok(m.result ?? {});
+                if (m.error)
+                    err(new Error(method + ': ' + JSON.stringify(m.error)));
+                else ok(m.result ?? {});
             });
             ws.send(
                 JSON.stringify({

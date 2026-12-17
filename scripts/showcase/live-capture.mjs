@@ -38,7 +38,7 @@ const require = createRequire(import.meta.url);
 const PW_CORE =
     '/home/yusuf/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core';
 const CHROME_BIN = `${os.homedir()}/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`;
-const FONT_BOLD = '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf';
+const _FONT_BOLD = '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf';
 
 const args = process.argv.slice(2);
 const opt = (flag, def) => {
@@ -54,7 +54,7 @@ const BASE = opt(
 const OUT = opt('--out', 'docs/assets/raw-en');
 const RAW = opt('--raw', 'docs/assets/raw');
 const VIDEO_DIR = opt('--video-dir', '/tmp/opencode/qrmenu-showcase-video');
-const DEMO_MP4 = opt('--video-out', 'docs/assets/demo/demo.mp4');
+const _DEMO_MP4 = opt('--video-out', 'docs/assets/demo/demo.mp4');
 const SKIP_VIDEO = has('--skip-video');
 
 if (has('--dry-run')) {
@@ -166,7 +166,7 @@ async function ensureEN(page, label) {
 }
 
 /** Click the visible label wrapping an sr-only radio (labels intercept pointer events). */
-async function checkRadio(page, name, value, label) {
+async function checkRadio(page, name, value, _label) {
     const input = page.locator(`input[name="${name}"][value="${value}"]`);
     await input.waitFor({ state: 'attached', timeout: 15000 });
     if (await input.isChecked().catch(() => false)) return true;
@@ -688,7 +688,7 @@ async function main() {
     }
 }
 
-const { videoD, videoM } = await main();
+await main();
 
 // mirror EN shots into docs/assets/raw/ (legacy names) — visitor desktop EN feeds landing-desktop.png
 const MIRROR = {
