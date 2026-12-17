@@ -74,8 +74,8 @@ final class ThemeDemoMenu
                     'id' => -1,
                     'name' => $copy['coffees'],
                     'products' => [
-                        $product(-1, 'Flat White', $copy['flat_white_desc'], '135.00', '/demo/kahve.webp', $copy['flat_white_ing'], '110.00', ['milk']),
-                        $product(-2, 'Iced Latte', $copy['iced_latte_desc'], '145.00', '/demo/filtre.webp', $copy['iced_latte_ing'], '125.00', ['milk']),
+                        $product(-1, 'Flat White', $copy['flat_white_desc'], '135.00', '/demo-assets/kahve.webp', $copy['flat_white_ing'], '110.00', ['milk']),
+                        $product(-2, 'Iced Latte', $copy['iced_latte_desc'], '145.00', '/demo-assets/filtre.webp', $copy['iced_latte_ing'], '125.00', ['milk']),
                         $product(-3, 'Americano', $copy['americano_desc'], '110.00', null, $copy['americano_ing'], '5.00'),
                         $product(-10, 'Turkish Coffee', $copy['turkish_coffee_desc'], '95.00', '/landing/approved/coffee.webp', $copy['turkish_coffee_ing'], '35.00'),
                     ],
@@ -86,7 +86,7 @@ final class ThemeDemoMenu
                     'products' => [
                         $product(-4, 'Classic Burger', $copy['burger_desc'], '320.00', null, $copy['burger_ing'], '820.00', ['gluten', 'milk', 'mustard']),
                         $product(-5, 'Margherita Pizza', $copy['pizza_desc'], '285.00', '/landing/approved/food.webp', $copy['pizza_ing'], '710.00', ['gluten', 'milk']),
-                        $product(-6, $copy['caesar_name'], $copy['caesar_desc'], '240.00', '/demo/tabak.webp', $copy['caesar_ing'], '430.00', ['gluten', 'eggs', 'fish', 'milk']),
+                        $product(-6, $copy['caesar_name'], $copy['caesar_desc'], '240.00', '/demo-assets/tabak.webp', $copy['caesar_ing'], '430.00', ['gluten', 'eggs', 'fish', 'milk']),
                         $product(-11, 'Club Sandwich', $copy['club_desc'], '260.00', '/landing/approved/food.webp', $copy['club_ing'], '780.00', ['gluten', 'eggs', 'mustard'], false),
                     ],
                 ],
@@ -95,7 +95,7 @@ final class ThemeDemoMenu
                     'name' => $copy['desserts'],
                     'products' => [
                         $product(-7, 'San Sebastian', $copy['sansebastian_desc'], '195.00', null, $copy['sansebastian_ing'], '470.00', ['gluten', 'eggs', 'milk']),
-                        $product(-8, $copy['brownie_name'], $copy['brownie_desc'], '165.00', '/demo/kruvasan.webp', $copy['brownie_ing'], '530.00', ['gluten', 'eggs', 'soy', 'milk']),
+                        $product(-8, $copy['brownie_name'], $copy['brownie_desc'], '165.00', '/demo-assets/kruvasan.webp', $copy['brownie_ing'], '530.00', ['gluten', 'eggs', 'soy', 'milk']),
                         $product(-9, 'Tiramisu', $copy['tiramisu_desc'], '185.00', null, $copy['tiramisu_ing'], '410.00', ['gluten', 'eggs', 'milk'], false),
                         $product(-12, 'Cheesecake', $copy['cheesecake_desc'], '185.00', null, $copy['cheesecake_ing'], '450.00', ['gluten', 'eggs', 'milk']),
                     ],
@@ -104,9 +104,9 @@ final class ThemeDemoMenu
                     'id' => -4,
                     'name' => $copy['breakfasts'],
                     'products' => [
-                        $product(-13, 'Sucuk Menemen', $copy['menemen_desc'], '180.00', '/demo/tabak.webp', $copy['menemen_ing'], '380.00', ['eggs']),
-                        $product(-14, 'Avocado Toast', $copy['avocado_desc'], '220.00', '/demo/tabak.webp', $copy['avocado_ing'], '340.00', ['gluten', 'sesame']),
-                        $product(-15, 'Butter Croissant', $copy['croissant_desc'], '90.00', '/demo/kruvasan.webp', $copy['croissant_ing'], '310.00', ['gluten', 'milk', 'eggs']),
+                        $product(-13, 'Sucuk Menemen', $copy['menemen_desc'], '180.00', '/demo-assets/tabak.webp', $copy['menemen_ing'], '380.00', ['eggs']),
+                        $product(-14, 'Avocado Toast', $copy['avocado_desc'], '220.00', '/demo-assets/tabak.webp', $copy['avocado_ing'], '340.00', ['gluten', 'sesame']),
+                        $product(-15, 'Butter Croissant', $copy['croissant_desc'], '90.00', '/demo-assets/kruvasan.webp', $copy['croissant_ing'], '310.00', ['gluten', 'milk', 'eggs']),
                         $product(-16, 'Granola Bowl', $copy['granola_desc'], '175.00', null, $copy['granola_ing'], '420.00', ['gluten', 'milk', 'nuts']),
                     ],
                 ],

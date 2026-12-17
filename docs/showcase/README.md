@@ -95,7 +95,7 @@ What it does:
 - registers **1 synthetic EN tenant** through the real `/kayit` UI with a random
   `harbor-xxxx` slug/email and 16-char password (fictional data only);
 - creates 2 categories + 3 products via real dialogs, edits one price, toggles
-  one item sold-out, uploads `public/demo/tabak.webp`;
+  one item sold-out, uploads `public/demo-assets/tabak.webp`;
 - switches theme + color/font in `/yonetim/gorunum`, verifies the preview iframe;
 - downloads QR PNG/SVG and asserts non-empty (files stay in `/tmp`, not shipped);
 - captures 13 stills (12 EN across panel/registration/QR + visitor mobile EN and
@@ -202,7 +202,7 @@ wordmark; keep aspect ratio and clear space.
 | --- | --- | --- |
 | `public/landing/approved/*.webp` | `*.webp.json` (prompt, model, job id, date) | Project-owned AI output; not customer photography |
 | `public/landing/masa-fotograf.webp` | `masa-fotograf.webp.json` (Fajar Imani Firdaus, Unsplash origin + license URL) | Unsplash License; attribution recorded |
-| `public/demo/*.webp` | `public/demo/provenance.json` | Inherits AI/Unsplash chain |
+| `public/demo-assets/*.webp` | `public/demo-assets/provenance.json` | Inherits AI/Unsplash chain |
 | `public/landing/themes/*.webp` | `public/landing/themes/provenance.json` | Real theme renders; fonts SIL OFL |
 | `resources/fonts/theme-collection/*-OFL.txt` | 12 families | SIL OFL 1.1 |
 | `public/landing/fonts/*-OFL.txt` | Inter, Manrope | SIL OFL 1.1 |

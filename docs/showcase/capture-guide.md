@@ -90,7 +90,7 @@ Sequence performed by the script:
 1. Generate a random `harbor-xxxx` slug/email and 16-char password.
 2. Register the tenant through the real `/kayit` UI; log in on the tenant host.
 3. Create 2 categories and 3 products through real dialogs; edit one price;
-   toggle one product sold-out; upload `public/demo/tabak.webp`.
+   toggle one product sold-out; upload `public/demo-assets/tabak.webp`.
 4. Change theme/color/font in `/yonetim/gorunum`; verify the preview iframe.
 5. Open `/yonetim/qr-kod`; download PNG and SVG; assert both are non-empty.
 6. Capture 13 stills (12 EN + 1 TR visitor): desktop 1440×900, mobile 390×844@2x.

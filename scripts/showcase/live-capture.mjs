@@ -7,7 +7,7 @@
  *   - registers 1 synthetic EN tenant via the real /kayit UI
  *     (fictional data only, random slug/email, 16-char password),
  *   - creates 2 categories + 3 products via real dialogs (incl. one price
- *     edit, one sold-out toggle, one image upload of public/demo/tabak.webp),
+ *     edit, one sold-out toggle, one image upload of public/demo-assets/tabak.webp),
  *   - switches theme + changes color/font in /yonetim/gorunum (iframe verified),
  *   - opens the QR page + downloads PNG/SVG (verified non-empty),
  *   - captures EN stills (desktop 1440x900 + mobile 390x844@2x) + visitor
@@ -247,7 +247,7 @@ async function main() {
       await fillById(pg, 'product-description', pr.desc);
       await fillById(pg, 'product-price', pr.price);
       if (pr.image) {
-        await pg.locator('#product-image').setInputFiles('public/demo/tabak.webp');
+        await pg.locator('#product-image').setInputFiles('public/demo-assets/tabak.webp');
         await pg.waitForTimeout(800);
       }
       await Promise.all([

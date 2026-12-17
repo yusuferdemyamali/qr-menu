@@ -54,10 +54,10 @@ done
 [ -z "$MISSING" ] || { echo "ABORT: manifest lacks:$MISSING" >&2; exit 1; }
 mkdir -p "$SITE/landing"
 ln -s "$ROOT/public/build" "$SITE/build"
-ln -s "$ROOT/public/demo" "$SITE/demo"
+ln -s "$ROOT/public/demo-assets" "$SITE/demo-assets"
 ln -s "$ROOT/public/landing/fonts" "$SITE/landing/fonts"
 ln -s "$ROOT/public/landing/approved" "$SITE/landing/approved"
-ESC="$(readlink -f "$SITE/build" "$SITE/demo" "$SITE/landing/fonts" "$SITE/landing/approved" | grep -v "^$ROOT/public/" || true)"
+ESC="$(readlink -f "$SITE/build" "$SITE/demo-assets" "$SITE/landing/fonts" "$SITE/landing/approved" | grep -v "^$ROOT/public/" || true)"
 [ -z "$ESC" ] || { echo "ABORT: symlink escape: $ESC" >&2; exit 1; }
 python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$SITE" >/dev/null 2>&1 & SERVER_PID=$!
 FIRST="$(jq -r 'keys[0]' "$TMP/jobs.json")"
@@ -131,7 +131,7 @@ for v in sorted(jobs):
         assert im.size == e, (n, im.size)
         files[n] = {"variant": v, "size": list(e), "sha256": hashlib.sha256(open(p, 'rb').read()).hexdigest(), "bytes": os.path.getsize(p)}
 prov = {"origin": "Synthetic Avlu Mutfak + ThemeDemoMenu via real public.menu Blade (visitor payload). "
-        "Staging symlinks only build/demo/landing-fonts/landing-approved; stock http.server on 127.0.0.1; "
+        "Staging symlinks only build/demo-assets/landing-fonts/landing-approved; stock http.server on 127.0.0.1; "
         "Chromium CDP pinned 390x640 DSF2; cwebp encode. No tenant data, DB writes, or routes.",
     "business": {"name": "Avlu Mutfak", "slug": "avlu", "logo_url": None, "cover_url": "/landing/approved/coffee.webp"},
     "verification": {v: {"innerWidth": d["innerWidth"], "innerHeight": d["innerHeight"], "dpr": d["dpr"],

@@ -308,10 +308,10 @@ class ThemePreviewDemoTest extends TestCase
         $this->assertSame('185,00 ₺', $tiramisu['price_formatted']);
 
         $flatWhite = $demo['categories'][0]['products'][0];
-        $this->assertSame('/demo/kahve.webp', $flatWhite['image_url']);
-        $this->assertSame('/demo/filtre.webp', $demo['categories'][0]['products'][1]['image_url']);
+        $this->assertSame('/demo-assets/kahve.webp', $flatWhite['image_url']);
+        $this->assertSame('/demo-assets/filtre.webp', $demo['categories'][0]['products'][1]['image_url']);
         $this->assertNull($demo['categories'][0]['products'][2]['image_url']);
-        $this->assertSame('/demo/tabak.webp', $demo['categories'][1]['products'][2]['image_url']);
-        $this->assertSame('/demo/kruvasan.webp', $demo['categories'][2]['products'][1]['image_url']);
+        $this->assertSame('/demo-assets/tabak.webp', $demo['categories'][1]['products'][2]['image_url']);
+        $this->assertSame('/demo-assets/kruvasan.webp', $demo['categories'][2]['products'][1]['image_url']);
     }
 }
