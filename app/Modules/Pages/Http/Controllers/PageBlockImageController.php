@@ -6,6 +6,8 @@ use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Models\PageBlock;
 use App\Modules\Pages\PageBlockData;
 use App\Modules\Pages\PageBlockPresenter;
+use App\Modules\Subscriptions\Enums\FeatureKey;
+use App\Modules\Subscriptions\Services\EntitlementService;
 use App\Modules\Subscriptions\Services\PublicSubscriptionGate;
 use App\Modules\Tenancy\TenantContext;
 use App\Shared\Media\MediaResponse;
@@ -63,6 +65,12 @@ class PageBlockImageController
 
         $tenant = TenantContext::require();
         $tenantId = (int) $tenant->getKey();
+
+        // Same CMS read gate as PageReader: a downgrade that closes the
+        // page must also close its images (404), before any ETag handling.
+        if (! app(EntitlementService::class)->allows($tenant, FeatureKey::PagesEnabled)) {
+            abort(404);
+        }
 
         // Binding already scopes the block to the current tenant; the
         // publication gate stays explicit so drafts never leak.

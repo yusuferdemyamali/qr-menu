@@ -223,6 +223,32 @@ class SubscriptionQueryMemoizationTest extends TestCase
         $this->assertNull(app(SubscriptionService::class)->activeFor($tenant->fresh()));
     }
 
+    public function test_memo_is_not_reused_across_a_transaction_boundary(): void
+    {
+        $made = $this->makeBusiness('memo-lock');
+        $tenant = $made['tenant']->fresh();
+        app(ActivateSubscription::class)->handle($tenant, 'plus-monthly');
+
+        $subscriptions = app(SubscriptionService::class);
+
+        // Pre-lock snapshot (like a controller gating before the tenant lock).
+        $this->assertSame(PlanKey::Plus, $subscriptions->planKey($tenant));
+
+        DB::transaction(function () use ($tenant, $subscriptions): void {
+            // A concurrent change committed while the request waited for
+            // the lock: inside the locked transaction the memo must not
+            // answer with the pre-lock row.
+            Subscription::query()
+                ->where('subscriber_id', $tenant->getKey())
+                ->update(['ends_at' => Carbon::now()->subMinute()]);
+
+            $this->assertNull($subscriptions->activeFor($tenant->fresh()));
+        });
+
+        // Post-commit reads also re-query instead of trusting the snapshot.
+        $this->assertNull($subscriptions->activeFor($tenant->fresh()));
+    }
+
     public function test_public_menu_render_queries_subscription_once(): void
     {
         $active = $this->makeBusiness('memo-menu-active');

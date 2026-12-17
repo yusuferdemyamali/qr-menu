@@ -8,6 +8,7 @@ use App\Modules\Subscriptions\Enums\SubscriptionStatus;
 use App\Modules\Tenancy\Models\Tenant;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Laravelcm\Subscriptions\Models\Subscription;
 
 /**
@@ -43,7 +44,13 @@ final class SubscriptionService
      * production mutations only happen via Actions, all of which either
      * dispatch a lifecycle event (listener forgets) or forget explicitly.
      *
-     * @var array<string, Subscription|null>
+     * Entries are also keyed by the current database transaction level:
+     * authorization decisions are taken under a tenant row lock in their
+     * own transaction, so a row read before that lock (or in another
+     * transaction) is never reused as if it were fresh. Post-commit reads
+     * re-query instead of trusting a pre-lock snapshot.
+     *
+     * @var array<string, array{level: int, subscription: Subscription|null}>
      */
     private array $latestMainByTenant = [];
 
@@ -123,11 +130,19 @@ final class SubscriptionService
             return $this->fetchLatestMain($tenant);
         }
 
-        if (array_key_exists($key, $this->latestMainByTenant)) {
-            return $this->latestMainByTenant[$key];
+        $level = DB::transactionLevel();
+        $entry = $this->latestMainByTenant[$key] ?? null;
+
+        if ($entry !== null && $entry['level'] === $level) {
+            return $entry['subscription'];
         }
 
-        return $this->latestMainByTenant[$key] = $this->fetchLatestMain($tenant);
+        $this->latestMainByTenant[$key] = [
+            'level' => $level,
+            'subscription' => $this->fetchLatestMain($tenant),
+        ];
+
+        return $this->latestMainByTenant[$key]['subscription'];
     }
 
     private function fetchLatestMain(Tenant $tenant): ?Subscription

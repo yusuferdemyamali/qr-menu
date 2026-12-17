@@ -38,12 +38,11 @@ class PreventRequestForgery extends BasePreventRequestForgery
             return false;
         }
 
-        if ($request->hasSession()) {
-            $request->session()->put('_token', $publicToken);
-
-            return hash_equals($request->session()->token(), $token);
-        }
-
-        return false;
+        // The double-submit pair already matched above. Deliberately do
+        // NOT write it into the session: promoting the short-lived public
+        // token to the session-wide CSRF token would invalidate forms
+        // already open in an existing session and give the public token
+        // power beyond this one endpoint.
+        return true;
     }
 }

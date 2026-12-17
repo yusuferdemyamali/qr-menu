@@ -37,6 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function (): void {
+            $baseDomain = (string) config('app.base_domain');
+
             // Readiness (WS-E / REL-003): separate from liveness `/up`.
             // No web group — no session, no cookies, no tenant DB writes;
             // the global tenant-host middleware still requires a valid
@@ -45,7 +47,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // throttles/sessions are DB-backed and cache loss is
             // degradable (renditions fall back to originals). The payload
             // is machine-readable and contains no configuration values.
-            Route::get('/ready', function () {
+            // BASE_DOMAIN-scoped on purpose: a tenant's own CMS page
+            // slug `ready` must never be shadowed by the probe.
+            Route::domain($baseDomain)->get('/ready', function () {
                 $database = 'up';
 
                 try {
@@ -55,14 +59,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
 
                 $limiterStore = (string) (config('cache.limiter') ?? config('cache.default'));
-                $limiterDefinition = (array) config(
-                    'cache.stores.'.$limiterStore,
-                    [],
-                );
                 $redisBacked = $limiterStore === 'redis'
-                    || config('cache.default') === 'redis'
-                    || (($limiterDefinition['driver'] ?? null) === 'failover'
-                        && in_array('redis', $limiterDefinition['stores'] ?? [], true));
+                    || config('cache.default') === 'redis';
 
                 $cache = 'disabled';
 
@@ -111,6 +109,13 @@ return Application::configure(basePath: dirname(__DIR__))
             return $request->getSchemeAndHttpHost().$path;
         });
 
+        // SEC-001: response security headers on EVERY request, including
+        // error responses rendered inside the route pipeline (a binding
+        // 404 must not be distinguishable from a controller 404 by its
+        // headers). Global rather than route-group so it also wraps
+        // throttled/aborted public responses.
+        $middleware->append(SecurityHeaders::class);
+
         // Correlation ID + bounded slow-request logging on every request
         // (cheap; health paths excluded from slow logging). No session,
         // tenant or auth semantics.
@@ -128,7 +133,6 @@ return Application::configure(basePath: dirname(__DIR__))
             // presents a session cookie, to purge replayed tenant sessions.
             PurgeForeignRootSessionOnPublic::class,
             SubstituteBindings::class,
-            SecurityHeaders::class,
             HandleAppearance::class,
             SetPublicLocale::class,
             AddLinkHeadersForPreloadedAssets::class,
@@ -171,8 +175,6 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         $middleware->web(append: [
-            // SEC-001: response security headers (see SecurityHeaders).
-            SecurityHeaders::class,
             HandleAppearance::class,
             // Before HandleInertiaRequests: Inertia shares auth.user on the
             // way IN, so tenant-bound auth replayed onto root must already

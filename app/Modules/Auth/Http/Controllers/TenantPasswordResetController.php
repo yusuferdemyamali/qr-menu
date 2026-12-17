@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -121,6 +122,8 @@ class TenantPasswordResetController
                     'remember_token' => Str::random(60),
                 ])->save();
 
+                $this->revokePersistedSessions($user);
+
                 event(new PasswordReset($user));
             }
         );
@@ -134,5 +137,28 @@ class TenantPasswordResetController
         return back()->withErrors([
             'email' => __('passwords.token'),
         ])->withInput($request->only('email'));
+    }
+
+    /**
+     * Drop every persisted session of the user after a password reset.
+     *
+     * AuthenticateSession revokes sessions whose stored password
+     * fingerprint no longer matches, but a session created before the
+     * fingerprint existed (an older deploy, or any unbound legacy row)
+     * would otherwise be adopted by seeding the fingerprint from the NEW
+     * password on its first management request. Deleting the rows closes
+     * that gap for the production (database) session driver; remember-me
+     * cookies already die with the rotated remember token.
+     */
+    private function revokePersistedSessions(User $user): void
+    {
+        if (config('session.driver') !== 'database') {
+            return;
+        }
+
+        DB::connection(config('session.connection'))
+            ->table((string) config('session.table', 'sessions'))
+            ->where('user_id', $user->getKey())
+            ->delete();
     }
 }

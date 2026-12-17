@@ -102,6 +102,18 @@ class SecurityHeadersTest extends TestCase
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
+    public function test_route_binding_404_keeps_the_same_headers_as_a_controller_404(): void
+    {
+        $this->makeBusiness('acme');
+
+        // Missing/foreign id: SubstituteBindings aborts before the controller.
+        $this->get($this->tenantHost('acme', '/medya/urun/999999'))
+            ->assertNotFound()
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+
     public function test_hsts_is_emitted_only_for_production_https_requests(): void
     {
         $middleware = new SecurityHeaders;

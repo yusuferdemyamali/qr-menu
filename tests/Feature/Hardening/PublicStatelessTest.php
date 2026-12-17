@@ -18,6 +18,7 @@ use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery as FrameworkPreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -147,7 +148,9 @@ class PublicStatelessTest extends TestCase
         /** @var list<string> $public */
         $public = $groups['public'] ?? [];
         $this->assertContains(EncryptCookies::class, $public);
-        $this->assertContains(SecurityHeaders::class, $public);
+        // SEC-001 headers are global middleware (they must also cover
+        // error responses rendered inside the route pipeline).
+        $this->assertNotContains(SecurityHeaders::class, $public);
         $this->assertContains(SetPublicLocale::class, $public);
         $this->assertContains(IssuePublicFormToken::class, $public);
         $this->assertContains(PurgeForeignRootSessionOnPublic::class, $public);
@@ -172,6 +175,22 @@ class PublicStatelessTest extends TestCase
             $this->assertNotNull($route, "Route [{$name}] must exist.");
             $this->assertContains('web', $route->gatherMiddleware(), "Route [{$name}] must keep the stateful web stack.");
         }
+    }
+
+    public function test_malformed_session_cookie_never_starts_a_session_on_public_pages(): void
+    {
+        $sessionCookie = (string) config('session.cookie');
+        $table = (string) config('session.table', 'sessions');
+        $before = DB::table($table)->count();
+
+        // EncryptCookies turns an undecryptable cookie into a NULL entry:
+        // mere key presence must not be treated as a session.
+        $response = $this->withUnencryptedCookie($sessionCookie, 'garbage-not-a-payload')
+            ->get($this->baseHost().'/');
+
+        $response->assertOk();
+        $response->assertCookieMissing($sessionCookie);
+        $this->assertSame($before, DB::table($table)->count());
     }
 
     public function test_public_pages_render_without_session_and_issue_matching_public_form_token(): void

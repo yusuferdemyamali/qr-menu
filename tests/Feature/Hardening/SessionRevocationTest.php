@@ -6,6 +6,7 @@ namespace Tests\Feature\Hardening;
 
 use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Tests\Feature\Tenancy\MakesTenantRequests;
 use Tests\TestCase;
@@ -78,6 +79,52 @@ class SessionRevocationTest extends TestCase
             'email' => $made['owner']->email,
             'password' => 'yepyeni-sifre-456',
         ])->assertRedirect($this->tenantHost('acme', '/yonetim'));
+    }
+
+    public function test_pre_reset_session_without_password_fingerprint_is_revoked_after_password_reset(): void
+    {
+        config(['session.driver' => 'database']);
+
+        $made = $this->businessWithPassword('acme');
+
+        $login = $this->post($this->tenantHost('acme', '/yonetim/giris'), [
+            'email' => $made['owner']->email,
+            'password' => 'dogru-sifre-123',
+        ]);
+
+        $login->assertRedirect($this->tenantHost('acme', '/yonetim'));
+
+        $cookieName = (string) config('session.cookie');
+        $sessionId = $this->plainSessionIdFrom($login, $cookieName);
+
+        // A session persisted before AuthenticateSession's fingerprint
+        // existed (older deploy / unbound legacy row): the middleware would
+        // otherwise seed the hash from the NEW password on the first
+        // management request and keep the session alive.
+        $table = (string) config('session.table', 'sessions');
+        $stored = (string) DB::table($table)->where('id', $sessionId)->value('payload');
+        /** @var array<string, mixed> $payload */
+        $payload = json_decode((string) base64_decode($stored), true);
+        unset($payload['password_hash_web']);
+        DB::table($table)->where('id', $sessionId)->update([
+            'payload' => base64_encode((string) json_encode($payload)),
+        ]);
+
+        $this->freshClientState();
+
+        $token = Password::createToken($made['owner']->fresh());
+
+        $this->post($this->tenantHost('acme', '/yonetim/sifre-sifirla'), [
+            'token' => $token,
+            'email' => $made['owner']->email,
+            'password' => 'yepyeni-sifre-456',
+            'password_confirmation' => 'yepyeni-sifre-456',
+        ])->assertRedirect($this->tenantHost('acme', '/yonetim/giris'));
+
+        $this->freshClientState([$cookieName => $sessionId]);
+
+        $this->get($this->tenantHost('acme', '/yonetim'))
+            ->assertRedirect($this->tenantHost('acme', '/yonetim/giris'));
     }
 
     public function test_old_password_no_longer_authenticates_after_reset(): void

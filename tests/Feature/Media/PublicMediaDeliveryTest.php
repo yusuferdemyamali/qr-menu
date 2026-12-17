@@ -8,9 +8,11 @@ use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Models\PageBlock;
 use App\Modules\Tenancy\Models\Tenant;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /**
@@ -20,6 +22,7 @@ use Tests\TestCase;
  */
 class PublicMediaDeliveryTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as protected setUpTenancy;
     }
@@ -91,6 +94,7 @@ class PublicMediaDeliveryTest extends TestCase
     public function test_conditional_requests_still_enforce_visibility_page_and_tenant_gates(): void
     {
         ['tenant' => $tenant] = $this->makeBusiness('avlu');
+        $this->activateTenant($tenant);
         ['tenant' => $foreign] = $this->makeBusiness('diger');
         $path = $this->putImage($tenant, 'products', $this->image('png', 512, 256));
         $product = $this->product($tenant, $path);
@@ -204,6 +208,7 @@ class PublicMediaDeliveryTest extends TestCase
     public function test_page_block_and_cover_renditions_are_bounded_and_fall_back_to_original(): void
     {
         ['tenant' => $tenant] = $this->makeBusiness('avlu');
+        $this->activateTenant($tenant);
         // A photo-like JPEG (detail texture) so the bounded rendition is
         // clearly smaller than the stored original.
         $original = $this->photo(1600, 1200);
@@ -246,6 +251,51 @@ class PublicMediaDeliveryTest extends TestCase
             $smallOriginal,
             $this->get($this->tenantHost($small, '/medya/cover?w=1536'))->assertOk()->streamedContent(),
         );
+    }
+
+    public function test_rendition_bytes_do_not_depend_on_cache_health(): void
+    {
+        ['tenant' => $tenant] = $this->makeBusiness('avlu');
+        $this->activateTenant($tenant);
+        $original = $this->photo(1600, 1200);
+        $path = $this->putImage($tenant, 'pages', $original, 'jpg');
+        $this->page($tenant, $path, published: true);
+        $blockId = $this->blockId($tenant);
+        $url = $this->tenantHost($tenant, "/medya/sayfa/{$blockId}/0").'?w=768';
+
+        // Healthy cache: the rendition applies and is cached.
+        $healthy = $this->get($url)->assertOk()->streamedContent();
+        $this->assertLessThan(strlen($original), strlen($healthy));
+
+        // Cache outage (get/put throw): the representation behind the same
+        // edge-tagged ETag must stay identical, never a silent original.
+        config(['cache.default' => 'redis', 'database.redis.cache.port' => 6399]);
+        Redis::purge('cache');
+
+        $outage = $this->get($url)->assertOk()->streamedContent();
+        $this->assertSame($healthy, $outage);
+
+        // Recovery serves the same bytes again.
+        config(['cache.default' => 'array']);
+        $this->assertSame($healthy, $this->get($url)->assertOk()->streamedContent());
+    }
+
+    public function test_page_media_shares_the_page_cms_entitlement_gate(): void
+    {
+        ['tenant' => $tenant, 'owner' => $owner] = $this->makeBusiness('avlu');
+        // Standard: pages_enabled=false, the same gate PageReader applies.
+        $this->activateTenant($tenant, 'standard-monthly');
+
+        $path = $this->putImage($tenant, 'pages', $this->image('png', 400, 300));
+        $page = $this->page($tenant, $path, published: true);
+        $blockId = $this->blockId($tenant);
+
+        $this->get($this->tenantHost($tenant, "/medya/sayfa/{$blockId}/0"))->assertNotFound();
+
+        // Owner cleanup access is unaffected by the public CMS gate.
+        $this->actingAs($owner)
+            ->get($this->tenantHost($tenant, "/yonetim/sayfalar/{$page->getKey()}/bloklar/{$blockId}/gorsel/0"))
+            ->assertOk();
     }
 
     public function test_owner_media_keeps_private_short_cache_and_etag_revalidation(): void

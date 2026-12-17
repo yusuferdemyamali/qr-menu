@@ -27,7 +27,12 @@ class PurgeForeignRootSessionOnPublic
         $sessionCookie = (string) config('session.cookie');
         $isRoot = $request->attributes->get('tenant_scope') === 'root';
 
-        if (! $isRoot || $sessionCookie === '' || ! $request->cookies->has($sessionCookie)) {
+        // EncryptCookies keeps an undecryptable cookie as a NULL entry, so
+        // key presence alone is not a session: only a valid decrypted id
+        // may start one (a malformed cookie must stay stateless).
+        $sessionId = $request->cookies->get($sessionCookie);
+
+        if (! $isRoot || $sessionCookie === '' || ! is_string($sessionId) || $sessionId === '') {
             return $next($request);
         }
 

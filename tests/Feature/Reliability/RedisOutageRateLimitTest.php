@@ -71,24 +71,6 @@ class RedisOutageRateLimitTest extends TestCase
             ->assertStatus(429);
     }
 
-    public function test_failover_limiter_store_falls_back_to_database_when_redis_is_dead(): void
-    {
-        $this->simulateRedisOutage();
-        config(['cache.limiter' => 'limiter-failover']);
-
-        $made = $this->businessWithPassword('acme');
-        $url = $this->tenantHost('acme', '/yonetim/giris');
-        $headers = ['Accept' => 'application/json'];
-
-        for ($i = 0; $i < 5; $i++) {
-            $this->post($url, ['email' => $made['owner']->email, 'password' => 'yanlis-sifre-456'], $headers)
-                ->assertStatus(422);
-        }
-
-        $this->post($url, ['email' => $made['owner']->email, 'password' => 'yanlis-sifre-456'], $headers)
-            ->assertStatus(429);
-    }
-
     public function test_redis_connection_failure_renders_controlled_503_without_stack_trace(): void
     {
         $this->simulateRedisOutage();

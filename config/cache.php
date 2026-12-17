@@ -25,8 +25,10 @@ return [
     | Security-critical throttle state is deliberately kept OFF the volatile
     | cache store: a Redis outage must never bypass (or 500) authentication
     | throttles. The limiter defaults to the database store (bounded load:
-    | only throttled requests touch it); set CACHE_LIMITER_STORE to
-    | 'limiter-failover' to prefer Redis with a database fallback instead.
+    | only throttled requests touch it). A redis->database failover store is
+    | deliberately NOT offered: the two stores keep independent counters, so
+    | a failover mid-window resets the effective throttle budget exactly when
+    | the system is degraded.
     |
     */
 
@@ -117,17 +119,6 @@ return [
             'stores' => [
                 'database',
                 'array',
-            ],
-        ],
-
-        // Optional limiter store: Redis first for latency, database as a
-        // bounded fallback so throttles survive a Redis outage (never
-        // fail-open). Opt in via CACHE_LIMITER_STORE=limiter-failover.
-        'limiter-failover' => [
-            'driver' => 'failover',
-            'stores' => [
-                'redis',
-                'database',
             ],
         ],
 

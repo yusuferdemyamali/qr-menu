@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Modules\I18n\Locales;
+use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -34,13 +35,31 @@ class LocaleController
 
         $user = $request->user();
 
-        if ($user instanceof User) {
+        if ($user instanceof User && $this->ownsCurrentHost($user, $request)) {
             $user->forceFill(['locale' => $locale])->save();
         }
 
         return redirect()
             ->to($this->safeBack($request))
             ->withCookie(Locales::cookie($locale, $request));
+    }
+
+    /**
+     * Profile persistence is same-host only: a replayed session from
+     * another tenant (or a platform admin on a tenant host) may still
+     * switch the cookie locale, but must never mutate the user's stored
+     * locale. Tenant ownership is decided by the host-resolved context,
+     * never by client input.
+     */
+    private function ownsCurrentHost(User $user, Request $request): bool
+    {
+        if ($request->attributes->get('tenant_scope') === 'root') {
+            return $user->tenant_id === null;
+        }
+
+        $tenantId = TenantContext::id();
+
+        return $tenantId !== null && (int) $user->tenant_id === (int) $tenantId;
     }
 
     /**

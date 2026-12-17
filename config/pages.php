@@ -67,7 +67,6 @@ return [
         'storage',
         'build',
         'up',
-        'ready',
     ],
 
 ];

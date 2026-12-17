@@ -118,6 +118,26 @@ class LocaleSwitchTest extends TestCase
         $this->assertNotSame('evil.'.config('app.base_domain'), $parts['host'] ?? null);
     }
 
+    public function test_foreign_host_session_cannot_persist_users_locale(): void
+    {
+        $made = $this->businessWithPassword('acme');
+        $this->makeBusiness('baska');
+
+        $this->post($this->tenantHost('acme', '/yonetim/giris'), [
+            'email' => $made['owner']->email,
+            'password' => 'dogru-sifre-123',
+        ])->assertRedirect($this->tenantHost('acme', '/yonetim'));
+
+        $before = $made['owner']->fresh()->getAttribute('locale');
+
+        // Replayed authenticated session on ANOTHER tenant's host: the
+        // locale cookie may switch, the user's stored locale must not.
+        $this->post($this->tenantHost('baska', '/locale'), ['locale' => 'tr'])
+            ->assertRedirect($this->tenantHost('baska', '/'));
+
+        $this->assertSame($before, $made['owner']->fresh()->getAttribute('locale'));
+    }
+
     public function test_authenticated_switch_persists_users_locale_and_keeps_session(): void
     {
         $made = $this->businessWithPassword('acme');

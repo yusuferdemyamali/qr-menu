@@ -71,6 +71,9 @@ final class RenewSubscription
                 ->first();
 
             if ($existing instanceof SubscriptionAudit && $existing->subscription_id !== null) {
+                // Never trust a memo primed before this check: a concurrent
+                // cancellation/replacement may already be committed.
+                $this->subscriptions->forget($tenant);
                 $current = $this->subscriptions->activeFor($tenant);
 
                 if ($current !== null && (int) $current->getKey() === (int) $existing->subscription_id) {
