@@ -27,7 +27,9 @@ Route::domain($baseDomain)->group(function (): void {
 
     // Public read-only live demo (Phase 03 showcase): synthetic Avlu menu
     // through the real public.menu Blade. No auth, no writes, no session.
-    Route::get('/demo', DemoController::class)->name('demo');
+    Route::get('/demo', DemoController::class)
+        ->middleware('throttle:public-demo')
+        ->name('demo');
 
     Route::get('/kayit', [RegistrationController::class, 'show'])->name('register');
     Route::post('/kayit', [RegistrationController::class, 'store'])->middleware('throttle:registration');

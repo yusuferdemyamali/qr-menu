@@ -26,9 +26,12 @@ abstract class TestCase extends BaseTestCase
         // disposable test database before anything boots.
         $rawDatabase = $_SERVER['DB_DATABASE'] ?? $_ENV['DB_DATABASE'] ?? getenv('DB_DATABASE');
 
-        if ($rawDatabase !== 'qrmenu_test') {
+        // Disposable test databases only: the canonical `qrmenu_test` or a
+        // per-lane `qrmenu_test_<lane>` twin (parallel remediation lanes
+        // must never share a refresh target). Anything else is refused.
+        if (! self::isTestDatabase(is_string($rawDatabase) ? $rawDatabase : null)) {
             throw new AssertionFailedError(
-                'Refusing to boot tests: DB_DATABASE must be [qrmenu_test], got ['.var_export($rawDatabase, true).'].'
+                'Refusing to boot tests: DB_DATABASE must be [qrmenu_test|qrmenu_test_*], got ['.var_export($rawDatabase, true).'].'
             );
         }
 
@@ -57,7 +60,7 @@ abstract class TestCase extends BaseTestCase
 
         $database = (string) $config->get("database.connections.{$connection}.database");
 
-        if ($database !== 'qrmenu_test') {
+        if (! self::isTestDatabase($database)) {
             $fail("resolved database is [{$database}].");
         }
 
@@ -66,5 +69,11 @@ abstract class TestCase extends BaseTestCase
         if ($dbUrl !== null && $dbUrl !== '' && $dbUrl !== false) {
             $fail('DB_URL is set and may resolve another database.');
         }
+    }
+
+    private static function isTestDatabase(?string $database): bool
+    {
+        return $database === 'qrmenu_test'
+            || ($database !== null && str_starts_with($database, 'qrmenu_test_'));
     }
 }
