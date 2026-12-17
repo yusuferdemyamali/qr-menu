@@ -46,23 +46,29 @@ $baseDomain = (string) config('app.base_domain');
 
 Route::domain('{slug}.'.$baseDomain)->group(function (): void {
     // Public tenant menu root (Phase 04): server-rendered Blade.
-    Route::get('/', [PublicMenuController::class, 'show'])->name('tenant.menu');
+    // SEC-002: gentle per-tenant+IP ceiling (see AppServiceProvider).
+    Route::get('/', [PublicMenuController::class, 'show'])
+        ->middleware('throttle:public-menu')
+        ->name('tenant.menu');
 
     // Public branding images: current active host tenant only, no auth.
     Route::get('/medya/{kind}', [BusinessMediaController::class, 'show'])
         ->where('kind', 'logo|cover')
+        ->middleware('throttle:public-media')
         ->name('tenant.media');
 
     // Public product images: current tenant only AND visible product in a
     // visible category, otherwise 404. No auth by design.
     Route::get('/medya/urun/{product}', [MenuProductImageController::class, 'public'])
         ->whereNumber('product')
+        ->middleware('throttle:public-media')
         ->name('tenant.product-media');
 
     // Public page block images (Phase 06): current tenant only AND the
     // block's page published, otherwise 404. No auth by design.
     Route::get('/medya/sayfa/{block}/{slot}', [PageBlockImageController::class, 'public'])
         ->whereNumber(['block', 'slot'])
+        ->middleware('throttle:public-media')
         ->name('tenant.page-media');
 
     Route::middleware([TenantGuest::class])->group(function (): void {
@@ -151,5 +157,6 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
     // 404/405 instead of being swallowed by the catchall.
     Route::get('/{pageSlug}', [PublicPageController::class, 'show'])
         ->where('pageSlug', PageSlug::routePattern())
+        ->middleware('throttle:public-menu')
         ->name('tenant.page');
 });

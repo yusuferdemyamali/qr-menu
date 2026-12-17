@@ -296,6 +296,13 @@ class AdminIsolationTest extends TestCase
         $this->assertTrue($fresh->is_active);
 
         // Admin status endpoint accepts ONLY an explicit boolean is_active.
+        // End the owner session first (SEC-003): AuthenticateSession now
+        // revokes a session whose stored password hash belongs to a
+        // different identity, so switching actingAs() mid-session would
+        // be logged out — a real browser cannot switch identities
+        // without logging out either.
+        $this->post($this->tenantHost('acme', '/yonetim/cikis'));
+
         $admin = $this->makeAdmin('status-admin@test.invalid')['admin'];
         $id = $made['tenant']->getKey();
 

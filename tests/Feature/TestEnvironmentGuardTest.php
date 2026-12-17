@@ -21,7 +21,13 @@ class TestEnvironmentGuardTest extends TestCase
     public function test_default_database_is_postgres_test_database(): void
     {
         $this->assertSame('pgsql', config('database.default'));
-        $this->assertSame('qrmenu_test', config('database.connections.pgsql.database'));
+        // Canonical qrmenu_test or a per-lane qrmenu_test_<lane> twin only
+        // (see TestCase::isTestDatabase).
+        $database = (string) config('database.connections.pgsql.database');
+        $this->assertTrue(
+            $database === 'qrmenu_test' || str_starts_with($database, 'qrmenu_test_'),
+            "Test database [{$database}] is not a disposable qrmenu_test* database.",
+        );
     }
 
     public function test_database_url_cannot_redirect_to_another_database(): void
@@ -34,7 +40,11 @@ class TestEnvironmentGuardTest extends TestCase
     public function test_test_connection_reaches_postgres_not_sqlite(): void
     {
         $this->assertSame('pgsql', DB::connection()->getDriverName());
-        $this->assertSame('qrmenu_test', DB::connection()->getDatabaseName());
+        $database = (string) DB::connection()->getDatabaseName();
+        $this->assertTrue(
+            $database === 'qrmenu_test' || str_starts_with($database, 'qrmenu_test_'),
+            "Test database [{$database}] is not a disposable qrmenu_test* database.",
+        );
         $this->assertStringStartsWith('PostgreSQL', (string) DB::selectOne('select version()')->version);
     }
 

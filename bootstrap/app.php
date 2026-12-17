@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Modules\Auth\Http\Middleware\EnsureNoTenantSessionOnRoot;
 use App\Modules\Tenancy\Http\Middleware\ResolveTenantHost;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,6 +27,20 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // SEC-003: when AuthenticateSession revokes a stale session (or
+        // any guest redirect fires), land on the SAME host's login
+        // screen — tenant host -> tenant login, base host -> platform
+        // admin login. This must be set here: the framework registers
+        // its own redirectGuestsTo(route('login')) default in the same
+        // afterResolving step before this callback runs, and there is
+        // no route named 'login' in this app.
+        $middleware->redirectGuestsTo(function (Request $request): string {
+            $baseDomain = (string) config('app.base_domain', 'localhost');
+            $path = $request->getHost() === $baseDomain ? '/admin/giris' : '/yonetim/giris';
+
+            return $request->getSchemeAndHttpHost().$path;
+        });
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         // Tenant resolution runs before sessions, bindings and policies.
@@ -54,6 +70,15 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         $middleware->web(append: [
+            // SEC-001: response security headers (see SecurityHeaders).
+            SecurityHeaders::class,
+            // SEC-003: a session whose stored password hash no longer
+            // matches the user row (password changed/reset elsewhere) is
+            // logged out on its next request — registered before
+            // HandleInertiaRequests so a revoked session never reaches a
+            // management page. Redirect target is wired via
+            // redirectGuestsTo above (host-aware).
+            AuthenticateSession::class,
             HandleAppearance::class,
             // Before HandleInertiaRequests: Inertia shares auth.user on the
             // way IN, so tenant-bound auth replayed onto root must already
