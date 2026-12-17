@@ -49,7 +49,7 @@ final class ActivateSubscription
             throw new LogicException('Passive tenants cannot be activated.');
         }
 
-        return DB::transaction(function () use ($tenant, $planSlug, $cycle): Subscription {
+        $subscription = DB::transaction(function () use ($tenant, $planSlug, $cycle): Subscription {
             /** @var Tenant $locked */
             $locked = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
 
@@ -95,5 +95,13 @@ final class ActivateSubscription
 
             return $subscription;
         });
+
+        // PERF-003: activation dispatches no lifecycle event, and the
+        // activeFor() probe above memoized this tenant's previous
+        // (null/expired) latest row in the scoped SubscriptionService.
+        // Forget it so later reads in this request see the new row.
+        $this->subscriptions->forget($tenant);
+
+        return $subscription;
     }
 }

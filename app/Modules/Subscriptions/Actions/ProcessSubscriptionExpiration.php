@@ -59,6 +59,15 @@ final class ProcessSubscriptionExpiration
 
             if ($pending !== null && $locked->is_active && $effectiveAt instanceof \DateTimeInterface && $now->gte($effectiveAt)) {
                 $this->applyPending($locked, $pending, $actor);
+
+                // PERF-003: applyPending() created a new latest row (and
+                // may have mutated the memoized instance in place). The
+                // activeFor()/latestMain() re-reads below must re-query,
+                // not serve the pre-application row — lifecycle events
+                // (and their listener forget) only fire after this
+                // transaction commits, which is too late for them.
+                $this->subscriptions->forget($locked);
+
                 $applied[] = (string) $pending->getAttribute('kind');
             }
 

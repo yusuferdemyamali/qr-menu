@@ -21,6 +21,7 @@ use App\Modules\Subscriptions\Events\SubscriptionRenewed;
 use App\Modules\Subscriptions\Events\SubscriptionUpgraded;
 use App\Modules\Subscriptions\Listeners\InvalidateTenantSubscriptionCache;
 use App\Modules\Subscriptions\Services\DbStorageUsage;
+use App\Modules\Subscriptions\Services\SubscriptionService;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
@@ -45,6 +46,15 @@ class SubscriptionsServiceProvider extends ServiceProvider
     {
         $this->app->bind(SubscriptionActivator::class, SimulatedSubscriptionActivator::class);
         $this->app->bind(StorageUsageProvider::class, DbStorageUsage::class);
+
+        // PERF-003: request/job-scoped so SubscriptionService's per-tenant
+        // latest-main memo (null included) lives exactly one request.
+        // Flushed between requests by Octane and between jobs by queue
+        // workers; FrankenPHP classic mode rebuilds the container per
+        // request regardless. Transient consumers (EntitlementService,
+        // LegacyAccess, gate, middleware) all receive this one scoped
+        // instance, which is what makes the memo effective app-wide.
+        $this->app->scoped(SubscriptionService::class);
     }
 
     public function boot(): void

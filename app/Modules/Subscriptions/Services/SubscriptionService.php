@@ -22,13 +22,34 @@ final class SubscriptionService
 {
     public const string MAIN_SLUG = 'main';
 
+    /**
+     * Request-scoped memo of the latest 'main' subscription row per tenant
+     * (PERF-003). activeFor() and latestMain() ran the identical query —
+     * latest row where slug='main' — so one render executed it 5–13 times
+     * plus a lazy `plan` load per fresh instance. Both now share this one
+     * cached row (null included: array_key_exists, never isset on values).
+     *
+     * Lifecycle: this service is bound `scoped` (service provider), so the
+     * memo dies with the request/job scope — flushed between requests by
+     * Octane/queue workers and irrelevant under FrankenPHP classic mode
+     * (container rebuilt per request; worker mode is never used, see
+     * Dockerfile). No static/process-global state, no Redis.
+     *
+     * Validity is NOT memoized: isValid() is re-derived from the cached
+     * row's dates on every activeFor() call, so time travel inside one
+     * request still flips active/expired correctly.
+     *
+     * Same-request mutations must call forget() (see listener + actions);
+     * production mutations only happen via Actions, all of which either
+     * dispatch a lifecycle event (listener forgets) or forget explicitly.
+     *
+     * @var array<string, Subscription|null>
+     */
+    private array $latestMainByTenant = [];
+
     public function activeFor(Tenant $tenant): ?Subscription
     {
-        /** @var Subscription|null $subscription */
-        $subscription = $tenant->planSubscriptions()
-            ->where('slug', self::MAIN_SLUG)
-            ->latest('id')
-            ->first();
+        $subscription = $this->latestMainCached($tenant);
 
         if ($subscription === null || ! $this->isValid($subscription)) {
             return null;
@@ -69,13 +90,71 @@ final class SubscriptionService
      */
     public function latestMain(Tenant $tenant): ?Subscription
     {
+        return $this->latestMainCached($tenant);
+    }
+
+    /**
+     * Drop the memoized latest-main row for one tenant (same-request
+     * mutation freshness). Keys are tenant-scoped — forgetting one tenant
+     * never touches another tenant's entry.
+     */
+    public function forget(Tenant $tenant): void
+    {
+        unset($this->latestMainByTenant[$this->memoKey($tenant)]);
+    }
+
+    /**
+     * Drop every memoized row. Intended for lifecycle boundaries that have
+     * no single tenant (tests simulating a new request scope, console
+     * batch hygiene) — never needed for cross-request freshness, which
+     * the scoped binding already guarantees.
+     */
+    public function forgetAll(): void
+    {
+        $this->latestMainByTenant = [];
+    }
+
+    private function latestMainCached(Tenant $tenant): ?Subscription
+    {
+        $key = $this->memoKey($tenant);
+
+        if ($key === null) {
+            // Unsaved tenant has no subscription identity to memoize on.
+            return $this->fetchLatestMain($tenant);
+        }
+
+        if (array_key_exists($key, $this->latestMainByTenant)) {
+            return $this->latestMainByTenant[$key];
+        }
+
+        return $this->latestMainByTenant[$key] = $this->fetchLatestMain($tenant);
+    }
+
+    private function fetchLatestMain(Tenant $tenant): ?Subscription
+    {
         /** @var Subscription|null $subscription */
         $subscription = $tenant->planSubscriptions()
             ->where('slug', self::MAIN_SLUG)
             ->latest('id')
             ->first();
 
+        // Deliberately no with('plan'): the shared instance caches the
+        // lazy `plan` relation after its first access, so plan SQL runs
+        // at most once per request and only when a caller actually needs
+        // the plan. Eager loading here would add a plans query to
+        // gate-only paths (e.g. media) that never read the plan.
         return $subscription;
+    }
+
+    private function memoKey(Tenant $tenant): ?string
+    {
+        $id = $tenant->getKey();
+
+        if ($id === null || $id === '') {
+            return null;
+        }
+
+        return $tenant->getMorphClass().':'.(string) $id;
     }
 
     public function planKey(Tenant $tenant): ?PlanKey
