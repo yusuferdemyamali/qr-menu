@@ -18,7 +18,14 @@
   $switcherLabel = $switcherVariant === 'menu' ? __('themes.switcher.label') : __('landing.switcher.label');
 @endphp
 <form method="POST" action="{{ route('locale.update') }}" class="mv-locale mv-locale--{{ $switcherVariant }}" role="group" aria-label="{{ $switcherLabel }}">
-  @csrf
+  @php
+    $switcherPublicToken = request()->attributes->get('public_form_token');
+  @endphp
+  @if (is_string($switcherPublicToken) && $switcherPublicToken !== '')
+    <input type="hidden" name="_token" value="{{ $switcherPublicToken }}">
+  @else
+    @csrf
+  @endif
   @foreach (['en' => 'English', 'tr' => 'Türkçe'] as $code => $endonym)
     @if ($code === $switcherCurrent)
       <span class="mv-locale-current" aria-current="true" title="{{ $endonym }}">{{ strtoupper($code) }}</span>

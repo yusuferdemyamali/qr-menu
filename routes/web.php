@@ -8,7 +8,6 @@ use App\Modules\PlatformAdmin\Http\Controllers\AdminLoginController;
 use App\Modules\PlatformAdmin\Http\Controllers\AdminSubscriptionController;
 use App\Modules\PlatformAdmin\Http\Middleware\PlatformAdminGuest;
 use App\Modules\PlatformAdmin\Http\Middleware\RequiresPlatformAdmin;
-use App\Modules\Showcase\Http\Controllers\DemoController;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
@@ -17,21 +16,15 @@ use Illuminate\Support\Facades\Route;
 | Root Domain Routes (BASE_DOMAIN only)
 |--------------------------------------------------------------------------
 |
-| Public entry points: landing, business registration and business lookup.
-| No authenticated tenant management ever happens here.
+| Business registration, business lookup and platform admin live in the
+| web stack. Anonymous read-only public pages (/, /demo and the tenant
+| public routes) are registered separately in routes/public.php under
+| the stateless `public` middleware group (WS-B).
 */
 
 $baseDomain = (string) config('app.base_domain');
 
 Route::domain($baseDomain)->group(function (): void {
-    Route::view('/', 'platform.landing')->name('home');
-
-    // Public read-only live demo (Phase 03 showcase): synthetic Avlu menu
-    // through the real public.menu Blade. No auth, no writes, no session.
-    Route::get('/demo', DemoController::class)
-        ->middleware('throttle:public-demo')
-        ->name('demo');
-
     Route::get('/kayit', [RegistrationController::class, 'show'])->name('register');
     Route::post('/kayit', [RegistrationController::class, 'store'])->middleware('throttle:registration');
 

@@ -2,19 +2,27 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\IssuePublicFormToken;
+use App\Http\Middleware\PreventRequestForgery;
+use App\Http\Middleware\PurgeForeignRootSessionOnPublic;
 use App\Http\Middleware\RequestObservability;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\SetPublicLocale;
 use App\Modules\Auth\Http\Middleware\EnsureNoTenantSessionOnRoot;
 use App\Modules\Tenancy\Http\Middleware\ResolveTenantHost;
 use App\Shared\Http\TrustedProxyParser;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery as FrameworkPreventRequestForgery;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
@@ -74,8 +82,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], $database === 'up' ? 200 : 503);
             });
 
-            // Files loaded here do NOT inherit the web group automatically,
-            // so it is applied explicitly (StartSession, CSRF, bindings...).
+            // Anonymous read-only public surfaces: stateless stack (no
+            // StartSession, no DB session rows). Loaded outside the auto-
+            // web group of routes/web.php on purpose.
+            Route::middleware('public')->group(base_path('routes/public.php'));
+
+            // Stateful tenant stack (auth + owner management). Files loaded
+            // here do NOT inherit the web group automatically, so it is
+            // applied explicitly (StartSession, CSRF, bindings...).
             Route::middleware('web')->group(base_path('routes/tenant.php'));
         },
     )
@@ -100,6 +114,32 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(RequestObservability::class);
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+
+        // WS-B: stateless middleware group for anonymous read-only public
+        // HTML/media. Deliberately has no StartSession/ShareErrorsFromSession/
+        // CSRF session token: zero DB session rows per public request.
+        $middleware->group('public', [
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            // Only runs StartSession when a BASE_DOMAIN request actually
+            // presents a session cookie, to purge replayed tenant sessions.
+            PurgeForeignRootSessionOnPublic::class,
+            SubstituteBindings::class,
+            SecurityHeaders::class,
+            HandleAppearance::class,
+            SetPublicLocale::class,
+            AddLinkHeadersForPreloadedAssets::class,
+            IssuePublicFormToken::class,
+        ]);
+
+        // /locale stays in the web stack (StartSession + CSRF). Only the
+        // CSRF middleware is extended to also accept the stateless public
+        // double-submit token for that one path.
+        $middleware->replaceInGroup(
+            'web',
+            FrameworkPreventRequestForgery::class,
+            PreventRequestForgery::class,
+        );
 
         // Tenant resolution runs before sessions, bindings and policies.
         $middleware->prepend(ResolveTenantHost::class);
