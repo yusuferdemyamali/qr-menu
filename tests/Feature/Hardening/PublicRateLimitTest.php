@@ -34,10 +34,19 @@ class PublicRateLimitTest extends TestCase
             sha1($key),
         ]);
 
+        // Write counters directly to the limiter store (WS-E made it
+        // `database` by default): thousands of RateLimiter::hit() calls
+        // against the DB store take longer than the 60s decay window, so
+        // the timer expires mid-prefill and attempts reset. A single put
+        // per candidate (with a future :timer) is store-agnostic.
+        $store = \Illuminate\Support\Facades\Cache::store(
+            (string) (config('cache.limiter') ?? config('cache.default'))
+        );
+        $expiresAt = now()->addSeconds(120)->timestamp;
+
         foreach ($candidates as $candidate) {
-            for ($i = 0; $i < $attempts; $i++) {
-                RateLimiter::hit($candidate, 60);
-            }
+            $store->put($candidate, $attempts, 120);
+            $store->put($candidate.':timer', $expiresAt, 120);
         }
     }
 

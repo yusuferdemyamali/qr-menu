@@ -1,515 +1,378 @@
 {
-  "origin": "Synthetic Avlu Mutfak + ThemeDemoMenu via real public.menu Blade (visitor payload). Staging symlinks only build/demo/landing-fonts/landing-approved; stock http.server on 127.0.0.1; Chromium CDP pinned 390x640 DSF2; cwebp encode. No tenant data, DB writes, or routes.",
-  "business": {
-    "name": "Avlu Mutfak",
-    "slug": "avlu",
-    "logo_url": null,
-    "cover_url": "/landing/approved/coffee.webp"
-  },
-  "verification": {
-    "azure": {
-      "innerWidth": 390,
-      "innerHeight": 640,
-      "dpr": 2,
-      "fontsStatus": "loaded",
-      "loadedFaces": [
-        "unloaded",
-        "loaded"
-      ],
-      "eager": [
-        1,
-        1
-      ],
-      "variantSheetRules": [
-        37
-      ],
-      "broken": []
+    "origin": "Synthetic Avlu Mutfak + ThemeDemoMenu via real public.menu Blade (visitor payload). Staging symlinks only build/demo/landing-fonts/landing-approved; stock http.server on 127.0.0.1; Chromium CDP pinned 390x640 DSF2; cwebp encode. No tenant data, DB writes, or routes.",
+    "business": {
+        "name": "Avlu Mutfak",
+        "slug": "avlu",
+        "logo_url": null,
+        "cover_url": "/landing/approved/coffee.webp"
     },
-    "bistro": {
-      "innerWidth": 390,
-      "innerHeight": 640,
-      "dpr": 2,
-      "fontsStatus": "loaded",
-      "loadedFaces": [
-        "loaded",
-        "loaded"
-      ],
-      "eager": [
-        1,
-        1
-      ],
-      "variantSheetRules": [
-        40
-      ],
-      "broken": []
+    "verification": {
+        "azure": {
+            "innerWidth": 390,
+            "innerHeight": 640,
+            "dpr": 2,
+            "fontsStatus": "loaded",
+            "loadedFaces": ["unloaded", "loaded"],
+            "eager": [1, 1],
+            "variantSheetRules": [37],
+            "broken": []
+        },
+        "bistro": {
+            "innerWidth": 390,
+            "innerHeight": 640,
+            "dpr": 2,
+            "fontsStatus": "loaded",
+            "loadedFaces": ["loaded", "loaded"],
+            "eager": [1, 1],
+            "variantSheetRules": [40],
+            "broken": []
+        },
+        "botanica": {
+            "innerWidth": 390,
+            "innerHeight": 640,
+            "dpr": 2,
+            "fontsStatus": "loaded",
+            "loadedFaces": ["unloaded", "loaded"],
+            "eager": [1, 1],
+            "variantSheetRules": [40],
+            "broken": []
+        },
+        "canvas": {
+            "innerWidth": 390,
+            "innerHeight": 640,
+            "dpr": 2,
+            "fontsStatus": "loaded",
+            "loadedFaces": ["unloaded", "loaded"],
+            "eager": [1, 1],
+            "variantSheetRules": [39],
+            "broken": []
+        },
+        "espresso": {
+            "innerWidth": 390,
+            "innerHeight": 640,
+            "dpr": 2,
+            "fontsStatus": "loaded",
+            "loadedFaces": ["unloaded", "loaded"],
+            "eager": [1, 1],
+            "variantSheetRules": [39],
+            "broken": []
+        },
+        "noir": {
+            "innerWidth": 390,
+            "innerHeight": 640,
+            "dpr": 2,
+            "fontsStatus": "loaded",
+            "loadedFaces": ["loaded", "loaded"],
+            "eager": [1, 1],
+            "variantSheetRules": [43],
+            "broken": []
+        },
+        "patisserie": {
+            "innerWidth": 390,
+            "innerHeight": 640,
+            "dpr": 2,
+            "fontsStatus": "loaded",
+            "loadedFaces": ["loaded", "loaded"],
+            "eager": [1, 1],
+            "variantSheetRules": [39],
+            "broken": []
+        },
+        "riviera": {
+            "innerWidth": 390,
+            "innerHeight": 640,
+            "dpr": 2,
+            "fontsStatus": "loaded",
+            "loadedFaces": ["loaded", "loaded"],
+            "eager": [1, 1],
+            "variantSheetRules": [42],
+            "broken": []
+        },
+        "sakura": {
+            "innerWidth": 390,
+            "innerHeight": 640,
+            "dpr": 2,
+            "fontsStatus": "loaded",
+            "loadedFaces": ["loaded", "loaded"],
+            "eager": [1, 1],
+            "variantSheetRules": [39],
+            "broken": []
+        },
+        "street": {
+            "innerWidth": 390,
+            "innerHeight": 640,
+            "dpr": 2,
+            "fontsStatus": "loaded",
+            "loadedFaces": [
+                "unloaded",
+                "unloaded",
+                "loaded",
+                "loaded",
+                "unloaded",
+                "unloaded"
+            ],
+            "eager": [1, 1],
+            "variantSheetRules": [42],
+            "broken": []
+        }
     },
-    "botanica": {
-      "innerWidth": 390,
-      "innerHeight": 640,
-      "dpr": 2,
-      "fontsStatus": "loaded",
-      "loadedFaces": [
-        "unloaded",
-        "loaded"
-      ],
-      "eager": [
-        1,
-        1
-      ],
-      "variantSheetRules": [
-        40
-      ],
-      "broken": []
+    "encode": "cwebp 1.6.0: feature '-q 80 -m 6 -sharp_yuv' 780x1280; thumb '-q 78 -m 6 -resize 195 0' 195x320.",
+    "build_pin": {
+        "manifest_sha256": "f4f2fb584a750af7d320a1afa9a2eb1265ff8b1a26d2052a6a7aa16db9e8c30e",
+        "chromium": "Chromium 158.0.8127.107 Arch Linux",
+        "public_hot": false
     },
-    "canvas": {
-      "innerWidth": 390,
-      "innerHeight": 640,
-      "dpr": 2,
-      "fontsStatus": "loaded",
-      "loadedFaces": [
-        "unloaded",
-        "loaded"
-      ],
-      "eager": [
-        1,
-        1
-      ],
-      "variantSheetRules": [
-        39
-      ],
-      "broken": []
+    "renderer": {
+        "canvas": {
+            "key": "minimal",
+            "label": "Canvas",
+            "variant": "canvas",
+            "primary_color": "#4E5948",
+            "font_key": "theme",
+            "font_css": null,
+            "view": "themes.menu",
+            "is_preview": false,
+            "is_custom_color": false,
+            "display_font": "manrope",
+            "family": "Manrope"
+        },
+        "espresso": {
+            "key": "cafe",
+            "label": "Espresso",
+            "variant": "espresso",
+            "primary_color": "#865A3C",
+            "font_key": "theme",
+            "font_css": null,
+            "view": "themes.menu",
+            "is_preview": false,
+            "is_custom_color": false,
+            "display_font": "fraunces",
+            "family": "Fraunces"
+        },
+        "noir": {
+            "key": "premium",
+            "label": "Noir",
+            "variant": "noir",
+            "primary_color": "#C9A96E",
+            "font_key": "theme",
+            "font_css": null,
+            "view": "themes.menu",
+            "is_preview": false,
+            "is_custom_color": false,
+            "display_font": "playfair-display",
+            "family": "Playfair Display"
+        },
+        "riviera": {
+            "key": "riviera",
+            "label": "Riviera",
+            "variant": "riviera",
+            "primary_color": "#A44933",
+            "font_key": "theme",
+            "font_css": null,
+            "view": "themes.menu",
+            "is_preview": false,
+            "is_custom_color": false,
+            "display_font": "lora",
+            "family": "Lora"
+        },
+        "botanica": {
+            "key": "botanica",
+            "label": "Botanica",
+            "variant": "botanica",
+            "primary_color": "#406B48",
+            "font_key": "theme",
+            "font_css": null,
+            "view": "themes.menu",
+            "is_preview": false,
+            "is_custom_color": false,
+            "display_font": "manrope",
+            "family": "Manrope"
+        },
+        "street": {
+            "key": "street",
+            "label": "Street",
+            "variant": "street",
+            "primary_color": "#C62B24",
+            "font_key": "theme",
+            "font_css": null,
+            "view": "themes.menu",
+            "is_preview": false,
+            "is_custom_color": false,
+            "display_font": "barlow-condensed",
+            "family": "Barlow Condensed"
+        },
+        "sakura": {
+            "key": "sakura",
+            "label": "Sakura",
+            "variant": "sakura",
+            "primary_color": "#A62C36",
+            "font_key": "theme",
+            "font_css": null,
+            "view": "themes.menu",
+            "is_preview": false,
+            "is_custom_color": false,
+            "display_font": "noto-serif",
+            "family": "Noto Serif"
+        },
+        "patisserie": {
+            "key": "patisserie",
+            "label": "Patisserie",
+            "variant": "patisserie",
+            "primary_color": "#94445F",
+            "font_key": "theme",
+            "font_css": null,
+            "view": "themes.menu",
+            "is_preview": false,
+            "is_custom_color": false,
+            "display_font": "cormorant-garamond",
+            "family": "Cormorant Garamond"
+        },
+        "azure": {
+            "key": "azure",
+            "label": "Azure",
+            "variant": "azure",
+            "primary_color": "#236B85",
+            "font_key": "theme",
+            "font_css": null,
+            "view": "themes.menu",
+            "is_preview": false,
+            "is_custom_color": false,
+            "display_font": "outfit",
+            "family": "Outfit"
+        },
+        "bistro": {
+            "key": "bistro",
+            "label": "Bistro",
+            "variant": "bistro",
+            "primary_color": "#792D3F",
+            "font_key": "theme",
+            "font_css": null,
+            "view": "themes.menu",
+            "is_preview": false,
+            "is_custom_color": false,
+            "display_font": "bodoni-moda",
+            "family": "Bodoni Moda"
+        }
     },
-    "espresso": {
-      "innerWidth": 390,
-      "innerHeight": 640,
-      "dpr": 2,
-      "fontsStatus": "loaded",
-      "loadedFaces": [
-        "unloaded",
-        "loaded"
-      ],
-      "eager": [
-        1,
-        1
-      ],
-      "variantSheetRules": [
-        39
-      ],
-      "broken": []
-    },
-    "noir": {
-      "innerWidth": 390,
-      "innerHeight": 640,
-      "dpr": 2,
-      "fontsStatus": "loaded",
-      "loadedFaces": [
-        "loaded",
-        "loaded"
-      ],
-      "eager": [
-        1,
-        1
-      ],
-      "variantSheetRules": [
-        43
-      ],
-      "broken": []
-    },
-    "patisserie": {
-      "innerWidth": 390,
-      "innerHeight": 640,
-      "dpr": 2,
-      "fontsStatus": "loaded",
-      "loadedFaces": [
-        "loaded",
-        "loaded"
-      ],
-      "eager": [
-        1,
-        1
-      ],
-      "variantSheetRules": [
-        39
-      ],
-      "broken": []
-    },
-    "riviera": {
-      "innerWidth": 390,
-      "innerHeight": 640,
-      "dpr": 2,
-      "fontsStatus": "loaded",
-      "loadedFaces": [
-        "loaded",
-        "loaded"
-      ],
-      "eager": [
-        1,
-        1
-      ],
-      "variantSheetRules": [
-        42
-      ],
-      "broken": []
-    },
-    "sakura": {
-      "innerWidth": 390,
-      "innerHeight": 640,
-      "dpr": 2,
-      "fontsStatus": "loaded",
-      "loadedFaces": [
-        "loaded",
-        "loaded"
-      ],
-      "eager": [
-        1,
-        1
-      ],
-      "variantSheetRules": [
-        39
-      ],
-      "broken": []
-    },
-    "street": {
-      "innerWidth": 390,
-      "innerHeight": 640,
-      "dpr": 2,
-      "fontsStatus": "loaded",
-      "loadedFaces": [
-        "unloaded",
-        "unloaded",
-        "loaded",
-        "loaded",
-        "unloaded",
-        "unloaded"
-      ],
-      "eager": [
-        1,
-        1
-      ],
-      "variantSheetRules": [
-        42
-      ],
-      "broken": []
+    "files": {
+        "azure.webp": {
+            "variant": "azure",
+            "size": [780, 1280],
+            "sha256": "152aa22d8a984180083b763fb4af9c0e44f0e5e8216e5ee11d7df642bb04a0d4",
+            "bytes": 52318
+        },
+        "azure-thumb.webp": {
+            "variant": "azure",
+            "size": [195, 320],
+            "sha256": "689faacc61ba00a03b684ba19aaccf6399a0bec5ed08b7b2c95f31204dcf1273",
+            "bytes": 8270
+        },
+        "bistro.webp": {
+            "variant": "bistro",
+            "size": [780, 1280],
+            "sha256": "ba7a51b708baae69dff4e28b309ad84d35bf0cdaae43550d57d143ed2d1388a1",
+            "bytes": 47466
+        },
+        "bistro-thumb.webp": {
+            "variant": "bistro",
+            "size": [195, 320],
+            "sha256": "e0b08143817a2f18410827a5956913f091366b022998744df03fd3c2beec5289",
+            "bytes": 7084
+        },
+        "botanica.webp": {
+            "variant": "botanica",
+            "size": [780, 1280],
+            "sha256": "affdbcd2831e1bf31f021c2e14efca8e4767c0ae57220f558e3e05a876868913",
+            "bytes": 46074
+        },
+        "botanica-thumb.webp": {
+            "variant": "botanica",
+            "size": [195, 320],
+            "sha256": "cf7ad1293d83e7d8c5db679251ced02d29a20209be427f495887af24ef983d0c",
+            "bytes": 6892
+        },
+        "canvas.webp": {
+            "variant": "canvas",
+            "size": [780, 1280],
+            "sha256": "63f7ac89a91a213392c942a4b1c18fa80702fc4bf1c6eba1b189c65c4c377bd1",
+            "bytes": 53212
+        },
+        "canvas-thumb.webp": {
+            "variant": "canvas",
+            "size": [195, 320],
+            "sha256": "f9983f34a1a4c868573c2810dcfdd2bb21ac8de6c69eeb3fcf1296b28e6ca0a4",
+            "bytes": 8454
+        },
+        "espresso.webp": {
+            "variant": "espresso",
+            "size": [780, 1280],
+            "sha256": "e8b0770f6408d0c1a4895f50f0c27582ca622067cd44021365cb97e6d0400089",
+            "bytes": 56718
+        },
+        "espresso-thumb.webp": {
+            "variant": "espresso",
+            "size": [195, 320],
+            "sha256": "eede0b090f2329157f4e43a6617ea811eee428fcfe7b4b2023388df19bb45dfd",
+            "bytes": 8390
+        },
+        "noir.webp": {
+            "variant": "noir",
+            "size": [780, 1280],
+            "sha256": "b0bc7df160b4485a1ebb1e9e8aba08612c8fc55e94175ce6f30ba12925599fd2",
+            "bytes": 43536
+        },
+        "noir-thumb.webp": {
+            "variant": "noir",
+            "size": [195, 320],
+            "sha256": "4a4c947ba19d09890b777d7c06014d39d2a71c59580558d17bdfd0cb174d6922",
+            "bytes": 6928
+        },
+        "patisserie.webp": {
+            "variant": "patisserie",
+            "size": [780, 1280],
+            "sha256": "d44b5b738dba39b65a32fee04bf9cbc05eae5db1d43a947693b26e2fc267ae50",
+            "bytes": 46234
+        },
+        "patisserie-thumb.webp": {
+            "variant": "patisserie",
+            "size": [195, 320],
+            "sha256": "41e2f1af6efddeda4d56e7a625c416c8d8c52239a3028af88da5782bec39c6a2",
+            "bytes": 6772
+        },
+        "riviera.webp": {
+            "variant": "riviera",
+            "size": [780, 1280],
+            "sha256": "5642f1c22abf0138390a654666f9d7b17f58c3a714836f8957fd895a3ac34b2d",
+            "bytes": 41476
+        },
+        "riviera-thumb.webp": {
+            "variant": "riviera",
+            "size": [195, 320],
+            "sha256": "f1856eac45871d1bebd0175a496e79df14b900403056b67b39c4a75770fe9aa4",
+            "bytes": 6088
+        },
+        "sakura.webp": {
+            "variant": "sakura",
+            "size": [780, 1280],
+            "sha256": "59712d2c59a442dd3189a22e1f2beac55fb868e41a6584075c8c65be5c368382",
+            "bytes": 52772
+        },
+        "sakura-thumb.webp": {
+            "variant": "sakura",
+            "size": [195, 320],
+            "sha256": "1e3636b0badf52bd284bbaa91fa2a83da4c201da9dec97cf3155a3d24ca41352",
+            "bytes": 7752
+        },
+        "street.webp": {
+            "variant": "street",
+            "size": [780, 1280],
+            "sha256": "f1ab8b07762a17243d2621b4a4438e8c62b3217e6d3afc1e0b868d59d6486fd9",
+            "bytes": 52438
+        },
+        "street-thumb.webp": {
+            "variant": "street",
+            "size": [195, 320],
+            "sha256": "8024740839b7a66c283511d94967d10756b19eb9fcb1bb9c38bfec2dc1a35022",
+            "bytes": 9146
+        }
     }
-  },
-  "encode": "cwebp 1.6.0: feature '-q 80 -m 6 -sharp_yuv' 780x1280; thumb '-q 78 -m 6 -resize 195 0' 195x320.",
-  "build_pin": {
-    "manifest_sha256": "f4f2fb584a750af7d320a1afa9a2eb1265ff8b1a26d2052a6a7aa16db9e8c30e",
-    "chromium": "Chromium 158.0.8127.107 Arch Linux",
-    "public_hot": false
-  },
-  "renderer": {
-    "canvas": {
-      "key": "minimal",
-      "label": "Canvas",
-      "variant": "canvas",
-      "primary_color": "#4E5948",
-      "font_key": "theme",
-      "font_css": null,
-      "view": "themes.menu",
-      "is_preview": false,
-      "is_custom_color": false,
-      "display_font": "manrope",
-      "family": "Manrope"
-    },
-    "espresso": {
-      "key": "cafe",
-      "label": "Espresso",
-      "variant": "espresso",
-      "primary_color": "#865A3C",
-      "font_key": "theme",
-      "font_css": null,
-      "view": "themes.menu",
-      "is_preview": false,
-      "is_custom_color": false,
-      "display_font": "fraunces",
-      "family": "Fraunces"
-    },
-    "noir": {
-      "key": "premium",
-      "label": "Noir",
-      "variant": "noir",
-      "primary_color": "#C9A96E",
-      "font_key": "theme",
-      "font_css": null,
-      "view": "themes.menu",
-      "is_preview": false,
-      "is_custom_color": false,
-      "display_font": "playfair-display",
-      "family": "Playfair Display"
-    },
-    "riviera": {
-      "key": "riviera",
-      "label": "Riviera",
-      "variant": "riviera",
-      "primary_color": "#A44933",
-      "font_key": "theme",
-      "font_css": null,
-      "view": "themes.menu",
-      "is_preview": false,
-      "is_custom_color": false,
-      "display_font": "lora",
-      "family": "Lora"
-    },
-    "botanica": {
-      "key": "botanica",
-      "label": "Botanica",
-      "variant": "botanica",
-      "primary_color": "#406B48",
-      "font_key": "theme",
-      "font_css": null,
-      "view": "themes.menu",
-      "is_preview": false,
-      "is_custom_color": false,
-      "display_font": "manrope",
-      "family": "Manrope"
-    },
-    "street": {
-      "key": "street",
-      "label": "Street",
-      "variant": "street",
-      "primary_color": "#C62B24",
-      "font_key": "theme",
-      "font_css": null,
-      "view": "themes.menu",
-      "is_preview": false,
-      "is_custom_color": false,
-      "display_font": "barlow-condensed",
-      "family": "Barlow Condensed"
-    },
-    "sakura": {
-      "key": "sakura",
-      "label": "Sakura",
-      "variant": "sakura",
-      "primary_color": "#A62C36",
-      "font_key": "theme",
-      "font_css": null,
-      "view": "themes.menu",
-      "is_preview": false,
-      "is_custom_color": false,
-      "display_font": "noto-serif",
-      "family": "Noto Serif"
-    },
-    "patisserie": {
-      "key": "patisserie",
-      "label": "Patisserie",
-      "variant": "patisserie",
-      "primary_color": "#94445F",
-      "font_key": "theme",
-      "font_css": null,
-      "view": "themes.menu",
-      "is_preview": false,
-      "is_custom_color": false,
-      "display_font": "cormorant-garamond",
-      "family": "Cormorant Garamond"
-    },
-    "azure": {
-      "key": "azure",
-      "label": "Azure",
-      "variant": "azure",
-      "primary_color": "#236B85",
-      "font_key": "theme",
-      "font_css": null,
-      "view": "themes.menu",
-      "is_preview": false,
-      "is_custom_color": false,
-      "display_font": "outfit",
-      "family": "Outfit"
-    },
-    "bistro": {
-      "key": "bistro",
-      "label": "Bistro",
-      "variant": "bistro",
-      "primary_color": "#792D3F",
-      "font_key": "theme",
-      "font_css": null,
-      "view": "themes.menu",
-      "is_preview": false,
-      "is_custom_color": false,
-      "display_font": "bodoni-moda",
-      "family": "Bodoni Moda"
-    }
-  },
-  "files": {
-    "azure.webp": {
-      "variant": "azure",
-      "size": [
-        780,
-        1280
-      ],
-      "sha256": "152aa22d8a984180083b763fb4af9c0e44f0e5e8216e5ee11d7df642bb04a0d4",
-      "bytes": 52318
-    },
-    "azure-thumb.webp": {
-      "variant": "azure",
-      "size": [
-        195,
-        320
-      ],
-      "sha256": "689faacc61ba00a03b684ba19aaccf6399a0bec5ed08b7b2c95f31204dcf1273",
-      "bytes": 8270
-    },
-    "bistro.webp": {
-      "variant": "bistro",
-      "size": [
-        780,
-        1280
-      ],
-      "sha256": "ba7a51b708baae69dff4e28b309ad84d35bf0cdaae43550d57d143ed2d1388a1",
-      "bytes": 47466
-    },
-    "bistro-thumb.webp": {
-      "variant": "bistro",
-      "size": [
-        195,
-        320
-      ],
-      "sha256": "e0b08143817a2f18410827a5956913f091366b022998744df03fd3c2beec5289",
-      "bytes": 7084
-    },
-    "botanica.webp": {
-      "variant": "botanica",
-      "size": [
-        780,
-        1280
-      ],
-      "sha256": "affdbcd2831e1bf31f021c2e14efca8e4767c0ae57220f558e3e05a876868913",
-      "bytes": 46074
-    },
-    "botanica-thumb.webp": {
-      "variant": "botanica",
-      "size": [
-        195,
-        320
-      ],
-      "sha256": "cf7ad1293d83e7d8c5db679251ced02d29a20209be427f495887af24ef983d0c",
-      "bytes": 6892
-    },
-    "canvas.webp": {
-      "variant": "canvas",
-      "size": [
-        780,
-        1280
-      ],
-      "sha256": "63f7ac89a91a213392c942a4b1c18fa80702fc4bf1c6eba1b189c65c4c377bd1",
-      "bytes": 53212
-    },
-    "canvas-thumb.webp": {
-      "variant": "canvas",
-      "size": [
-        195,
-        320
-      ],
-      "sha256": "f9983f34a1a4c868573c2810dcfdd2bb21ac8de6c69eeb3fcf1296b28e6ca0a4",
-      "bytes": 8454
-    },
-    "espresso.webp": {
-      "variant": "espresso",
-      "size": [
-        780,
-        1280
-      ],
-      "sha256": "e8b0770f6408d0c1a4895f50f0c27582ca622067cd44021365cb97e6d0400089",
-      "bytes": 56718
-    },
-    "espresso-thumb.webp": {
-      "variant": "espresso",
-      "size": [
-        195,
-        320
-      ],
-      "sha256": "eede0b090f2329157f4e43a6617ea811eee428fcfe7b4b2023388df19bb45dfd",
-      "bytes": 8390
-    },
-    "noir.webp": {
-      "variant": "noir",
-      "size": [
-        780,
-        1280
-      ],
-      "sha256": "b0bc7df160b4485a1ebb1e9e8aba08612c8fc55e94175ce6f30ba12925599fd2",
-      "bytes": 43536
-    },
-    "noir-thumb.webp": {
-      "variant": "noir",
-      "size": [
-        195,
-        320
-      ],
-      "sha256": "4a4c947ba19d09890b777d7c06014d39d2a71c59580558d17bdfd0cb174d6922",
-      "bytes": 6928
-    },
-    "patisserie.webp": {
-      "variant": "patisserie",
-      "size": [
-        780,
-        1280
-      ],
-      "sha256": "d44b5b738dba39b65a32fee04bf9cbc05eae5db1d43a947693b26e2fc267ae50",
-      "bytes": 46234
-    },
-    "patisserie-thumb.webp": {
-      "variant": "patisserie",
-      "size": [
-        195,
-        320
-      ],
-      "sha256": "41e2f1af6efddeda4d56e7a625c416c8d8c52239a3028af88da5782bec39c6a2",
-      "bytes": 6772
-    },
-    "riviera.webp": {
-      "variant": "riviera",
-      "size": [
-        780,
-        1280
-      ],
-      "sha256": "5642f1c22abf0138390a654666f9d7b17f58c3a714836f8957fd895a3ac34b2d",
-      "bytes": 41476
-    },
-    "riviera-thumb.webp": {
-      "variant": "riviera",
-      "size": [
-        195,
-        320
-      ],
-      "sha256": "f1856eac45871d1bebd0175a496e79df14b900403056b67b39c4a75770fe9aa4",
-      "bytes": 6088
-    },
-    "sakura.webp": {
-      "variant": "sakura",
-      "size": [
-        780,
-        1280
-      ],
-      "sha256": "59712d2c59a442dd3189a22e1f2beac55fb868e41a6584075c8c65be5c368382",
-      "bytes": 52772
-    },
-    "sakura-thumb.webp": {
-      "variant": "sakura",
-      "size": [
-        195,
-        320
-      ],
-      "sha256": "1e3636b0badf52bd284bbaa91fa2a83da4c201da9dec97cf3155a3d24ca41352",
-      "bytes": 7752
-    },
-    "street.webp": {
-      "variant": "street",
-      "size": [
-        780,
-        1280
-      ],
-      "sha256": "f1ab8b07762a17243d2621b4a4438e8c62b3217e6d3afc1e0b868d59d6486fd9",
-      "bytes": 52438
-    },
-    "street-thumb.webp": {
-      "variant": "street",
-      "size": [
-        195,
-        320
-      ],
-      "sha256": "8024740839b7a66c283511d94967d10756b19eb9fcb1bb9c38bfec2dc1a35022",
-      "bytes": 9146
-    }
-  }
 }
