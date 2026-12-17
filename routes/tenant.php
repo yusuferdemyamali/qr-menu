@@ -11,7 +11,6 @@ use App\Modules\Menu\Http\Controllers\MenuController;
 use App\Modules\Menu\Http\Controllers\MenuProductController;
 use App\Modules\Menu\Http\Controllers\MenuProductImageController;
 use App\Modules\Menu\Http\Controllers\PublicMenuController;
-use Illuminate\Session\Middleware\AuthenticateSession;
 use App\Modules\Pages\Http\Controllers\PageBlockController;
 use App\Modules\Pages\Http\Controllers\PageBlockImageController;
 use App\Modules\Pages\Http\Controllers\PageController;
@@ -22,6 +21,7 @@ use App\Modules\Subscriptions\Http\Controllers\SubscriptionController;
 use App\Modules\Tenancy\Http\Controllers\DashboardController;
 use App\Modules\Themes\Http\Controllers\ThemePreviewController;
 use App\Modules\Themes\Http\Controllers\ThemeSettingsController;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
 /*

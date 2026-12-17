@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Hardening;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\Feature\Tenancy\MakesTenantRequests;
 use Tests\TestCase;
@@ -39,7 +40,7 @@ class PublicRateLimitTest extends TestCase
         // against the DB store take longer than the 60s decay window, so
         // the timer expires mid-prefill and attempts reset. A single put
         // per candidate (with a future :timer) is store-agnostic.
-        $store = \Illuminate\Support\Facades\Cache::store(
+        $store = Cache::store(
             (string) (config('cache.limiter') ?? config('cache.default'))
         );
         $expiresAt = now()->addSeconds(120)->timestamp;

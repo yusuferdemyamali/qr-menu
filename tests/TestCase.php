@@ -4,6 +4,8 @@ namespace Tests;
 
 use Illuminate\Config\Repository;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\AssertionFailedError;
 
 abstract class TestCase extends BaseTestCase
@@ -41,8 +43,8 @@ abstract class TestCase extends BaseTestCase
         // cache rows (race-worker subprocesses, non-transactional tests)
         // would otherwise bleed throttle counters across tests within
         // the decay window. Each test starts from an empty cache table.
-        if (\Illuminate\Support\Facades\Schema::hasTable('cache')) {
-            \Illuminate\Support\Facades\DB::table('cache')->delete();
+        if (Schema::hasTable('cache')) {
+            DB::table('cache')->delete();
         }
     }
 
