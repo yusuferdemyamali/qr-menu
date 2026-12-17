@@ -2,11 +2,13 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequestObservability;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Modules\Auth\Http\Middleware\EnsureNoTenantSessionOnRoot;
 use App\Modules\Tenancy\Http\Middleware\ResolveTenantHost;
 use App\Shared\Http\TrustedProxyParser;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,13 +16,64 @@ use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redis;
 
 return Application::configure(basePath: dirname(__DIR__))
+    // Event discovery for app/Listeners (LogSecurityEvents). Already the
+    // framework default in Application::configure; stated explicitly so
+    // the security-event trail never silently depends on a default.
+    ->withEvents()
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function (): void {
+            // Readiness (WS-E / REL-003): separate from liveness `/up`.
+            // No web group — no session, no cookies, no tenant DB writes;
+            // the global tenant-host middleware still requires a valid
+            // base/tenant Host, exactly like `/up` probes. Database is
+            // required; Redis is reported as degraded-but-ready because
+            // throttles/sessions are DB-backed and cache loss is
+            // degradable (renditions fall back to originals). The payload
+            // is machine-readable and contains no configuration values.
+            Route::get('/ready', function () {
+                $database = 'up';
+
+                try {
+                    DB::connection()->select('select 1');
+                } catch (Throwable) {
+                    $database = 'down';
+                }
+
+                $limiterStore = (string) (config('cache.limiter') ?? config('cache.default'));
+                $limiterDefinition = (array) config(
+                    'cache.stores.'.$limiterStore,
+                    [],
+                );
+                $redisBacked = $limiterStore === 'redis'
+                    || config('cache.default') === 'redis'
+                    || (($limiterDefinition['driver'] ?? null) === 'failover'
+                        && in_array('redis', $limiterDefinition['stores'] ?? [], true));
+
+                $cache = 'disabled';
+
+                if ($redisBacked) {
+                    try {
+                        Redis::connection('cache')->ping();
+                        $cache = 'up';
+                    } catch (Throwable) {
+                        $cache = 'degraded';
+                    }
+                }
+
+                return response()->json([
+                    'status' => $database === 'up' ? 'ready' : 'not_ready',
+                    'database' => $database,
+                    'cache' => $cache,
+                ], $database === 'up' ? 200 : 503);
+            });
+
             // Files loaded here do NOT inherit the web group automatically,
             // so it is applied explicitly (StartSession, CSRF, bindings...).
             Route::middleware('web')->group(base_path('routes/tenant.php'));
@@ -40,6 +93,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return $request->getSchemeAndHttpHost().$path;
         });
+
+        // Correlation ID + bounded slow-request logging on every request
+        // (cheap; health paths excluded from slow logging). No session,
+        // tenant or auth semantics.
+        $middleware->append(RequestObservability::class);
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
@@ -95,4 +153,39 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Controlled 503 for dependency connection failures (WS-E /
+        // REL-003): a Redis/PostgreSQL outage must surface as a localized
+        // service-unavailable page — never a raw 500 or stack trace, in
+        // any APP_DEBUG mode. Only connection-class failures match;
+        // query/programming errors keep the default handling. The
+        // exception is still reported/logged by the framework.
+        $exceptions->renderable(function (Throwable $e, Request $request) {
+            $isRedisConnection = in_array($e::class, [
+                'Predis\Connection\ConnectionException',
+                'Predis\TimeoutException',
+                'RedisException',
+            ], true) || str_starts_with($e::class, 'Predis\Connection\\');
+
+            $isDatabaseConnection = ($e instanceof QueryException || $e instanceof PDOException)
+                && preg_match('/SQLSTATE\[08|Connection refused|timed out|timeout expired|could not connect|server closed the connection|No such host/i', $e->getMessage()) === 1;
+
+            if (! $isRedisConnection && ! $isDatabaseConnection) {
+                return null;
+            }
+
+            $response = ($request->is('api/*') || $request->expectsJson())
+                ? response()->json(['message' => __('errors.503.message')], 503)
+                : response()->view('errors.503', [], 503);
+
+            // Exceptions bypass the observability middleware's post-processing,
+            // so attach the correlation id here when one was assigned.
+            $requestId = $request->attributes->get('request_id');
+
+            if (is_string($requestId) && $requestId !== '') {
+                $response->headers->set('X-Request-Id', $requestId);
+            }
+
+            return $response;
+        });
     })->create();

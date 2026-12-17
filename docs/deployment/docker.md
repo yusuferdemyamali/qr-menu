@@ -78,7 +78,7 @@ string, not to open the menu.
 ## Stopping and deleting
 
 - Stop (keeps data): `docker compose -f compose.selfhost.yaml down`
-- **Deletes ALL database + media data:**
-  `docker compose -f compose.selfhost.yaml down -v` removes the named
-  volumes. Never run this to "fix" an error — see `troubleshooting.md`
-  and `backup-restore.md` first.
+- **Deletes ALL database + media + secrets (`APP_KEY`) data:**
+  `docker compose -f compose.selfhost.yaml down -v` removes all named
+  volumes (pgdata, media, secrets, redisdata). Never run this to "fix"
+  an error — see `troubleshooting.md` and `backup-restore.md` first.
