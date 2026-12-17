@@ -914,12 +914,17 @@ class PageBlockTest extends TestCase
 
         $this->scoped($made, fn () => $page->forceFill(['is_published' => true])->save());
 
-        // Publication-gated media must not be retained by browsers after
-        // unpublish: no long-lived public cache. Owner media stays private.
+        // WS-C: publication-gated media revalidates on every reuse (private
+        // ETag, max-age=0) — never no-store and never a long-lived public
+        // cache. Owner media stays private + short-lived.
         $public = $this->get($publicUrl)->assertOk()->assertHeader('Content-Type', 'image/png');
         $cache = (string) $public->headers->get('Cache-Control');
-        $this->assertStringContainsString('no-store', $cache);
+        $this->assertStringContainsString('private', $cache);
+        $this->assertStringContainsString('max-age=0', $cache);
+        $this->assertStringContainsString('must-revalidate', $cache);
+        $this->assertStringNotContainsString('no-store', $cache);
         $this->assertStringNotContainsString('immutable', $cache);
+        $this->assertNotEmpty($public->headers->get('ETag'));
 
         $ownerCache = (string) $this->actingAs($made['owner'])->get($ownerUrl)->assertOk()->headers->get('Cache-Control');
         $this->assertStringContainsString('private', $ownerCache);

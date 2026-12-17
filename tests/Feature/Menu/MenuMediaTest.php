@@ -154,13 +154,17 @@ class MenuMediaTest extends TestCase
             ->assertHeader('Content-Type', 'image/png')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
 
-        // Phase 08: public product media is private,no-store (never the
-        // prior year-long public/immutable cache).
-        $publicCache = (string) $this->get($this->publicImageUrl($product))
-            ->headers->get('Cache-Control');
-        $this->assertStringContainsString('no-store', $publicCache, 'Public product media must be no-store.');
+        // WS-C: public product media must revalidate on every reuse
+        // (private, max-age=0, must-revalidate) — never no-store and never
+        // a long-lived public/immutable cache.
+        $publicResponse = $this->get($this->publicImageUrl($product))->assertOk();
+        $publicCache = (string) $publicResponse->headers->get('Cache-Control');
         $this->assertStringContainsString('private', $publicCache, 'Public product media must be private.');
+        $this->assertStringContainsString('max-age=0', $publicCache, 'Public product media must revalidate.');
+        $this->assertStringContainsString('must-revalidate', $publicCache, 'Public product media must revalidate.');
+        $this->assertStringNotContainsString('no-store', $publicCache, 'Public product media should be revalidation-cacheable.');
         $this->assertStringNotContainsString('immutable', $publicCache, 'Public product media must not be immutable.');
+        $this->assertNotEmpty($publicResponse->headers->get('ETag'), 'Public product media must carry an ETag.');
     }
 
     public function test_hidden_product_image_serves_to_owner_but_404s_publicly(): void

@@ -4,7 +4,6 @@ use App\Modules\Auth\Http\Controllers\TenantLoginController;
 use App\Modules\Auth\Http\Controllers\TenantPasswordResetController;
 use App\Modules\Auth\Http\Middleware\RequiresTenantOwner;
 use App\Modules\Auth\Http\Middleware\TenantGuest;
-use App\Modules\Business\Http\Controllers\BusinessMediaController;
 use App\Modules\Business\Http\Controllers\BusinessSettingsController;
 use App\Modules\Menu\Http\Controllers\MenuCategoryController;
 use App\Modules\Menu\Http\Controllers\MenuController;
@@ -52,25 +51,9 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         ->middleware('throttle:public-menu')
         ->name('tenant.menu');
 
-    // Public branding images: current active host tenant only, no auth.
-    Route::get('/medya/{kind}', [BusinessMediaController::class, 'show'])
-        ->where('kind', 'logo|cover')
-        ->middleware('throttle:public-media')
-        ->name('tenant.media');
-
-    // Public product images: current tenant only AND visible product in a
-    // visible category, otherwise 404. No auth by design.
-    Route::get('/medya/urun/{product}', [MenuProductImageController::class, 'public'])
-        ->whereNumber('product')
-        ->middleware('throttle:public-media')
-        ->name('tenant.product-media');
-
-    // Public page block images (Phase 06): current tenant only AND the
-    // block's page published, otherwise 404. No auth by design.
-    Route::get('/medya/sayfa/{block}/{slot}', [PageBlockImageController::class, 'public'])
-        ->whereNumber(['block', 'slot'])
-        ->middleware('throttle:public-media')
-        ->name('tenant.page-media');
+    // WS-C / PERF-002: public media routes (/medya/*) now live in
+    // routes/media.php under the session-less `tenant-media` group.
+    // Owner media routes stay below in the authenticated web group.
 
     Route::middleware([TenantGuest::class])->group(function (): void {
         Route::get('/yonetim/giris', [TenantLoginController::class, 'show'])->name('tenant.login');

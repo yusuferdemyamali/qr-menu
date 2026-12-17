@@ -47,7 +47,7 @@
 <header class="mv-header">
 <div class="mv-wrap">
 @if(is_string($shellCover) && $shellCover !== '')
-<figure class="mv-cover"><img src="{{ $shellCover }}" alt="" fetchpriority="high" class="mv-cover-img"></figure>
+<figure class="mv-cover"><img src="{{ $shellCover }}{{ str_contains($shellCover, '?') ? '&' : '?' }}w=1536" alt="" fetchpriority="high" class="mv-cover-img"></figure>
 @endif
 <div class="mv-identity">
 @if(is_string($shellLogo) && $shellLogo !== '')

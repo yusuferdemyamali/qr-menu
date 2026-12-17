@@ -38,7 +38,7 @@ class PublicMediaRenditionTest extends TestCase
         $response = $this->get($url.'?v=opaque&w=128')->assertOk()
             ->assertHeader('Content-Type', 'image/webp')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Cache-Control', 'no-store, private');
+            ->assertHeader('Cache-Control', 'max-age=0, must-revalidate, private');
         $bytes = $response->streamedContent();
         $response->assertHeader('Content-Length', (string) strlen($bytes));
         $this->assertLessThan(strlen($original), strlen($bytes));
@@ -68,7 +68,7 @@ class PublicMediaRenditionTest extends TestCase
         $response = $this->get($url.'?w=96')->assertOk()
             ->assertHeader('Content-Type', 'image/png')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Cache-Control', 'no-store, private');
+            ->assertHeader('Cache-Control', 'max-age=0, must-revalidate, private');
         $bytes = $response->streamedContent();
         $response->assertHeader('Content-Length', (string) strlen($bytes));
         $this->assertLessThan(strlen($original), strlen($bytes));

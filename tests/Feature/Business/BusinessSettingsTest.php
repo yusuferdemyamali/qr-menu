@@ -192,12 +192,15 @@ class BusinessSettingsTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Content-Disposition', 'inline');
 
-        // Phase 08: public branding is private,no-store (never the prior
-        // year-long public/immutable cache).
+        // WS-C: public branding revalidates on every reuse (private ETag),
+        // never no-store and never a long-lived public/immutable cache.
         $brandingCache = (string) $media->headers->get('Cache-Control');
-        $this->assertStringContainsString('no-store', $brandingCache, 'Public branding must be no-store.');
         $this->assertStringContainsString('private', $brandingCache, 'Public branding must be private.');
+        $this->assertStringContainsString('max-age=0', $brandingCache, 'Public branding must revalidate.');
+        $this->assertStringContainsString('must-revalidate', $brandingCache, 'Public branding must revalidate.');
+        $this->assertStringNotContainsString('no-store', $brandingCache, 'Public branding should be revalidation-cacheable.');
         $this->assertStringNotContainsString('immutable', $brandingCache, 'Public branding must not be immutable.');
+        $this->assertNotEmpty($media->headers->get('ETag'), 'Public branding must carry an ETag.');
 
         // Cross-tenant host never serves another tenant's file.
         $this->makeBusiness('bcafe');

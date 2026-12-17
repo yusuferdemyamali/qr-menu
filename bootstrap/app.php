@@ -15,6 +15,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
@@ -77,6 +78,11 @@ return Application::configure(basePath: dirname(__DIR__))
             // Files loaded here do NOT inherit the web group automatically,
             // so it is applied explicitly (StartSession, CSRF, bindings...).
             Route::middleware('web')->group(base_path('routes/tenant.php'));
+
+            // WS-C / PERF-002: public media are session-less GETs. The
+            // `tenant-media` group (defined above) keeps bindings + security
+            // headers without StartSession/cookies/CSRF/Inertia.
+            Route::middleware('tenant-media')->group(base_path('routes/media.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -126,6 +132,16 @@ return Application::configure(basePath: dirname(__DIR__))
             // TrustProxies first; array_unique keeps its single first slot.
             $middleware->prepend(TrustProxies::class);
         }
+
+        // WS-C / PERF-002: minimal stateless stack for public media GETs
+        // (routes/media.php). No session, no cookies, no CSRF, no Inertia
+        // share: an <img> request must not create/persist a DB session. The
+        // same baseline security headers as `web` are kept; SecurityHeaders
+        // never overwrites controller headers (Cache-Control/ETag).
+        $middleware->group('tenant-media', [
+            SubstituteBindings::class,
+            SecurityHeaders::class,
+        ]);
 
         $middleware->web(append: [
             // SEC-001: response security headers (see SecurityHeaders).
