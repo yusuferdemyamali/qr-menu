@@ -4,18 +4,14 @@ use App\Modules\Auth\Http\Controllers\TenantLoginController;
 use App\Modules\Auth\Http\Controllers\TenantPasswordResetController;
 use App\Modules\Auth\Http\Middleware\RequiresTenantOwner;
 use App\Modules\Auth\Http\Middleware\TenantGuest;
-use App\Modules\Business\Http\Controllers\BusinessMediaController;
 use App\Modules\Business\Http\Controllers\BusinessSettingsController;
 use App\Modules\Menu\Http\Controllers\MenuCategoryController;
 use App\Modules\Menu\Http\Controllers\MenuController;
 use App\Modules\Menu\Http\Controllers\MenuProductController;
 use App\Modules\Menu\Http\Controllers\MenuProductImageController;
-use App\Modules\Menu\Http\Controllers\PublicMenuController;
 use App\Modules\Pages\Http\Controllers\PageBlockController;
 use App\Modules\Pages\Http\Controllers\PageBlockImageController;
 use App\Modules\Pages\Http\Controllers\PageController;
-use App\Modules\Pages\Http\Controllers\PublicPageController;
-use App\Modules\Pages\PageSlug;
 use App\Modules\QrCode\Http\Controllers\QrCodeController;
 use App\Modules\Subscriptions\Http\Controllers\SubscriptionController;
 use App\Modules\Tenancy\Http\Controllers\DashboardController;
@@ -28,6 +24,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Tenant Domain Routes ({slug}.BASE_DOMAIN)
 |--------------------------------------------------------------------------
+|
+| This file contains the stateful tenant stack (auth + owner management),
+| loaded under the `web` middleware group. The anonymous public tenant
+| routes (menu root, public pages, public media) live in routes/public.php
+| under the stateless `public` group (WS-B).
 |
 | Every route is served under the tenant resolved from the trusted host by
 | ResolveTenantHost (global). {category}, {product}, {page} and {block} use
@@ -46,32 +47,6 @@ use Illuminate\Support\Facades\Route;
 $baseDomain = (string) config('app.base_domain');
 
 Route::domain('{slug}.'.$baseDomain)->group(function (): void {
-    // Public tenant menu root (Phase 04): server-rendered Blade.
-    // SEC-002: gentle per-tenant+IP ceiling (see AppServiceProvider).
-    Route::get('/', [PublicMenuController::class, 'show'])
-        ->middleware('throttle:public-menu')
-        ->name('tenant.menu');
-
-    // Public branding images: current active host tenant only, no auth.
-    Route::get('/medya/{kind}', [BusinessMediaController::class, 'show'])
-        ->where('kind', 'logo|cover')
-        ->middleware('throttle:public-media')
-        ->name('tenant.media');
-
-    // Public product images: current tenant only AND visible product in a
-    // visible category, otherwise 404. No auth by design.
-    Route::get('/medya/urun/{product}', [MenuProductImageController::class, 'public'])
-        ->whereNumber('product')
-        ->middleware('throttle:public-media')
-        ->name('tenant.product-media');
-
-    // Public page block images (Phase 06): current tenant only AND the
-    // block's page published, otherwise 404. No auth by design.
-    Route::get('/medya/sayfa/{block}/{slot}', [PageBlockImageController::class, 'public'])
-        ->whereNumber(['block', 'slot'])
-        ->middleware('throttle:public-media')
-        ->name('tenant.page-media');
-
     Route::middleware([TenantGuest::class])->group(function (): void {
         Route::get('/yonetim/giris', [TenantLoginController::class, 'show'])->name('tenant.login');
         Route::post('/yonetim/giris', [TenantLoginController::class, 'store'])->middleware('throttle:tenant-login');
@@ -155,14 +130,4 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         Route::patch('/yonetim/sayfalar/{page}/bloklar/{block}', [PageBlockController::class, 'update'])->whereNumber(['page', 'block'])->name('tenant.pages.blocks.update');
         Route::delete('/yonetim/sayfalar/{page}/bloklar/{block}', [PageBlockController::class, 'destroy'])->whereNumber(['page', 'block'])->name('tenant.pages.blocks.destroy');
     });
-
-    // Public page (Phase 06): published pages only (drafts 404, even for
-    // the owner). Catchall LAST so /yonetim/* and /medya/* win; the menu
-    // root (/) above is unchanged. Reserved/system heads are excluded at
-    // route matching (PageSlug::routePattern) so they keep router-level
-    // 404/405 instead of being swallowed by the catchall.
-    Route::get('/{pageSlug}', [PublicPageController::class, 'show'])
-        ->where('pageSlug', PageSlug::routePattern())
-        ->middleware('throttle:public-menu')
-        ->name('tenant.page');
 });
