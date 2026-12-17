@@ -110,6 +110,35 @@ class DemoRouteTest extends TestCase
         }
     }
 
+    public function test_demo_route_is_not_shadowed_by_a_static_directory(): void
+    {
+        // ARCH-004 regression guard: a public/demo/ directory makes
+        // file-server-first stacks (PHP built-in server, Caddy
+        // php_server + file_server) answer /demo themselves with a 404
+        // before Laravel ever runs. Kernel-level tests cannot see this,
+        // so pin the filesystem contract: no directory may sit on the
+        // route path, and every demo asset URL the page references must
+        // resolve to a real file under public/.
+        $this->assertFalse(
+            is_dir(public_path('demo')),
+            'public/demo/ shadows the /demo route on file-server-first stacks (ARCH-004).'
+        );
+
+        $html = (string) $this->get($this->demoUrl())->getContent();
+
+        preg_match_all('#(?:src|href)="(/demo-assets/[^"]+)"#', $html, $matches);
+        $this->assertNotEmpty($matches[1], 'Demo page must reference /demo-assets/ media.');
+
+        foreach (array_unique($matches[1]) as $assetPath) {
+            // Renderer may append rendition query strings (?w=128).
+            $pathOnly = strtok($assetPath, '?');
+            $this->assertFileExists(
+                public_path(ltrim($pathOnly, '/')),
+                "Demo asset {$assetPath} must exist under public/."
+            );
+        }
+    }
+
     public function test_landing_gallery_links_to_the_live_demo(): void
     {
         $response = $this->get($this->baseHost().'/');

@@ -87,7 +87,7 @@ Current facts:
 | --- | --- | --- |
 | `public/landing/approved/*.webp` | Matching `*.webp.json` (prompt, model, job id, date) | AI-generated project output; not customer photography |
 | `public/landing/masa-fotograf.webp` | `masa-fotograf.webp.json` (Fajar Imani Firdaus, Unsplash origin + license URL) | Unsplash License; attribution recorded; no resale of unmodified copies |
-| `public/demo/*.webp` | `public/demo/provenance.json` | Inherits the AI/Unsplash chain |
+| `public/demo-assets/*.webp` | `public/demo-assets/provenance.json` | Inherits the AI/Unsplash chain |
 | `public/landing/themes/*.webp` | `public/landing/themes/provenance.json` | Real theme renders of synthetic `ThemeDemoMenu`; fonts SIL OFL |
 | `public/landing/real/*.webp` | Matching `*.json` sidecars | Same chain; synthetic demo content |
 | `resources/fonts/theme-collection/*-OFL.txt` | 12 OFL files beside the WOFF2s | SIL Open Font License 1.1 |

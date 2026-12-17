@@ -149,7 +149,7 @@ async function createProduct(name, featured) {
         await form.locator('#product-available').click();
         await form
             .locator('#product-image')
-            .setInputFiles('public/demo/tabak.webp');
+            .setInputFiles('public/demo-assets/tabak.webp');
         if (screenshots) {
             await form.locator('#product-calories').scrollIntoViewIfNeeded();
             await ownerPage.screenshot({
