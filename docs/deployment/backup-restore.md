@@ -166,11 +166,12 @@ flock -x /tmp/opencode/phase-04b-locks/heavy.lock \
 The script dumps a disposable dev/test database + the local media tree,
 restores into a fresh `qrmenu_restore_*` database and an empty
 directory, compares tenant/user/category/product/page counts and media
-SHA-256 checksums, and cleans up. It refuses production-shaped targets
-and never prints `APP_KEY`.
+SHA-256 checksums, and cleans up. It refuses production-shaped targets,
+refuses a `RESTORE_DB` that already exists, only drops the database it
+created in this run, and never prints `APP_KEY`.
 
-Last recorded run (WS-E, 2026-12-16, dev-scale dataset): dump
-**289,709 bytes in 327 ms**, restore **379 ms**, counts
+Last recorded run (Phase 04B integration, 2026-12-17, dev-scale
+dataset): dump **293,029 bytes in 193 ms**, restore **426 ms**, counts
 `12|14|12|18|4` (tenants|users|categories|products|pages) matched,
 media checksums byte-identical. These numbers are **synthetic/dev
 scale** — production-sized dump/restore time, disk and lock impact are

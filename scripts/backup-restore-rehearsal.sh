@@ -46,9 +46,21 @@ if [ "${APP_ENV:-}" = "production" ]; then
     echo "REFUSED: rehearsal does not run with APP_ENV=production" >&2; exit 2
 fi
 
+# The rehearsal database is disposable ONLY if this run created it: never
+# pre-drop or clean up a database that already exists (it may be another
+# operator's restore artifact).
+if [ "$(podman exec "$PG_CONTAINER" psql -U "$PG_USER" -d postgres -tAc \
+    "select 1 from pg_database where datname = '$RESTORE_DB'")" = "1" ]; then
+    echo "REFUSED: RESTORE_DB [$RESTORE_DB] already exists; pick a fresh name" >&2; exit 2
+fi
+
+RESTORE_CREATED=0
+
 WORKDIR="$(mktemp -d "${TMPDIR:-/tmp/opencode}/ws-e-rehearsal.XXXXXX")"
 cleanup() {
-    podman exec "$PG_CONTAINER" dropdb --if-exists -U "$PG_USER" "$RESTORE_DB" >/dev/null 2>&1 || true
+    if [ "$RESTORE_CREATED" = "1" ]; then
+        podman exec "$PG_CONTAINER" dropdb --if-exists -U "$PG_USER" "$RESTORE_DB" >/dev/null 2>&1 || true
+    fi
     if [ "${KEEP_WORKDIR:-0}" != "1" ]; then
         rm -rf "$WORKDIR"
     else
@@ -90,8 +102,8 @@ SOURCE_COUNTS="$(counts "$SOURCE_DB")"
 echo "source_counts(tenants,users,categories,products,pages)=$SOURCE_COUNTS"
 
 echo "== restore into fresh database =="
-podman exec "$PG_CONTAINER" dropdb --if-exists -U "$PG_USER" "$RESTORE_DB"
 podman exec "$PG_CONTAINER" createdb -U "$PG_USER" "$RESTORE_DB"
+RESTORE_CREATED=1
 T0=$(now_ms)
 podman exec -i "$PG_CONTAINER" psql -U "$PG_USER" -d "$RESTORE_DB" -v ON_ERROR_STOP=1 -q < "$WORKDIR/dump.sql"
 RESTORE_MS=$(( $(now_ms) - T0 ))
