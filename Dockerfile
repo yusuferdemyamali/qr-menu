@@ -151,6 +151,7 @@ ENV APP_ENV=production \
     SESSION_DRIVER=database \
     SESSION_SECURE_COOKIE=true \
     CACHE_STORE=redis \
+    CACHE_LIMITER_STORE=database \
     REDIS_CLIENT=predis \
     QUEUE_CONNECTION=sync \
     XDG_CONFIG_HOME=/app/storage/caddy/config \

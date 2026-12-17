@@ -462,7 +462,7 @@ class Phase02AdversarialTest extends TestCase
             'DB_CONNECTION' => 'pgsql',
             'DB_HOST' => '127.0.0.1',
             'DB_PORT' => '55432',
-            'DB_DATABASE' => 'qrmenu_test',
+            'DB_DATABASE' => (string) ($_ENV['DB_DATABASE'] ?? $_SERVER['DB_DATABASE'] ?? getenv('DB_DATABASE') ?: 'qrmenu_test'),
             'DB_USERNAME' => 'qrmenu',
             'DB_PASSWORD' => 'qrmenu',
             'DB_URL' => '',

@@ -3,7 +3,8 @@
 ## Install failures
 
 - `down -v` deleted my data: the `-v` flag removes named volumes
-  (database + media). This is unrecoverable without a backup — see
+  (database + media + the secrets volume holding `APP_KEY`). This is
+  unrecoverable without a backup — see
   `backup-restore.md`. Never use `down -v` to "fix" errors; use `down`
   (keeps volumes) or `stop`.
 - Image build fails: confirm Docker Engine 24+ / Compose v2, then
@@ -25,7 +26,21 @@ curl --fail http://127.0.0.1:8000/up
 ```
 
 `/up` is liveness only — it does not prove database/R2/SMTP health or
-application behavior. For full release verification see
+application behavior. For dependency-aware readiness use `/ready`
+(same valid-Host requirement; JSON payload, no secrets):
+
+```sh
+curl -s -H "Host: $BASE_DOMAIN" http://127.0.0.1:8000/ready
+# {"status":"ready","database":"up","cache":"up"|"degraded"|"disabled"}
+```
+
+`/ready` returns 503 (`not_ready`, `database: down`) when PostgreSQL is
+unreachable. Probe it on the **base domain** (as above): on a tenant
+host a dead database fails tenant resolution first, which still answers
+503 (localized HTML) but without the JSON payload. Redis loss alone
+stays `ready` with `cache: degraded`:
+throttles and sessions are database-backed, so the app keeps serving
+(with slower rendition fallback). For full release verification see
 `production.md` §6.
 
 ## Ports

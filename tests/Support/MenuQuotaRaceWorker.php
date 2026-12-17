@@ -85,8 +85,8 @@ $dbUrl = $config->get('database.connections.pgsql.url');
 if ($guardReason === null && $connection !== 'pgsql') {
     $guardReason = "database.default is [{$connection}], expected [pgsql]";
 }
-if ($guardReason === null && $dbName !== 'qrmenu_test') {
-    $guardReason = "resolved database is [{$dbName}], expected [qrmenu_test]";
+if ($guardReason === null && $dbName !== 'qrmenu_test' && ! str_starts_with($dbName, 'qrmenu_test_')) {
+    $guardReason = "resolved database is [{$dbName}], expected [qrmenu_test|qrmenu_test_*]";
 }
 if ($guardReason === null && $dbUrl !== null && $dbUrl !== '' && $dbUrl !== false) {
     $guardReason = 'DB_URL is set and may resolve another database';
@@ -95,8 +95,8 @@ if ($guardReason === null) {
     try {
         $actual = $app['db']->select('select current_database() as db');
         $actualDb = isset($actual[0]->db) ? (string) $actual[0]->db : '';
-        if ($actualDb !== 'qrmenu_test') {
-            $guardReason = "current_database is [{$actualDb}], expected [qrmenu_test]";
+        if ($actualDb !== 'qrmenu_test' && ! str_starts_with($actualDb, 'qrmenu_test_')) {
+            $guardReason = "current_database is [{$actualDb}], expected [qrmenu_test|qrmenu_test_*]";
         }
     } catch (Throwable $e) {
         $guardReason = 'could not confirm current_database ('.get_class($e).')';
