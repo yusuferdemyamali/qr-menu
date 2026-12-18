@@ -46,13 +46,13 @@ docker compose -f compose.selfhost.yaml -f compose.ghcr.yaml up -d --no-build
 - `init` loads or generates the application key in `secrets`, snapshots initial database/Redis passwords, and runs `migrate --force`. The app and scheduler wait for that service to finish successfully. Operator environment values remain authoritative for database and Redis credentials.
 - The `app` serves HTTP and mounts `media` for private uploads. The `scheduler` runs `php artisan schedule:work` from the same image and has no HTTP port. PostgreSQL and Redis have no published ports in the full stacks.
 - `/up` checks liveness and requires a recognized `Host`. `/ready` on the base domain checks dependencies. See [Production](production.md#deployment-verification).
-- The scheduler inherits the image's HTTP health check because Compose does not override it. Its `schedule:work` process does not serve `/up`, so this probe can report it as unhealthy even when tasks run. Check the scheduler process, logs, and task outcomes independently. Use app liveness for HTTP traffic. [Image health check](../../Dockerfile), [scheduler definition](../../compose.selfhost.yaml).
+- The app uses the HTTP liveness probe. Compose disables the probe for the scheduler and one-shot init. Check scheduler logs and task outcomes, and use init's exit status to verify bootstrap. [Image health check](../../Dockerfile), [Compose definitions](../../compose.selfhost.yaml).
 
 ## Troubleshooting
 
 Use `docker compose -f compose.selfhost.yaml ps -a` and `docker compose -f compose.selfhost.yaml logs init app` to diagnose failed startup. Check data service health, app environment, migration errors, and private volume permissions. A raw IP in a health request fails host validation. If a local browser cannot resolve the tenant subdomain, map the exact host to loopback.
 
-The image assigns `www-data` ownership to Laravel's writable paths. It does not precreate `/run/qrmenu-secrets`. On a fresh install, an empty named volume mounted there can be root-owned. If `init` reports permission denied writing the key, check the volume directory owner and grant only the runtime user access. For the intended installation with a fresh, empty secrets volume, the following process adjusts just that mount. Include any project and environment-file flags used by the deployment.
+The image prepares `/run/qrmenu-secrets` for `www-data` with mode `0700`. New named volumes inherit these permissions. If an older installation reports permission denied writing the key, confirm the mounted secrets volume and its contents before adjusting just the directory ownership and mode. Include the original project and environment-file flags.
 
 ```sh
 docker compose -f compose.selfhost.yaml run --rm --no-deps --user root \

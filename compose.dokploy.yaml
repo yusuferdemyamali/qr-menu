@@ -136,6 +136,8 @@ services:
             dockerfile: Dockerfile
         image: ${APP_IMAGE:-qrmenu-app:latest}
         command: ['php', 'artisan', 'schedule:work']
+        healthcheck:
+            disable: true
         depends_on:
             postgres:
                 condition: service_healthy

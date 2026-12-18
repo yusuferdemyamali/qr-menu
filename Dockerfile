@@ -136,6 +136,7 @@ COPY deploy/entrypoint.sh /usr/local/bin/qrmenu-entrypoint.sh
 # Code stays root-owned; only runtime-writable paths belong to www-data.
 # 0775 on dirs (never 777): www-data writes, root-owned code stays read-only.
 RUN chmod 0755 /usr/local/bin/qrmenu-entrypoint.sh \
+    && install -d -m 0700 -o www-data -g www-data /run/qrmenu-secrets \
     && mkdir -p storage/app/private storage/app/public storage/logs \
         storage/framework/cache storage/framework/sessions storage/framework/views \
         bootstrap/cache \

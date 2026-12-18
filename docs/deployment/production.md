@@ -65,7 +65,7 @@ For a registry release, set `APP_IMAGE` to its digest, pull the image first, and
 
 Run one scheduler instance. The scheduler invokes subscription lifecycle processing every five minutes with database-backed locks and cache pruning hourly. Both full-stack Compose files use the synchronous queue and define no separate worker. [Schedule](../../routes/console.php), [Dokploy services](../../compose.dokploy.yaml).
 
-The scheduler also inherits the application image's HTTP health check. Since its command runs no HTTP listener, a scheduler health status can be misleading. Validate scheduler logs and the effects of its scheduled work separately. [Image health check](../../Dockerfile).
+Compose disables the image's HTTP probe for the scheduler. Validate scheduler logs and the effects of its scheduled work. [Image health check](../../Dockerfile), [scheduler definition](../../compose.dokploy.yaml).
 
 ## Deployment verification
 

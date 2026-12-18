@@ -110,6 +110,8 @@ services:
             dockerfile: Dockerfile
         image: ${APP_IMAGE:-qrmenu-app:selfhost}
         command: ['php', 'artisan', 'schedule:work']
+        healthcheck:
+            disable: true
         depends_on:
             postgres:
                 condition: service_healthy
@@ -134,6 +136,8 @@ services:
             dockerfile: Dockerfile
         image: ${APP_IMAGE:-qrmenu-app:selfhost}
         command: ['selfhost-init']
+        healthcheck:
+            disable: true
         depends_on:
             postgres:
                 condition: service_healthy
