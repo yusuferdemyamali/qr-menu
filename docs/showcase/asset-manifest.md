@@ -85,12 +85,12 @@ Current facts:
 
 | Source | Provenance file | License / constraint |
 | --- | --- | --- |
-| `public/landing/approved/*.webp` | Matching `*.webp.json` (prompt, model, job id, date) | AI-generated project output; not customer photography |
+| `public/landing/approved/*.webp` | Matching `*.webp.json` documents generated art, project captures, or studio-render crops | See [third-party notices](../../THIRD_PARTY_NOTICES.md#photos-illustrations-screenshots-and-video) for publication status |
 | `public/landing/masa-fotograf.webp` | `masa-fotograf.webp.json` (Fajar Imani Firdaus, Unsplash origin + license URL) | Unsplash License; attribution recorded; no resale of unmodified copies |
 | `public/demo-assets/*.webp` | `public/demo-assets/provenance.json` | Inherits the AI/Unsplash chain |
 | `public/landing/themes/*.webp` | `public/landing/themes/provenance.json` | Real theme renders of synthetic `ThemeDemoMenu`; fonts SIL OFL |
 | `public/landing/real/*.webp` | Matching `*.json` sidecars | Same chain; synthetic demo content |
-| `resources/fonts/theme-collection/*-OFL.txt` | 12 OFL files beside the WOFF2s | SIL Open Font License 1.1 |
+| `resources/fonts/theme-collection/*-OFL.txt` | 10 OFL files beside the WOFF2s | SIL Open Font License 1.1 |
 | `public/landing/fonts/*-OFL.txt` | `inter-OFL.txt`, `manrope-OFL.txt` | SIL OFL 1.1 |
 | `public/logo/*` | Brand asset pack (`public/logo/README.md`) | Project-owned wordmark/icon |
 | GD placeholders (`MenuvillaDemoSeeder.php:294-340`) | Seeder comment `:33-34` | Free by construction; no external asset |

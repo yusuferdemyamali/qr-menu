@@ -1,3 +1,5 @@
+import { globSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import babel from '@rolldown/plugin-babel';
@@ -49,7 +51,28 @@ export default defineConfig({
         wayfinder({
             formVariants: true,
         }),
+        {
+            name: 'menuvilla:license-notices',
+            apply: 'build',
+            generateBundle() {
+                const notices = globSync([
+                    'public/licenses/*.txt',
+                    'public/landing/fonts/*-OFL.txt',
+                    'resources/fonts/theme-collection/*-OFL.txt',
+                ]);
+                for (const notice of notices) {
+                    this.emitFile({
+                        type: 'asset',
+                        fileName: `licenses/${basename(notice)}`,
+                        source: readFileSync(notice),
+                    });
+                }
+            },
+        },
     ]),
+    build: {
+        license: { fileName: 'third-party-licenses.md' },
+    },
     server: {
         watch: {
             ignored: [

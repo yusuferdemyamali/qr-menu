@@ -200,11 +200,11 @@ wordmark; keep aspect ratio and clear space.
 
 | Asset | Provenance | License |
 | --- | --- | --- |
-| `public/landing/approved/*.webp` | `*.webp.json` (prompt, model, job id, date) | Project-owned AI output; not customer photography |
+| `public/landing/approved/*.webp` | Matching `*.webp.json` documents generated art, project captures, or studio-render crops | See [third-party notices](../../THIRD_PARTY_NOTICES.md#photos-illustrations-screenshots-and-video) for publication status |
 | `public/landing/masa-fotograf.webp` | `masa-fotograf.webp.json` (Fajar Imani Firdaus, Unsplash origin + license URL) | Unsplash License; attribution recorded |
 | `public/demo-assets/*.webp` | `public/demo-assets/provenance.json` | Inherits AI/Unsplash chain |
 | `public/landing/themes/*.webp` | `public/landing/themes/provenance.json` | Real theme renders; fonts SIL OFL |
-| `resources/fonts/theme-collection/*-OFL.txt` | 12 families | SIL OFL 1.1 |
+| `resources/fonts/theme-collection/*-OFL.txt` | 10 families | SIL OFL 1.1 |
 | `public/landing/fonts/*-OFL.txt` | Inter, Manrope | SIL OFL 1.1 |
 | GD demo images | `MenuvillaDemoSeeder.php:294-340` | Free by construction |
 | `docs/assets/*` | `ASSET_LOG.json` | Project-owned; fonts remain OFL |
