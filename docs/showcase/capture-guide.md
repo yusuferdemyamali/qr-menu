@@ -10,32 +10,30 @@ Two rules override everything below:
    no real customer data, no real inbox.
 2. Do not hand-edit `docs/assets/` binaries; regenerate and review.
 
-## 1. Prerequisites (verified on this machine)
+## 1. Prerequisites
 
 | Tool | Version / path |
 | --- | --- |
-| PHP | 8.5.13 via `/usr/bin/php`; bare `php` is the unconfigured `yerd` shim |
-| Node | 26.13.1 |
-| Chromium | 158.0.8127.107 (system); live capture uses cached `~/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome` |
-| playwright-core | preinstalled npx copy referenced by absolute path in `live-capture.mjs` |
-| Playwright CLI | 1.64.1 (`~/.local/bin/playwright`), external only |
+| PHP | 8.5 |
+| Node | 26 |
+| Chromium | Browser installed by your Playwright release or supplied via `CHROMIUM_BIN` |
+| playwright-core | Resolvable from the project or supplied via `PLAYWRIGHT_MODULE` |
 | FFmpeg / ffprobe | n9.1 |
 | Pillow | 13.0.0 |
 | cwebp | 1.6.0 |
 
-No app dependency changes: `package.json` has no Playwright entry, and
-`.github/workflows/tests.yml` has no browser step. `live-capture.mjs` hardcodes
-`PW_CORE`, `CHROME_BIN` and `FONT_BOLD`; adjust those constants for another
-machine instead of installing new npm deps.
+Set `PLAYWRIGHT_MODULE` to an installed Playwright entry point if you use a
+separate tools directory. With `CHROMIUM_BIN` unset, Playwright uses its
+managed Chromium installation. Use `--dry-run` to check module resolution.
 
 ## 2. Environment variables
 
 | Variable | Consumer | Purpose |
 | --- | --- | --- |
 | `BASE_URL` | `live-capture.mjs`, `capture.mjs` | Base origin; `--base-url` wins. Default `http://qrmenu.localhost:8000`. |
-| `PLAYWRIGHT_MODULE` | `capture.mjs`, `tests/Browser/product-details.mjs` | External Playwright package; absent → system Chromium CDP. |
+| `PLAYWRIGHT_MODULE` | `live-capture.mjs`, `capture.mjs`, `tests/Browser/product-details.mjs` | Override the installed Playwright module. The legacy `capture.mjs` can also use system Chromium over CDP. |
 | `BROWSER_BASE_URL` | `tests/Browser/product-details.mjs` | Separate smoke test only; not used by the showcase scripts. |
-| `CHROMIUM_BIN` | `capture.mjs` | Chromium binary override. |
+| `CHROMIUM_BIN` | `live-capture.mjs`, `capture.mjs`, `tests/Browser/product-details.mjs` | Chromium binary override. |
 | `CHROME_PROFILE` | `capture.mjs` CDP engine | Profile reuse; the only practical auth path in the legacy script. |
 | `COOKIES_FILE` | **mentioned in `capture.mjs --help`, not implemented** | Do not rely on it. |
 

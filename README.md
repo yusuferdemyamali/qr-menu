@@ -96,4 +96,4 @@ Menuvilla is a portfolio project. The maintainer reviews issues and pull request
 
 ## Licensing
 
-The project license is pending approval. The [third-party notices](THIRD_PARTY_NOTICES.md) record upstream terms, branding, and the media permissions still to confirm before publication.
+The project license is pending approval. The MIT field in [Composer's manifest](composer.json) comes from the upstream Laravel React starter kit. The [third-party notices](THIRD_PARTY_NOTICES.md) record upstream terms, branding, and the media permissions still to confirm before publication.
