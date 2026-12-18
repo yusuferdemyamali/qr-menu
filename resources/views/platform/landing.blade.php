@@ -238,6 +238,9 @@
       <li><a href="#temalar">{{ __('landing.header.nav_themes') }}</a></li>
       <li><a href="#ozellikler">{{ __('landing.header.nav_features') }}</a></li>
       <li><a href="#fiyatlandirma">{{ __('landing.header.nav_pricing') }}</a></li>
+      <li><a href="https://github.com/yusuferdemyamali/qr-menu">{{ __('landing.footer.repository') }}</a></li>
+      <li><a href="https://github.com/yusuferdemyamali/qr-menu/blob/main/README.md">{{ __('landing.footer.documentation') }}</a></li>
+      <li><a href="https://github.com/yusuferdemyamali">{{ __('landing.footer.maintainer') }}</a></li>
     </ul>
     <p class="mv-footer-year">{{ __('landing.footer.tagline', ['year' => now()->year]) }}</p>
   </div>

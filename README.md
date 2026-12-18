@@ -1,42 +1,111 @@
-# Menuvilla
+<a name="menuvilla"></a>
 
-Menuvilla gives restaurants and cafés a QR menu on their own platform subdomain. Visitors open a server-rendered menu in their browser. Owners manage content and appearance in a separate dashboard.
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/logo/logo-wordmark-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="public/logo/logo-wordmark.svg">
+    <img src="public/logo/logo-wordmark.svg" width="300" alt="Menuvilla">
+  </picture>
+</h1>
+
+<p align="center"><strong>Open-source, self-hosted QR menus for restaurants and cafés.</strong></p>
+
+<p align="center">
+  <a href="composer.lock"><img src="https://img.shields.io/badge/Laravel-13-FF2D20?style=flat" alt="Laravel 13"></a>
+  <a href="docs/deployment/docker.md"><img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat" alt="Docker Compose"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--only-18251C?style=flat" alt="AGPL-3.0-only license"></a>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="README.tr.md">Türkçe</a> ·
+  <a href="#author">Author</a>
+</p>
+
+<picture>
+  <source media="(max-width: 480px)" srcset="docs/assets/readme/public-menu-mobile.webp">
+  <img src="docs/assets/readme/public-menu-desktop.webp" alt="A Menuvilla café menu showing category navigation and menu items with photos and prices.">
+</picture>
+
+Menuvilla gives each business a public menu and a separate owner dashboard on its own subdomain. Guests open the menu in their browser by scanning a QR code. Owners update dishes, prices, and availability from the dashboard.
 
 ## Features
 
-- Tenant subdomains with an owner dashboard and a public menu.
-- Categories, products, availability, images, prices, ingredients, allergens, and calories.
-- Ten Blade themes with configurable styling and an owner-only preview.
-- Published pages made from structured content blocks.
-- Server-generated PNG and SVG QR downloads for the canonical menu URL.
-- Central business administration and English and Turkish interface copy.
-- Subscription entitlements, quotas, and plan lifecycle management. Activation can be simulated in controlled environments. The repository has no payment gateway or automatic billing.
+- Organize menu categories and products with photos, prices, availability, ingredients, allergens, and calories.
+- Choose from ten themes, customize the appearance, and preview changes in the owner dashboard.
+- Publish additional pages using structured content blocks.
+- Download server-generated PNG and SVG QR codes for the canonical menu URL.
+- Switch between English and Turkish interface text. Businesses enter one set of menu and page content.
+- Manage businesses, plan entitlements, quotas, and subscription lifecycle from the platform dashboard. Self-service activation is simulated in controlled environments. Payment processing and automatic billing are outside the current scope.
 
-The [original MVP specification](docs/main_spec.md) predates subscriptions and interface localization. See the [architecture overview](docs/architecture/overview.md) for the current system and the [phase execution report](docs/phase-execution-report.md) for historical verification and outstanding live checks.
+## Quick start
 
-## Technology stack
+Use Docker with the Compose plugin on a trusted machine. Clone the repository and run the full stack.
 
-| Layer | Locked package or deployment baseline |
-| --- | --- |
-| Backend | Laravel 13.47.0, PHP 8.4.1+ within the PHP 8 series, Spatie Multitenancy 4.3.1 |
-| Owner and platform UI | Inertia Laravel 3.7.0, Inertia React 3.11.0, React 19.3.1, TypeScript 5.9.3 |
-| Public UI and assets | Blade, Tailwind CSS 4.3.5, Vite Plus 1.5.1 |
-| Data and cache | PostgreSQL 18, Redis 7, Predis 3.8.1 |
-| Runtime | FrankenPHP in classic mode, Docker Compose, optional Dokploy and Traefik |
+```sh
+git clone https://github.com/yusuferdemyamali/qr-menu.git
+cd qr-menu
+docker compose -f compose.selfhost.yaml up -d --build
+```
 
-Package versions come from [Composer](composer.lock) and [npm](package-lock.json). PHP 8.5 and Node 26 match [CI](.github/workflows/tests.yml).
+To try the setup from an unmerged pull request, add `--branch <branch-name>` after `git clone` and use the pull request branch name.
 
-## Architecture at a glance
+Open [qrmenu.localhost:8000](http://qrmenu.localhost:8000/) and register a business at `/kayit`, or view the [local demo menu](http://qrmenu.localhost:8000/demo). If your local resolver needs help, map `qrmenu.localhost` and your chosen `<slug>.qrmenu.localhost` to `127.0.0.1`.
 
-One Laravel application serves the base domain and every tenant host. The base domain serves registration and platform administration. A validated tenant host supplies the context for the public menu and owner dashboard. Tenant-owned queries use the same PostgreSQL schema with application-level scoping and database constraints. Private media lives on a local disk or S3-compatible object storage and passes through application access checks.
+The default stack initializes PostgreSQL, Redis, the database schema, and a persistent application key. The app maps host port `8000` to container port `8080`. Compose publishes the app on all host interfaces by default. For local use, restrict external access with a firewall or a loopback-only Compose override. PostgreSQL and Redis stay on the Compose network.
 
-Start with the [system context](docs/architecture/overview.md), then follow [one HTTP request](docs/architecture/request-lifecycle.md) or inspect the [tenant safeguards](docs/architecture/multi-tenancy.md).
+For overrides, copy [`.env.docker.example`](.env.docker.example) to `.env.docker` and add `--env-file .env.docker` to each Compose command. Keep `APP_URL` in sync with `HTTP_PORT` and set `BASE_DOMAIN` to a hostname without a scheme or port. For public hosting, set strong `DB_PASSWORD` and `REDIS_PASSWORD` values and configure wildcard DNS, HTTPS, and a trusted reverse proxy. [Docker guide](docs/deployment/docker.md) · [Production guide](docs/deployment/production.md)
+
+## Theme showcase
+
+See the same menu in Noir, Botanica, and Bistro, three of the [ten themes](docs/theme-collection.md).
+
+<p align="center">
+  <img src="docs/assets/readme/theme-noir.webp" width="30%" alt="Noir theme on mobile, with dark surfaces and warm accents.">
+  <img src="docs/assets/readme/theme-botanica.webp" width="30%" alt="Botanica theme on mobile, with green accents and botanical styling.">
+  <img src="docs/assets/readme/theme-bistro.webp" width="30%" alt="Bistro theme on mobile, with an editorial layout for café dishes.">
+</p>
+
+## Owner dashboard
+
+<details>
+  <summary>Dashboard overview</summary>
+
+  ![Owner dashboard with business details and shortcuts for managing the menu.](docs/assets/readme/owner-dashboard.webp)
+
+</details>
+
+<details>
+  <summary>Categories and products</summary>
+
+  ![Menu management screen with categories and a list of products, prices, and publication states.](docs/assets/readme/owner-products.webp)
+
+</details>
+
+<details>
+  <summary>Theme selection</summary>
+
+  ![Appearance screen with theme options for the public menu.](docs/assets/readme/owner-theme.webp)
+
+</details>
+
+<details>
+  <summary>QR downloads</summary>
+
+  ![Owner QR screen with the public menu address and PNG and SVG download actions.](docs/assets/readme/owner-qr.webp)
+
+</details>
 
 ## Getting started
 
-Use PHP 8.5 with PDO PostgreSQL, GD, and XMLWriter, Composer 2, Node 26 with npm 12, and rootless Podman for the development services. The following commands target the local development database from the example configuration.
+### Local development
+
+Use PHP 8.5 with PDO PostgreSQL, GD, and XMLWriter, Composer 2, Node 26 with npm 12, and rootless Podman. The example configuration uses `qrmenu_dev` on loopback PostgreSQL port `55432` and Redis port `56379`.
 
 ```sh
+git clone https://github.com/yusuferdemyamali/qr-menu.git
+cd qr-menu
 bash scripts/dev-services.sh
 composer install --no-interaction --prefer-dist
 npm ci --allow-remote=all
@@ -51,17 +120,31 @@ npm run build
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-Check the database target before migrating an existing checkout. Preserve the key of an existing installation. The service bootstrap starts PostgreSQL and Redis on loopback and creates `qrmenu_test` when it is missing.
+Check the database target before migrating an existing checkout and preserve its application key. Open [qrmenu.localhost:8000](http://qrmenu.localhost:8000/) and register a business at `/kayit`. The owner signs in on the tenant host at `/yonetim/giris`.
 
-Open `http://qrmenu.localhost:8000`. Register a local business at `/kayit`, then sign in at `http://<slug>.qrmenu.localhost:8000/yonetim/giris`. If your resolver does not map tenant hosts to loopback, add the base and chosen tenant host to your local hosts file. For a container-only setup, see [Docker](docs/deployment/docker.md).
+- Run `npm run dev` in a second terminal for asset hot reload.
+- On a disposable installation, run `php artisan menuvilla:demo` to seed a public menu at `http://demo-bistro.qrmenu.localhost:8000/`. The demo has no owner account.
+- Run `php artisan platform:admin:create admin@example.test` in an interactive terminal to create a local platform admin. Sign in at `/admin` on the base host.
+- The local mailer collects messages in memory. For reset email delivery, follow the [configuration reference](docs/deployment/configuration.md).
+- To exercise plan-gated features, assign a plan in the platform dashboard. To test self-service activation locally, set `SUBSCRIPTION_ACTIVATION_MODE=simulated`. Admin assignments work independently of that setting.
 
-## Local development
+## Technology stack
 
-- Run `npm run dev` in a second terminal for asset hot reload. Use `npm run build` to check the production bundles.
-- Run `php artisan menuvilla:demo` on a disposable local installation to seed an example public menu at `http://demo-bistro.qrmenu.localhost:8000/`. The seed creates no owner account.
-- Run `php artisan platform:admin:create admin@example.test` from an interactive terminal to create a local platform admin. Sign in at `/admin` on the base host.
-- The local mailer collects mail in memory. Use the [configuration reference](docs/deployment/configuration.md) to configure actual reset email delivery in a target environment.
-- To exercise plan-gated changes locally, assign a plan to the tenant in the platform admin panel. To exercise self-service activation instead, set `SUBSCRIPTION_ACTIVATION_MODE=simulated` in local configuration. Admin assignments work independently of that setting.
+| Layer | Stack |
+| --- | --- |
+| Backend | PHP, Laravel, Spatie Multitenancy |
+| Owner and platform interfaces | Inertia, React, TypeScript |
+| Public menus and pages | Blade, Tailwind CSS |
+| Data and cache | PostgreSQL, Redis |
+| Build and runtime | Vite Plus, FrankenPHP, Docker Compose, optional Dokploy and Traefik |
+
+The [Composer lockfile](composer.lock) and [npm lockfile](package-lock.json) pin package versions. [CI](.github/workflows/tests.yml) runs PHP 8.5 and Node 26.
+
+## Architecture at a glance
+
+One modular Laravel application serves registration and platform administration on the base domain. Each validated tenant host serves its public menu at `/` and the owner dashboard at `/yonetim`. Tenant data shares one PostgreSQL schema and is scoped in the application and by database constraints. Private media uses local or S3-compatible storage with application access checks.
+
+[System overview](docs/architecture/overview.md) · [Request lifecycle](docs/architecture/request-lifecycle.md) · [Tenant isolation](docs/architecture/multi-tenancy.md)
 
 ## Testing
 
@@ -71,7 +154,7 @@ npm run build
 composer ci:check
 ```
 
-To run a focused test, use `php artisan test --filter=TenantIsolationTest`. Tests use disposable PostgreSQL and refuse to refresh the development database. See [Testing](docs/engineering/testing.md) for setup, frontend checks, and browser coverage.
+The suite uses disposable PostgreSQL and guards against refreshing the development database. Run `php artisan test --filter=TenantIsolationTest` for a focused check. [Testing guide](docs/engineering/testing.md)
 
 ## Documentation
 
@@ -81,18 +164,22 @@ To run a focused test, use `php artisan test --filter=TenantIsolationTest`. Test
 | [System design](docs/architecture/system-design.md) | [Production](docs/deployment/production.md) | [Benchmarks](docs/engineering/benchmarks.md) |
 | [Multi-tenancy](docs/architecture/multi-tenancy.md) | [Configuration](docs/deployment/configuration.md) | [Security](docs/engineering/security.md) |
 | [Database design](docs/architecture/database-design.md) | [Backup and restore](docs/deployment/backup-restore.md) | [Testing](docs/engineering/testing.md) |
-| [Request lifecycle](docs/architecture/request-lifecycle.md) | | |
+| [Request lifecycle](docs/architecture/request-lifecycle.md) | [Troubleshooting](docs/deployment/troubleshooting.md) | |
 | [Theme engine](docs/architecture/theme-engine.md) | | |
 | [Caching strategy](docs/architecture/caching-strategy.md) | | |
 | [Architecture decisions](docs/architecture/architecture-decisions.md) | | |
 
-Further reading includes the [theme catalog](docs/theme-collection.md), [internationalization guide](docs/internationalization.md), and [deployment troubleshooting](docs/deployment/troubleshooting.md).
+The [original MVP specification](docs/main_spec.md) predates subscriptions and interface localization. See the [theme catalog](docs/theme-collection.md), [internationalization guide](docs/internationalization.md), and [phase execution report](docs/phase-execution-report.md) for additional context and verification history.
+
+## Author
+
+[Yusuf Erdem Yamalı (@yusuferdemyamali)](https://github.com/yusuferdemyamali) · Full Stack Web Developer
 
 ## Contributing and maintenance
 
 Bug reports, ideas, documentation improvements, and pull requests are welcome. Start with the [contributing guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md). Use the [security policy](SECURITY.md) to report vulnerabilities privately.
 
-Menuvilla is a portfolio project. The maintainer reviews issues and pull requests on a best-effort basis as time allows. The software is provided as is, without warranty. There is no service-level agreement, release schedule, promise of new features, guaranteed response time, or commercial support. See the [changelog](CHANGELOG.md) and [draft v1.0.0 release notes](docs/releases/v1.0.0.md).
+Menuvilla is a portfolio project. The maintainer reviews issues and pull requests on a best-effort basis as time allows. The software is provided as is, without warranty. There is no service-level agreement, release schedule, promise of new features, guaranteed response time, or commercial support. [Changelog](CHANGELOG.md) · [Draft v1.0.0 release notes](docs/releases/v1.0.0.md)
 
 ## Licensing
 

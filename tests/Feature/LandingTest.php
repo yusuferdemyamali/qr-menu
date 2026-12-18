@@ -39,6 +39,25 @@ class LandingTest extends TestCase
             ->assertSee('Menünüzü bugün dijitale taşıyın.');
     }
 
+    public function test_platform_footer_links_to_the_repository_documentation_and_maintainer_in_both_locales(): void
+    {
+        $this->withoutVite();
+
+        foreach ([
+            'en' => ['GitHub repository (access required)', 'Documentation (access required)', 'Maintainer on GitHub'],
+            'tr' => ['GitHub deposu (erişim gerekli)', 'Dokümantasyon (erişim gerekli)', 'Geliştiricinin GitHub profili'],
+        ] as $locale => [$repository, $documentation, $maintainer]) {
+            $this->withCookie('menuvilla_locale', $locale)->get(route('home'))->assertOk()
+                ->assertSeeInOrder([
+                    '<footer class="mv-footer">',
+                    'href="https://github.com/yusuferdemyamali/qr-menu">'.$repository.'</a>',
+                    'href="https://github.com/yusuferdemyamali/qr-menu/blob/main/README.md">'.$documentation.'</a>',
+                    'href="https://github.com/yusuferdemyamali">'.$maintainer.'</a>',
+                    '</footer>',
+                ], false);
+        }
+    }
+
     public function test_platform_showcase_links_resolve_to_rendered_sections(): void
     {
         $this->withoutVite();

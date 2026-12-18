@@ -252,6 +252,9 @@ return [
     'footer' => [
         'brand_aria' => 'menuvilla — next-generation menus, back to top',
         'desc' => 'QR menus for cafés and restaurants.',
+        'repository' => 'GitHub repository (access required)',
+        'documentation' => 'Documentation (access required)',
+        'maintainer' => 'Maintainer on GitHub',
         'tagline' => '© :year menuvilla — Next-generation menus',
     ],
 
