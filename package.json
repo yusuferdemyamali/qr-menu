@@ -1,6 +1,14 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
+    "name": "menuvilla",
     "private": true,
+    "description": "Self-hostable QR menus for restaurants and cafes.",
+    "homepage": "https://github.com/yusuferdemyamali/qr-menu#readme",
+    "license": "AGPL-3.0-only",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/yusuferdemyamali/qr-menu.git"
+    },
     "type": "module",
     "scripts": {
         "build": "vp build",

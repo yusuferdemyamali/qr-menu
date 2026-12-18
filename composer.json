@@ -1,13 +1,19 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "yusuferdemyamali/menuvilla",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Self-hostable QR menus for restaurants and cafes.",
     "keywords": [
-        "laravel",
-        "framework"
+        "qr-menu",
+        "self-hosted",
+        "laravel"
     ],
-    "license": "MIT",
+    "homepage": "https://github.com/yusuferdemyamali/qr-menu#readme",
+    "license": "AGPL-3.0-only",
+    "support": {
+        "issues": "https://github.com/yusuferdemyamali/qr-menu/issues",
+        "source": "https://github.com/yusuferdemyamali/qr-menu"
+    },
     "require": {
         "php": "^8.4.1",
         "ext-gd": "*",

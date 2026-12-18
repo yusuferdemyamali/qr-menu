@@ -11,5 +11,6 @@ This file records changes that affect Menuvilla users and operators. It follows 
 - PNG and SVG QR downloads, and English and Turkish interface copy.
 - Subscription entitlements, quotas, and plan lifecycle management with optional simulated activation for controlled environments.
 - Docker self-hosting, maintenance and contribution guides, and security reporting instructions.
+- AGPL-3.0-only project licensing and third-party attribution for source, fonts, and compiled assets.
 
 [Unreleased]: https://github.com/yusuferdemyamali/qr-menu

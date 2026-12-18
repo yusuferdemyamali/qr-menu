@@ -96,4 +96,8 @@ Menuvilla is a portfolio project. The maintainer reviews issues and pull request
 
 ## Licensing
 
-The project license is pending approval. The MIT field in [Composer's manifest](composer.json) comes from the upstream Laravel React starter kit. The [third-party notices](THIRD_PARTY_NOTICES.md) record upstream terms, branding, and the media permissions still to confirm before publication.
+Menuvilla's original source code and project-owned materials are licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`).
+
+If you modify Menuvilla and let users interact with the modified version over a network, Section 13 requires you to prominently offer those users free network access to that version's Corresponding Source. If you distribute object code, including a container image, follow the source-distribution terms in Section 6. See the [license text](LICENSE).
+
+Third-party code, fonts, and media retain their own terms. The Menuvilla name and logos are trademarks, and trademark use requires separate permission. See the [third-party and brand notices](THIRD_PARTY_NOTICES.md).
