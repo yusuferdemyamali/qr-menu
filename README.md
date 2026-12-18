@@ -126,7 +126,7 @@ Check the database target before migrating an existing checkout and preserve its
 - On a disposable installation, run `php artisan menuvilla:demo` to seed a public menu at `http://demo-bistro.qrmenu.localhost:8000/`. The demo has no owner account.
 - Run `php artisan platform:admin:create admin@example.test` in an interactive terminal to create a local platform admin. Sign in at `/admin` on the base host.
 - The local mailer collects messages in memory. For reset email delivery, follow the [configuration reference](docs/deployment/configuration.md).
-- To exercise plan-gated features, assign a plan in the platform dashboard. To test self-service activation locally, set `SUBSCRIPTION_ACTIVATION_MODE=simulated`. Admin assignments work independently of that setting.
+- To exercise plan-gated features, assign a plan in the platform dashboard. To test self-service activation locally, set `SUBSCRIPTION_ACTIVATION_MODE` to `simulated`. Admin assignments work independently of that setting.
 
 ## Technology stack
 

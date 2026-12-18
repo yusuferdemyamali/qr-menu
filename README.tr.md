@@ -126,7 +126,7 @@ Mevcut bir çalışma kopyasında veritabanı şemasını güncellemeden önce h
 - Geçici bir kurulumda `php artisan menuvilla:demo` komutuyla `http://demo-bistro.qrmenu.localhost:8000/` adresinde örnek bir menü oluşturun. Örnek menüye bağlı işletme sahibi hesabı yoktur.
 - Yerel bir platform yöneticisi oluşturmak için etkileşimli terminalde `php artisan platform:admin:create admin@example.test` çalıştırın. Ana alan adındaki `/admin` yolundan giriş yapın.
 - Yerel e-posta altyapısı iletileri bellekte tutar. Şifre sıfırlama e-postası göndermek için [yapılandırma başvurusuna](docs/deployment/configuration.md) bakın.
-- Plana bağlı özellikleri denemek için platform panelinden bir plan atayın. İşletme sahibinin plan aktivasyonunu yerelde test etmek için `SUBSCRIPTION_ACTIVATION_MODE=simulated` ayarını kullanın. Yönetici atamaları bu ayardan bağımsız çalışır.
+- Plana bağlı özellikleri denemek için platform panelinden bir plan atayın. İşletme sahibinin plan aktivasyonunu yerelde test etmek için `SUBSCRIPTION_ACTIVATION_MODE` değerini `simulated` olarak ayarlayın. Yönetici atamaları bu ayardan bağımsız çalışır.
 
 ## Teknoloji yığını
 
