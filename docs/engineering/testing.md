@@ -34,16 +34,24 @@ composer ci:check
 
 `composer ci:check` runs `npm run check`, `npm run types:check`, and `composer test`. The backend script clears cached config, checks formatting, runs PHPStan with a 1 GB limit, and runs `php artisan test`. The [CI workflow](../../.github/workflows/tests.yml) starts PostgreSQL 18 and Redis 7, installs locked dependencies, generates a test key, migrates the test database, builds production assets, and runs the same checks. CI does not publish a coverage percentage.
 
-The standalone browser script targets a disposable **HTTP** app on a `.localhost` hostname and takes an existing Playwright module and compatible Chromium. It creates synthetic businesses through real browser flows. Its selectors assume Turkish copy and its setup creates content without provisioning an entitled plan. The current app defaults anonymous visitors to English and applies plan quotas. Treat the script as a historical smoke scenario pending alignment with current locale and entitlement setup. Its runner interface is shown below.
+The browser script targets a disposable **HTTP** app on a `.localhost` hostname. It selects Turkish through the UI, creates synthetic businesses, and activates a simulated Premium plan before testing theme controls. The CI job provisions a separate `qrmenu_browser` database and runs the browser suite with the Chromium build matched to the locked Playwright version.
+
+For local use, prepare an empty disposable PostgreSQL database and a separate checkout. Set the checkout's `DB_DATABASE` to that database, `APP_URL` to the loopback server's base-domain URL including its port, and `SUBSCRIPTION_ACTIVATION_MODE=simulated`. Generate a local app key and build assets using the [source setup](../../README.md#getting-started). Then run these commands and leave the server running.
 
 ```sh
-PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs \
-BROWSER_BASE_URL=http://qrmenu.localhost:8000 \
-CHROMIUM_BIN=/usr/bin/chromium \
-node tests/Browser/product-details.mjs
+php artisan migrate
+php artisan db:seed --class=SubscriptionPlansSeeder
+php artisan serve --no-reload --host=127.0.0.1 --port=8000
 ```
 
-Playwright is supplied separately from the npm lockfile. The browser script is outside PHPUnit and the regular CI job. Browser execution and live SMTP, object-storage, proxy/TLS and real-phone verification are separate checks.
+Run the browser test from a second terminal.
+
+```sh
+npm exec -- playwright install --only-shell chromium
+BROWSER_BASE_URL=http://qrmenu.localhost:8000 npm run test:browser
+```
+
+On Linux, use Playwright's `--with-deps` option if browser system libraries are missing. The script leaves its synthetic businesses in the disposable database. Live SMTP, object storage, wildcard TLS, and real-phone QR scanning have separate verification steps.
 
 ## Add a regression test
 

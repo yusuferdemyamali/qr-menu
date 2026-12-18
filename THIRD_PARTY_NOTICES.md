@@ -23,7 +23,7 @@ The inventory covers every non-root entry, including development, transitive, an
 | -------------------------------------- | ----------------------- | ------: | ------------------------------------------------------------------------------------------------------------------------ |
 | [composer.lock](composer.lock)         | Runtime                 |      95 | `MIT` ×83, `BSD-3-Clause` ×5, `Apache-2.0` ×3, `BSD-2-Clause` ×2, `BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only` ×2      |
 | [composer.lock](composer.lock)         | Development             |      38 | `BSD-3-Clause` ×24, `MIT` ×14                                                                                            |
-| [package-lock.json](package-lock.json) | All npm package entries |     381 | `MIT` ×347, `MPL-2.0` ×12, `ISC` ×10, `Apache-2.0` ×7, `0BSD` ×2, `BSD-3-Clause` ×1, `CC-BY-4.0` ×1, `MIT OR CC0-1.0` ×1 |
+| [package-lock.json](package-lock.json) | All npm package entries |     383 | `MIT` ×347, `MPL-2.0` ×12, `ISC` ×10, `Apache-2.0` ×9, `0BSD` ×2, `BSD-3-Clause` ×1, `CC-BY-4.0` ×1, `MIT OR CC0-1.0` ×1 |
 
 Each reviewed dependency entry declares a license. The following entries warrant attention when distributing packages or build outputs.
 

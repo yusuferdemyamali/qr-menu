@@ -136,3 +136,25 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+      - name: Install the locked Playwright Chromium build
+        run: npm exec -- playwright install --with-deps --only-shell chromium
+
+      - name: Test the browser flows
+        env:
+          APP_ENV: local
+          APP_URL: http://qrmenu.localhost:8000
+          BROWSER_BASE_URL: http://qrmenu.localhost:8000
+          DB_DATABASE: qrmenu_browser
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          SESSION_DRIVER: database
+          SUBSCRIPTION_ACTIVATION_MODE: simulated
+        run: |
+          docker exec "$POSTGRES_CONTAINER" createdb -U "$DB_USERNAME" "$DB_DATABASE"
+          php artisan migrate --force --no-interaction
+          php artisan db:seed --class=SubscriptionPlansSeeder --force --no-interaction
+          php artisan serve --no-reload --host=127.0.0.1 --port=8000 > "$RUNNER_TEMP/qrmenu-browser.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 12 --retry-connrefused --retry-delay 1 --max-time 3 --output /dev/null "$BROWSER_BASE_URL/up"
+          npm run test:browser

@@ -185,7 +185,7 @@ a logged-in `CHROME_PROFILE` with the CDP engine or extend the script. Its
 
 - Real-phone QR scan and HTTPS menu opening remain `NOT_VERIFIED` (Phase 07);
   local HTTP capture cannot prove AC-13.
-- The capture lane is local/manual; CI has no browser step.
-- `live-capture.mjs` requires a running app and hardcoded local tool paths.
+- Showcase capture runs manually. CI runs the product-details browser regression.
+- `live-capture.mjs` requires a running app and a Playwright-compatible browser.
 - `?locale=` query switching is unsupported by the app; locale must come from
   the cookie/UI.

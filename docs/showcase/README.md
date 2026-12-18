@@ -226,7 +226,7 @@ screenshots/live video from a synthetic tenant. The guards in
 - Live capture registers a disposable `harbor-*` tenant; its QR encodes that
   disposable `.localhost` host, never production. QR downloads remain in `/tmp`.
 - No real email/owner/customer data in captures; random synthetic email only.
-- CI (`.github/workflows/tests.yml`) has no browser/capture step; regeneration is
-  manual, loopback-only, and must be visually reviewed.
+- CI runs the product-details browser regression. Showcase regeneration runs
+  manually on loopback and requires visual review. [CI workflow](../../.github/workflows/tests.yml).
 - Never publish `.env` values, cookies or storage URLs in a capture or in
   `ASSET_LOG.json`.
