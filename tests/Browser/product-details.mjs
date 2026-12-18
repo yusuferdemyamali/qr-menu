@@ -399,15 +399,39 @@ try {
                 true,
             );
             if (width === 768) {
+                const activeTimings = await detail.evaluate((element) =>
+                    element
+                        .getAnimations({ subtree: true })
+                        .filter(
+                            (animation) => animation.playState === 'running',
+                        )
+                        .map((animation) =>
+                            animation.effect.getComputedTiming(),
+                        ),
+                );
+                assert.ok(
+                    activeTimings.every(
+                        ({ duration, endTime }) =>
+                            typeof duration === 'number' &&
+                            duration <= 1 &&
+                            endTime <= 1,
+                    ),
+                    'Reduced-motion animations must finish within 1 ms',
+                );
                 assert.equal(
-                    await detail.evaluate((element) =>
-                        element
+                    await detail.evaluate(async (element) => {
+                        await new Promise((resolve) =>
+                            requestAnimationFrame(() =>
+                                requestAnimationFrame(resolve),
+                            ),
+                        );
+                        return element
                             .getAnimations({ subtree: true })
                             .some(
                                 (animation) =>
                                     animation.playState === 'running',
-                            ),
-                    ),
+                            );
+                    }),
                     false,
                 );
             }
