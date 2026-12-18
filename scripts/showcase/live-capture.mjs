@@ -2,8 +2,9 @@
 /**
  * Live showcase capture (revision task §1/§2/§4/§6).
  *
- * Drives the REAL app with playwright-core (zero new npm deps — absolute
- * require() of the preinstalled npx playwright-core copy) + cached Chromium:
+ * Drives the app with playwright-core and Chromium. Set PLAYWRIGHT_MODULE
+ * for a module installed outside the project and CHROMIUM_BIN to use a
+ * Chromium binary outside the Playwright browser cache.
  *   - registers 1 synthetic EN tenant via the real /kayit UI
  *     (fictional data only, random slug/email, 16-char password),
  *   - creates 2 categories + 3 products via real dialogs (incl. one price
@@ -32,12 +33,10 @@ import {
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import os from 'node:os';
 
 const require = createRequire(import.meta.url);
-const PW_CORE =
-    '/home/yusuf/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core';
-const CHROME_BIN = `${os.homedir()}/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`;
+const PW_CORE = process.env.PLAYWRIGHT_MODULE ?? 'playwright-core';
+const CHROME_BIN = process.env.CHROMIUM_BIN;
 const _FONT_BOLD = '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf';
 
 const args = process.argv.slice(2);
@@ -59,11 +58,13 @@ const SKIP_VIDEO = has('--skip-video');
 
 if (has('--dry-run')) {
     console.log(
-        `live-capture dry-run: base=${BASE} out=${OUT} raw=${RAW} chrome=${CHROME_BIN} pw=${PW_CORE}`,
+        `live-capture dry-run: base=${BASE} out=${OUT} raw=${RAW} chrome=${CHROME_BIN ?? 'Playwright default'} pw=${PW_CORE}`,
     );
-    console.log(
-        `chrome exists: ${existsSync(CHROME_BIN)} (${existsSync(CHROME_BIN) ? statSync(CHROME_BIN).size : 0} bytes)`,
-    );
+    if (CHROME_BIN) {
+        console.log(
+            `chrome exists: ${existsSync(CHROME_BIN)} (${existsSync(CHROME_BIN) ? statSync(CHROME_BIN).size : 0} bytes)`,
+        );
+    }
     try {
         require(PW_CORE);
         console.log('playwright-core require: OK');
@@ -203,7 +204,7 @@ const mark = (name) => {
 };
 
 async function main() {
-    if (!existsSync(CHROME_BIN))
+    if (CHROME_BIN && !existsSync(CHROME_BIN))
         throw new Error(`chromium missing: ${CHROME_BIN}`);
     const { chromium } = require(PW_CORE);
     mkdirSync(OUT, { recursive: true });
