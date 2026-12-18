@@ -96,7 +96,17 @@ async function useTurkish(page) {
             page.getByRole('button', { name: 'Türkçe', exact: true }).click(),
         ]);
         assert.ok(response.status() < 400);
-        await page.reload();
+        if (!response.request().isNavigationRequest()) {
+            // Inertia updates the switcher before a document load updates html[lang].
+            await page
+                .getByRole('button', {
+                    name: 'Türkçe',
+                    exact: true,
+                    pressed: true,
+                })
+                .waitFor();
+            await page.reload();
+        }
     }
 
     await page.locator('html[lang=tr]').waitFor({ state: 'attached' });
