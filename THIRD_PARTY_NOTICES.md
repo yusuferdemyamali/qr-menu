@@ -58,6 +58,8 @@ DejaVu Sans Bold is used for text rendered into showcase images and video. Its f
 
 OpenCode’s hosted-service terms effective November 25, 2026 assign any rights OpenCode has in generated output to the service user, subject to applicable law. Google’s Gemini API terms disclaim ownership of generated content and place responsibility for its use and any required attribution on the user. These terms address provider rights. Redistribution also depends on rights to any supplied inputs, embedded material, and protectable parts of the output. [OpenCode Terms of Use](https://opencode.ai/legal/terms-of-service#your-ip), [Gemini API terms](https://ai.google.dev/gemini-api/terms#use-generated).
 
+The project owner confirmed rights to the supplied inputs and authorized redistribution of the generated food and coffee images, related compositions, and their derivatives under AGPL-3.0-only.
+
 ## Containers and external tooling
 
 | Component                                             | License and distribution notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
