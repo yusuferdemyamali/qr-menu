@@ -20,7 +20,7 @@ The [original MVP specification](docs/main_spec.md) predates subscriptions and i
 | --- | --- |
 | Backend | Laravel 13.47.0, PHP 8.4.1+ within the PHP 8 series, Spatie Multitenancy 4.3.1 |
 | Owner and platform UI | Inertia Laravel 3.7.0, Inertia React 3.11.0, React 19.3.1, TypeScript 5.9.3 |
-| Public UI and assets | Blade, Tailwind CSS 4.3.5, Vite Plus 1.4.0 |
+| Public UI and assets | Blade, Tailwind CSS 4.3.5, Vite Plus 1.5.1 |
 | Data and cache | PostgreSQL 18, Redis 7, Predis 3.8.1 |
 | Runtime | FrankenPHP in classic mode, Docker Compose, optional Dokploy and Traefik |
 
@@ -87,3 +87,9 @@ To run a focused test, use `php artisan test --filter=TenantIsolationTest`. Test
 | [Architecture decisions](docs/architecture/architecture-decisions.md) | | |
 
 Further reading includes the [theme catalog](docs/theme-collection.md), [internationalization guide](docs/internationalization.md), and [deployment troubleshooting](docs/deployment/troubleshooting.md).
+
+## Contributing and maintenance
+
+Bug reports, ideas, documentation improvements, and pull requests are welcome. Start with the [contributing guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md). Use the [security policy](SECURITY.md) to report vulnerabilities privately.
+
+Menuvilla is a portfolio project. The maintainer reviews issues and pull requests on a best-effort basis as time allows. The software is provided as is, without warranty. There is no service-level agreement, release schedule, promise of new features, guaranteed response time, or commercial support. See the [changelog](CHANGELOG.md), [draft v1.0.0 release notes](docs/releases/v1.0.0.md), and [third-party notices](THIRD_PARTY_NOTICES.md).
