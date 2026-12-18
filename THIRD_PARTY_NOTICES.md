@@ -12,6 +12,7 @@ Third-party code, fonts, and media retain their own terms. Keep the applicable c
 | Lucide React icons, including icons inherited from Feather                    | `ISC` for Lucide and `MIT` for Feather-derived portions. [Lucide notice](public/licenses/lucide.txt), [Feather notice](public/licenses/feather.txt).                                                |
 | `react-remove-scroll-bar`                                                     | `MIT`. The npm package declares MIT without including the full text. The [upstream notice](public/licenses/react-remove-scroll-bar.txt) is included here.                                           |
 | Tailwind base styles and utilities                                            | `MIT`. [Tailwind notice](public/licenses/tailwindcss.txt).                                                                                                                                          |
+| `tw-animate-css` animation utilities                                          | `MIT`. Included in the compiled app stylesheet. [Wombosvideo notice](public/licenses/tw-animate-css.txt).                                                                                           |
 | Contributor Covenant 3.0, adapted in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | `CC-BY-SA-4.0`. The adaptation and upstream attribution are identified in the document.                                                                                                             |
 
 ## Locked dependencies
