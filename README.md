@@ -37,7 +37,7 @@ Menuvilla gives each business a public menu and a separate owner dashboard on it
 - Publish additional pages using structured content blocks.
 - Download server-generated PNG and SVG QR codes for the canonical menu URL.
 - Switch between English and Turkish interface text. Businesses enter one set of menu and page content.
-- Manage businesses, plan entitlements, quotas, and subscription lifecycle from the platform dashboard. Self-service activation is simulated in controlled environments. Payment processing and automatic billing are outside the current scope.
+- Manage businesses and subscriptions in the platform dashboard. The assigned plan determines available features and quotas. Self-service activation is simulated in controlled environments. Payment processing and automatic billing are outside the current scope.
 
 ## Quick start
 

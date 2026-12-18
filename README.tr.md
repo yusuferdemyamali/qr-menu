@@ -37,7 +37,7 @@ Menuvilla her işletmeye kendi alt alan adında bir ziyaretçi menüsü ve ayrı
 - Yapılandırılmış içerik bloklarıyla ek sayfalar yayınlayın.
 - Menü adresi için sunucuda üretilen PNG ve SVG QR kodlarını indirin.
 - Türkçe ve İngilizce arayüz arasında geçiş yapın. İşletmeler menü ve sayfa içeriklerini tek bir dilde girer.
-- Platform panelinden işletmeleri, plan yetkilerini, kotaları ve abonelik süreçlerini yönetin. Kontrollü ortamlarda panelden plan aktivasyonu simüle edilebilir. Ödeme işleme ve otomatik faturalandırma mevcut kapsamın dışındadır.
+- Platform panelinden işletmeleri ve abonelikleri yönetin. Kullanılabilir özellikleri ve kotaları işletmeye atanan plan belirler. Kontrollü ortamlarda panelden plan aktivasyonu simüle edilebilir. Ödeme işleme ve otomatik faturalandırma mevcut kapsamın dışındadır.
 
 ## Hızlı başlangıç
 
