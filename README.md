@@ -92,4 +92,8 @@ Further reading includes the [theme catalog](docs/theme-collection.md), [interna
 
 Bug reports, ideas, documentation improvements, and pull requests are welcome. Start with the [contributing guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md). Use the [security policy](SECURITY.md) to report vulnerabilities privately.
 
-Menuvilla is a portfolio project. The maintainer reviews issues and pull requests on a best-effort basis as time allows. The software is provided as is, without warranty. There is no service-level agreement, release schedule, promise of new features, guaranteed response time, or commercial support. See the [changelog](CHANGELOG.md), [draft v1.0.0 release notes](docs/releases/v1.0.0.md), and [third-party notices](THIRD_PARTY_NOTICES.md).
+Menuvilla is a portfolio project. The maintainer reviews issues and pull requests on a best-effort basis as time allows. The software is provided as is, without warranty. There is no service-level agreement, release schedule, promise of new features, guaranteed response time, or commercial support. See the [changelog](CHANGELOG.md) and [draft v1.0.0 release notes](docs/releases/v1.0.0.md).
+
+## Licensing
+
+The project license is pending approval. The [third-party notices](THIRD_PARTY_NOTICES.md) record upstream terms, branding, and the media permissions still to confirm before publication.
