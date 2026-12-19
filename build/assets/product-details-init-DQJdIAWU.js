@@ -1,0 +1,1 @@
+import{t as e}from"./product-details-BSIUWC3E.js";e(document);

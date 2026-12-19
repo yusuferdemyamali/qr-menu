@@ -1,0 +1,34 @@
+{
+    "generatedAt": "2026-11-29",
+    "note": "Owner-preview demo görselleri (hayali menü, gerçek müşteri verisi yok). Tümü mevcut repo varlığından ImageMagick ile türetildi; yeni bağımlılık ve stok indirme yok. Komut: magick <kaynak> -resize 768x -quality 80 public/demo-assets/<çıktı> (ARCH-004: renamed from public/demo/ so the directory no longer shadows the /demo application route on file-server-first stacks).",
+    "images": {
+        "kahve.webp": {
+            "bytes": 29580,
+            "origin": "public/landing/approved/coffee.webp",
+            "origin_bytes": 29846,
+            "origin_note": "AI ile üretildi (OpenCode image generation, opencode/gemini-nano-banana-2.1); ayrıntı public/landing/approved/coffee.webp.json dosyasındadır.",
+            "transform": "768px genişliğe ölçeklendi (kaynak 620px), q80 WebP."
+        },
+        "filtre.webp": {
+            "bytes": 25064,
+            "origin": "public/landing/real/flat-white.webp",
+            "origin_bytes": 15250,
+            "origin_note": "public/landing/approved/coffee.webp dosyasının q80 yeniden boyutlandırmasıdır; dolayısıyla aynı AI üretiminden türer (kahve.webp ile aynı fotoğraf). Ayrıntı public/landing/real/flat-white.webp.json dosyasındadır.",
+            "transform": "768px genişliğe büyütüldü (kaynak 408px, hafif yumuşama olabilir), q80 WebP. Filtre kahve için kahve türevi yer tutucu."
+        },
+        "tabak.webp": {
+            "bytes": 75592,
+            "origin": "public/landing/approved/food.webp",
+            "origin_bytes": 83868,
+            "origin_note": "AI ile üretildi (OpenCode image generation, opencode/gemini-nano-banana-2.1); ayrıntı public/landing/approved/food.webp.json dosyasındadır.",
+            "transform": "768px genişliğe ölçeklendi (kaynak 600px), q80 WebP."
+        },
+        "kruvasan.webp": {
+            "bytes": 77310,
+            "origin": "public/landing/masa-fotograf.webp",
+            "origin_bytes": 72422,
+            "origin_note": "Lisanslı kaynak fotoğraf (üretim değil): Fajar Imani Firdaus, Unsplash; ayrıntı public/landing/masa-fotograf.webp.json dosyasındadır.",
+            "transform": "768px genişliğe ölçeklendi (kaynak 600px kare), q80 WebP."
+        }
+    }
+}
