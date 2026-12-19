@@ -6,7 +6,7 @@ Bug reports, documentation fixes, accessibility improvements, and patches are we
 
 - Check existing [issues](https://github.com/yusuferdemyamali/qr-menu/issues) for related work. For a substantial change, open an issue to discuss the behavior and scope before investing time in an implementation.
 - Use the [security policy](SECURITY.md) for a suspected vulnerability.
-- Set up a local copy with the [README](README.md#getting-started). Use the disposable PostgreSQL test database documented in the [testing guide](docs/engineering/testing.md).
+- Set up a local copy with the [local development guide](docs/README.md#local-development). Use the disposable PostgreSQL test database documented in the [testing guide](docs/engineering/testing.md).
 - Use the lockfiles and existing formatter. Keep unrelated changes out of the patch.
 
 ## Verify your change

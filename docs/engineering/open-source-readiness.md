@@ -1,6 +1,6 @@
 # Open-source readiness verification
 
-The checks below were run on December 18, 2026, for the open-source preparation branch based on `e7c9c5c`. The project owner approved [AGPL-3.0-only](../../LICENSE) and authorized redistribution of the studio hero, generated food and coffee artwork, project logo artwork, and their derivatives under that license. Third-party media permissions and the publication status are described in the [third-party notices](../../THIRD_PARTY_NOTICES.md) and [draft release notes](../releases/v1.0.0.md).
+The checks below were run on December 18, 2026, for the open-source preparation branch based on `e7c9c5c`. The project owner approved [AGPL-3.0-only](../../LICENSE) and authorized redistribution of the studio hero, generated food and coffee artwork, project logo artwork, and their derivatives under that license. See the [third-party notices](../../THIRD_PARTY_NOTICES.md) for media permissions and the [v1.0.0 release notes](../releases/v1.0.0.md) for the initial release scope.
 
 ## Repository history and privacy
 
