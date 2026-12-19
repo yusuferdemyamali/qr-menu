@@ -54,7 +54,6 @@ foreach ($homeLinks as $locale => $home) {
         'localeLinks' => $homeLinks,
         'quickStart' => $readme.($locale === 'tr' ? '#hızlı-başlangıç' : '#quick-start'),
         'documentation' => $repository.'/blob/main/docs/'.($locale === 'tr' ? 'README.tr.md' : 'README.md'),
-        'demo' => $demoLinks[$locale],
         'repository' => $repository,
     ]])->render();
 

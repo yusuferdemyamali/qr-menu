@@ -13,7 +13,7 @@ php scripts/export-project-site.php "$preview_dir/qr-menu"
 php -S 127.0.0.1:8100 -t "$preview_dir"
 ```
 
-Open [the local preview](http://127.0.0.1:8100/qr-menu/) and follow the language switcher and sample menu links. Use the `/qr-menu/` path because the site and compiled assets are served under the GitHub repository name.
+Open [the local preview](http://127.0.0.1:8100/qr-menu/) and use the language switcher. The [sample menu](http://127.0.0.1:8100/qr-menu/demo/) has its own URL. Use the `/qr-menu/` path because the site and compiled assets are served under the GitHub repository name.
 
 ## Publish
 

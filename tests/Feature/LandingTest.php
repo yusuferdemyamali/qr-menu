@@ -22,6 +22,7 @@ class LandingTest extends TestCase
             ->assertSee('Next-generation menus')
             ->assertSee('href="'.route('register').'"', false)
             ->assertSee('href="'.route('find-business').'"', false)
+            ->assertSee('href="'.route('demo').'"', false)
             ->assertSee('/logo/favicon.svg')
             ->assertDontSee('<script', false);
     }
@@ -45,19 +46,19 @@ class LandingTest extends TestCase
 
         $view = $this->view('platform.landing', ['projectSite' => [
             'home' => '/qr-menu/en/',
-            'demo' => '/qr-menu/en/demo/',
             'localeLinks' => ['tr' => '/qr-menu/', 'en' => '/qr-menu/en/'],
             'repository' => 'https://github.com/yusuferdemyamali/qr-menu',
             'documentation' => 'https://github.com/yusuferdemyamali/qr-menu/blob/main/docs/README.md',
             'quickStart' => 'https://github.com/yusuferdemyamali/qr-menu/blob/main/README.md#quick-start',
         ]]);
 
-        $view->assertSee('href="/qr-menu/en/demo/"', false)
-            ->assertSee('href="/qr-menu/" lang="tr" hreflang="tr"', false)
+        $view->assertSee('href="/qr-menu/" lang="tr" hreflang="tr"', false)
             ->assertSee('aria-current="page"', false)
             ->assertSee('href="https://github.com/yusuferdemyamali/qr-menu/blob/main/README.md#quick-start"', false)
             ->assertDontSee(route('register'))
             ->assertDontSee(route('find-business'))
+            ->assertDontSee(__('landing.gallery.cta_demo'))
+            ->assertDontSee('/demo/')
             ->assertDontSee('<form', false)
             ->assertDontSee('fiyatlandirma');
     }
