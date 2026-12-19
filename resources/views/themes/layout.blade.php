@@ -36,6 +36,9 @@
 <html lang="{{ app()->getLocale() }}">
 <head>
 @include('themes.partials.head-meta', ['headTitle' => $shellTitle, 'headDescription' => $shellDescription, 'headVariant' => $variant, 'headPrimary' => $primary, 'headScheme' => $scheme, 'isPreview' => $isPreview])
+@if (isset($projectSite['home']))
+<link rel="icon" href="{{ asset('logo/favicon.svg') }}" type="image/svg+xml">
+@endif
 </head>
 <body class="mv-menu" data-theme="{{ $themeKey }}" data-variant="{{ $variant }}" data-font="{{ $fontKey }}" data-layout="{{ $layout }}"@if($isCustom) data-custom-color="true"@endif>
 <a href="#icerik" class="mv-skip">{{ __('common.skip_to_content') }}</a>
