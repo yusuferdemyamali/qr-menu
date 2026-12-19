@@ -3,6 +3,8 @@
 namespace App\Modules\Menu\Http\Controllers;
 
 use App\Modules\Menu\Models\Category;
+use App\Modules\Subscriptions\Enums\ResourceKey;
+use App\Modules\Subscriptions\Services\QuotaService;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
@@ -43,7 +45,7 @@ class MenuCategoryController
                 "max:{$max}",
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (is_string($value) && trim($value) === '') {
-                        $fail('Kategori adı boş olamaz.');
+                        $fail(__('validation.category.name_blank'));
                     }
                 },
             ],
@@ -58,13 +60,13 @@ class MenuCategoryController
     private function messages(): array
     {
         return [
-            'name.required' => 'Kategori adı zorunludur.',
-            'name.string' => 'Kategori adı metin olmalıdır.',
-            'name.max' => 'Kategori adı en fazla 120 karakter olabilir.',
-            'sort_order.integer' => 'Sıralama sayı olmalıdır.',
-            'sort_order.min' => 'Sıralama 0 veya daha büyük olmalıdır.',
-            'sort_order.max' => 'Sıralama çok büyük.',
-            'is_visible.boolean' => 'Geçersiz görünürlük seçimi.',
+            'name.required' => __('validation.category.name_required'),
+            'name.string' => __('validation.category.name_string'),
+            'name.max' => __('validation.category.name_max'),
+            'sort_order.integer' => __('validation.category.sort_integer'),
+            'sort_order.min' => __('validation.category.sort_min'),
+            'sort_order.max' => __('validation.category.sort_max'),
+            'is_visible.boolean' => __('validation.category.visibility_invalid'),
         ];
     }
 
@@ -74,7 +76,7 @@ class MenuCategoryController
 
         foreach (self::PROHIBITED as $field) {
             if ($request->has($field)) {
-                $forbidden[$field] = 'Bu alan değiştirilemez.';
+                $forbidden[$field] = __('validation.forbidden');
             }
         }
 
@@ -83,7 +85,7 @@ class MenuCategoryController
         }
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, QuotaService $quotas): RedirectResponse
     {
         $this->rejectProhibited($request);
 
@@ -93,8 +95,13 @@ class MenuCategoryController
         $tenant = TenantContext::require();
         $tenantId = (int) $tenant->getKey();
 
-        DB::transaction(function () use ($validated, $tenantId): void {
-            Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use ($validated, $tenantId, $quotas): void {
+            /** @var Tenant $locked */
+            $locked = Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+
+            // Quota check runs inside the tenant row lock: concurrent
+            // creates serialize here, so the count can never go stale.
+            $quotas->assertCanCreate($locked, ResourceKey::Categories);
 
             $sortOrder = $validated['sort_order'] ?? null;
 
@@ -111,7 +118,7 @@ class MenuCategoryController
             ]);
         });
 
-        return redirect()->to('/yonetim/menu', 303)->with('status', 'Kategori eklendi.');
+        return redirect()->to('/yonetim/menu', 303)->with('status', __('notifications.category_created'));
     }
 
     // NOTE: {category} is read from the route explicitly because the {slug}
@@ -168,7 +175,7 @@ class MenuCategoryController
             $fresh->save();
         });
 
-        return redirect()->to('/yonetim/menu', 303)->with('status', 'Kategori güncellendi.');
+        return redirect()->to('/yonetim/menu', 303)->with('status', __('notifications.category_updated'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -191,7 +198,7 @@ class MenuCategoryController
 
                 if ($fresh->products()->count() > 0) {
                     throw ValidationException::withMessages([
-                        'category' => 'Bu kategoride ürünler bulunduğu için silinemez. Önce ürünleri taşıyın veya silin.',
+                        'category' => __('validation.category.has_products'),
                     ]);
                 }
 
@@ -205,11 +212,11 @@ class MenuCategoryController
             }
 
             throw ValidationException::withMessages([
-                'category' => 'Bu kategoride ürünler bulunduğu için silinemez. Önce ürünleri taşıyın veya silin.',
+                'category' => __('validation.category.has_products'),
             ]);
         }
 
-        return redirect()->to('/yonetim/menu', 303)->with('status', 'Kategori silindi.');
+        return redirect()->to('/yonetim/menu', 303)->with('status', __('notifications.category_deleted'));
     }
 
     public function reorder(Request $request): RedirectResponse
@@ -219,11 +226,11 @@ class MenuCategoryController
             'ids' => ['required', 'array'],
             'ids.*' => ['required', 'integer', 'min:1'],
         ], [
-            'ids.required' => 'Sıralama için kategori listesi zorunludur.',
-            'ids.array' => 'Sıralama listesi geçersiz.',
-            'ids.*.required' => 'Sıralama listesi geçersiz.',
-            'ids.*.integer' => 'Sıralama listesi geçersiz.',
-            'ids.*.min' => 'Sıralama listesi geçersiz.',
+            'ids.required' => __('validation.category.reorder_required'),
+            'ids.array' => __('validation.category.reorder_invalid'),
+            'ids.*.required' => __('validation.category.reorder_invalid'),
+            'ids.*.integer' => __('validation.category.reorder_invalid'),
+            'ids.*.min' => __('validation.category.reorder_invalid'),
         ]);
 
         /** @var array<int, int> $ids */
@@ -244,7 +251,7 @@ class MenuCategoryController
 
         if ($sortedIds !== $sortedCurrent || count($ids) !== count(array_unique($ids))) {
             throw ValidationException::withMessages([
-                'ids' => 'Sıralama, mevcut kategorilerin tamamını ve yalnızca birer kez içermelidir.',
+                'ids' => __('validation.category.reorder_complete'),
             ]);
         }
 
@@ -256,6 +263,6 @@ class MenuCategoryController
             }
         });
 
-        return redirect()->to('/yonetim/menu', 303)->with('status', 'Kategori sıralaması kaydedildi.');
+        return redirect()->to('/yonetim/menu', 303)->with('status', __('notifications.category_reordered'));
     }
 }

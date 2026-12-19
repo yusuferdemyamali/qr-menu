@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="{{ app()->getLocale() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Hizmet kullanılamıyor · menuvilla</title>
+<title>{{ __('errors.503.title') }} {{ __('errors.title_suffix') }}</title>
 <link rel="icon" href="/logo/favicon.ico" sizes="any">
 <style>
 :root{--forest:#18251c;--lime:#c5f36b;--lime-hover:#b5e655;--ivory:#f7f8f2;--sage:#68736c;--border:#dce2d8;--inverse-muted:#d1dad0}
@@ -29,9 +29,9 @@ p.text{margin:8px 0 0;color:var(--sage);font-size:15px;line-height:1.6}
 <div class="panel">
 <div class="band"><img src="/logo/logo-wordmark-dark.svg" alt="menuvilla" width="124" height="28" style="height:26px;width:auto"><span class="code">503</span></div>
 <div class="body">
-<h1>Hizmet geçici olarak kullanılamıyor</h1>
-<p class="text">Şu anda teknik bir sorun yaşıyoruz. Lütfen birkaç dakika sonra tekrar deneyin.</p>
-<div class="actions"><a class="primary" href="/">Ana sayfaya dön</a></div>
+<h1>{{ __('errors.503.heading') }}</h1>
+<p class="text">{{ __('errors.503.message') }}</p>
+<div class="actions"><a class="primary" href="/">{{ __('errors.home') }}</a></div>
 </div>
 </div>
 </main>

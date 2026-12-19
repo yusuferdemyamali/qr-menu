@@ -6,6 +6,12 @@ use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\PageBlockPresenter;
 use App\Modules\Pages\PageMediaCleaner;
 use App\Modules\Pages\PageSlug;
+use App\Modules\Subscriptions\Enums\FeatureKey;
+use App\Modules\Subscriptions\Enums\ResourceKey;
+use App\Modules\Subscriptions\Exceptions\FeatureNotAvailableException;
+use App\Modules\Subscriptions\Services\EntitlementService;
+use App\Modules\Subscriptions\Services\QuotaService;
+use App\Modules\Subscriptions\Services\SubscriptionService;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
@@ -70,7 +76,7 @@ class PageController
                 "max:{$titleMax}",
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (is_string($value) && trim($value) === '') {
-                        $fail('Sayfa başlığı boş olamaz.');
+                        $fail(__('validation.page.title_blank'));
                     }
                 },
             ],
@@ -82,7 +88,7 @@ class PageController
                 $unique,
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (PageSlug::isReserved($value)) {
-                        $fail('Bu adres sistem tarafından kullanılıyor; başka bir adres seçin.');
+                        $fail(__('validation.page.slug_reserved'));
                     }
                 },
             ],
@@ -98,19 +104,19 @@ class PageController
     private function messages(): array
     {
         return [
-            'title.required' => 'Sayfa başlığı zorunludur.',
-            'title.string' => 'Sayfa başlığı metin olmalıdır.',
-            'title.max' => 'Sayfa başlığı en fazla 160 karakter olabilir.',
-            'slug.required' => 'Sayfa adresi zorunludur.',
-            'slug.string' => 'Sayfa adresi metin olmalıdır.',
-            'slug.max' => 'Sayfa adresi en fazla 60 karakter olabilir.',
-            'slug.regex' => 'Sayfa adresi küçük harf, rakam veya tire içermeli; başında/sonda tire olmamalıdır.',
-            'slug.unique' => 'Bu sayfa adresi zaten kullanılıyor.',
-            'is_published.boolean' => 'Geçersiz yayın seçimi.',
-            'show_in_navigation.boolean' => 'Geçersiz navigasyon seçimi.',
-            'sort_order.integer' => 'Sıralama sayı olmalıdır.',
-            'sort_order.min' => 'Sıralama 0 veya daha büyük olmalıdır.',
-            'sort_order.max' => 'Sıralama çok büyük.',
+            'title.required' => __('validation.page.title_required'),
+            'title.string' => __('validation.page.title_string'),
+            'title.max' => __('validation.page.title_max'),
+            'slug.required' => __('validation.page.slug_required'),
+            'slug.string' => __('validation.page.slug_string'),
+            'slug.max' => __('validation.page.slug_max'),
+            'slug.regex' => __('validation.page.slug_regex'),
+            'slug.unique' => __('validation.page.slug_unique'),
+            'is_published.boolean' => __('validation.page.published_boolean'),
+            'show_in_navigation.boolean' => __('validation.page.navigation_boolean'),
+            'sort_order.integer' => __('validation.page.sort_integer'),
+            'sort_order.min' => __('validation.page.sort_min'),
+            'sort_order.max' => __('validation.page.sort_max'),
         ];
     }
 
@@ -120,7 +126,7 @@ class PageController
 
         foreach (self::PROHIBITED as $field) {
             if ($request->has($field)) {
-                $forbidden[$field] = 'Bu alan değiştirilemez.';
+                $forbidden[$field] = __('validation.forbidden');
             }
         }
 
@@ -130,7 +136,7 @@ class PageController
             }
 
             if (! in_array($key, self::ALLOWED, true) && ! array_key_exists($key, $forbidden)) {
-                $forbidden[$key] = 'Bu alan kabul edilmiyor.';
+                $forbidden[$key] = __('validation.not_accepted');
             }
         }
 
@@ -168,24 +174,37 @@ class PageController
                 'sort_order' => (int) $page->getAttribute('sort_order'),
                 'blocks_count' => (int) $page->getAttribute('blocks_count'),
             ])->all(),
+            ...$this->entitlementProps($tenant),
             'status' => $request->session()->get('status'),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $tenant = TenantContext::require();
+
+        // Feature gate first: a tenant without the pages feature answers
+        // 403 regardless of payload validity (never a plan-name check,
+        // never client input).
+        $this->requirePagesEnabled($tenant);
+
         $this->rejectProhibitedAndUnknown($request);
 
         /** @var array<string, mixed> $validated */
         $validated = $request->validate($this->rules(), $this->messages());
 
-        $tenant = TenantContext::require();
         $tenantId = (int) $tenant->getKey();
 
         try {
             /** @var Page $page */
-            $page = DB::transaction(function () use ($validated, $tenantId): Page {
+            $page = DB::transaction(function () use ($validated, $tenant, $tenantId): Page {
                 Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+
+                // Quota is enforced inside the tenant lock: concurrent
+                // creates at the boundary serialize here, so the loser
+                // observes the winner's row and answers 422 instead of
+                // overshooting the plan limit.
+                app(QuotaService::class)->assertCanCreate($tenant, ResourceKey::Pages);
 
                 // Multipart bodies arrive as strings: cast the validated
                 // value instead of ignoring it.
@@ -211,14 +230,14 @@ class PageController
             // back to the exact field — never a partial record or a 500.
             if (in_array($e->getCode(), ['23505', '23000'], true)) {
                 throw ValidationException::withMessages([
-                    'slug' => 'Bu sayfa adresi zaten kullanılıyor.',
+                    'slug' => __('validation.page.slug_taken'),
                 ]);
             }
 
             throw $e;
         }
 
-        return redirect()->to('/yonetim/sayfalar/'.((int) $page->getKey()), 303)->with('status', 'Sayfa oluşturuldu.');
+        return redirect()->to('/yonetim/sayfalar/'.((int) $page->getKey()), 303)->with('status', __('notifications.page_created'));
     }
 
     // NOTE: {page} is read from the route explicitly because the {slug}
@@ -261,6 +280,7 @@ class PageController
                     ->values()
                     ->all(),
             ],
+            ...$this->entitlementProps($tenant),
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -278,6 +298,10 @@ class PageController
         $tenant = TenantContext::require();
         $tenantId = (int) $tenant->getKey();
         $pageId = (int) $page->getKey();
+
+        // Faz 10.4 §8: pages-unentitled tenants keep their rows but cannot
+        // edit, publish or reorder them (destroy stays allowed for cleanup).
+        $this->requirePagesEnabled($tenant);
 
         /** @var array<string, mixed> $validated */
         $validated = $request->validate($this->rules($pageId), $this->messages());
@@ -308,14 +332,14 @@ class PageController
         } catch (QueryException $e) {
             if (in_array($e->getCode(), ['23505', '23000'], true)) {
                 throw ValidationException::withMessages([
-                    'slug' => 'Bu sayfa adresi zaten kullanılıyor.',
+                    'slug' => __('validation.page.slug_taken'),
                 ]);
             }
 
             throw $e;
         }
 
-        return redirect()->to('/yonetim/sayfalar/'.$pageId, 303)->with('status', 'Sayfa güncellendi.');
+        return redirect()->to('/yonetim/sayfalar/'.$pageId, 303)->with('status', __('notifications.page_updated'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -344,7 +368,7 @@ class PageController
 
         $cleaner->deleteCollected($tenantId);
 
-        return redirect()->to('/yonetim/sayfalar', 303)->with('status', 'Sayfa silindi.');
+        return redirect()->to('/yonetim/sayfalar', 303)->with('status', __('notifications.page_deleted'));
     }
 
     public function reorder(Request $request): RedirectResponse
@@ -354,11 +378,11 @@ class PageController
             'ids' => ['required', 'array'],
             'ids.*' => ['required', 'integer', 'min:1'],
         ], [
-            'ids.required' => 'Sıralama için sayfa listesi zorunludur.',
-            'ids.array' => 'Sıralama listesi geçersiz.',
-            'ids.*.required' => 'Sıralama listesi geçersiz.',
-            'ids.*.integer' => 'Sıralama listesi geçersiz.',
-            'ids.*.min' => 'Sıralama listesi geçersiz.',
+            'ids.required' => __('validation.page.reorder_required'),
+            'ids.array' => __('validation.page.reorder_invalid'),
+            'ids.*.required' => __('validation.page.reorder_invalid'),
+            'ids.*.integer' => __('validation.page.reorder_invalid'),
+            'ids.*.min' => __('validation.page.reorder_invalid'),
         ]);
 
         /** @var array<int, int> $ids */
@@ -366,12 +390,16 @@ class PageController
 
         if (count($ids) !== count(array_unique($ids))) {
             throw ValidationException::withMessages([
-                'ids' => 'Sıralama, mevcut sayfaların tamamını ve yalnızca birer kez içermelidir.',
+                'ids' => __('validation.page.reorder_complete'),
             ]);
         }
 
         $tenant = TenantContext::require();
         $tenantId = (int) $tenant->getKey();
+
+        // Faz 10.4 §8: pages-unentitled tenants keep their rows but cannot
+        // reorder them (destroy stays allowed for cleanup).
+        $this->requirePagesEnabled($tenant);
 
         // The exact-set check reads the current set AFTER acquiring the
         // tenant lock, in the same transaction as the mutation: a
@@ -392,7 +420,7 @@ class PageController
 
             if ($sortedIds !== $sortedCurrent) {
                 throw ValidationException::withMessages([
-                    'ids' => 'Sıralama, mevcut sayfaların tamamını ve yalnızca birer kez içermelidir.',
+                    'ids' => __('validation.page.reorder_complete'),
                 ]);
             }
 
@@ -401,6 +429,46 @@ class PageController
             }
         });
 
-        return redirect()->to('/yonetim/sayfalar', 303)->with('status', 'Sayfa sıralaması kaydedildi.');
+        return redirect()->to('/yonetim/sayfalar', 303)->with('status', __('notifications.page_reordered'));
+    }
+
+    /**
+     * @throws FeatureNotAvailableException
+     */
+    private function requirePagesEnabled(Tenant $tenant): void
+    {
+        if (app(EntitlementService::class)->allows($tenant, FeatureKey::PagesEnabled)) {
+            return;
+        }
+
+        throw FeatureNotAvailableException::forFeature(
+            FeatureKey::PagesEnabled,
+            app(SubscriptionService::class)->planKey($tenant)?->value
+        );
+    }
+
+    /**
+     * Per-page entitlement slice (Faz 10.2): the pages quota numbers plus
+     * the pages feature flag. Server-computed every request; the client
+     * never derives them. Shape follows resources/js/types/subscription.ts.
+     *
+     * @return array{quotas: array{pages: array{used: int, limit: int|null, remaining: int|null, unlimited: bool, canCreate: bool}}, pagesEnabled: bool}
+     */
+    private function entitlementProps(Tenant $tenant): array
+    {
+        $quotas = app(QuotaService::class);
+
+        return [
+            'quotas' => [
+                'pages' => [
+                    'used' => $quotas->usage($tenant, ResourceKey::Pages),
+                    'limit' => $quotas->limit($tenant, ResourceKey::Pages),
+                    'remaining' => $quotas->remaining($tenant, ResourceKey::Pages),
+                    'unlimited' => $quotas->unlimited($tenant, ResourceKey::Pages),
+                    'canCreate' => $quotas->canCreate($tenant, ResourceKey::Pages),
+                ],
+            ],
+            'pagesEnabled' => app(EntitlementService::class)->allows($tenant, FeatureKey::PagesEnabled),
+        ];
     }
 }

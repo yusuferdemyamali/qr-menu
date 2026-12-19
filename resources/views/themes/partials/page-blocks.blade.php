@@ -36,9 +36,9 @@
   @endphp
   <figure class="mt-6 overflow-hidden">
     @if(is_string($imageUrl) && $imageUrl !== '')
-    <img src="{{ $imageUrl }}" alt="{{ $imageAlt }}" loading="lazy" decoding="async" class="h-auto w-full rounded-xl object-cover">
+    <img src="{{ $imageUrl }}{{ str_contains($imageUrl, '?') ? '&' : '?' }}w=768" alt="{{ $imageAlt }}" loading="lazy" decoding="async" class="h-auto w-full rounded-xl object-cover">
     @else
-    <div aria-hidden="true" class="flex h-24 w-full items-center justify-center rounded-xl px-4 text-center text-sm">Görsel yok</div>
+    <div aria-hidden="true" class="flex h-24 w-full items-center justify-center rounded-xl px-4 text-center text-sm">{{ __('themes.no_image') }}</div>
     <span class="sr-only">{{ $imageAlt }}</span>
     @endif
     @if($imageCaption !== '')
@@ -61,9 +61,9 @@
       @endphp
       <figure class="min-w-0 overflow-hidden">
         @if(is_string($galleryUrl) && $galleryUrl !== '')
-        <img src="{{ $galleryUrl }}" alt="{{ $galleryAlt }}" loading="lazy" decoding="async" class="h-48 w-full rounded-xl object-cover">
+        <img src="{{ $galleryUrl }}{{ str_contains($galleryUrl, '?') ? '&' : '?' }}w=768" alt="{{ $galleryAlt }}" loading="lazy" decoding="async" class="h-48 w-full rounded-xl object-cover">
         @else
-        <div aria-hidden="true" class="flex h-32 w-full items-center justify-center rounded-xl px-4 text-center text-sm">Görsel yok</div>
+        <div aria-hidden="true" class="flex h-32 w-full items-center justify-center rounded-xl px-4 text-center text-sm">{{ __('themes.no_image') }}</div>
         <span class="sr-only">{{ $galleryAlt }}</span>
         @endif
         @if($galleryCaption !== '')

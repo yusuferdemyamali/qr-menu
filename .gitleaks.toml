@@ -1,0 +1,68 @@
+[extend]
+useDefault = true
+
+# Exact synthetic authentication fixture values, limited to their test paths.
+
+[[allowlists]]
+description = "Synthetic authentication fixture passwords"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+paths = [
+    '''(?:^|/)tests/Feature/Business/BusinessSettingsTest\.php$''',
+    '''(?:^|/)tests/Feature/Hardening/PublicStatelessTest\.php$''',
+    '''(?:^|/)tests/Feature/Hardening/SecurityHeadersTest\.php$''',
+    '''(?:^|/)tests/Feature/Hardening/SessionRevocationTest\.php$''',
+    '''(?:^|/)tests/Feature/Locale/LocaleSwitchTest\.php$''',
+    '''(?:^|/)tests/Feature/Menu/MenuManagementTest\.php$''',
+    '''(?:^|/)tests/Feature/PlatformAdmin/AdminAuthTest\.php$''',
+    '''(?:^|/)tests/Feature/PlatformAdmin/AdminIsolationTest\.php$''',
+    '''(?:^|/)tests/Feature/QrCode/QrCodeTest\.php$''',
+    '''(?:^|/)tests/Feature/Tenancy/InactiveTenantGateTest\.php$''',
+    '''(?:^|/)tests/Feature/Tenancy/MakesTenantRequests\.php$''',
+    '''(?:^|/)tests/Feature/Tenancy/RootSessionIsolationTest\.php$''',
+]
+regexes = [
+    '''^dogru\-sifre\-123$''',
+]
+
+[[allowlists]]
+description = "Synthetic authentication fixture passwords"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+paths = [
+    '''(?:^|/)tests/Feature/Hardening/RateLimitTest\.php$''',
+    '''(?:^|/)tests/Feature/Reliability/RedisOutageRateLimitTest\.php$''',
+]
+regexes = [
+    '''^yanlis\-sifre\-456$''',
+]
+
+[[allowlists]]
+description = "Synthetic authentication fixture passwords"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+paths = [
+    '''(?:^|/)tests/Feature/PlatformAdmin/AdminAuthTest\.php$''',
+]
+regexes = [
+    '''^guclu\-sifre\-1234$''',
+    '''^yanlis\-sifre\-123$''',
+]
+
+[[allowlists]]
+description = "Synthetic authentication fixture passwords"
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+paths = [
+    '''(?:^|/)tests/Feature/PlatformAdmin/AdminAuthTest\.php$''',
+    '''(?:^|/)tests/Feature/PlatformAdmin/AdminBusinessTest\.php$''',
+    '''(?:^|/)tests/Feature/PlatformAdmin/AdminIsolationTest\.php$''',
+    '''(?:^|/)tests/Feature/Tenancy/InactiveTenantGateTest\.php$''',
+]
+regexes = [
+    '''^yonetici\-sifre\-123$''',
+]

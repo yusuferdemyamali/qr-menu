@@ -54,7 +54,6 @@ return [
         'sifremi-unuttum',
         'sifre-sifirla',
         'cikis',
-        'yonetim',
         'menu',
         'gorunum',
         'onizleme',

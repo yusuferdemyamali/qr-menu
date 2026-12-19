@@ -8,6 +8,7 @@ use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Themes\ThemeRegistry;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Owner-appearance lane (TEST-ONLY, backend focus).
@@ -23,6 +24,7 @@ use Tests\TestCase;
  * no-store headers. */
 class ThemeSettingsTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as protected traitSetUp;
     }
@@ -107,7 +109,9 @@ class ThemeSettingsTest extends TestCase
     public function test_guest_and_foreign_owner_cannot_open_or_update_appearance(): void
     {
         $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $login = 'http://acme.'.config('app.base_domain').'/yonetim/giris';
 
         foreach (['/yonetim/gorunum', '/yonetim/gorunum/onizleme'] as $path) {
@@ -133,6 +137,7 @@ class ThemeSettingsTest extends TestCase
     public function test_index_renders_contract_props(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         // NOTE: ->component('themes/index') file check is the designer's
         // lane (resources/js/Pages). Props are asserted here; the file
@@ -174,7 +179,9 @@ class ThemeSettingsTest extends TestCase
     public function test_owner_saves_theme_with_303_and_turkish_flash(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $other = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $this->seedMenu($made['tenant']);
         $before = $this->menuCounts($made['tenant']);
 
@@ -187,7 +194,7 @@ class ThemeSettingsTest extends TestCase
 
         $response->assertStatus(303);
         $response->assertRedirect('/yonetim/gorunum');
-        $response->assertSessionHas('status', 'Görünüm kaydedildi.');
+        $response->assertSessionHas('status', 'Appearance saved.');
 
         $fresh = $this->tenantBySlug('acme');
         $this->assertSame('bistro', $fresh->theme_key);
@@ -203,6 +210,7 @@ class ThemeSettingsTest extends TestCase
     public function test_lowercase_color_is_accepted_and_stored_canonical(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->actingAs($made['owner'])
             ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
@@ -219,6 +227,7 @@ class ThemeSettingsTest extends TestCase
     public function test_invalid_theme_font_and_color_are_rejected_atomically(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         foreach ([
             ['theme_key' => 'dark', 'primary_color' => '#865A3C', 'font_key' => 'theme'],
@@ -242,7 +251,9 @@ class ThemeSettingsTest extends TestCase
     public function test_forged_server_owned_fields_are_rejected(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $other = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $response = $this->actingAs($made['owner'])
             ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [
@@ -269,6 +280,7 @@ class ThemeSettingsTest extends TestCase
     public function test_theme_change_preserves_profile_and_content(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $made['tenant']->update(['name' => 'Acme Kafe', 'description' => 'Sıcak servis']);
         $this->seedMenu($made['tenant']);
 
@@ -290,6 +302,7 @@ class ThemeSettingsTest extends TestCase
     public function test_public_menu_carries_theme_payload_and_falls_back_safely(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->seedMenu($made['tenant']);
 
         $this->get($this->tenantHost('acme', '/'))
@@ -324,6 +337,7 @@ class ThemeSettingsTest extends TestCase
     public function test_preview_overrides_without_persisting_and_sends_safe_headers(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->seedMenu($made['tenant']);
 
         // The View itself is the response content, so the shared renderer
@@ -380,6 +394,7 @@ class ThemeSettingsTest extends TestCase
     public function test_preview_with_bad_query_falls_back_per_field_without_errors(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->seedMenu($made['tenant']);
 
         $response = $this->actingAs($made['owner'])
@@ -406,6 +421,7 @@ class ThemeSettingsTest extends TestCase
     public function test_each_font_saves_persists_across_reload_and_renders_public_data_font(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->seedMenu($made['tenant']);
 
         foreach (ThemeRegistry::fontKeys() as $fontKey) {
@@ -469,6 +485,7 @@ class ThemeSettingsTest extends TestCase
     public function test_invalid_family_font_is_rejected_without_mutation(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->actingAs($made['owner'])
             ->patch($this->tenantHost('acme', '/yonetim/gorunum'), [

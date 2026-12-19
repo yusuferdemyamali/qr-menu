@@ -7,7 +7,9 @@ import { PageHeader, SectionCard, StatusNote } from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import ManagementLayout from '@/layouts/management-layout';
+import { formatBytesTr, type StorageSlice } from '@/types/subscription';
 
 type Profile = {
     name: string;
@@ -21,6 +23,7 @@ type SettingsProps = {
     tenant: { name: string; slug: string };
     owner: { name: string; email: string };
     profile: Profile;
+    storage?: StorageSlice | null;
     status?: string;
 };
 
@@ -40,8 +43,11 @@ export default function Settings({
     tenant,
     owner,
     profile,
+    storage,
     status,
 }: SettingsProps) {
+    const { t } = useTranslation('business');
+    const { t: tUi } = useTranslation('ui');
     const form = useForm<SettingsForm>({
         name: profile.name,
         description: profile.description ?? '',
@@ -104,7 +110,10 @@ export default function Settings({
             }
             if (
                 !window.confirm(
-                    'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?',
+                    tUi('unsaved_leave', {
+                        defaultValue:
+                            'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?',
+                    }),
                 )
             ) {
                 return false;
@@ -158,11 +167,20 @@ export default function Settings({
 
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
-            <Head title="İşletme Ayarları" />
+            <Head
+                title={t('head_title', {
+                    defaultValue: 'İşletme Ayarları',
+                })}
+            />
             <PageHeader
-                eyebrow="Yönetim"
-                title="İşletme Ayarları"
-                description="İşletme adını, açıklamasını ve görsellerini düzenleyin."
+                eyebrow={t('header.eyebrow', { defaultValue: 'Yönetim' })}
+                title={t('header.title', {
+                    defaultValue: 'İşletme Ayarları',
+                })}
+                description={t('header.description', {
+                    defaultValue:
+                        'İşletme adını, açıklamasını ve görsellerini düzenleyin.',
+                })}
             />
 
             {status ? (
@@ -181,11 +199,20 @@ export default function Settings({
                 noValidate
             >
                 <SectionCard
-                    title="Temel bilgiler"
-                    description="Ad ve açıklama yayınlanan menüde görünür; adres değiştirilemez."
+                    title={t('basic.title', {
+                        defaultValue: 'Temel bilgiler',
+                    })}
+                    description={t('basic.description', {
+                        defaultValue:
+                            'Ad ve açıklama yayınlanan menüde görünür; adres değiştirilemez.',
+                    })}
                 >
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="name">İşletme adı</Label>
+                        <Label htmlFor="name">
+                            {t('basic.name_label', {
+                                defaultValue: 'İşletme adı',
+                            })}
+                        </Label>
                         <Input
                             id="name"
                             type="text"
@@ -206,13 +233,19 @@ export default function Settings({
                             id="name-help"
                             className="text-sm text-muted-foreground"
                         >
-                            En fazla 120 karakter.
+                            {t('basic.name_help', {
+                                defaultValue: 'En fazla 120 karakter.',
+                            })}
                         </p>
                         <InputError message={errors.name} id="name-error" />
                     </div>
 
                     <div className="flex min-w-0 flex-col gap-2">
-                        <Label htmlFor="description">Açıklama</Label>
+                        <Label htmlFor="description">
+                            {t('basic.desc_label', {
+                                defaultValue: 'Açıklama',
+                            })}
+                        </Label>
                         <textarea
                             id="description"
                             rows={4}
@@ -234,8 +267,10 @@ export default function Settings({
                             id="description-help"
                             className="text-sm text-muted-foreground"
                         >
-                            İsteğe bağlı, en fazla 1000 karakter. (
-                            {data.description.length}/1000)
+                            {t('basic.desc_help', {
+                                count: data.description.length,
+                                defaultValue: `İsteğe bağlı, en fazla 1000 karakter. (${data.description.length}/1000)`,
+                            })}
                         </p>
                         <InputError
                             message={errors.description}
@@ -245,7 +280,9 @@ export default function Settings({
 
                     <div className="flex min-w-0 flex-col gap-2">
                         <Label htmlFor="slug">
-                            İnternet adresi (subdomain)
+                            {t('basic.slug_label', {
+                                defaultValue: 'İnternet adresi (subdomain)',
+                            })}
                         </Label>
                         <Input
                             id="slug"
@@ -259,37 +296,78 @@ export default function Settings({
                             id="slug-help"
                             className="text-sm text-muted-foreground"
                         >
-                            Bu adres değiştirilemez.
+                            {t('basic.slug_help', {
+                                defaultValue: 'Bu adres değiştirilemez.',
+                            })}
                         </p>
                     </div>
                 </SectionCard>
 
                 <SectionCard
-                    title="Logo"
-                    description="Menü başlığında görünür. JPG, PNG veya WebP; en fazla 2 MB."
+                    title={t('logo.title', { defaultValue: 'Logo' })}
+                    description={t('logo.description', {
+                        defaultValue:
+                            'Menü başlığında görünür. JPG, PNG veya WebP; en fazla 2 MB.',
+                    })}
                 >
+                    {storage ? (
+                        <p className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1.5 text-[13px] text-muted-foreground tabular-nums">
+                            <span
+                                aria-hidden="true"
+                                className="size-1.5 rounded-full bg-current opacity-60"
+                            />
+                            {t('storage.used', {
+                                used: formatBytesTr(storage.usedBytes),
+                                defaultValue: `Depolama: ${formatBytesTr(storage.usedBytes)}`,
+                            })}
+                            {storage.limitBytes === null ? (
+                                <span>
+                                    {' '}
+                                    {t('storage.unlimited', {
+                                        defaultValue: '· sınırsız',
+                                    })}
+                                </span>
+                            ) : (
+                                <span>
+                                    {' '}
+                                    / {formatBytesTr(storage.limitBytes)}
+                                </span>
+                            )}
+                        </p>
+                    ) : null}
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                         <div className="shrink-0">
                             {logoPreview ? (
                                 <img
                                     src={logoPreview}
-                                    alt="Seçilen yeni logo önizlemesi"
+                                    alt={t('logo.alt_new', {
+                                        defaultValue:
+                                            'Seçilen yeni logo önizlemesi',
+                                    })}
                                     className="h-20 w-20 rounded-[12px] border border-border object-cover"
                                 />
                             ) : profile.logo_url ? (
                                 <img
                                     src={profile.logo_url}
-                                    alt="Kayıtlı işletme logosu"
+                                    alt={t('logo.alt_saved', {
+                                        defaultValue: 'Kayıtlı işletme logosu',
+                                    })}
                                     className="h-20 w-20 rounded-[12px] border border-border object-cover"
                                 />
                             ) : (
                                 <p className="text-sm break-words text-muted-foreground">
-                                    Henüz logo eklenmedi.
+                                    {t('logo.none', {
+                                        defaultValue: 'Henüz logo eklenmedi.',
+                                    })}
                                 </p>
                             )}
                         </div>
                         <div className="flex min-w-0 flex-1 flex-col gap-2">
-                            <Label htmlFor="logo">Logo dosyası</Label>
+                            <Label htmlFor="logo">
+                                {t('logo.file_label', {
+                                    defaultValue: 'Logo dosyası',
+                                })}
+                            </Label>
                             <Input
                                 id="logo"
                                 ref={logoInputRef}
@@ -313,8 +391,10 @@ export default function Settings({
                                 id="logo-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                JPG, PNG veya WebP. En fazla 2 MB, en fazla
-                                4096x4096 piksel.
+                                {t('logo.help', {
+                                    defaultValue:
+                                        'JPG, PNG veya WebP. En fazla 2 MB, en fazla 4096x4096 piksel.',
+                                })}
                             </p>
                             <InputError message={errors.logo} id="logo-error" />
                             {profile.logo_url ? (
@@ -339,7 +419,10 @@ export default function Settings({
                                         className="size-4 shrink-0 accent-primary"
                                     />
                                     <Label htmlFor="remove_logo">
-                                        Mevcut logoyu kaldır
+                                        {t('logo.remove', {
+                                            defaultValue:
+                                                'Mevcut logoyu kaldır',
+                                        })}
                                     </Label>
                                 </div>
                             ) : null}
@@ -348,31 +431,48 @@ export default function Settings({
                 </SectionCard>
 
                 <SectionCard
-                    title="Kapak görseli"
-                    description="Menü başlığının üstünde geniş banner olarak görünür. JPG, PNG veya WebP; en fazla 5 MB."
+                    title={t('cover.title', {
+                        defaultValue: 'Kapak görseli',
+                    })}
+                    description={t('cover.description', {
+                        defaultValue:
+                            'Menü başlığının üstünde geniş banner olarak görünür. JPG, PNG veya WebP; en fazla 5 MB.',
+                    })}
                 >
                     <div className="flex flex-col gap-4">
                         <div>
                             {coverPreview ? (
                                 <img
                                     src={coverPreview}
-                                    alt="Seçilen yeni kapak önizlemesi"
+                                    alt={t('cover.alt_new', {
+                                        defaultValue:
+                                            'Seçilen yeni kapak önizlemesi',
+                                    })}
                                     className="h-28 w-full rounded-[12px] border border-border object-cover"
                                 />
                             ) : profile.cover_url ? (
                                 <img
                                     src={profile.cover_url}
-                                    alt="Kayıtlı kapak görseli"
+                                    alt={t('cover.alt_saved', {
+                                        defaultValue: 'Kayıtlı kapak görseli',
+                                    })}
                                     className="h-28 w-full rounded-[12px] border border-border object-cover"
                                 />
                             ) : (
                                 <p className="text-sm break-words text-muted-foreground">
-                                    Henüz kapak görseli eklenmedi.
+                                    {t('cover.none', {
+                                        defaultValue:
+                                            'Henüz kapak görseli eklenmedi.',
+                                    })}
                                 </p>
                             )}
                         </div>
                         <div className="flex min-w-0 flex-col gap-2">
-                            <Label htmlFor="cover">Kapak dosyası</Label>
+                            <Label htmlFor="cover">
+                                {t('cover.file_label', {
+                                    defaultValue: 'Kapak dosyası',
+                                })}
+                            </Label>
                             <Input
                                 id="cover"
                                 ref={coverInputRef}
@@ -396,8 +496,10 @@ export default function Settings({
                                 id="cover-help"
                                 className="text-sm text-muted-foreground"
                             >
-                                JPG, PNG veya WebP. En fazla 5 MB, en fazla
-                                4096x4096 piksel.
+                                {t('cover.help', {
+                                    defaultValue:
+                                        'JPG, PNG veya WebP. En fazla 5 MB, en fazla 4096x4096 piksel.',
+                                })}
                             </p>
                             <InputError
                                 message={errors.cover}
@@ -425,7 +527,10 @@ export default function Settings({
                                         className="size-4 shrink-0 accent-primary"
                                     />
                                     <Label htmlFor="remove_cover">
-                                        Mevcut kapağı kaldır
+                                        {t('cover.remove', {
+                                            defaultValue:
+                                                'Mevcut kapağı kaldır',
+                                        })}
                                     </Label>
                                 </div>
                             ) : null}
@@ -435,13 +540,22 @@ export default function Settings({
 
                 {progress ? (
                     <p role="status" className="text-sm text-muted-foreground">
-                        Yükleniyor: %{progress.percentage}
+                        {tUi('upload_progress', {
+                            percent: progress.percentage ?? 0,
+                            defaultValue: `Yükleniyor: ${progress.percentage ?? 0}`,
+                        })}
                     </p>
                 ) : null}
 
                 <div>
                     <Button type="submit" size="lg" disabled={processing}>
-                        {processing ? 'Kaydediliyor' : 'Değişiklikleri kaydet'}
+                        {processing
+                            ? tUi('saving', {
+                                  defaultValue: 'Kaydediliyor',
+                              })
+                            : tUi('save_changes', {
+                                  defaultValue: 'Değişiklikleri kaydet',
+                              })}
                     </Button>
                 </div>
             </form>

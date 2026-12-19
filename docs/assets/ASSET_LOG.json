@@ -1,0 +1,675 @@
+{
+  "generated": "2026-12-13",
+  "source_of_truth": {
+    "themes": "public/landing/themes/{variant}.webp + provenance.json (read-only reuse)",
+    "captures": "docs/assets/raw-en/*.png live Playwright captures (shots.json locale provenance + walkthrough.json milestones)",
+    "logo": "public/logo/logo-wordmark.png (raster, no font dependency)",
+    "brand": "docs/brand-guidelines.md tokens Forest #18251C / Lime #C5F36B / Ivory #F7F8F2 / Sage #68736C"
+  },
+  "overlay_font": {
+    "preferred": [
+      "Manrope",
+      "Inter"
+    ],
+    "actual": "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf / /usr/share/fonts/TTF/DejaVuSans-Bold.ttf / /usr/share/fonts/TTF/DejaVuSans-Bold.ttf (system fallback; Manrope/Inter not installed as TTF)"
+  },
+  "locales": {
+    "finals": "en (all UI pixels from raw-en captures with <html lang=en> provenance)",
+    "alternatives": "tr (raw-tr/ preserved + raw/visitor-mobile-tr.png + raw-en/visitor-mobile-tr.png)"
+  },
+  "gaps_blockers": [
+    "overlay font is DejaVu Sans Bold fallback; Manrope/Inter ship only as WOFF2 (public/landing/fonts) which ffmpeg drawtext and PIL cannot load — disclosed, not silently swapped",
+    "raw/ now mirrors raw-en (1440x900 desktop / 390x844@2x mobile); previous TR set preserved under raw-tr/ as alternatives",
+    "QR downloads (png/svg) verified non-empty at capture; files live in /tmp (not shipped); QR encodes the disposable tenant host, never production"
+  ],
+  "files": [
+    {
+      "path": "docs/assets/raw/landing-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 89486,
+      "sha256": "900cdd808226226c01cde57f86ef7b652a4501ce6753f84d0f6e67971259cf6b",
+      "method": "live Playwright capture of the real app (visitor-desktop-en.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 1440x900 desktop; <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/registration-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 105517,
+      "sha256": "58fa80ac58fe06e3d55dbcafa9888e32b128f0c4330938815b2664ef90fa675a",
+      "method": "live Playwright capture of the real app (registration-desktop.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 1440x900 desktop; <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/registration-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 138308,
+      "sha256": "770dba81502499f813cbba5507a19a885ccc395575d446f7cef32aafe8b9b5a7",
+      "method": "live Playwright capture of the real app (registration-mobile.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 390x844@2x mobile (780x1688 file); <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/dashboard-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 112927,
+      "sha256": "0cb5158aa8c19d8afddfcf77c1ba1a385ee68a6d39b43680b6e242b13d3a2bbe",
+      "method": "live Playwright capture of the real app (dashboard-desktop.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 1440x900 desktop; <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/dashboard-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 115604,
+      "sha256": "ea5a41ed7426cfa3c3d0624eb08e3f4d664bf09bc51f7d2fa9302bdedfb5653a",
+      "method": "live Playwright capture of the real app (dashboard-mobile.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 390x844@2x mobile (780x1688 file); <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/menu-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 105889,
+      "sha256": "0338fab2288e2f945aa73f1d547e49da23d70002bf42badc68415f0d7cdc7735",
+      "method": "live Playwright capture of the real app (menu-desktop.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 1440x900 desktop; <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/menu-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 119366,
+      "sha256": "c6f8c5c89c0e93573f38a64e6f2993cc728afc1433f40f87d84ae5bbded097a1",
+      "method": "live Playwright capture of the real app (menu-mobile.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 390x844@2x mobile (780x1688 file); <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/appearance-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 178659,
+      "sha256": "c72c5f700b2b49072a3b026dc8c6cb182a1acf39ab02d0ddd2f5aef89ba70cc7",
+      "method": "live Playwright capture of the real app (appearance-desktop.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 1440x900 desktop; <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/appearance-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 249041,
+      "sha256": "684b5552054721cb6e5cb689df1799a6b9af852a99215b84ae96ce924a91e5cc",
+      "method": "live Playwright capture of the real app (appearance-mobile.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 390x844@2x mobile (780x1688 file); <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/qr-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 105063,
+      "sha256": "fc81def69703cf18d4a372f7abdb493fd3dcfbcbf38650310f71ed69900a244f",
+      "method": "live Playwright capture of the real app (qr-desktop.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 1440x900 desktop; <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/qr-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 90986,
+      "sha256": "af49aa621a87afa5c8731d92b31d30b2f74291727dab586960aeb79820c02dba",
+      "method": "live Playwright capture of the real app (qr-mobile.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 390x844@2x mobile (780x1688 file); <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/visitor-mobile-en.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 218393,
+      "sha256": "9ac3fa22bf50544eb32c33bfcc04a7ff195ed2eed40211a3392933cf82935529",
+      "method": "live Playwright capture of the real app (visitor-mobile-en.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 390x844@2x mobile (780x1688 file); <html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw/visitor-mobile-tr.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 216334,
+      "sha256": "707b53297f832224e313bca3030a1235bb0a69c172ed65c104161001ece387e9",
+      "method": "live Playwright capture of the real app (visitor-mobile-tr.png); readiness: fonts.ready + network idle + zero skeletons",
+      "note": "viewport 390x844@2x mobile (780x1688 file); <html lang=tr> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/appearance-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 178659,
+      "sha256": "c72c5f700b2b49072a3b026dc8c6cb182a1acf39ab02d0ddd2f5aef89ba70cc7",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/appearance-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 249041,
+      "sha256": "684b5552054721cb6e5cb689df1799a6b9af852a99215b84ae96ce924a91e5cc",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/dashboard-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 112927,
+      "sha256": "0cb5158aa8c19d8afddfcf77c1ba1a385ee68a6d39b43680b6e242b13d3a2bbe",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/dashboard-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 115604,
+      "sha256": "ea5a41ed7426cfa3c3d0624eb08e3f4d664bf09bc51f7d2fa9302bdedfb5653a",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/menu-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 105889,
+      "sha256": "0338fab2288e2f945aa73f1d547e49da23d70002bf42badc68415f0d7cdc7735",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/menu-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 119366,
+      "sha256": "c6f8c5c89c0e93573f38a64e6f2993cc728afc1433f40f87d84ae5bbded097a1",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/qr-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 105063,
+      "sha256": "fc81def69703cf18d4a372f7abdb493fd3dcfbcbf38650310f71ed69900a244f",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/qr-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 90986,
+      "sha256": "af49aa621a87afa5c8731d92b31d30b2f74291727dab586960aeb79820c02dba",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/registration-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 105517,
+      "sha256": "58fa80ac58fe06e3d55dbcafa9888e32b128f0c4330938815b2664ef90fa675a",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/registration-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 138308,
+      "sha256": "770dba81502499f813cbba5507a19a885ccc395575d446f7cef32aafe8b9b5a7",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/visitor-desktop-en.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 89486,
+      "sha256": "900cdd808226226c01cde57f86ef7b652a4501ce6753f84d0f6e67971259cf6b",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/visitor-mobile-en.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 218393,
+      "sha256": "9ac3fa22bf50544eb32c33bfcc04a7ff195ed2eed40211a3392933cf82935529",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=en> at capture"
+    },
+    {
+      "path": "docs/assets/raw-en/visitor-mobile-tr.png",
+      "format": "PNG",
+      "dimensions": [
+        780,
+        1688
+      ],
+      "bytes": 216334,
+      "sha256": "707b53297f832224e313bca3030a1235bb0a69c172ed65c104161001ece387e9",
+      "method": "live Playwright capture of the real app (original; raw/ mirrors these bytes)",
+      "note": "<html lang=tr> at capture"
+    },
+    {
+      "path": "docs/assets/raw-tr/appearance-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        1000
+      ],
+      "bytes": 263098,
+      "sha256": "c092b28d3f87e0fe273455fdde12a98c51211c7466369136d40ab8f4f42489d9",
+      "method": "preserved previous TR capture (alternative; NOT used in any final)",
+      "note": "superseded by EN set; kept for locale comparison"
+    },
+    {
+      "path": "docs/assets/raw-tr/appearance-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        390,
+        844
+      ],
+      "bytes": 39660,
+      "sha256": "f4efbf1424475e8fde4da1bf3affffe9de8633b0ad3c0d461f1c8640a121e5f3",
+      "method": "preserved previous TR capture (alternative; NOT used in any final)",
+      "note": "superseded by EN set; kept for locale comparison"
+    },
+    {
+      "path": "docs/assets/raw-tr/dashboard-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        1000
+      ],
+      "bytes": 109856,
+      "sha256": "cdb01260f966c5c2401fe1a291bbc5942d9782e998a831806bb24e41eab82d1e",
+      "method": "preserved previous TR capture (alternative; NOT used in any final)",
+      "note": "superseded by EN set; kept for locale comparison"
+    },
+    {
+      "path": "docs/assets/raw-tr/dashboard-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        390,
+        844
+      ],
+      "bytes": 46667,
+      "sha256": "e510156b74e0c793ff85e7722851bdeb0e52ffd99d082a85748e07ae9056be99",
+      "method": "preserved previous TR capture (alternative; NOT used in any final)",
+      "note": "superseded by EN set; kept for locale comparison"
+    },
+    {
+      "path": "docs/assets/raw-tr/landing-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        1000
+      ],
+      "bytes": 436471,
+      "sha256": "e1ef98931cd6bbf16c9078bbed1f0b008d26489365f991d9039d34325e11b4a1",
+      "method": "preserved previous TR capture (alternative; NOT used in any final)",
+      "note": "superseded by EN set; kept for locale comparison"
+    },
+    {
+      "path": "docs/assets/raw-tr/menu-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        1000
+      ],
+      "bytes": 107481,
+      "sha256": "195761592012ab01b065713e24ea7fc4466cc2a5f8b7391acd941e248e1ae155",
+      "method": "preserved previous TR capture (alternative; NOT used in any final)",
+      "note": "superseded by EN set; kept for locale comparison"
+    },
+    {
+      "path": "docs/assets/raw-tr/menu-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        390,
+        844
+      ],
+      "bytes": 41330,
+      "sha256": "40016893c803e171e3c78b3580ff548db49d9802f7e572e427542f7ec5cb53ce",
+      "method": "preserved previous TR capture (alternative; NOT used in any final)",
+      "note": "superseded by EN set; kept for locale comparison"
+    },
+    {
+      "path": "docs/assets/raw-tr/qr-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        1000
+      ],
+      "bytes": 95908,
+      "sha256": "60f6762dc952711653a3f973c88f0b350b3b6c7eac033fdd360c1470ea567fa4",
+      "method": "preserved previous TR capture (alternative; NOT used in any final)",
+      "note": "superseded by EN set; kept for locale comparison"
+    },
+    {
+      "path": "docs/assets/raw-tr/qr-mobile.png",
+      "format": "PNG",
+      "dimensions": [
+        390,
+        844
+      ],
+      "bytes": 40444,
+      "sha256": "bfd96392d3b62d2c1cdd31687ffc9ed7580e2cf529b95e971222ca42475073fc",
+      "method": "preserved previous TR capture (alternative; NOT used in any final)",
+      "note": "superseded by EN set; kept for locale comparison"
+    },
+    {
+      "path": "docs/assets/raw-tr/registration-desktop.png",
+      "format": "PNG",
+      "dimensions": [
+        1440,
+        1000
+      ],
+      "bytes": 93652,
+      "sha256": "f9d1bf6a869d785208ad4e81079cbebc1d783173cb917b6158d161a6d3bc35f2",
+      "method": "preserved previous TR capture (alternative; NOT used in any final)",
+      "note": "superseded by EN set; kept for locale comparison"
+    },
+    {
+      "path": "docs/assets/themes/canvas.webp",
+      "format": "WEBP",
+      "dimensions": [
+        780,
+        1280
+      ],
+      "bytes": 53212,
+      "sha256": "63f7ac89a91a213392c942a4b1c18fa80702fc4bf1c6eba1b189c65c4c377bd1",
+      "method": "byte-copy of public/landing/themes/canvas.webp (provenance.json source of truth)",
+      "note": "780x1280, no re-encode, sha matches provenance.json"
+    },
+    {
+      "path": "docs/assets/themes/espresso.webp",
+      "format": "WEBP",
+      "dimensions": [
+        780,
+        1280
+      ],
+      "bytes": 56718,
+      "sha256": "e8b0770f6408d0c1a4895f50f0c27582ca622067cd44021365cb97e6d0400089",
+      "method": "byte-copy of public/landing/themes/espresso.webp (provenance.json source of truth)",
+      "note": "780x1280, no re-encode, sha matches provenance.json"
+    },
+    {
+      "path": "docs/assets/themes/noir.webp",
+      "format": "WEBP",
+      "dimensions": [
+        780,
+        1280
+      ],
+      "bytes": 43536,
+      "sha256": "b0bc7df160b4485a1ebb1e9e8aba08612c8fc55e94175ce6f30ba12925599fd2",
+      "method": "byte-copy of public/landing/themes/noir.webp (provenance.json source of truth)",
+      "note": "780x1280, no re-encode, sha matches provenance.json"
+    },
+    {
+      "path": "docs/assets/themes/riviera.webp",
+      "format": "WEBP",
+      "dimensions": [
+        780,
+        1280
+      ],
+      "bytes": 41476,
+      "sha256": "5642f1c22abf0138390a654666f9d7b17f58c3a714836f8957fd895a3ac34b2d",
+      "method": "byte-copy of public/landing/themes/riviera.webp (provenance.json source of truth)",
+      "note": "780x1280, no re-encode, sha matches provenance.json"
+    },
+    {
+      "path": "docs/assets/themes/botanica.webp",
+      "format": "WEBP",
+      "dimensions": [
+        780,
+        1280
+      ],
+      "bytes": 46074,
+      "sha256": "affdbcd2831e1bf31f021c2e14efca8e4767c0ae57220f558e3e05a876868913",
+      "method": "byte-copy of public/landing/themes/botanica.webp (provenance.json source of truth)",
+      "note": "780x1280, no re-encode, sha matches provenance.json"
+    },
+    {
+      "path": "docs/assets/themes/street.webp",
+      "format": "WEBP",
+      "dimensions": [
+        780,
+        1280
+      ],
+      "bytes": 52438,
+      "sha256": "f1ab8b07762a17243d2621b4a4438e8c62b3217e6d3afc1e0b868d59d6486fd9",
+      "method": "byte-copy of public/landing/themes/street.webp (provenance.json source of truth)",
+      "note": "780x1280, no re-encode, sha matches provenance.json"
+    },
+    {
+      "path": "docs/assets/themes/sakura.webp",
+      "format": "WEBP",
+      "dimensions": [
+        780,
+        1280
+      ],
+      "bytes": 52772,
+      "sha256": "59712d2c59a442dd3189a22e1f2beac55fb868e41a6584075c8c65be5c368382",
+      "method": "byte-copy of public/landing/themes/sakura.webp (provenance.json source of truth)",
+      "note": "780x1280, no re-encode, sha matches provenance.json"
+    },
+    {
+      "path": "docs/assets/themes/patisserie.webp",
+      "format": "WEBP",
+      "dimensions": [
+        780,
+        1280
+      ],
+      "bytes": 46234,
+      "sha256": "d44b5b738dba39b65a32fee04bf9cbc05eae5db1d43a947693b26e2fc267ae50",
+      "method": "byte-copy of public/landing/themes/patisserie.webp (provenance.json source of truth)",
+      "note": "780x1280, no re-encode, sha matches provenance.json"
+    },
+    {
+      "path": "docs/assets/themes/azure.webp",
+      "format": "WEBP",
+      "dimensions": [
+        780,
+        1280
+      ],
+      "bytes": 52318,
+      "sha256": "152aa22d8a984180083b763fb4af9c0e44f0e5e8216e5ee11d7df642bb04a0d4",
+      "method": "byte-copy of public/landing/themes/azure.webp (provenance.json source of truth)",
+      "note": "780x1280, no re-encode, sha matches provenance.json"
+    },
+    {
+      "path": "docs/assets/themes/bistro.webp",
+      "format": "WEBP",
+      "dimensions": [
+        780,
+        1280
+      ],
+      "bytes": 47466,
+      "sha256": "ba7a51b708baae69dff4e28b309ad84d35bf0cdaae43550d57d143ed2d1388a1",
+      "method": "byte-copy of public/landing/themes/bistro.webp (provenance.json source of truth)",
+      "note": "780x1280, no re-encode, sha matches provenance.json"
+    },
+    {
+      "path": "docs/assets/themes/theme-showcase.webp",
+      "format": "WEBP",
+      "dimensions": [
+        1624,
+        1176
+      ],
+      "bytes": 156678,
+      "sha256": "266784b0bee53eb21c707fd661519f99ae03bbadcd1635b1bb709c4d0494ccf0",
+      "method": "PIL 5x2 grid of the 10 real theme webp finals; Ivory bg, Forest labels, Lime rules",
+      "note": "overlay font file: /usr/share/fonts/TTF/DejaVuSans-Bold.ttf"
+    },
+    {
+      "path": "docs/assets/branding/banner.png",
+      "format": "PNG",
+      "dimensions": [
+        1600,
+        600
+      ],
+      "bytes": 152453,
+      "sha256": "82371fd84ed3ee800a4092212373dcce6f125eafea800f5c471a393e167f2758",
+      "method": "PIL composite: logo-wordmark.png + tagline text + real EN dashboard desktop/mobile captures",
+      "note": "overlay font file: /usr/share/fonts/TTF/DejaVuSans-Bold.ttf; phone frame is the 390x844 EN dashboard capture; all UI pixels EN (raw-en/shots.json)"
+    },
+    {
+      "path": "docs/assets/branding/social-preview.png",
+      "format": "PNG",
+      "dimensions": [
+        1280,
+        640
+      ],
+      "bytes": 88165,
+      "sha256": "2fb8262fc0b08e03486dbdf78b790e7e5b39ce7d575259257655c29071a3a982",
+      "method": "PIL composite: logo-wordmark.png + tagline + single real EN visitor-menu capture",
+      "note": "overlay font file: /usr/share/fonts/TTF/DejaVuSans-Bold.ttf; readable at small size: 30px body on 1280px wide canvas; all UI pixels EN"
+    },
+    {
+      "path": "docs/assets/branding/overview.png",
+      "format": "PNG",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "bytes": 224194,
+      "sha256": "91f76d585406dba28266e4d83254c4419be0f2aa4ae7ae894abd652e28be6cec",
+      "method": "PIL composite of real EN captures: dashboard desktop + dashboard mobile phone + visitor menu thumb",
+      "note": "overlay font file: /usr/share/fonts/TTF/DejaVuSans-Bold.ttf; all UI pixels EN (raw-en/shots.json)"
+    },
+    {
+      "path": "docs/assets/branding/menu-management.png",
+      "format": "PNG",
+      "dimensions": [
+        1600,
+        900
+      ],
+      "bytes": 241208,
+      "sha256": "1db75211bdea88d7b88cd9f9c194daaa2b11684614b32bcb409dfc655d1ec6e9",
+      "method": "PIL composite of real EN captures: menu desktop + menu mobile phone + appearance thumb",
+      "note": "overlay font file: /usr/share/fonts/TTF/DejaVuSans-Bold.ttf; all UI pixels EN (raw-en/shots.json)"
+    },
+    {
+      "path": "docs/assets/branding/mobile-preview.png",
+      "format": "PNG",
+      "dimensions": [
+        1200,
+        900
+      ],
+      "bytes": 221233,
+      "sha256": "7b2548b88417b81b95738a7e87a895805bd9990621e4c3510451f9e0c21cff09",
+      "method": "PIL composite of real EN mobile captures: owner dashboard + guest menu + menu management phones",
+      "note": "overlay font file: /usr/share/fonts/TTF/DejaVuSans-Bold.ttf; all UI pixels EN (raw-en/shots.json)"
+    },
+    {
+      "path": "docs/assets/demo/demo.webp",
+      "format": "WEBP",
+      "dimensions": [
+        960,
+        666
+      ],
+      "bytes": 197312,
+      "sha256": "c66208d8b8425ab92e604624c0c11ddfbbee615f7b949939caec49868e408080",
+      "method": "PIL animated WebP slideshow of 8 real EN raw captures (1.8s/frame, loop)",
+      "note": "fallback/preview loop of the same EN pixels as the MP4 scenes"
+    },
+    {
+      "path": "docs/assets/demo/demo.mp4",
+      "format": "MP4/H.264",
+      "dimensions": [
+        1920,
+        1080
+      ],
+      "bytes": 5837916,
+      "sha256": "e4e8ea3059f211d3bb7e70ac406e3042a65f54dfd7f9e1afc2d7fc70a6325321",
+      "method": "ffmpeg milestone-anchored edit of live context recordings (desktop 1440x900 + mobile 390x844@2x walkthrough), EN title cards, 30fps, yuv420p, faststart",
+      "note": "ffprobe: codec_name=h264; width=1920; height=1080; r_frame_rate=30/1; duration=66.000000; milestones: ['activated', 'appearance-saved', 'categories', 'landing-en', 'launch', 'logged-in', 'mobile-en', 'mobile-tr', 'price-edit', 'products', 'qr', 'registered', 'soldout-toggle', 'visitor-en']; slug=harbor-klrh"
+    }
+  ]
+}

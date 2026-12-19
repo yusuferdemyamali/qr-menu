@@ -2,12 +2,15 @@
 
 namespace App\Modules\Business\Http\Controllers;
 
+use App\Modules\Subscriptions\Services\PublicSubscriptionGate;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
+use App\Shared\Media\MediaResponse;
 use App\Shared\Media\TenantImageRendition;
 use App\Shared\Media\TenantMediaPath;
 use App\Shared\Media\TenantMediaStorage;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -20,18 +23,23 @@ use Throwable;
  * The stored DB reference is re-read fresh per request, ownership/UUID/extension re-validated, and a
  * poisoned, missing or foreign reference answers 404 without leaking.
  *
- * Phase 08: served as private,no-store (never a long-lived public/
- * immutable cache) so a status or content change cannot be bypassed by a
- * browser/CDN copy. Bytes already downloaded or cached elsewhere cannot
- * be revoked; this only stops NEW responses from being retained.
+ * WS-C / PERF-002: served as `private, max-age=0, must-revalidate` with a
+ * strong ETag (see MediaResponse). The tenant/ownership checks below still
+ * run on every request BEFORE any 304 shortcut, so tenant deactivation or a
+ * branding replacement takes effect on the next request; repeat views skip
+ * the image body via ETag revalidation instead of re-downloading bytes. No
+ * long-lived public/immutable cache is used; bytes already delivered cannot
+ * be revoked.
  */
 class BusinessMediaController
 {
     // NOTE: {kind} is read from the route explicitly because the {slug}
     // domain placeholder occupies the first route parameter and non-class
     // controller arguments resolve positionally.
-    public function show(Request $request): StreamedResponse
+    public function show(Request $request, PublicSubscriptionGate $gate): StreamedResponse|Response
     {
+        $gate->ensureAvailable();
+
         $kind = (string) $request->route('kind');
         $field = TenantMediaPath::fieldForKind($kind);
 
@@ -70,20 +78,16 @@ class BusinessMediaController
             abort(404);
         }
 
-        $edge = $kind === 'logo' ? TenantImageRendition::requestedEdge($request, ['96', '192']) : null;
+        $edge = $kind === 'logo'
+            ? TenantImageRendition::requestedEdge($request, ['96', '192'])
+            : TenantImageRendition::requestedEdge($request, ['1536']);
 
-        try {
-            [$send, $size] = TenantImageRendition::open($disk, $path, $size, $mime, $edge);
-        } catch (Throwable) {
-            abort(404);
-        }
-
-        return response()->stream($send, 200, [
-            'Content-Type' => $mime,
-            'Content-Length' => (string) $size,
-            'Content-Disposition' => 'inline',
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store',
-        ]);
+        return MediaResponse::image(
+            $request,
+            MediaResponse::etag($path, $edge, $size),
+            $mime,
+            MediaResponse::PUBLIC_CACHE,
+            fn (): array => TenantImageRendition::open($disk, $path, $size, $mime, $edge),
+        );
     }
 }

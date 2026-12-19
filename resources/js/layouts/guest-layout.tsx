@@ -2,6 +2,8 @@ import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import FormErrorSummary from '@/components/form-error-summary';
+import LanguageSwitcher from '@/components/language-switcher';
+import { useTranslation } from '@/lib/i18n/use-translation';
 
 type GuestLayoutProps = {
     title: string;
@@ -14,6 +16,8 @@ export default function GuestLayout({
     description,
     children,
 }: GuestLayoutProps) {
+    const { t } = useTranslation('ui');
+    const { t: tLanding } = useTranslation('landing');
     const pageErrors = usePage().props.errors as
         | Record<string, string>
         | undefined;
@@ -32,7 +36,7 @@ export default function GuestLayout({
                 />
                 <Link
                     href="/"
-                    aria-label="menuvilla — Ana sayfa"
+                    aria-label={`menuvilla — ${t('guest.home', { defaultValue: 'Ana sayfa' })}`}
                     className="relative inline-flex w-fit items-center rounded-[12px] focus-visible:outline-brand-lime"
                 >
                     <img
@@ -45,11 +49,15 @@ export default function GuestLayout({
                 </Link>
                 <div className="relative max-w-[420px]">
                     <p className="font-brand-display text-3xl leading-[1.15] font-extrabold tracking-tight text-balance">
-                        Menünüz değişsin. Deneyim değişsin.
+                        {tLanding('hero_title', {
+                            defaultValue: 'Menünüz değişsin. Deneyim değişsin.',
+                        })}
                     </p>
                     <p className="mt-4 text-[15px] leading-relaxed text-brand-inverse-muted">
-                        İşletmenize özel dijital menünüzü oluşturun, tarzınızı
-                        yansıtın ve misafirlerinize QR kodla sunun.
+                        {tLanding('hero_subtitle', {
+                            defaultValue:
+                                'İşletmenize özel dijital menünüzü oluşturun, tarzınızı yansıtın ve misafirlerinize QR kodla sunun.',
+                        })}
                     </p>
                     <ul className="mt-8 flex flex-col gap-3 text-sm text-brand-inverse-muted">
                         <li className="flex items-start gap-2.5">
@@ -57,26 +65,37 @@ export default function GuestLayout({
                                 aria-hidden="true"
                                 className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-lime"
                             />
-                            Basılı kod aynı kalır, panelden güncellenir.
+                            {tLanding('hero_bullet_stable', {
+                                defaultValue:
+                                    'Basılı kod aynı kalır, panelden güncellenir.',
+                            })}
                         </li>
                         <li className="flex items-start gap-2.5">
                             <span
                                 aria-hidden="true"
                                 className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-lime"
                             />
-                            On hazır tema, aynı menü içeriğiyle çalışır.
+                            {tLanding('hero_bullet_themes', {
+                                defaultValue:
+                                    'On hazır tema, aynı menü içeriğiyle çalışır.',
+                            })}
                         </li>
                         <li className="flex items-start gap-2.5">
                             <span
                                 aria-hidden="true"
                                 className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-lime"
                             />
-                            Kayıt sonrası işletmeniz hemen yayına açılır.
+                            {tLanding('hero_bullet_instant', {
+                                defaultValue:
+                                    'Kayıt sonrası işletmeniz hemen yayına açılır.',
+                            })}
                         </li>
                     </ul>
                 </div>
                 <p className="relative text-[13px] text-brand-inverse-muted">
-                    Yeni nesil menü · menuvilla
+                    {tLanding('hero_footer', {
+                        defaultValue: 'Yeni nesil menü · menuvilla',
+                    })}
                 </p>
             </aside>
 
@@ -84,7 +103,7 @@ export default function GuestLayout({
                 <header className="flex h-16 items-center justify-between px-4 sm:px-8">
                     <Link
                         href="/"
-                        aria-label="menuvilla — Ana sayfa"
+                        aria-label={`menuvilla — ${t('guest.home', { defaultValue: 'Ana sayfa' })}`}
                         className="inline-flex items-center rounded-[12px] lg:hidden"
                     >
                         <img
@@ -96,17 +115,24 @@ export default function GuestLayout({
                         />
                     </Link>
                     <span className="hidden text-sm font-semibold tracking-tight lg:inline">
-                        QR Menü
+                        {t('guest.panel_title', { defaultValue: 'QR Menü' })}
                     </span>
-                    <Link
-                        href="/"
-                        className="inline-flex min-h-[44px] items-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                    >
-                        Ana sayfa
-                    </Link>
+                    <div className="flex items-center gap-3">
+                        <LanguageSwitcher />
+                        <Link
+                            href="/"
+                            className="inline-flex min-h-[44px] items-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                        >
+                            {t('guest.home', { defaultValue: 'Ana sayfa' })}
+                        </Link>
+                    </div>
                 </header>
                 <main className="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center px-4 pt-4 pb-16 sm:px-8">
-                    <p className="mv-eyebrow">menuvilla · Yeni nesil menü</p>
+                    <p className="mv-eyebrow">
+                        {t('guest.eyebrow', {
+                            defaultValue: 'menuvilla · Yeni nesil menü',
+                        })}
+                    </p>
                     <h1 className="mt-2 font-brand-display text-[32px] leading-[1.15] font-extrabold tracking-tight text-balance sm:text-4xl">
                         {title}
                     </h1>
@@ -122,8 +148,10 @@ export default function GuestLayout({
                         {children}
                     </div>
                     <p className="mt-6 text-center text-[13px] leading-relaxed text-muted-foreground">
-                        Kayıt ve giriş mevcut güvenlik kurallarıyla çalışır.
-                        Adresiniz kayıt sonrası değiştirilemez.
+                        {t('guest.security_note', {
+                            defaultValue:
+                                'Kayıt ve giriş mevcut güvenlik kurallarıyla çalışır. Adresiniz kayıt sonrası değiştirilemez.',
+                        })}
                     </p>
                 </main>
             </div>

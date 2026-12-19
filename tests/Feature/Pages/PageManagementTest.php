@@ -8,10 +8,12 @@ use App\Modules\Pages\PageNavigationReader;
 use App\Modules\Tenancy\Models\Tenant;
 use Illuminate\Database\QueryException;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 class PageManagementTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as protected traitSetUp;
     }
@@ -69,6 +71,7 @@ class PageManagementTest extends TestCase
     public function test_store_honors_string_sort_order_from_multipart_bodies(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->actingAs($made['owner'])->post($this->listUrl('acme'), [
             'title' => 'Sıralı',
@@ -84,7 +87,9 @@ class PageManagementTest extends TestCase
     public function test_guest_and_foreign_owner_cannot_open_pages(): void
     {
         $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $login = 'http://acme.'.config('app.base_domain').'/yonetim/giris';
 
         $this->get($this->listUrl('acme'))->assertRedirect($login);
@@ -94,6 +99,7 @@ class PageManagementTest extends TestCase
     public function test_index_renders_contract_props(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->createPage($made);
 
         $this->actingAs($made['owner'])->get($this->listUrl('acme'))
@@ -110,6 +116,7 @@ class PageManagementTest extends TestCase
     public function test_store_creates_unpublished_draft_and_redirects_to_edit(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $response = $this->actingAs($made['owner'])->post($this->listUrl('acme'), [
             'title' => 'İletişim',
@@ -130,6 +137,7 @@ class PageManagementTest extends TestCase
     public function test_store_rejects_reserved_slugs(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         foreach (['yonetim', 'medya', 'giris', 'kayit', 'menu', 'siralama', 'up'] as $slug) {
             $this->actingAs($made['owner'])->post($this->listUrl('acme'), [
@@ -144,6 +152,7 @@ class PageManagementTest extends TestCase
     public function test_store_rejects_client_owned_and_unknown_keys(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->actingAs($made['owner'])->post($this->listUrl('acme'), [
             'title' => 'X',
@@ -168,7 +177,9 @@ class PageManagementTest extends TestCase
     public function test_slug_unique_per_tenant_but_reusable_across_tenants(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $this->createPage($madeA);
 
         $this->actingAs($madeA['owner'])->post($this->listUrl('acme'), [
@@ -194,6 +205,7 @@ class PageManagementTest extends TestCase
     public function test_slug_unique_is_backed_by_db_constraint(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->createPage($made);
 
         $made['tenant']->makeCurrent();
@@ -209,6 +221,7 @@ class PageManagementTest extends TestCase
     public function test_edit_renders_contract_props(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->get($this->pageUrl('acme', $page))
@@ -224,6 +237,7 @@ class PageManagementTest extends TestCase
     public function test_update_changes_fields_and_redirects_back_to_edit(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->patch($this->pageUrl('acme', $page), [
@@ -242,6 +256,7 @@ class PageManagementTest extends TestCase
     public function test_update_rejects_reserved_slug(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->patch($this->pageUrl('acme', $page), [
@@ -253,6 +268,7 @@ class PageManagementTest extends TestCase
     public function test_destroy_deletes_page_and_redirects_to_list(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $page = $this->createPage($made);
 
         $this->actingAs($made['owner'])->delete($this->pageUrl('acme', $page))
@@ -266,6 +282,7 @@ class PageManagementTest extends TestCase
     public function test_reorder_requires_exact_full_set_atomically(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $one = $this->createPage($made, ['slug' => 'bir']);
         $two = $this->createPage($made, ['slug' => 'iki', 'title' => 'İki']);
 
@@ -286,6 +303,7 @@ class PageManagementTest extends TestCase
         ])->assertSessionHasErrors('ids');
 
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $foreign = $this->createPage($madeB, ['slug' => 'yabanci', 'title' => 'Yabancı']);
 
         $this->actingAs($made['owner'])->patch($this->listUrl('acme').'/siralama', [
@@ -296,7 +314,9 @@ class PageManagementTest extends TestCase
     public function test_foreign_owner_cannot_touch_another_tenants_page(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $page = $this->createPage($madeA);
         $login = 'http://acme.'.config('app.base_domain').'/yonetim/giris';
 
@@ -313,6 +333,7 @@ class PageManagementTest extends TestCase
     public function test_draft_page_is_not_public_even_for_owner(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->createPage($made);
 
         $this->get($this->publicUrl('acme', 'hakkimizda'))->assertNotFound();
@@ -323,6 +344,7 @@ class PageManagementTest extends TestCase
     public function test_sixty_char_slug_publishes_at_real_url(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $slug = str_repeat('a', 59).'b';
 
         $this->assertSame(60, strlen($slug));
@@ -343,6 +365,7 @@ class PageManagementTest extends TestCase
     public function test_reserved_system_paths_are_not_swallowed_by_page_catchall(): void
     {
         $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         // Registration lives on the base domain only: tenant /kayit 404s
         // for every method instead of hitting the page catchall (405).
@@ -367,6 +390,7 @@ class PageManagementTest extends TestCase
     public function test_menu_root_is_unchanged(): void
     {
         $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->get($this->tenantHost('acme', '/'))->assertOk();
     }
@@ -374,6 +398,7 @@ class PageManagementTest extends TestCase
     public function test_navigation_reader_lists_only_published_flagged_pages_in_order(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->createPage($made, ['slug' => 'taslak', 'title' => 'Taslak']);
         $this->createPage($made, ['slug' => 'yayinda-degil-nav', 'title' => 'Yayın', 'is_published' => true]);
         $second = $this->createPage($made, ['slug' => 'iletisim', 'title' => 'İletişim', 'is_published' => true, 'show_in_navigation' => true]);

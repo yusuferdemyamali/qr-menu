@@ -83,10 +83,20 @@ final class TenantImageRendition
         // Replacements receive new UUID paths. Cache only the derived bytes,
         // never an authorization decision or a reference to the original.
         $key = 'tenant-image:v1:'.$edge.':'.hash('sha256', $path);
-        $cached = $cache?->get($key);
 
-        if ($cached !== null) {
-            return is_string($cached) && $cached !== '' ? $cached : null;
+        if ($cache !== null) {
+            try {
+                $cached = $cache->get($key);
+            } catch (Throwable) {
+                // Cache health must never change the representation: the
+                // same (path, edge, size) has to map to the same bytes or
+                // the edge-tagged ETag would validate stale originals.
+                $cached = null;
+            }
+
+            if (is_string($cached) && $cached !== '') {
+                return $cached;
+            }
         }
 
         $stream = $disk->readStream($path);
@@ -107,8 +117,13 @@ final class TenantImageRendition
 
         $bytes = self::resize($source, $mime, $edge);
 
-        if ($bytes !== null && $cache !== null && ! $cache->put($key, $bytes, 600)) {
-            return null;
+        if ($bytes !== null && $cache !== null) {
+            try {
+                $cache->put($key, $bytes, 600);
+            } catch (Throwable) {
+                // Best effort: serve the deterministic rendition bytes even
+                // when caching them fails (see the get() note above).
+            }
         }
 
         return $bytes;

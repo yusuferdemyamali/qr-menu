@@ -7,6 +7,7 @@ namespace Tests\Feature\Themes;
 use App\Modules\Themes\ThemeRegistry;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Preview lane (TEST-ONLY).
@@ -23,6 +24,7 @@ use Tests\TestCase;
  * safely and never leak another tenant's content. */
 class ThemePreviewTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         MakesTenantRequests::setUp as private setUpTenantRequests;
     }
@@ -82,7 +84,7 @@ class ThemePreviewTest extends TestCase
             }
         }
 
-        $this->assertStringContainsString('Tükendi', $html);
+        $this->assertStringContainsString('Sold out', $html);
         $this->assertStringContainsString((string) $strings['imageUrl'], $html);
         $this->assertStringContainsString(e((string) $strings['evilName']), $html);
         $this->assertStringContainsString(e((string) $strings['evilDesc']), $html);
@@ -98,6 +100,7 @@ class ThemePreviewTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $strings = $this->seedRichMenu($made['tenant']);
         $this->uploadBranding($made['tenant'], $made['owner']);
 
@@ -162,6 +165,7 @@ class ThemePreviewTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $strings = $this->seedRichMenu($made['tenant']);
         $this->uploadBranding($made['tenant'], $made['owner']);
 
@@ -208,6 +212,7 @@ class ThemePreviewTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->seedRichMenu($made['tenant']);
 
         $generic = ['theme', 'sans', 'serif', 'rounded'];
@@ -235,6 +240,7 @@ class ThemePreviewTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $strings = $this->seedRichMenu($made['tenant']);
 
         $this->appearanceCatalog($made['tenant'], $made['owner']);
@@ -287,7 +293,9 @@ class ThemePreviewTest extends TestCase
     {
         $this->requireThemeBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $catA = $this->makeCategory($madeA['tenant'], ['name' => 'A Kat']);
         $this->makeProduct($madeA['tenant'], $catA, ['name' => 'A Özel Ürün']);
@@ -332,6 +340,7 @@ class ThemePreviewTest extends TestCase
     {
         $this->requireThemeBackend();
         $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->get($this->appearancePreviewUrl('acme', ['theme_key' => 'premium']))
             ->assertRedirect($this->loginUrl('acme'));

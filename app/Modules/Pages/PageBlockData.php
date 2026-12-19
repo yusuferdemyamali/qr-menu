@@ -62,7 +62,7 @@ final class PageBlockData
             self::TYPE_TEXT => self::text($data),
             self::TYPE_IMAGE => self::image($data, $hasImage, true),
             self::TYPE_GALLERY => self::gallery($data, $imageCount, true),
-            default => throw ValidationException::withMessages(['type' => 'Geçersiz blok türü.']),
+            default => throw ValidationException::withMessages(['type' => __('validation.block.invalid')]),
         };
     }
 
@@ -82,7 +82,7 @@ final class PageBlockData
             self::TYPE_TEXT => self::text($data),
             self::TYPE_IMAGE => self::image($data, $hasImage, false),
             self::TYPE_GALLERY => self::galleryUpdate($data, $imageCount, $storedImageCount),
-            default => throw ValidationException::withMessages(['type' => 'Geçersiz blok türü.']),
+            default => throw ValidationException::withMessages(['type' => __('validation.block.invalid')]),
         };
     }
 
@@ -119,11 +119,11 @@ final class PageBlockData
         $text = $data['text'] ?? null;
 
         if (! is_string($text) || trim($text) === '') {
-            throw ValidationException::withMessages(['data.text' => 'Başlık metni zorunludur.']);
+            throw ValidationException::withMessages(['data.text' => __('validation.block.heading_text_required')]);
         }
 
         if (mb_strlen($text) > $max) {
-            throw ValidationException::withMessages(['data.text' => "Başlık en fazla {$max} karakter olabilir."]);
+            throw ValidationException::withMessages(['data.text' => __('validation.block.heading_text_max', ['max' => $max])]);
         }
 
         $level = $data['level'] ?? 2;
@@ -133,7 +133,7 @@ final class PageBlockData
         }
 
         if (! in_array($level, [2, 3], true)) {
-            throw ValidationException::withMessages(['data.level' => 'Başlık düzeyi 2 veya 3 olabilir.']);
+            throw ValidationException::withMessages(['data.level' => __('validation.block.heading_level')]);
         }
 
         return ['text' => trim($text), 'level' => $level];
@@ -171,7 +171,7 @@ final class PageBlockData
         self::rejectPath($data, 'data');
 
         if ($isStore && ! $hasImage) {
-            throw ValidationException::withMessages(['image' => 'Görsel blok için görsel yüklemek zorunludur.']);
+            throw ValidationException::withMessages(['image' => __('validation.block.image_upload_required')]);
         }
 
         $captionMax = (int) config('pages.caption_max', 300);
@@ -179,11 +179,11 @@ final class PageBlockData
         $caption = $data['caption'] ?? null;
 
         if ($caption !== null && ! is_string($caption)) {
-            throw ValidationException::withMessages(['data.caption' => 'Açıklama metin olmalıdır.']);
+            throw ValidationException::withMessages(['data.caption' => __('validation.block.caption_string')]);
         }
 
         if (is_string($caption) && mb_strlen($caption) > $captionMax) {
-            throw ValidationException::withMessages(['data.caption' => "Açıklama en fazla {$captionMax} karakter olabilir."]);
+            throw ValidationException::withMessages(['data.caption' => __('validation.block.caption_max', ['max' => $captionMax])]);
         }
 
         return [
@@ -206,26 +206,26 @@ final class PageBlockData
         $items = $data['items'] ?? null;
 
         if (! is_array($items) || $items === [] || array_is_list($items) === false) {
-            throw ValidationException::withMessages(['data.items' => 'Galeri için en az bir öğe zorunludur.']);
+            throw ValidationException::withMessages(['data.items' => __('validation.block.gallery_items_min')]);
         }
 
         if (count($items) > $max) {
-            throw ValidationException::withMessages(['data.items' => "Galeri en fazla {$max} görsel içerebilir."]);
+            throw ValidationException::withMessages(['data.items' => __('validation.block.gallery_items_max', ['max' => $max])]);
         }
 
         if ($isStore && $imageCount === 0) {
-            throw ValidationException::withMessages(['images' => 'Galeri için görselleri yüklemek zorunludur.']);
+            throw ValidationException::withMessages(['images' => __('validation.block.gallery_upload_required')]);
         }
 
         if ($imageCount > 0 && count($items) !== $imageCount) {
-            throw ValidationException::withMessages(['images' => 'Yüklenen görsel sayısı galeri öğe sayısıyla eşleşmelidir.']);
+            throw ValidationException::withMessages(['images' => __('validation.block.gallery_upload_mismatch')]);
         }
 
         $out = [];
 
         foreach ($items as $index => $item) {
             if (! is_array($item)) {
-                throw ValidationException::withMessages(["data.items.{$index}" => 'Galeri öğesi geçersiz.']);
+                throw ValidationException::withMessages(["data.items.{$index}" => __('validation.block.gallery_item_invalid')]);
             }
 
             self::rejectUnknown($item, ['alt', 'caption'], "data.items.{$index}");
@@ -235,11 +235,11 @@ final class PageBlockData
             $captionMax = (int) config('pages.caption_max', 300);
 
             if ($caption !== null && ! is_string($caption)) {
-                throw ValidationException::withMessages(["data.items.{$index}.caption" => 'Açıklama metin olmalıdır.']);
+                throw ValidationException::withMessages(["data.items.{$index}.caption" => __('validation.block.caption_string')]);
             }
 
             if (is_string($caption) && mb_strlen($caption) > $captionMax) {
-                throw ValidationException::withMessages(["data.items.{$index}.caption" => "Açıklama en fazla {$captionMax} karakter olabilir."]);
+                throw ValidationException::withMessages(["data.items.{$index}.caption" => __('validation.block.caption_max', ['max' => $captionMax])]);
             }
 
             $out[] = [
@@ -265,7 +265,7 @@ final class PageBlockData
 
         if (count($canonical['items']) !== $storedImageCount) {
             throw ValidationException::withMessages([
-                'data.items' => 'Yeni görsel yüklemeden öğe sayısı değiştirilemez.',
+                'data.items' => __('validation.block.items_immutable'),
             ]);
         }
 
@@ -306,7 +306,7 @@ final class PageBlockData
     private static function rejectPath(array $data, string $prefix): void
     {
         if (array_key_exists('path', $data)) {
-            throw ValidationException::withMessages(["{$prefix}.path" => 'Bu alan değiştirilemez.']);
+            throw ValidationException::withMessages(["{$prefix}.path" => __('validation.forbidden')]);
         }
     }
 
@@ -329,7 +329,7 @@ final class PageBlockData
             $paths = $staged !== [] ? $staged : $freshPaths;
 
             if ($paths === []) {
-                throw ValidationException::withMessages(['data' => 'Görsel bulunamadı, lütfen yeniden yükleyin.']);
+                throw ValidationException::withMessages(['data' => __('validation.block.image_missing')]);
             }
 
             $canonical['path'] = $paths[0];
@@ -342,7 +342,7 @@ final class PageBlockData
             $items = $canonical['items'] ?? null;
 
             if (! is_array($items) || count($paths) !== count($items)) {
-                throw ValidationException::withMessages(['data.items' => 'Blok başka bir işlemde değiştirildi; sayfayı yenileyip tekrar deneyin.']);
+                throw ValidationException::withMessages(['data.items' => __('validation.block.block_stale')]);
             }
 
             foreach (array_values($items) as $index => $item) {

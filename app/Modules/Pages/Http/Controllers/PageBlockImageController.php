@@ -6,9 +6,15 @@ use App\Modules\Pages\Models\Page;
 use App\Modules\Pages\Models\PageBlock;
 use App\Modules\Pages\PageBlockData;
 use App\Modules\Pages\PageBlockPresenter;
+use App\Modules\Subscriptions\Enums\FeatureKey;
+use App\Modules\Subscriptions\Services\EntitlementService;
+use App\Modules\Subscriptions\Services\PublicSubscriptionGate;
 use App\Modules\Tenancy\TenantContext;
+use App\Shared\Media\MediaResponse;
+use App\Shared\Media\TenantImageRendition;
 use App\Shared\Media\TenantMediaStorage;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -20,6 +26,12 @@ use Throwable;
  * (including drafts); the public route serves only images of published
  * pages of the current host tenant. Missing, corrupt or foreign
  * references answer 404 without leaking.
+ *
+ * WS-C / PERF-002: public page images now use the same private ETag
+ * revalidation (`max-age=0, must-revalidate`) as other public media and
+ * support bounded `?w=` renditions (gallery/image blocks are displayed at
+ * a card/section size, not at upload resolution). Hidden/draft access
+ * checks still run before any 304 shortcut.
  */
 class PageBlockImageController
 {
@@ -28,7 +40,7 @@ class PageBlockImageController
     // non-class controller arguments resolve positionally. Tenant-scoped
     // explicit bindings (routes/tenant.php) turn foreign IDs into 404
     // before this; the nested page-block match is re-checked below.
-    public function owner(Request $request): StreamedResponse
+    public function owner(Request $request): StreamedResponse|Response
     {
         $resolved = $this->resolve($request);
 
@@ -38,11 +50,13 @@ class PageBlockImageController
 
         [$path] = $resolved;
 
-        return $this->stream($path, true);
+        return $this->stream($request, $path, true);
     }
 
-    public function public(Request $request): StreamedResponse
+    public function public(Request $request, PublicSubscriptionGate $gate): StreamedResponse|Response
     {
+        $gate->ensureAvailable();
+
         $block = $request->route('block');
 
         if (! $block instanceof PageBlock) {
@@ -51,6 +65,12 @@ class PageBlockImageController
 
         $tenant = TenantContext::require();
         $tenantId = (int) $tenant->getKey();
+
+        // Same CMS read gate as PageReader: a downgrade that closes the
+        // page must also close its images (404), before any ETag handling.
+        if (! app(EntitlementService::class)->allows($tenant, FeatureKey::PagesEnabled)) {
+            abort(404);
+        }
 
         // Binding already scopes the block to the current tenant; the
         // publication gate stays explicit so drafts never leak.
@@ -68,7 +88,12 @@ class PageBlockImageController
 
         [$path] = $resolved;
 
-        return $this->stream($path, false);
+        return $this->stream(
+            $request,
+            $path,
+            false,
+            TenantImageRendition::requestedEdge($request, ['768']),
+        );
     }
 
     /**
@@ -118,7 +143,7 @@ class PageBlockImageController
         return [$path];
     }
 
-    private function stream(string $path, bool $private): StreamedResponse
+    private function stream(Request $request, string $path, bool $private, ?int $edge = null): StreamedResponse|Response
     {
         try {
             $disk = TenantMediaStorage::disk();
@@ -127,13 +152,8 @@ class PageBlockImageController
                 abort(404);
             }
 
-            $stream = $disk->readStream($path);
             $size = $disk->size($path);
         } catch (Throwable) {
-            abort(404);
-        }
-
-        if (! is_resource($stream)) {
             abort(404);
         }
 
@@ -144,28 +164,19 @@ class PageBlockImageController
         $mime = array_search($extension, $map, true);
 
         if (! is_string($mime)) {
-            fclose($stream);
-
             abort(404);
         }
 
         // The public page image is publication-gated: it can turn into a 404
-        // at any moment (unpublish/delete), so browsers must never retain a
-        // stale copy. Owner media stays private + short-lived instead.
-        return response()->stream(function () use ($stream): void {
-            fpassthru($stream);
-
-            if (is_resource($stream)) {
-                fclose($stream);
-            }
-        }, 200, [
-            'Content-Type' => $mime,
-            'Content-Length' => (string) $size,
-            'Content-Disposition' => 'inline',
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => $private
-                ? 'private, max-age=3600'
-                : 'no-store',
-        ]);
+        // at any moment (unpublish/delete). The visibility/publication check
+        // has already run; the ETag revalidation (max-age=0) keeps the access
+        // gate on every reuse while avoiding a body re-download.
+        return MediaResponse::image(
+            $request,
+            MediaResponse::etag($path, $edge, $size),
+            $mime,
+            $private ? MediaResponse::OWNER_CACHE : MediaResponse::PUBLIC_CACHE,
+            fn (): array => TenantImageRendition::open($disk, $path, $size, $mime, $edge),
+        );
     }
 }

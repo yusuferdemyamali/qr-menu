@@ -4,28 +4,31 @@ use App\Modules\Auth\Http\Controllers\TenantLoginController;
 use App\Modules\Auth\Http\Controllers\TenantPasswordResetController;
 use App\Modules\Auth\Http\Middleware\RequiresTenantOwner;
 use App\Modules\Auth\Http\Middleware\TenantGuest;
-use App\Modules\Business\Http\Controllers\BusinessMediaController;
 use App\Modules\Business\Http\Controllers\BusinessSettingsController;
 use App\Modules\Menu\Http\Controllers\MenuCategoryController;
 use App\Modules\Menu\Http\Controllers\MenuController;
 use App\Modules\Menu\Http\Controllers\MenuProductController;
 use App\Modules\Menu\Http\Controllers\MenuProductImageController;
-use App\Modules\Menu\Http\Controllers\PublicMenuController;
 use App\Modules\Pages\Http\Controllers\PageBlockController;
 use App\Modules\Pages\Http\Controllers\PageBlockImageController;
 use App\Modules\Pages\Http\Controllers\PageController;
-use App\Modules\Pages\Http\Controllers\PublicPageController;
-use App\Modules\Pages\PageSlug;
 use App\Modules\QrCode\Http\Controllers\QrCodeController;
+use App\Modules\Subscriptions\Http\Controllers\SubscriptionController;
 use App\Modules\Tenancy\Http\Controllers\DashboardController;
 use App\Modules\Themes\Http\Controllers\ThemePreviewController;
 use App\Modules\Themes\Http\Controllers\ThemeSettingsController;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
 | Tenant Domain Routes ({slug}.BASE_DOMAIN)
 |--------------------------------------------------------------------------
+|
+| This file contains the stateful tenant stack (auth + owner management),
+| loaded under the `web` middleware group. The anonymous public tenant
+| routes (menu root, public pages, public media) live in routes/public.php
+| under the stateless `public` group (WS-B).
 |
 | Every route is served under the tenant resolved from the trusted host by
 | ResolveTenantHost (global). {category}, {product}, {page} and {block} use
@@ -44,26 +47,10 @@ use Illuminate\Support\Facades\Route;
 $baseDomain = (string) config('app.base_domain');
 
 Route::domain('{slug}.'.$baseDomain)->group(function (): void {
-    // Public tenant menu root (Phase 04): server-rendered Blade.
-    Route::get('/', [PublicMenuController::class, 'show'])->name('tenant.menu');
-
-    // Public branding images: current active host tenant only, no auth.
-    Route::get('/medya/{kind}', [BusinessMediaController::class, 'show'])
-        ->where('kind', 'logo|cover')
-        ->name('tenant.media');
-
-    // Public product images: current tenant only AND visible product in a
-    // visible category, otherwise 404. No auth by design.
-    Route::get('/medya/urun/{product}', [MenuProductImageController::class, 'public'])
-        ->whereNumber('product')
-        ->name('tenant.product-media');
-
-    // Public page block images (Phase 06): current tenant only AND the
-    // block's page published, otherwise 404. No auth by design.
-    Route::get('/medya/sayfa/{block}/{slot}', [PageBlockImageController::class, 'public'])
-        ->whereNumber(['block', 'slot'])
-        ->name('tenant.page-media');
-
+    // Anonymous public tenant routes (menu root, public pages and public
+    // media) live in routes/public.php and routes/media.php under the
+    // stateless `public` group. Only stateful auth/management routes stay
+    // here under `web`.
     Route::middleware([TenantGuest::class])->group(function (): void {
         Route::get('/yonetim/giris', [TenantLoginController::class, 'show'])->name('tenant.login');
         Route::post('/yonetim/giris', [TenantLoginController::class, 'store'])->middleware('throttle:tenant-login');
@@ -75,7 +62,12 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         Route::post('/yonetim/sifre-sifirla', [TenantPasswordResetController::class, 'resetStore'])->middleware('throttle:tenant-password');
     });
 
-    Route::middleware([RequiresTenantOwner::class])->group(function (): void {
+    // SEC-003: AuthenticateSession runs ONLY on management routes — a
+    // session whose password hash changed elsewhere (reset on another
+    // device) is revoked here and redirected to this host's login.
+    // Public routes intentionally skip it: a stale owner cookie must
+    // never block the public menu/media (treated as guest there).
+    Route::middleware([AuthenticateSession::class, RequiresTenantOwner::class])->group(function (): void {
         Route::get('/yonetim', [DashboardController::class, 'show'])->name('tenant.dashboard');
         Route::post('/yonetim/cikis', [TenantLoginController::class, 'destroy'])->name('tenant.logout');
 
@@ -84,6 +76,21 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         Route::get('/yonetim/gorunum', [ThemeSettingsController::class, 'show'])->name('tenant.theme');
         Route::patch('/yonetim/gorunum', [ThemeSettingsController::class, 'update'])->name('tenant.theme.update');
         Route::get('/yonetim/gorunum/onizleme', [ThemePreviewController::class, 'show'])->name('tenant.theme.preview');
+
+        // Subscription (Phase 10.1): JSON status + simulated first
+        // activation behind the activation-mode gate in the controller.
+        // Faz 10.4 lifecycle: upgrade immediate; downgrade/cycle at
+        // period end; renew keeps remaining; cancel at period end.
+        Route::get('/yonetim/abonelik', [SubscriptionController::class, 'show'])->name('tenant.subscription');
+        Route::post('/yonetim/abonelik/ilk-aktivasyon', [SubscriptionController::class, 'activate'])->name('tenant.subscription.activate');
+        Route::get('/yonetim/abonelik/onizleme', [SubscriptionController::class, 'preview'])->name('tenant.subscription.preview');
+        Route::post('/yonetim/abonelik/yukselt', [SubscriptionController::class, 'upgrade'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.upgrade');
+        Route::post('/yonetim/abonelik/downgrade-planla', [SubscriptionController::class, 'scheduleDowngrade'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.downgrade');
+        Route::post('/yonetim/abonelik/periyot-degistir', [SubscriptionController::class, 'changeCycle'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.cycle');
+        Route::post('/yonetim/abonelik/yenile', [SubscriptionController::class, 'renew'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.renew');
+        Route::post('/yonetim/abonelik/iptal-planla', [SubscriptionController::class, 'scheduleCancel'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.cancel');
+        Route::post('/yonetim/abonelik/iptal-geri-al', [SubscriptionController::class, 'revokeCancel'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.revoke');
+        Route::post('/yonetim/abonelik/bekleyen-iptal', [SubscriptionController::class, 'cancelPending'])->middleware('throttle:subscription-mutations')->name('tenant.subscription.cancel-pending');
 
         // QR code (Phase 07): fixed public-menu target, local PNG/SVG only.
         Route::get('/yonetim/qr-kod', [QrCodeController::class, 'index'])->name('tenant.qr-code');
@@ -127,13 +134,4 @@ Route::domain('{slug}.'.$baseDomain)->group(function (): void {
         Route::patch('/yonetim/sayfalar/{page}/bloklar/{block}', [PageBlockController::class, 'update'])->whereNumber(['page', 'block'])->name('tenant.pages.blocks.update');
         Route::delete('/yonetim/sayfalar/{page}/bloklar/{block}', [PageBlockController::class, 'destroy'])->whereNumber(['page', 'block'])->name('tenant.pages.blocks.destroy');
     });
-
-    // Public page (Phase 06): published pages only (drafts 404, even for
-    // the owner). Catchall LAST so /yonetim/* and /medya/* win; the menu
-    // root (/) above is unchanged. Reserved/system heads are excluded at
-    // route matching (PageSlug::routePattern) so they keep router-level
-    // 404/405 instead of being swallowed by the catchall.
-    Route::get('/{pageSlug}', [PublicPageController::class, 'show'])
-        ->where('pageSlug', PageSlug::routePattern())
-        ->name('tenant.page');
 });

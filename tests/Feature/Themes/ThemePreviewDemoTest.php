@@ -17,8 +17,8 @@ use Tests\TestCase;
  * Locked contract: the owner live preview (/yonetim/gorunum/onizleme)
  * reuses MenuThemeRenderer::preview. When the tenant's real menu is empty,
  * the preview swaps in the synthetic ThemeDemoMenu (same
- * BusinessMenuReader::toArray shape, real business header, 9 demo products
- * in 3 categories) and flags is_demo_preview so Blade shows the
+ * BusinessMenuReader::toArray shape, real business header, 24 demo products
+ * in 6 categories) and flags is_demo_preview so Blade shows the
  * informational marker. The demo is never persisted (no category/product
  * rows), never mixed with real rows, and never served on the public QR
  * menu — the public path always renders the untouched reader array with
@@ -46,12 +46,27 @@ class ThemePreviewDemoTest extends TestCase
             'Flat White',
             'Iced Latte',
             'Americano',
+            'Turkish Coffee',
             'Classic Burger',
             'Margherita Pizza',
             'Sezar Salata',
+            'Club Sandwich',
             'San Sebastian',
             'Çikolatalı Brownie',
             'Tiramisu',
+            'Cheesecake',
+            'Sucuk Menemen',
+            'Avocado Toast',
+            'Butter Croissant',
+            'Granola Bowl',
+            'Lemonade',
+            'Fresh Orange Juice',
+            'Iced Tea',
+            'Chocolate Milkshake',
+            'Truffle Fries',
+            'Hummus & Pita',
+            'Onion Rings',
+            'Garlic Bread',
         ];
     }
 
@@ -68,11 +83,13 @@ class ThemePreviewDemoTest extends TestCase
 
         $before = $this->snapshotContent($made['tenant']);
 
-        $response = $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
-            'theme_key' => 'minimal',
-            'primary_color' => '#1F2937',
-            'font_key' => 'theme',
-        ]));
+        $response = $this->actingAs($made['owner'])
+            ->withCookie('menuvilla_locale', 'tr')
+            ->get($this->appearancePreviewUrl('acme', [
+                'theme_key' => 'minimal',
+                'primary_color' => '#1F2937',
+                'font_key' => 'theme',
+            ]));
 
         $response->assertOk();
         $response->assertViewIs('public.menu');
@@ -86,7 +103,7 @@ class ThemePreviewDemoTest extends TestCase
                 'logo_url' => is_string($readerBusiness['logo_url'] ?? null) ? $readerBusiness['logo_url'] : null,
                 'cover_url' => is_string($readerBusiness['cover_url'] ?? null) ? $readerBusiness['cover_url'] : null,
             ];
-            $expected = ThemeDemoMenu::forBusiness($business);
+            $expected = ThemeDemoMenu::forBusiness($business, 'tr');
             $this->assertEquals($expected, $menu, 'Empty preview $menu must be the synthetic demo menu.');
             $this->assertFalse((bool) ($menu['is_empty'] ?? true));
 
@@ -161,7 +178,7 @@ class ThemePreviewDemoTest extends TestCase
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
 
-        $response = $this->publicMenuResponse('acme');
+        $response = $this->withCookie('menuvilla_locale', 'tr')->get($this->tenantHost('acme', '/'));
         $response->assertOk();
         $response->assertViewIs('public.menu');
         $response->assertViewHas('menu', function (array $menu): bool {
@@ -222,11 +239,13 @@ class ThemePreviewDemoTest extends TestCase
         $this->assertCount(10, ThemeRegistry::themeKeys());
 
         foreach (ThemeRegistry::themeKeys() as $themeKey) {
-            $response = $this->actingAs($made['owner'])->get($this->appearancePreviewUrl('acme', [
-                'theme_key' => $themeKey,
-                'primary_color' => '#1F2937',
-                'font_key' => 'theme',
-            ]));
+            $response = $this->actingAs($made['owner'])
+                ->withCookie('menuvilla_locale', 'tr')
+                ->get($this->appearancePreviewUrl('acme', [
+                    'theme_key' => $themeKey,
+                    'primary_color' => '#1F2937',
+                    'font_key' => 'theme',
+                ]));
 
             $response->assertOk();
             $response->assertViewIs('public.menu');
@@ -261,18 +280,18 @@ class ThemePreviewDemoTest extends TestCase
             'cover_url' => null,
         ];
 
-        $demo = ThemeDemoMenu::forBusiness($business);
+        $demo = ThemeDemoMenu::forBusiness($business, 'tr');
 
         $this->assertSame(['business', 'categories', 'is_empty'], array_keys($demo));
         $this->assertSame($business, $demo['business'], 'Demo keeps the real business header untouched.');
         $this->assertFalse($demo['is_empty']);
 
-        $this->assertSame(['Kahveler', 'Ana Yemekler', 'Tatlılar'], array_column($demo['categories'], 'name'));
+        $this->assertSame(['Kahveler', 'Ana Yemekler', 'Tatlılar', 'Kahvaltı', 'Soğuk İçecekler', 'Atıştırmalıklar'], array_column($demo['categories'], 'name'));
 
         $products = [];
         foreach ($demo['categories'] as $category) {
             $this->assertLessThan(0, $category['id'], 'Demo category ids are synthetic.');
-            $this->assertCount(3, $category['products']);
+            $this->assertCount(4, $category['products']);
 
             foreach ($category['products'] as $product) {
                 $this->assertLessThan(0, $product['id'], 'Demo product ids are synthetic.');
@@ -289,10 +308,10 @@ class ThemePreviewDemoTest extends TestCase
         $this->assertSame('185,00 ₺', $tiramisu['price_formatted']);
 
         $flatWhite = $demo['categories'][0]['products'][0];
-        $this->assertSame('/demo/kahve.webp', $flatWhite['image_url']);
-        $this->assertSame('/demo/filtre.webp', $demo['categories'][0]['products'][1]['image_url']);
+        $this->assertSame('/demo-assets/kahve.webp', $flatWhite['image_url']);
+        $this->assertSame('/demo-assets/filtre.webp', $demo['categories'][0]['products'][1]['image_url']);
         $this->assertNull($demo['categories'][0]['products'][2]['image_url']);
-        $this->assertSame('/demo/tabak.webp', $demo['categories'][1]['products'][2]['image_url']);
-        $this->assertSame('/demo/kruvasan.webp', $demo['categories'][2]['products'][1]['image_url']);
+        $this->assertSame('/demo-assets/tabak.webp', $demo['categories'][1]['products'][2]['image_url']);
+        $this->assertSame('/demo-assets/kruvasan.webp', $demo['categories'][2]['products'][1]['image_url']);
     }
 }

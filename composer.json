@@ -1,24 +1,30 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "yusuferdemyamali/menuvilla",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Self-hostable QR menus for restaurants and cafes.",
     "keywords": [
-        "laravel",
-        "framework"
+        "qr-menu",
+        "self-hosted",
+        "laravel"
     ],
-    "license": "MIT",
+    "homepage": "https://github.com/yusuferdemyamali/qr-menu#readme",
+    "license": "AGPL-3.0-only",
+    "support": {
+        "issues": "https://github.com/yusuferdemyamali/qr-menu/issues",
+        "source": "https://github.com/yusuferdemyamali/qr-menu"
+    },
     "require": {
         "php": "^8.4.1",
-        "bacon/bacon-qr-code": "^3.1",
         "ext-gd": "*",
         "ext-xmlwriter": "*",
+        "bacon/bacon-qr-code": "^3.1",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/chisel": "^0.1.0",
-        "laravel/fortify": "^1.37.2",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
+        "laravelcm/laravel-subscriptions": "^1.8",
         "league/flysystem-aws-s3-v3": "^3.35",
         "predis/predis": "^3.7",
         "spatie/laravel-multitenancy": "^4.3"
@@ -91,10 +97,7 @@
     },
     "extra": {
         "laravel": {
-            "dont-discover": [
-                "laravel/fortify",
-                "laravel/passkeys"
-            ],
+            "dont-discover": [],
             "installer": {
                 "post-create-project": [
                 ]

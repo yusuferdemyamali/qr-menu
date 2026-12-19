@@ -2,6 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\I18n\Locales;
+use App\Modules\I18n\TranslationScope;
+use App\Modules\Subscriptions\Services\PlanCatalog;
+use App\Modules\Subscriptions\Services\SubscriptionService;
+use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,10 +43,45 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            // i18n Phase 01: always shared. `translations` is scoped per
+            // route (landing/auth/common + page-specific namespaces only),
+            // never the whole dictionary.
+            'locale' => app()->getLocale(),
+            'availableLocales' => Locales::supported(),
+            'translations' => fn () => TranslationScope::forRequest($request),
             'auth' => [
                 'user' => fn () => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // Lightweight global subscription identity (Faz 10.2): plan +
+            // billing cycle + active flag only — NO usage counts here. Cheap
+            // reads (latest main subscription + its plan row) and only on
+            // tenant hosts; base-domain/admin requests share null.
+            // Per-page quota slices (used/limit/remaining per resource) are
+            // added by consumer lanes (menu/pages/themes/settings
+            // controllers) to their own page props, never to this global.
+            'subscription' => function (): ?array {
+                $tenant = TenantContext::current();
+
+                if ($tenant === null) {
+                    return null;
+                }
+
+                $subscriptions = app(SubscriptionService::class);
+                $subscription = $subscriptions->activeFor($tenant);
+
+                if ($subscription === null) {
+                    return null;
+                }
+
+                $slug = (string) $subscription->plan->slug;
+
+                return [
+                    'plan' => PlanCatalog::planKeyFor($slug)?->value,
+                    'billingCycle' => PlanCatalog::cycleFor($slug)?->value,
+                    'active' => true,
+                ];
+            },
         ];
     }
 }

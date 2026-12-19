@@ -126,4 +126,42 @@ final class PriceInput
 
         return $grouped.','.$frac.' ₺';
     }
+
+    /**
+     * Locale-aware DISPLAY formatting for an exact "D+.DD" string.
+     *
+     * tr: "1.250,50 ₺" (identical to formatTr); en: "1,250.50 ₺". TRY is
+     * preserved, no conversion happens, and parsing/validation behavior is
+     * untouched. Pure string ops — no float conversion.
+     */
+    public static function format(string $normalized, ?string $locale = null): string
+    {
+        $candidate = $locale ?? (string) app()->getLocale();
+        $candidate = strtolower(trim($candidate));
+
+        if ($candidate !== 'en' && $candidate !== 'tr') {
+            $candidate = 'en';
+        }
+
+        if ($candidate !== 'en') {
+            return self::formatTr($normalized);
+        }
+
+        $parts = explode('.', $normalized, 2);
+        $int = $parts[0] !== '' ? $parts[0] : '0';
+        $frac = isset($parts[1]) ? str_pad(substr($parts[1], 0, 2), 2, '0') : '00';
+
+        $grouped = '';
+        $len = strlen($int);
+
+        for ($i = 0; $i < $len; $i++) {
+            if ($i > 0 && ($len - $i) % 3 === 0) {
+                $grouped .= ',';
+            }
+
+            $grouped .= $int[$i];
+        }
+
+        return $grouped.'.'.$frac.' ₺';
+    }
 }

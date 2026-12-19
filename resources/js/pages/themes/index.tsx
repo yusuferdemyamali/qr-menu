@@ -1,5 +1,5 @@
-import { Head, router, useForm, usePage } from '@inertiajs/react';
-import { Check, ExternalLink, Monitor, Smartphone } from 'lucide-react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Check, ExternalLink, Lock, Monitor, Smartphone } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import FormErrorSummary from '@/components/form-error-summary';
@@ -7,8 +7,11 @@ import InputError from '@/components/input-error';
 import { PageHeader, SectionCard, StatusNote } from '@/components/panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import ManagementLayout from '@/layouts/management-layout';
+import type { ThemeEntitlements } from '@/types/subscription';
 import { initProductDetails } from '../../public/product-details';
 
 type ThemeOption = {
@@ -41,6 +44,7 @@ type AppearanceProps = {
     colors: ColorOption[];
     current: { theme_key: string; primary_color: string; font_key: string };
     preview_url: string;
+    entitlements?: ThemeEntitlements | null;
     status?: string | null;
 };
 
@@ -48,6 +52,7 @@ type AppearanceForm = {
     theme_key: string;
     primary_color: string;
     font_key: string;
+    hide_branding?: boolean;
 };
 
 const SELECT_CLASS =
@@ -61,12 +66,20 @@ export default function AppearanceIndex({
     colors,
     current,
     preview_url,
+    entitlements,
     status,
 }: AppearanceProps) {
+    const { t } = useTranslation('themes');
+    const { t: tSub } = useTranslation('subscription');
+    const { t: tUi } = useTranslation('ui');
+    const brandingOptOutAllowed = entitlements?.removeBranding === true;
     const form = useForm<AppearanceForm>({
         theme_key: current.theme_key,
         primary_color: current.primary_color,
         font_key: current.font_key,
+        ...(brandingOptOutAllowed
+            ? { hide_branding: entitlements?.currentBranding === false }
+            : {}),
     });
     const { data, setData, patch, processing, errors, isDirty } = form;
 
@@ -77,6 +90,7 @@ export default function AppearanceIndex({
         pageErrors?.theme_key,
         pageErrors?.primary_color,
         pageErrors?.font_key,
+        pageErrors?.hide_branding,
     ].filter((message): message is string => Boolean(message));
 
     const submittingRef = useRef(false);
@@ -117,7 +131,10 @@ export default function AppearanceIndex({
             }
             if (
                 !window.confirm(
-                    'Kaydedilmemiş görünüm değişiklikleri var. Sayfadan ayrılmak istiyor musunuz?',
+                    t('unsaved_leave', {
+                        defaultValue:
+                            'Kaydedilmemiş görünüm değişiklikleri var. Sayfadan ayrılmak istiyor musunuz?',
+                    }),
                 )
             ) {
                 return false;
@@ -134,6 +151,12 @@ export default function AppearanceIndex({
     }, [isDirty]);
 
     const selectedTheme = themes.find((theme) => theme.key === data.theme_key);
+    const allowedThemeKeys = entitlements?.allowedThemes ?? null;
+    const isThemeLocked = (key: string) =>
+        allowedThemeKeys !== null && !allowedThemeKeys.includes(key);
+    const selectedThemeLocked = isThemeLocked(data.theme_key);
+    const customFontsAllowed = !entitlements || entitlements.customFonts;
+    const advancedColorsAllowed = !entitlements || entitlements.advancedColors;
     const selectedDisplayFont = selectedTheme?.default_display_font ?? null;
     const selectedFont = fonts.find((font) => font.key === data.font_key);
     const sampleFamily =
@@ -156,6 +179,20 @@ export default function AppearanceIndex({
         [colors, selectedTheme?.default_primary_color, data.primary_color],
     );
 
+    const effectiveColors = useMemo(() => {
+        if (!advancedColorsAllowed && selectedTheme) {
+            return colors.filter(
+                (color) => color.value === selectedTheme.default_primary_color,
+            );
+        }
+        return visibleColors;
+    }, [advancedColorsAllowed, colors, selectedTheme, visibleColors]);
+
+    const displayColor =
+        !advancedColorsAllowed && selectedTheme
+            ? selectedTheme.default_primary_color
+            : data.primary_color;
+
     const handleThemeSelect = (nextKey: string) => {
         if (nextKey === data.theme_key) {
             return;
@@ -172,12 +209,14 @@ export default function AppearanceIndex({
         const fontWasDefault = data.font_key === previousTheme.default_font_key;
         setData({
             theme_key: nextKey,
-            primary_color: colorWasDefault
-                ? nextTheme.default_primary_color
-                : data.primary_color,
-            font_key: fontWasDefault
-                ? nextTheme.default_font_key
-                : data.font_key,
+            primary_color:
+                !advancedColorsAllowed || colorWasDefault
+                    ? nextTheme.default_primary_color
+                    : data.primary_color,
+            font_key:
+                !customFontsAllowed || fontWasDefault
+                    ? nextTheme.default_font_key
+                    : data.font_key,
         });
     };
 
@@ -194,6 +233,9 @@ export default function AppearanceIndex({
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
+        if (selectedThemeLocked) {
+            return;
+        }
         submittingRef.current = true;
         patch('/yonetim/gorunum', {
             preserveScroll: true,
@@ -205,16 +247,23 @@ export default function AppearanceIndex({
 
     return (
         <ManagementLayout tenant={tenant} owner={owner}>
-            <Head title="Görünüm" />
+            <Head title={t('head_title', { defaultValue: 'Görünüm' })} />
             <PageHeader
-                eyebrow="Yönetim"
-                title="Görünüm"
-                description="Temanızı seçin, rengini ve yazı tipini ayarlayın. Önizleme anında güncellenir; yayınlamak için kaydedin."
+                eyebrow={t('header.eyebrow', {
+                    defaultValue: 'Yönetim',
+                })}
+                title={t('header.title', { defaultValue: 'Görünüm' })}
+                description={t('header.description', {
+                    defaultValue:
+                        'Temanızı seçin, rengini ve yazı tipini ayarlayın. Önizleme anında güncellenir; yayınlamak için kaydedin.',
+                })}
                 actions={
                     <Button variant="outline" asChild>
                         <a href="/">
                             <ExternalLink />
-                            Menüyü aç
+                            {t('open_menu', {
+                                defaultValue: 'Menüyü aç',
+                            })}
                         </a>
                     </Button>
                 }
@@ -236,8 +285,13 @@ export default function AppearanceIndex({
                     className="order-1 scroll-mt-24 lg:sticky lg:top-24"
                 >
                     <SectionCard
-                        title="Canlı önizleme"
-                        description="Gerçek menü sayfasıdır; kaydetmeden yayınlanan menü değişmez."
+                        title={t('preview.title', {
+                            defaultValue: 'Canlı önizleme',
+                        })}
+                        description={t('preview.description', {
+                            defaultValue:
+                                'Gerçek menü sayfasıdır; kaydetmeden yayınlanan menü değişmez.',
+                        })}
                         actions={
                             <Button
                                 type="button"
@@ -250,7 +304,13 @@ export default function AppearanceIndex({
                                 aria-controls="canli-onizleme-govde"
                                 className="min-h-[44px] active:scale-[0.98] lg:hidden"
                             >
-                                {mobilePreviewOpen ? 'Gizle' : 'Göster'}
+                                {mobilePreviewOpen
+                                    ? t('preview.hide', {
+                                          defaultValue: 'Gizle',
+                                      })
+                                    : t('preview.show', {
+                                          defaultValue: 'Göster',
+                                      })}
                             </Button>
                         }
                     >
@@ -262,7 +322,9 @@ export default function AppearanceIndex({
                         >
                             <div
                                 role="group"
-                                aria-label="Önizleme genişliği"
+                                aria-label={t('preview.width_label', {
+                                    defaultValue: 'Önizleme genişliği',
+                                })}
                                 className="mb-3 flex gap-2"
                             >
                                 <Button
@@ -278,7 +340,9 @@ export default function AppearanceIndex({
                                     className="min-h-[44px] active:scale-[0.98]"
                                 >
                                     <Smartphone />
-                                    Telefon
+                                    {t('preview.phone', {
+                                        defaultValue: 'Telefon',
+                                    })}
                                 </Button>
                                 <Button
                                     type="button"
@@ -293,11 +357,16 @@ export default function AppearanceIndex({
                                     className="min-h-[44px] active:scale-[0.98]"
                                 >
                                     <Monitor />
-                                    Geniş
+                                    {t('preview.wide', {
+                                        defaultValue: 'Geniş',
+                                    })}
                                 </Button>
                             </div>
                             <p className="mb-3 text-[13px] text-muted-foreground">
-                                Telefon dar görünüm, Geniş panel genişliğidir.
+                                {t('preview.hint', {
+                                    defaultValue:
+                                        'Telefon dar görünüm, Geniş panel genişliğidir.',
+                                })}
                             </p>
                             <div
                                 className={`mx-auto w-full transition-[max-width] duration-200 ${
@@ -312,14 +381,20 @@ export default function AppearanceIndex({
                                             role="status"
                                             className="absolute inset-0 flex items-center justify-center bg-muted text-sm text-muted-foreground"
                                         >
-                                            Önizleme yükleniyor
+                                            {t('preview.loading', {
+                                                defaultValue:
+                                                    'Önizleme yükleniyor',
+                                            })}
                                         </p>
                                     ) : null}
                                     <iframe
                                         ref={previewRef}
                                         key={debouncedSrc}
                                         src={debouncedSrc}
-                                        title="Seçili görünümün önizlemesi"
+                                        title={t('preview.frame_title', {
+                                            defaultValue:
+                                                'Seçili görünümün önizlemesi',
+                                        })}
                                         sandbox="allow-same-origin"
                                         onLoad={() => {
                                             setPreviewLoaded(true);
@@ -346,15 +421,21 @@ export default function AppearanceIndex({
                     noValidate
                 >
                     <SectionCard
-                        title="Tema"
-                        description="Hazır temalar aynı içeriği farklı yerleşimle gösterir. Seçmek için karta dokunun."
+                        title={t('theme.title', { defaultValue: 'Tema' })}
+                        description={t('theme.description', {
+                            defaultValue:
+                                'Hazır temalar aynı içeriği farklı yerleşimle gösterir. Seçmek için karta dokunun.',
+                        })}
                     >
                         <fieldset disabled={processing}>
-                            <legend className="sr-only">Tema</legend>
+                            <legend className="sr-only">
+                                {t('theme.legend', { defaultValue: 'Tema' })}
+                            </legend>
                             <div className="grid gap-3 min-[360px]:grid-cols-2 xl:grid-cols-3">
                                 {themes.map((theme) => {
                                     const selected =
                                         data.theme_key === theme.key;
+                                    const locked = isThemeLocked(theme.key);
                                     return (
                                         <label
                                             key={theme.key}
@@ -379,7 +460,11 @@ export default function AppearanceIndex({
                                                             theme.key,
                                                         )
                                                     }
-                                                    aria-describedby={`tema-aciklama-${theme.key}`}
+                                                    aria-describedby={
+                                                        locked
+                                                            ? `tema-aciklama-${theme.key} tema-kilit-${theme.key}`
+                                                            : `tema-aciklama-${theme.key}`
+                                                    }
                                                     className="size-4 shrink-0 accent-primary"
                                                 />
                                                 <span
@@ -388,6 +473,21 @@ export default function AppearanceIndex({
                                                 >
                                                     {theme.label}
                                                 </span>
+                                                {locked ? (
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="shrink-0 gap-1 border-brand-control-border text-brand-forest"
+                                                    >
+                                                        <Lock
+                                                            className="size-3.5"
+                                                            aria-hidden="true"
+                                                        />
+                                                        {t('theme.locked', {
+                                                            defaultValue:
+                                                                'Kilitli',
+                                                        })}
+                                                    </Badge>
+                                                ) : null}
                                             </span>
                                             <span className="relative block">
                                                 <img
@@ -400,7 +500,10 @@ export default function AppearanceIndex({
                                                 {current.theme_key ===
                                                 theme.key ? (
                                                     <Badge className="absolute top-2 right-2 shadow-sm">
-                                                        Yayında
+                                                        {t('theme.live', {
+                                                            defaultValue:
+                                                                'Yayında',
+                                                        })}
                                                     </Badge>
                                                 ) : null}
                                             </span>
@@ -410,6 +513,30 @@ export default function AppearanceIndex({
                                             >
                                                 {theme.description}
                                             </span>
+                                            {locked ? (
+                                                <span
+                                                    id={`tema-kilit-${theme.key}`}
+                                                    className="text-[13px] leading-relaxed break-words text-muted-foreground"
+                                                >
+                                                    {t('theme.locked_note', {
+                                                        defaultValue:
+                                                            'Plus ve Premium paketlerde.',
+                                                    })}{' '}
+                                                    <Link
+                                                        href="/yonetim/abonelik#planlar"
+                                                        className="font-medium text-foreground underline underline-offset-4 hover:text-brand-forest"
+                                                    >
+                                                        {tSub(
+                                                            'view_in_subscription',
+                                                            {
+                                                                defaultValue:
+                                                                    'Abonelik durumunuzu Abonelik ekranında görebilirsiniz',
+                                                            },
+                                                        )}
+                                                    </Link>
+                                                    .
+                                                </span>
+                                            ) : null}
                                         </label>
                                     );
                                 })}
@@ -422,25 +549,60 @@ export default function AppearanceIndex({
                     </SectionCard>
 
                     <SectionCard
-                        title="Vurgu rengi"
-                        description={`Seçili: ${colorLabel(data.primary_color)} (${data.primary_color})`}
+                        title={t('color.title', {
+                            defaultValue: 'Vurgu rengi',
+                        })}
+                        description={t('color.selected', {
+                            color: colorLabel(displayColor),
+                            value: displayColor,
+                            defaultValue: `Seçili: ${colorLabel(displayColor)} (${displayColor})`,
+                        })}
                     >
+                        {!advancedColorsAllowed ? (
+                            <p className="mb-3 text-[13px] leading-relaxed text-muted-foreground">
+                                {t('color.basic_note', {
+                                    defaultValue:
+                                        'Temel renk kullanılıyor. Gelişmiş renkler Plus ve Premium paketlerde.',
+                                })}{' '}
+                                <Link
+                                    href="/yonetim/abonelik#planlar"
+                                    className="font-medium text-foreground underline underline-offset-4 hover:text-brand-forest"
+                                >
+                                    {tSub('view_in_subscription', {
+                                        defaultValue:
+                                            'Abonelik durumunuzu Abonelik ekranında görebilirsiniz',
+                                    })}
+                                </Link>
+                                .
+                            </p>
+                        ) : null}
                         <div
                             role="radiogroup"
-                            aria-label="Vurgu rengi"
+                            aria-label={t('color.group_label', {
+                                defaultValue: 'Vurgu rengi',
+                            })}
                             aria-disabled={processing}
                             className="flex flex-wrap gap-3"
                         >
-                            {visibleColors.map((color) => {
-                                const selected =
-                                    data.primary_color === color.value;
+                            {effectiveColors.map((color) => {
+                                const selected = displayColor === color.value;
                                 const isNative =
                                     selectedTheme?.default_primary_color ===
                                     color.value;
                                 return (
                                     <label
                                         key={color.value}
-                                        title={`${color.label} (${color.value})${isNative ? ' — Tema varsayılanı' : ''}`}
+                                        title={t('color.option_title', {
+                                            label: color.label,
+                                            value: color.value,
+                                            native: isNative
+                                                ? t('color.native_suffix', {
+                                                      defaultValue:
+                                                          ' — Tema varsayılanı',
+                                                  })
+                                                : '',
+                                            defaultValue: `${color.label} (${color.value})${isNative ? ' — Tema varsayılanı' : ''}`,
+                                        })}
                                         className={`flex min-h-[44px] min-w-[44px] flex-col items-center gap-1 rounded-lg p-1 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background focus-within:outline-none ${
                                             processing
                                                 ? 'cursor-not-allowed opacity-60'
@@ -458,7 +620,23 @@ export default function AppearanceIndex({
                                                     color.value,
                                                 )
                                             }
-                                            aria-label={`${color.label} (${color.value})${isNative ? ' — Tema varsayılanı' : ''}`}
+                                            aria-label={t(
+                                                'color.option_title',
+                                                {
+                                                    label: color.label,
+                                                    value: color.value,
+                                                    native: isNative
+                                                        ? t(
+                                                              'color.native_suffix',
+                                                              {
+                                                                  defaultValue:
+                                                                      ' — Tema varsayılanı',
+                                                              },
+                                                          )
+                                                        : '',
+                                                    defaultValue: `${color.label} (${color.value})${isNative ? ' — Tema varsayılanı' : ''}`,
+                                                },
+                                            )}
                                             disabled={processing}
                                             className="sr-only"
                                         />
@@ -484,7 +662,11 @@ export default function AppearanceIndex({
                                         </span>
                                         <span className="max-w-[72px] text-center text-xs break-words text-muted-foreground">
                                             {color.label}
-                                            {isNative ? ' • Tema' : ''}
+                                            {isNative
+                                                ? t('color.native_short', {
+                                                      defaultValue: ' • Tema',
+                                                  })
+                                                : ''}
                                         </span>
                                     </label>
                                 );
@@ -496,73 +678,165 @@ export default function AppearanceIndex({
                         />
                     </SectionCard>
 
-                    <SectionCard title="Yazı tipi">
-                        <Label htmlFor="font_key">Yazı tipi</Label>
-                        <select
-                            id="font_key"
-                            value={data.font_key}
-                            onChange={(event) =>
-                                setData('font_key', event.target.value)
-                            }
-                            aria-invalid={Boolean(errors.font_key)}
-                            aria-describedby={
-                                errors.font_key
-                                    ? 'font_key-error'
-                                    : 'font_key-help'
-                            }
-                            disabled={processing}
-                            className={SELECT_CLASS}
-                        >
-                            {fonts.map((font) => {
-                                const isThemeDefault =
-                                    selectedDisplayFont !== null &&
-                                    font.key !== 'theme' &&
-                                    font.key === selectedDisplayFont;
-                                const optionFamily =
-                                    font.family &&
-                                    font.key !== 'theme' &&
-                                    font.family.trim() !== ''
-                                        ? `'${font.family}', system-ui, sans-serif`
-                                        : undefined;
-                                return (
-                                    <option
-                                        key={font.key}
-                                        value={font.key}
-                                        style={
-                                            optionFamily
-                                                ? {
-                                                      fontFamily: optionFamily,
-                                                  }
-                                                : undefined
-                                        }
+                    <SectionCard
+                        title={t('font.title', {
+                            defaultValue: 'Yazı tipi',
+                        })}
+                    >
+                        {customFontsAllowed ? (
+                            <>
+                                <Label htmlFor="font_key">
+                                    {t('font.label', {
+                                        defaultValue: 'Yazı tipi',
+                                    })}
+                                </Label>
+                                <select
+                                    id="font_key"
+                                    value={data.font_key}
+                                    onChange={(event) =>
+                                        setData('font_key', event.target.value)
+                                    }
+                                    aria-invalid={Boolean(errors.font_key)}
+                                    aria-describedby={
+                                        errors.font_key
+                                            ? 'font_key-error'
+                                            : 'font_key-help'
+                                    }
+                                    disabled={processing}
+                                    className={SELECT_CLASS}
+                                >
+                                    {fonts.map((font) => {
+                                        const isThemeDefault =
+                                            selectedDisplayFont !== null &&
+                                            font.key !== 'theme' &&
+                                            font.key === selectedDisplayFont;
+                                        const optionFamily =
+                                            font.family &&
+                                            font.key !== 'theme' &&
+                                            font.family.trim() !== ''
+                                                ? `'${font.family}', system-ui, sans-serif`
+                                                : undefined;
+                                        return (
+                                            <option
+                                                key={font.key}
+                                                value={font.key}
+                                                style={
+                                                    optionFamily
+                                                        ? {
+                                                              fontFamily:
+                                                                  optionFamily,
+                                                          }
+                                                        : undefined
+                                                }
+                                            >
+                                                {font.label}
+                                                {isThemeDefault
+                                                    ? t('font.theme_default', {
+                                                          defaultValue:
+                                                              ' (Temanın yazı tipi)',
+                                                      })
+                                                    : ''}
+                                            </option>
+                                        );
+                                    })}
+                                </select>
+                                <p
+                                    aria-live="polite"
+                                    style={{ fontFamily: sampleFamily }}
+                                    className="text-base leading-relaxed break-words text-foreground"
+                                >
+                                    {t('font.sample', {
+                                        defaultValue:
+                                            'Örnek: Çay, kahve ve tatlı — 135,00 ₺',
+                                    })}
+                                </p>
+                                <p
+                                    id="font_key-help"
+                                    className="text-sm text-muted-foreground"
+                                >
+                                    {t('font.help', {
+                                        defaultValue:
+                                            'Temanın yazı tipi, seçili tasarımın başlık ve metin yazı tiplerini kullanır.',
+                                    })}
+                                </p>
+                                <InputError
+                                    message={errors.font_key}
+                                    id="font_key-error"
+                                />
+                            </>
+                        ) : (
+                            <>
+                                <p className="text-[15px] font-medium">
+                                    {t('font.locked_title', {
+                                        defaultValue:
+                                            'Temanın yazı tipi kullanılıyor',
+                                    })}
+                                </p>
+                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                    {t('font.locked_note', {
+                                        defaultValue:
+                                            'Özel yazı tipleri Plus ve Premium paketlerde.',
+                                    })}{' '}
+                                    <Link
+                                        href="/yonetim/abonelik#planlar"
+                                        className="font-medium text-foreground underline underline-offset-4 hover:text-brand-forest"
                                     >
-                                        {font.label}
-                                        {isThemeDefault
-                                            ? ' (Temanın yazı tipi)'
-                                            : ''}
-                                    </option>
-                                );
-                            })}
-                        </select>
-                        <p
-                            aria-live="polite"
-                            style={{ fontFamily: sampleFamily }}
-                            className="text-base leading-relaxed break-words text-foreground"
-                        >
-                            Örnek: Çay, kahve ve tatlı — 135,00 ₺
-                        </p>
-                        <p
-                            id="font_key-help"
-                            className="text-sm text-muted-foreground"
-                        >
-                            Temanın yazı tipi, seçili tasarımın başlık ve metin
-                            yazı tiplerini kullanır.
-                        </p>
-                        <InputError
-                            message={errors.font_key}
-                            id="font_key-error"
-                        />
+                                        {tSub('view_in_subscription', {
+                                            defaultValue:
+                                                'Abonelik durumunuzu Abonelik ekranında görebilirsiniz',
+                                        })}
+                                    </Link>
+                                    .
+                                </p>
+                            </>
+                        )}
                     </SectionCard>
+
+                    {brandingOptOutAllowed ? (
+                        <SectionCard
+                            title={t('branding.title', {
+                                defaultValue: 'Marka ibaresi',
+                            })}
+                        >
+                            <div className="flex min-h-[44px] items-center gap-2.5">
+                                <Checkbox
+                                    id="hide_branding"
+                                    checked={data.hide_branding ?? false}
+                                    onCheckedChange={(checked) =>
+                                        setData(
+                                            'hide_branding',
+                                            checked === true,
+                                        )
+                                    }
+                                    disabled={processing}
+                                    aria-describedby={
+                                        errors.hide_branding
+                                            ? 'hide_branding-error'
+                                            : 'hide_branding-help'
+                                    }
+                                />
+                                <Label htmlFor="hide_branding">
+                                    {t('branding.hide', {
+                                        defaultValue:
+                                            'menuvilla ibaresini gizle',
+                                    })}
+                                </Label>
+                            </div>
+                            <p
+                                id="hide_branding-help"
+                                className="text-sm text-muted-foreground"
+                            >
+                                {t('branding.help', {
+                                    defaultValue:
+                                        'Seçiliyken yayınlanan menüde menuvilla ibaresi görünmez.',
+                                })}
+                            </p>
+                            <InputError
+                                message={errors.hide_branding}
+                                id="hide_branding-error"
+                            />
+                        </SectionCard>
+                    ) : null}
 
                     {selectedTheme ? (
                         <div>
@@ -573,11 +847,12 @@ export default function AppearanceIndex({
                                 disabled={processing}
                                 className="min-h-[44px] active:scale-[0.98]"
                             >
-                                Tema varsayılanlarını kullan (
-                                {colorLabel(
-                                    selectedTheme.default_primary_color,
-                                )}
-                                )
+                                {t('use_defaults', {
+                                    color: colorLabel(
+                                        selectedTheme.default_primary_color,
+                                    ),
+                                    defaultValue: `Tema varsayılanlarını kullan (${colorLabel(selectedTheme.default_primary_color)})`,
+                                })}
                             </Button>
                         </div>
                     ) : null}
@@ -587,19 +862,56 @@ export default function AppearanceIndex({
                             aria-live="polite"
                             className="text-sm font-medium text-foreground"
                         >
-                            Kaydedilmemiş değişiklikler var. Önizleme güncel
-                            seçimi gösterir; yayınlamak için kaydedin.
+                            {t('unsaved_note', {
+                                defaultValue:
+                                    'Kaydedilmemiş değişiklikler var. Önizleme güncel seçimi gösterir; yayınlamak için kaydedin.',
+                            })}
                         </p>
                     ) : null}
 
                     <div>
+                        {selectedThemeLocked ? (
+                            <p
+                                role="note"
+                                id="kilitli-tema-notu"
+                                className="mb-3 text-sm leading-relaxed text-muted-foreground"
+                            >
+                                {t('locked_note', {
+                                    defaultValue:
+                                        'Seçili tema paketinizde kapalı; önizlemeyi inceleyebilirsiniz. Kaydetme bu tema için kapalı.',
+                                })}{' '}
+                                <Link
+                                    href="/yonetim/abonelik#planlar"
+                                    className="font-medium text-foreground underline underline-offset-4 hover:text-brand-forest"
+                                >
+                                    {tSub('view_in_subscription', {
+                                        defaultValue:
+                                            'Abonelik durumunuzu Abonelik ekranında görebilirsiniz',
+                                    })}
+                                </Link>
+                                .
+                            </p>
+                        ) : null}
                         <Button
                             type="submit"
                             size="lg"
-                            disabled={processing || !isDirty}
+                            disabled={
+                                processing || !isDirty || selectedThemeLocked
+                            }
+                            aria-describedby={
+                                selectedThemeLocked
+                                    ? 'kilitli-tema-notu'
+                                    : undefined
+                            }
                             className="min-h-[44px] active:scale-[0.98]"
                         >
-                            {processing ? 'Kaydediliyor' : 'Görünümü kaydet'}
+                            {processing
+                                ? tUi('saving', {
+                                      defaultValue: 'Kaydediliyor',
+                                  })
+                                : t('save', {
+                                      defaultValue: 'Görünümü kaydet',
+                                  })}
                         </Button>
                     </div>
                 </form>

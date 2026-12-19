@@ -4,14 +4,14 @@ import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-if (!process.env.PLAYWRIGHT_MODULE || !process.env.BROWSER_BASE_URL) {
-    throw new Error(
-        'Set PLAYWRIGHT_MODULE and BROWSER_BASE_URL for a disposable local app.',
-    );
+if (!process.env.BROWSER_BASE_URL) {
+    throw new Error('Set BROWSER_BASE_URL for a disposable local app.');
 }
 
 const { chromium } = await import(
-    pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE))
+    process.env.PLAYWRIGHT_MODULE
+        ? pathToFileURL(resolve(process.env.PLAYWRIGHT_MODULE)).href
+        : 'playwright'
 );
 const base = new URL(process.env.BROWSER_BASE_URL);
 assert.equal(base.protocol, 'http:');
@@ -85,12 +85,40 @@ async function open(scope, name) {
     return dialog;
 }
 
+async function useTurkish(page) {
+    if ((await page.locator('html').getAttribute('lang')) !== 'tr') {
+        const [response] = await Promise.all([
+            page.waitForResponse(
+                (response) =>
+                    new URL(response.url()).pathname === '/locale' &&
+                    response.request().method() === 'POST',
+            ),
+            page.getByRole('button', { name: 'Türkçe', exact: true }).click(),
+        ]);
+        assert.ok(response.status() < 400);
+        if (!response.request().isNavigationRequest()) {
+            // Inertia updates the switcher before a document load updates html[lang].
+            await page
+                .getByRole('button', {
+                    name: 'Türkçe',
+                    exact: true,
+                    pressed: true,
+                })
+                .waitFor();
+            await page.reload();
+        }
+    }
+
+    await page.locator('html[lang=tr]').waitFor({ state: 'attached' });
+}
+
 async function register(label) {
     const slug = `details-${label}-${suffix}`;
     const email = `${slug}@example.test`;
     const tenant = new URL(base);
     tenant.hostname = `${slug}.${base.hostname}`;
     await ownerPage.goto(new URL('/kayit', base).href);
+    await useTurkish(ownerPage);
     for (const [field, value] of Object.entries({
         business_name: `Tarayıcı ${label}`,
         slug,
@@ -103,13 +131,32 @@ async function register(label) {
     }
     await ownerPage.getByRole('button', { name: 'İşletme oluştur' }).click();
     await ownerPage.waitForURL(new URL('/yonetim/giris', tenant).href);
+    await useTurkish(ownerPage);
     await ownerPage.locator('#email').fill(email);
     await ownerPage.locator('#password').fill(password);
     await ownerPage
         .getByRole('button', { name: 'Giriş yap', exact: true })
         .click();
     await ownerPage.waitForURL(new URL('/yonetim', tenant).href);
+    await useTurkish(ownerPage);
     return tenant;
+}
+
+async function activatePremium(tenant) {
+    await ownerPage.goto(new URL('/yonetim?plan=premium-monthly', tenant).href);
+    const premium = ownerPage.locator(
+        'input[name="subscription-package"][value="premium"]',
+    );
+    await ownerPage.locator('label').filter({ has: premium }).click();
+    await ownerPage
+        .getByRole('button', { name: 'Devam et', exact: true })
+        .click();
+    await ownerPage
+        .getByRole('button', { name: 'Aboneliği etkinleştir' })
+        .click();
+    await ownerPage
+        .getByText('Premium aboneliğiniz etkinleştirildi.')
+        .waitFor();
 }
 
 function colorAndFont(dialog) {
@@ -149,7 +196,7 @@ async function createProduct(name, featured) {
         await form.locator('#product-available').click();
         await form
             .locator('#product-image')
-            .setInputFiles('public/demo/tabak.webp');
+            .setInputFiles('public/demo-assets/tabak.webp');
         if (screenshots) {
             await form.locator('#product-calories').scrollIntoViewIfNeeded();
             await ownerPage.screenshot({
@@ -164,6 +211,7 @@ async function createProduct(name, featured) {
 
 try {
     const tenant = await register('real');
+    await activatePremium(tenant);
     await ownerPage.goto(new URL('/yonetim/menu', tenant).href);
     await ownerPage.getByRole('button', { name: 'Yeni kategori' }).click();
     await ownerPage.locator('#category-name').fill('Fırın');
@@ -281,6 +329,7 @@ try {
             });
             const response = await menu.goto(tenant.href);
             assert.equal(response.status(), 200);
+            await useTurkish(menu);
             await menu.locator(`body[data-variant=${variant}]`).waitFor();
             const card = product(menu, featuredName);
             const trigger = card.locator(triggerSelector);
@@ -350,15 +399,39 @@ try {
                 true,
             );
             if (width === 768) {
+                const activeTimings = await detail.evaluate((element) =>
+                    element
+                        .getAnimations({ subtree: true })
+                        .filter(
+                            (animation) => animation.playState === 'running',
+                        )
+                        .map((animation) =>
+                            animation.effect.getComputedTiming(),
+                        ),
+                );
+                assert.ok(
+                    activeTimings.every(
+                        ({ duration, endTime }) =>
+                            typeof duration === 'number' &&
+                            duration <= 1 &&
+                            endTime <= 1,
+                    ),
+                    'Reduced-motion animations must finish within 1 ms',
+                );
                 assert.equal(
-                    await detail.evaluate((element) =>
-                        element
+                    await detail.evaluate(async (element) => {
+                        await new Promise((resolve) =>
+                            requestAnimationFrame(() =>
+                                requestAnimationFrame(resolve),
+                            ),
+                        );
+                        return element
                             .getAnimations({ subtree: true })
                             .some(
                                 (animation) =>
                                     animation.playState === 'running',
-                            ),
-                    ),
+                            );
+                    }),
                     false,
                 );
             }
@@ -432,6 +505,7 @@ try {
     }
 
     await fallback.goto(tenant.href);
+    await useTurkish(fallback);
     const fallbackProduct = product(fallback, featuredName);
     await fallbackProduct.locator(triggerSelector).click();
     assert.equal(await fallbackProduct.getAttribute('open'), '');

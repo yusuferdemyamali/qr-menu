@@ -2,6 +2,7 @@
 
 namespace App\Modules\Tenancy\Http\Middleware;
 
+use App\Modules\I18n\Locales;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
 use App\Modules\Tenancy\TenantFinder\HostTenantFinder;
@@ -39,6 +40,16 @@ class ResolveTenantHost
 
         // Clean before each request: no stale context, ever.
         TenantContext::forget();
+
+        // i18n Phase 01: responses rendered from THIS middleware (unknown
+        // host 404, inactive-tenant 503) never reach SetLocale (web stack),
+        // so resolve the guest cookie locale here for their display
+        // language. Read-only: host + cookie only, never tenant_id, and it
+        // cannot influence resolution below. SetLocale re-resolves
+        // (user > cookie > default) for all normal requests afterwards.
+        // fromRawCookie: this middleware runs before EncryptCookies, so the
+        // bag still holds the encrypted value here.
+        app()->setLocale(Locales::fromRawCookie($request) ?? Locales::default());
 
         $parsed = HostTenantFinder::parse($request);
 

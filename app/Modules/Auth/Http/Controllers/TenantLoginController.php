@@ -45,9 +45,9 @@ class TenantLoginController
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string'],
         ], [
-            'email.required' => 'E-posta zorunludur.',
-            'email.email' => 'Geçerli bir e-posta adresi girin.',
-            'password.required' => 'Şifre zorunludur.',
+            'email.required' => __('validation.auth.email_required'),
+            'email.email' => __('validation.auth.email_invalid'),
+            'password.required' => __('validation.auth.password_required'),
         ]);
 
         $email = mb_strtolower(trim($validated['email']));
@@ -61,7 +61,7 @@ class TenantLoginController
 
         if (! $authenticated) {
             throw ValidationException::withMessages([
-                'email' => 'Giriş bilgileri hatalı.',
+                'email' => __('auth.failed'),
             ]);
         }
 

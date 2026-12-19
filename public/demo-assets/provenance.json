@@ -1,6 +1,6 @@
 {
     "generatedAt": "2026-11-29",
-    "note": "Owner-preview demo görselleri (hayali menü, gerçek müşteri verisi yok). Tümü mevcut repo varlığından ImageMagick ile türetildi; yeni bağımlılık ve stok indirme yok. Komut: magick <kaynak> -resize 768x -quality 80 public/demo/<çıktı>.",
+    "note": "Owner-preview demo görselleri (hayali menü, gerçek müşteri verisi yok). Tümü mevcut repo varlığından ImageMagick ile türetildi; yeni bağımlılık ve stok indirme yok. Komut: magick <kaynak> -resize 768x -quality 80 public/demo-assets/<çıktı> (ARCH-004: renamed from public/demo/ so the directory no longer shadows the /demo application route on file-server-first stacks).",
     "images": {
         "kahve.webp": {
             "bytes": 29580,

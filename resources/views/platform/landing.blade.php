@@ -1,21 +1,25 @@
 <!DOCTYPE html>
-<html lang="tr" data-type="software">
+<html lang="{{ app()->getLocale() }}" data-type="software">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<title>menuvilla — İşletmenize özel QR menü</title>
-<meta name="description" content="menuvilla: kafe ve restoranlar için QR kodla erişilen dijital menü ve tanıtım sayfası. İşletmenize özel menünüzü oluşturun, tarzınıza uygun temayı seçin, misafirlerinize QR kodla sunun.">
+<title>{{ __('landing.meta.title') }}</title>
+<meta name="description" content="{{ __('landing.meta.description') }}">
 <meta name="theme-color" content="#18251C">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="menuvilla — İşletmenize özel QR menü">
-<meta property="og:description" content="Dijital menünüzü oluşturun, tarzınıza uygun temayı seçin, misafirlerinize QR kodla sunun.">
+<meta property="og:locale" content="{{ \App\Modules\I18n\Locales::ogLocale() }}">
+<meta property="og:locale:alternate" content="{{ app()->getLocale() === 'tr' ? 'en_US' : 'tr_TR' }}">
+<meta property="og:title" content="{{ __('landing.meta.og_title') }}">
+<meta property="og:description" content="{{ __('landing.meta.og_description') }}">
+<meta property="og:url" content="{{ route('home') }}">
 <meta property="og:image" content="{{ url('landing/approved/hero.webp') }}">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="923">
-<meta property="og:image:alt" content="Örnek kafe masası düzeni">
+<meta property="og:image:alt" content="{{ __('landing.meta.og_image_alt') }}">
+<link rel="canonical" href="{{ route('home') }}">
+<link rel="alternate" hreflang="x-default" href="{{ route('home') }}">
 <link rel="icon" href="{{ asset('logo/favicon.ico') }}" sizes="any">
 <link rel="icon" href="{{ asset('logo/favicon.svg') }}" type="image/svg+xml">
 <link rel="icon" href="{{ asset('logo/favicon-16x16.png') }}" type="image/png" sizes="16x16">
@@ -25,7 +29,7 @@
 @vite(['resources/css/app.css', 'resources/js/landing-motion.ts'])
 </head>
 <body class="mv-landing" id="top">
-<a class="mv-skip" href="#icerik">İçeriğe atla</a>
+<a class="mv-skip" href="#icerik">{{ __('common.skip_to_content') }}</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <clipPath id="mvHeroClip" clipPathUnits="objectBoundingBox">
@@ -36,92 +40,94 @@
 
 <header class="mv-header" data-hero="header">
   <div class="mv-head">
-    <a class="mv-logo" href="{{ route('home') }}" aria-label="menuvilla — Ana sayfa">
+    <a class="mv-logo" href="{{ route('home') }}" aria-label="{{ __('landing.header.logo_aria') }}">
       <img src="{{ asset('logo/logo-wordmark.svg') }}" alt="" width="148" height="34">
     </a>
-    <nav class="mv-sections" aria-label="Bölümler">
+    <nav class="mv-sections" aria-label="{{ __('landing.header.nav_aria') }}">
       <ul>
-        <li><a class="mv-bar-link" href="#nasil-calisir">Nasıl çalışır</a></li>
-        <li><a class="mv-bar-link" href="#temalar">Temalar</a></li>
-        <li><a class="mv-bar-link" href="#ozellikler">Özellikler</a></li>
+        <li><a class="mv-bar-link" href="#nasil-calisir">{{ __('landing.header.nav_how') }}</a></li>
+        <li><a class="mv-bar-link" href="#temalar">{{ __('landing.header.nav_themes') }}</a></li>
+        <li><a class="mv-bar-link" href="#ozellikler">{{ __('landing.header.nav_features') }}</a></li>
+        <li><a class="mv-bar-link" href="#fiyatlandirma">{{ __('landing.header.nav_pricing') }}</a>
       </ul>
     </nav>
-    <nav class="mv-actions" aria-label="Hesap işlemleri">
+    <nav class="mv-actions" aria-label="{{ __('landing.header.account_aria') }}">
       <ul>
-        <li><a class="mv-btn mv-btn-login mv-btn-compact" href="{{ route('find-business') }}">Giriş yap</a></li>
-        <li><a class="mv-btn mv-btn-primary mv-btn-compact" href="{{ route('register') }}">Kayıt ol</a></li>
+        <li><a class="mv-btn mv-btn-login mv-btn-compact" href="{{ route('find-business') }}">{{ __('landing.header.login') }}</a></li>
+        <li><a class="mv-btn mv-btn-primary mv-btn-compact" href="{{ route('register') }}">{{ __('landing.header.register') }}</a></li>
       </ul>
     </nav>
+    @include('partials.locale-switcher', ['variant' => 'landing'])
   </div>
 </header>
 
 <main id="icerik" tabindex="-1">
   <section class="mv-hero" aria-labelledby="mv-h1">
     <div class="mv-hero-copy">
-      <h1 id="mv-h1"><span class="mv-hero-line" data-hero="line1">Masadan</span><span class="mv-hero-line" data-hero="line2">ekrana.</span></h1>
+      <h1 id="mv-h1"><span class="mv-hero-line" data-hero="line1">{{ __('landing.hero.line1') }}</span><span class="mv-hero-line" data-hero="line2">{{ __('landing.hero.line2') }}</span></h1>
       <svg class="mv-underline" data-hero="underline" viewBox="0 0 320 24" aria-hidden="true" focusable="false">
         <path d="M6 15 C 90 7, 230 7, 314 13" fill="none" stroke="#C5F36B" stroke-width="9" stroke-linecap="round"/>
       </svg>
-      <p class="mv-lead" data-hero="lead">Kafe ve restoranlar için modern, işletmenize özel dijital menü.</p>
+      <p class="mv-lead" data-hero="lead">{{ __('landing.hero.lead') }}</p>
       <div class="mv-hero-cta" data-hero="cta">
-        <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">Menünüzü oluşturun
+        <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">{{ __('landing.hero.cta_primary') }}
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="mv-btn mv-btn-outline mv-btn-lg" href="#nasil-calisir">Nasıl çalışır?</a>
+        <a class="mv-btn mv-btn-outline mv-btn-lg" href="#nasil-calisir">{{ __('landing.hero.cta_secondary') }}</a>
       </div>
       <ul class="mv-micro" data-hero="micro">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>Basılı kod aynı kalır</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Panelden güncellenir</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>On hazır tema</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>{{ __('landing.hero.micro1') }}</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ __('landing.hero.micro2') }}</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>{{ __('landing.hero.micro3') }}</li>
       </ul>
     </div>
     <div class="mv-hero-photo">
       <picture>
         <source media="(max-width: 899px)" srcset="{{ asset('landing/approved/hero-small.webp') }}">
-        <img src="{{ asset('landing/approved/hero.webp') }}" data-hero="photo" alt="Örnek kafe masası düzeni — QR kod canlı menüye yönlendirmez" width="1600" height="923" sizes="(min-width: 900px) 60vw, 100vw" loading="eager" fetchpriority="high" decoding="async">
+        <img src="{{ asset('landing/approved/hero.webp') }}" data-hero="photo" alt="{{ __('landing.hero_photo_alt') }}" width="1600" height="923" sizes="(min-width: 900px) 60vw, 100vw" loading="eager" fetchpriority="high" decoding="async">
       </picture>
-      <p class="mv-demo-tag">Örnek düzen</p>
+      <p class="mv-demo-tag">{{ __('landing.demo_tag') }}</p>
     </div>
   </section>
 
   <section class="mv-steps" id="nasil-calisir" aria-labelledby="mv-h2-nasil">
     <div class="mv-steps-grid">
       <div class="mv-steps-intro" data-mv-reveal="block">
-        <p class="mv-eyebrow">Nasıl çalışır?</p>
-        <h2 id="mv-h2-nasil">Üç adımda menünüz hazır.</h2>
-        <p>Kaydınızı oluşturun, menünüzü girin, QR kodunuzu yerleştirin.</p>
+        <p class="mv-eyebrow">{{ __('landing.steps.eyebrow') }}</p>
+        <h2 id="mv-h2-nasil">{{ __('landing.steps.title') }}</h2>
+        <p>{{ __('landing.steps.lead') }}</p>
       </div>
       <ol class="mv-step-cards" data-mv-reveal="steps">
         <li class="mv-step">
           <span class="mv-step-arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="mv-step-media">
-            <img class="mv-step-photo" src="{{ asset('landing/real/step-kayit.webp') }}" srcset="{{ asset('landing/real/step-kayit-small.webp') }} 480w, {{ asset('landing/real/step-kayit.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="Örnek işletme kayıt ekranı: İşletme oluştur formu" width="680" height="340" loading="lazy" decoding="async">
+            <img class="mv-step-photo" src="{{ asset('landing/real/step-kayit.webp') }}" srcset="{{ asset('landing/real/step-kayit-small.webp') }} 480w, {{ asset('landing/real/step-kayit.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="{{ __('landing.steps.step1_img_alt') }}" width="680" height="340" loading="lazy" decoding="async">
             <span class="mv-num" aria-hidden="true">1</span>
           </div>
           <div class="mv-step-body">
-            <h3>İşletmenizi kaydedin.</h3>
-            <p>Adınızı ve size özel adresinizi oluşturun; kaydınız tamamlanınca paneliniz açılır.</p>
+            <h3>{{ __('landing.steps.step1_title') }}</h3>
+            <p>{{ __('landing.steps.step1_text') }}</p>
           </div>
         </li>
         <li class="mv-step">
           <span class="mv-step-arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="mv-step-media">
-            <img class="mv-step-photo" src="{{ asset('landing/real/step-menu.webp') }}" srcset="{{ asset('landing/real/step-menu-small.webp') }} 480w, {{ asset('landing/real/step-menu.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="Örnek menü yönetimi ekranı: ürün, fiyat ve Tükendi durumu" width="680" height="340" loading="lazy" decoding="async">
+            <img class="mv-step-photo" src="{{ asset('landing/real/step-menu.webp') }}" srcset="{{ asset('landing/real/step-menu-small.webp') }} 480w, {{ asset('landing/real/step-menu.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="{{ __('landing.steps.step2_img_alt') }}" width="680" height="340" loading="lazy" decoding="async">
             <span class="mv-num" aria-hidden="true">2</span>
           </div>
           <div class="mv-step-body">
-            <h3>Menünüzü oluşturun.</h3>
-            <p>Kategori, ürün, fotoğraf, fiyat ve “Tükendi” durumunu panelden düzenleyin.</p>
+            <h3>{{ __('landing.steps.step2_title') }}</h3>
+            <p>{{ __('landing.steps.step2_text') }}</p>
           </div>
         </li>
         <li class="mv-step">
           <div class="mv-step-media">
-            <img class="mv-step-photo" src="{{ asset('landing/real/step-qr.webp') }}" srcset="{{ asset('landing/real/step-qr-small.webp') }} 480w, {{ asset('landing/real/step-qr.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="Örnek QR kodu ekranı: menü adresi ve indirilebilir kod" width="680" height="340" loading="lazy" decoding="async">
+            <img class="mv-step-photo" src="{{ asset('landing/real/step-qr.webp') }}" srcset="{{ asset('landing/real/step-qr-small.webp') }} 480w, {{ asset('landing/real/step-qr.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="{{ __('landing.steps.step3_img_alt') }}" width="680" height="340" loading="lazy" decoding="async">
             <span class="mv-num" aria-hidden="true">3</span>
           </div>
           <div class="mv-step-body">
-            <h3>QR kodunuzu paylaşın.</h3>
-            <p>Kodunuzu PNG ya da SVG olarak indirip masaya ve girişe yerleştirin.</p>
+            <h3>{{ __('landing.steps.step3_title') }}</h3>
+            <p>{{ __('landing.steps.step3_text') }}</p>
           </div>
         </li>
       </ol>
@@ -132,18 +138,18 @@
     <div class="mv-band">
       <div class="mv-band-grid">
         <div class="mv-band-copy" data-mv-reveal="block">
-          <p class="mv-eyebrow mv-eyebrow-dark">İşletme paneli</p>
-          <h2 id="mv-h2-panel">Menünüz sizin kontrolünüzde.</h2>
+          <p class="mv-eyebrow mv-eyebrow-dark">{{ __('landing.showcase.eyebrow') }}</p>
+          <h2 id="mv-h2-panel">{{ __('landing.showcase.title') }}</h2>
           <svg class="mv-underline mv-underline-sm" viewBox="0 0 320 24" aria-hidden="true" focusable="false">
             <path d="M6 15 C 90 7, 230 7, 314 13" fill="none" stroke="#C5F36B" stroke-width="9" stroke-linecap="round"/>
           </svg>
-          <p>Fiyat, fotoğraf ve durum değişir; masadaki kod değişmez.</p>
+          <p>{{ __('landing.showcase.lead') }}</p>
           <ul class="mv-checks">
-            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Ürün ve kategori</strong> — ürün ve kategorileri panelden yönetin.</span></li>
-            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Fiyat ve “Tükendi”</strong> — durumu anında güncellenir.</span></li>
-            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Ürün fotoğrafları</strong> — her ürüne görsel ekleyin.</span></li>
-            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>Profil ve sayfalar</strong> — işletme profili ve tanıtım sayfaları.</span></li>
-            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>QR kodu</strong> — PNG ya da SVG olarak indirin.</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>{{ __('landing.showcase.check1_title') }}</strong> — {{ __('landing.showcase.check1_text') }}</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>{{ __('landing.showcase.check2_title') }}</strong> — {{ __('landing.showcase.check2_text') }}</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>{{ __('landing.showcase.check3_title') }}</strong> — {{ __('landing.showcase.check3_text') }}</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>{{ __('landing.showcase.check4_title') }}</strong> — {{ __('landing.showcase.check4_text') }}</span></li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span><strong>{{ __('landing.showcase.check5_title') }}</strong> — {{ __('landing.showcase.check5_text') }}</span></li>
           </ul>
         </div>
         <div class="mv-device" data-mv-reveal="device">
@@ -160,7 +166,7 @@
               <line x1="20" y1="74" x2="50" y2="72"/>
             </g>
           </svg>
-          <div class="mv-tablet" role="img" aria-label="Örnek yönetim paneli: menü yönetimi, ürünler, fiyatlar ve Tükendi durumu">
+          <div class="mv-tablet" role="img" aria-label="{{ __('landing.showcase.device_aria') }}">
             <img src="{{ asset('landing/real/showcase-panel.webp') }}" srcset="{{ asset('landing/real/showcase-panel-small.webp') }} 640w, {{ asset('landing/real/showcase-panel.webp') }} 1280w" sizes="(min-width: 1120px) 850px, (min-width: 700px) calc(100vw - 100px), 320px" alt="" width="1280" height="889" loading="lazy" decoding="async">
           </div>
         </div>
@@ -173,29 +179,31 @@
     @include('platform.landing._gallery')
   </section>
 
-  <section class="mv-benefits" id="ozellikler" aria-label="Öne çıkan özellikler">
-    <h2 class="mv-sr" id="mv-h2-ozellik">Öne çıkan özellikler</h2>
+  <section class="mv-benefits" id="ozellikler" aria-label="{{ __('landing.benefits.section_aria') }}">
+    <h2 class="mv-sr" id="mv-h2-ozellik">{{ __('landing.benefits.section_aria') }}</h2>
     <ul class="mv-benefit-row" data-mv-reveal="benefits">
       <li>
         <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>
-        <div><h3>Her masada erişim.</h3><p>Misafir QR kodu okutur, menü anında açılır.</p></div>
+        <div><h3>{{ __('landing.benefits.title1') }}</h3><p>{{ __('landing.benefits.text1') }}</p></div>
       </li>
       <li>
         <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 4.9L19 9l-3.6 3.4.9 5.1-4.3-2.5-4.3 2.5.9-5.1L4 9l4.8-1.1z"/></svg></span>
-        <div><h3>Kendi tarzınız.</h3><p>On hazır temadan size uyanı seçin.</p></div>
+        <div><h3>{{ __('landing.benefits.title2') }}</h3><p>{{ __('landing.benefits.text2') }}</p></div>
       </li>
       <li>
         <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></span>
-        <div><h3>Daima güncel.</h3><p>Fiyat ve durumu panelden değiştirin.</p></div>
+        <div><h3>{{ __('landing.benefits.title3') }}</h3><p>{{ __('landing.benefits.text3') }}</p></div>
       </li>
       <li>
         <span class="mv-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="13" height="9" rx="1.5"/><path d="M6 17.5h8M9 13.5v4M17 9.5l3 0a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z"/></svg></span>
-        <div><h3>Tüm cihazlarda.</h3><p>Menü telefonda ve bilgisayarda okunur.</p></div>
+        <div><h3>{{ __('landing.benefits.title4') }}</h3><p>{{ __('landing.benefits.text4') }}</p></div>
       </li>
     </ul>
   </section>
 
   @include('platform.landing._clarity')
+
+  @include('platform.landing._pricing')
 
   <section class="mv-cta" aria-labelledby="mv-h2-cta">
     <div class="mv-cta-band" data-mv-reveal="cta">
@@ -203,15 +211,15 @@
         <img src="{{ asset('landing/approved/food.webp') }}" alt="" width="600" height="600" loading="lazy" decoding="async">
       </div>
       <div class="mv-cta-copy">
-        <h2 id="mv-h2-cta">Menünüzü bugün dijitale taşıyın.</h2>
-        <p>Kaydınızı oluşturun, menünüzü girin, QR kodunuzu yerleştirin.</p>
+        <h2 id="mv-h2-cta">{{ __('landing.cta.title') }}</h2>
+        <p>{{ __('landing.cta.text') }}</p>
       </div>
       <div class="mv-scan">
         <span class="mv-scan-corner mv-sc-tl" aria-hidden="true"></span>
         <span class="mv-scan-corner mv-sc-tr" aria-hidden="true"></span>
         <span class="mv-scan-corner mv-sc-bl" aria-hidden="true"></span>
         <span class="mv-scan-corner mv-sc-br" aria-hidden="true"></span>
-        <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">Hemen kayıt ol
+        <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">{{ __('landing.cta.button') }}
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
       </div>
@@ -221,16 +229,17 @@
 
 <footer class="mv-footer">
   <div class="mv-footer-inner">
-    <a class="mv-footer-brand" href="#top" aria-label="menuvilla — Yeni nesil menü, başa dön">
+    <a class="mv-footer-brand" href="#top" aria-label="{{ __('landing.footer.brand_aria') }}">
       <img src="{{ asset('logo/logo-primary.svg') }}" alt="" width="180" height="68" loading="lazy" decoding="async">
     </a>
-    <p class="mv-footer-desc">Kafe ve restoranlar için QR menü.</p>
+    <p class="mv-footer-desc">{{ __('landing.footer.desc') }}</p>
     <ul class="mv-footer-links">
-      <li><a href="#nasil-calisir">Nasıl çalışır</a></li>
-      <li><a href="#temalar">Temalar</a></li>
-      <li><a href="#ozellikler">Özellikler</a></li>
+      <li><a href="#nasil-calisir">{{ __('landing.header.nav_how') }}</a></li>
+      <li><a href="#temalar">{{ __('landing.header.nav_themes') }}</a></li>
+      <li><a href="#ozellikler">{{ __('landing.header.nav_features') }}</a></li>
+      <li><a href="#fiyatlandirma">{{ __('landing.header.nav_pricing') }}</a></li>
     </ul>
-    <p class="mv-footer-year">© {{ now()->year }} menuvilla — Yeni nesil menü</p>
+    <p class="mv-footer-year">{{ __('landing.footer.tagline', ['year' => now()->year]) }}</p>
   </div>
 </footer>
 </body>

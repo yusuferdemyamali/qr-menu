@@ -1,0 +1,62 @@
+<?php
+
+return [
+    'failed' => 'These credentials do not match our records.',
+    'password' => 'Password',
+    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+
+    'business_not_found' => 'No active business is registered at this address.',
+    'slug_taken' => 'This address is already taken; choose another one.',
+    'slug_reserved' => 'This address is reserved by the system; choose another one.',
+    'email_taken' => 'An account already exists for this email.',
+
+    // React owner/guest page copy (i18n Phase 01, frontend lane). Flat keys
+    // by design: the pages call t('key') inside useTranslation('auth').
+    // NOTE: `password` here is the field label. The backend never reads
+    // auth.password (failures use auth.failed; rules use validation.*),
+    // verified by grep — the Laravel-default incorrect-password message is
+    // intentionally not referenced by our custom auth stack.
+    'back_to_login' => 'Back to login',
+    'business_name' => 'Business name',
+    'business_name_help' => 'The name shown on the menu.',
+    'continue_to_login' => 'Continue to login',
+    'create_business' => 'Create business',
+    'creating' => 'Creating',
+    'email' => 'Email',
+    'find_description' => 'Enter your address and we’ll take you to your login screen.',
+    'find_title' => 'Find your business',
+    'forgot_description' => 'Get a reset link for your :name account.',
+    'forgot_password' => 'Forgot password',
+    'forgot_title' => 'Forgot password',
+    'go_to_login' => 'Go to login',
+    'know_address' => 'Know your address?',
+    'logging_in' => 'Logging in',
+    'login' => 'Log in',
+    'login_description' => 'Log in to your dashboard at this address.',
+    'login_title' => 'Log in to :name',
+    'name' => 'Your name',
+    'name_help' => 'You register as the business owner.',
+    'new_password' => 'New password',
+    'new_password_confirmation' => 'New password (confirm)',
+    'no_account_yet' => 'Don’t have an account yet?',
+    'password_confirmation' => 'Password (confirm)',
+    'password_min' => 'At least 12 characters.',
+    'platform_description' => 'Log in with your platform account to view businesses and manage their status.',
+    'platform_title' => 'Platform login',
+    'preselected_note' => '— registration is free and completes instantly. Plan selection happens in the dashboard after registration; no payment is taken and no plan is activated on this page.',
+    'preselected_plan' => 'Your selected plan: :package (:cycle)',
+    'redirecting' => 'Redirecting',
+    'register_description' => 'Choose your business address and create your owner account.',
+    'register_title' => 'Create business',
+    'reset_description' => 'Enter a new password for your :name account.',
+    'reset_title' => 'Set a new password',
+    'saving' => 'Saving',
+    'send_reset_link' => 'Send reset link',
+    'sending' => 'Sending',
+    'slug' => 'Web address',
+    'slug_help' => '3 to 40 characters: lowercase letters, digits and hyphens. No leading or trailing hyphen. This address cannot be changed later. Final version:',
+    'slug_help_short' => 'The part before the dot is enough:',
+    'slug_placeholder' => 'your-address',
+    'update_password' => 'Update password',
+    'your_address' => 'Your web address',
+];

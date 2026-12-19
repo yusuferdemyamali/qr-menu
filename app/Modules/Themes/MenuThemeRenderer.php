@@ -29,13 +29,19 @@ final class MenuThemeRenderer
      */
     public static function render(?array $previewResolved = null, bool $isPreview = false, ?array $menuOverride = null, bool $isDemoPreview = false): View
     {
-        $resolved = $previewResolved ?? ThemeSettings::current();
+        // Public path: entitled resolution (a stored theme outside the
+        // tenant's package renders as the default theme, never leaks).
+        // Preview path: the per-field override renders read-only demo,
+        // locked themes included — never persisted (the update path that
+        // persists is gated separately).
+        $resolved = $previewResolved ?? ThemeSettings::currentEntitled();
 
         return view('public.menu', [
             'menu' => $menuOverride ?? BusinessMenuReader::forCurrent()->toArray(),
             'theme' => ThemeSettings::themePayload($resolved, $isPreview),
             'navigation' => PageNavigationReader::forCurrent(),
             'is_demo_preview' => $isDemoPreview,
+            'show_branding' => ThemeSettings::brandingVisible(TenantContext::require()),
         ]);
     }
 

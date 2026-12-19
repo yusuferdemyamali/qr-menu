@@ -11,10 +11,12 @@ use App\Modules\Tenancy\Models\Tenant;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 class MenuManagementTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as protected traitSetUp;
     }
@@ -35,7 +37,9 @@ class MenuManagementTest extends TestCase
     public function test_guest_and_foreign_owner_cannot_open_menu(): void
     {
         $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $login = 'http://acme.'.config('app.base_domain').'/yonetim/giris';
 
         $this->get($this->menuUrl('acme'))->assertRedirect($login);
@@ -45,6 +49,7 @@ class MenuManagementTest extends TestCase
     public function test_index_renders_contract_props(): void
     {
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
         $this->postTenant($this->tenantHost('acme', '/yonetim/giris'), [
             'email' => $made['owner']->email,
             'password' => 'dogru-sifre-123',
@@ -64,7 +69,9 @@ class MenuManagementTest extends TestCase
     public function test_owner_creates_category_with_303_and_flash(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $other = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $response = $this->actingAs($made['owner'])
             ->post($this->menuUrl('acme', '/yonetim/menu/kategoriler'), [
@@ -74,7 +81,7 @@ class MenuManagementTest extends TestCase
 
         $response->assertStatus(303);
         $response->assertRedirect('/yonetim/menu');
-        $response->assertSessionHas('status', 'Kategori eklendi.');
+        $response->assertSessionHas('status', 'Category added.');
 
         $made['tenant']->makeCurrent();
 
@@ -99,7 +106,9 @@ class MenuManagementTest extends TestCase
     public function test_two_tenants_can_reuse_the_same_category_name(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $this->actingAs($madeA['owner'])
             ->post($this->menuUrl('acme', '/yonetim/menu/kategoriler'), ['name' => 'Kahvaltı'])
@@ -123,6 +132,7 @@ class MenuManagementTest extends TestCase
     public function test_category_validation_rejects_blank_long_and_forged_tenant(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $this->actingAs($made['owner'])
             ->post($this->menuUrl('acme', '/yonetim/menu/kategoriler'), ['name' => '   '])
@@ -151,7 +161,9 @@ class MenuManagementTest extends TestCase
     public function test_category_show_update_and_isolation(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $categoryA = $this->ownedCategory($madeA, 'Tatlılar');
         $categoryB = $this->ownedCategory($madeB, 'Yabancı');
@@ -185,7 +197,7 @@ class MenuManagementTest extends TestCase
                 'is_visible' => false,
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Kategori güncellendi.');
+            ->assertSessionHas('status', 'Category updated.');
 
         $fresh = $categoryA->fresh();
         $this->assertSame('Serinletici Tatlılar', $fresh->name);
@@ -195,6 +207,7 @@ class MenuManagementTest extends TestCase
     public function test_category_delete_is_refused_while_products_exist(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Ana Yemekler');
         $this->ownedProduct($made, $category, 'Kebap', '120.00');
 
@@ -210,7 +223,7 @@ class MenuManagementTest extends TestCase
         $this->actingAs($made['owner'])
             ->delete($this->menuUrl('acme', "/yonetim/menu/kategoriler/{$empty->getKey()}"))
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Kategori silindi.');
+            ->assertSessionHas('status', 'Category deleted.');
 
         $this->assertNull($empty->fresh());
     }
@@ -218,7 +231,9 @@ class MenuManagementTest extends TestCase
     public function test_category_reorder_persists_and_rejects_bad_permutations(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $one = $this->ownedCategory($madeA, 'Bir');
         $two = $this->ownedCategory($madeA, 'İki');
@@ -229,7 +244,7 @@ class MenuManagementTest extends TestCase
                 'ids' => [$two->getKey(), $one->getKey()],
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Kategori sıralaması kaydedildi.');
+            ->assertSessionHas('status', 'Category order saved.');
 
         $this->assertSame(0, (int) $two->fresh()->sort_order);
         $this->assertSame(1, (int) $one->fresh()->sort_order);
@@ -282,6 +297,7 @@ class MenuManagementTest extends TestCase
     public function test_product_create_normalizes_valid_prices(string $input, string $stored): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'İçecekler');
 
         $this->actingAs($made['owner'])
@@ -291,7 +307,7 @@ class MenuManagementTest extends TestCase
                 'price' => $input,
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Ürün eklendi.');
+            ->assertSessionHas('status', 'Product added.');
 
         $made['tenant']->makeCurrent();
 
@@ -332,6 +348,7 @@ class MenuManagementTest extends TestCase
     public function test_product_create_rejects_invalid_prices(mixed $input): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'İçecekler');
 
         $this->actingAs($made['owner'])
@@ -354,7 +371,9 @@ class MenuManagementTest extends TestCase
     public function test_product_rejects_foreign_category_and_forbidden_fields(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $foreign = $this->ownedCategory($madeB, 'Yabancı');
 
         $this->actingAs($madeA['owner'])
@@ -390,7 +409,9 @@ class MenuManagementTest extends TestCase
     public function test_product_show_update_delete_and_isolation(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $categoryA = $this->ownedCategory($madeA, 'Tatlılar');
         $productA = $this->ownedProduct($madeA, $categoryA, 'Sütlaç', '25.00');
@@ -434,7 +455,7 @@ class MenuManagementTest extends TestCase
                 'is_available' => false,
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Ürün güncellendi.');
+            ->assertSessionHas('status', 'Product updated.');
 
         $fresh = $productA->fresh();
         $this->assertSame('Fırın Sütlaç', $fresh->name);
@@ -455,7 +476,7 @@ class MenuManagementTest extends TestCase
         $this->actingAs($madeA['owner'])
             ->delete($this->menuUrl('acme', "/yonetim/menu/urunler/{$productA->getKey()}"))
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Ürün silindi.');
+            ->assertSessionHas('status', 'Product deleted.');
 
         $this->assertNull($productA->fresh());
     }
@@ -463,6 +484,7 @@ class MenuManagementTest extends TestCase
     public function test_product_reorder_persists_within_category(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Kebaplar');
         $other = $this->ownedCategory($made, 'Pideler');
 
@@ -476,7 +498,7 @@ class MenuManagementTest extends TestCase
                 'ids' => [$two->getKey(), $one->getKey()],
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Ürün sıralaması kaydedildi.');
+            ->assertSessionHas('status', 'Product order saved.');
 
         $this->assertSame(0, (int) $two->fresh()->sort_order);
         $this->assertSame(1, (int) $one->fresh()->sort_order);
@@ -501,6 +523,7 @@ class MenuManagementTest extends TestCase
     public function test_index_orders_products_by_category_then_product_order(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $second = $this->ownedCategory($made, 'İkinci');
         $first = $this->ownedCategory($made, 'Birinci');
@@ -538,6 +561,7 @@ class MenuManagementTest extends TestCase
     public function test_reader_filters_hidden_rows_and_formats_turkish_price(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $visible = $this->ownedCategory($made, 'Görünür');
         $hiddenCategory = $this->ownedCategory($made, 'Gizli', false);
@@ -576,6 +600,7 @@ class MenuManagementTest extends TestCase
     public function test_reader_reports_empty_menu_without_demo_products(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
 
         $made['tenant']->makeCurrent();
 

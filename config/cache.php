@@ -19,6 +19,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Rate Limiter Store
+    |--------------------------------------------------------------------------
+    |
+    | Security-critical throttle state is deliberately kept OFF the volatile
+    | cache store: a Redis outage must never bypass (or 500) authentication
+    | throttles. The limiter defaults to the database store (bounded load:
+    | only throttled requests touch it). A redis->database failover store is
+    | deliberately NOT offered: the two stores keep independent counters, so
+    | a failover mid-window resets the effective throttle budget exactly when
+    | the system is degraded.
+    |
+    */
+
+    'limiter' => env('CACHE_LIMITER_STORE', 'database'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------
     |

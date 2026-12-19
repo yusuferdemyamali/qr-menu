@@ -12,6 +12,8 @@
 /resources/js/wayfinder
 /vendor
 .DS_Store
+__pycache__/
+*.pyc
 .env
 .env.*
 !.env.example

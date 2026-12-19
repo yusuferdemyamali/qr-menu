@@ -131,6 +131,21 @@ return [
             'handler' => NullHandler::class,
         ],
 
+        // Bounded security-event trail (auth successes/failures, lockouts,
+        // password resets). Events carry ids only — never credentials,
+        // tokens or emails. Goes to stderr in containers like the default
+        // production channel; raise/lower via LOG_SECURITY_LEVEL.
+        'security' => [
+            'driver' => 'monolog',
+            'level' => env('LOG_SECURITY_LEVEL', 'info'),
+            'handler' => StreamHandler::class,
+            'handler_with' => [
+                'stream' => 'php://stderr',
+            ],
+            'formatter' => env('LOG_STDERR_FORMATTER'),
+            'processors' => [PsrLogMessageProcessor::class],
+        ],
+
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],

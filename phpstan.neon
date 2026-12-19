@@ -20,6 +20,7 @@ parameters:
         - tests/Feature/Themes
         - tests/Feature/PlatformAdmin
         - tests/Feature/Hardening
+        - tests/Feature/Subscriptions
         - tests/Feature/Phase02AdversarialTest.php
         - tests/Support
 

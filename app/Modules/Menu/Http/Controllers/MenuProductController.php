@@ -8,9 +8,13 @@ use App\Modules\Menu\Models\Product;
 use App\Modules\Menu\Support\CalorieInput;
 use App\Modules\Menu\Support\PriceInput;
 use App\Modules\Menu\Support\ProductAllergens;
+use App\Modules\Subscriptions\Enums\ResourceKey;
+use App\Modules\Subscriptions\Services\QuotaService;
 use App\Modules\Tenancy\Models\Tenant;
 use App\Modules\Tenancy\TenantContext;
+use App\Shared\Media\TenantMediaLedger;
 use App\Shared\Media\TenantMediaStorage;
+use App\Shared\Media\TenantStorageQuota;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -68,7 +72,7 @@ class MenuProductController
                 "max:{$nameMax}",
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (is_string($value) && trim($value) === '') {
-                        $fail('Ürün adı boş olamaz.');
+                        $fail(__('validation.product.name_blank'));
                     }
                 },
             ],
@@ -86,7 +90,7 @@ class MenuProductController
                     }
 
                     if (! is_array($value) || ! array_is_list($value)) {
-                        $fail('Alerjen bilgisi geçersiz.');
+                        $fail(__('validation.product.allergens_invalid'));
                     }
                 },
             ],
@@ -103,7 +107,7 @@ class MenuProductController
                     }
 
                     if (CalorieInput::normalize($value) === null) {
-                        $fail('Geçerli bir kalori değeri girin (ör. 250 veya 250,50).');
+                        $fail(__('validation.product.calorie_invalid'));
                     }
                 },
             ],
@@ -111,7 +115,7 @@ class MenuProductController
                 'required',
                 function (string $attribute, mixed $value, \Closure $fail): void {
                     if (PriceInput::normalize($value) === null) {
-                        $fail('Geçerli bir fiyat girin (ör. 12,50).');
+                        $fail(__('validation.product.price_invalid'));
                     }
                 },
             ],
@@ -137,34 +141,34 @@ class MenuProductController
     private function messages(): array
     {
         return [
-            'category_id.required' => 'Kategori seçimi zorunludur.',
-            'category_id.integer' => 'Kategori seçimi geçersiz.',
-            'category_id.exists' => 'Seçilen kategori geçersiz.',
-            'name.required' => 'Ürün adı zorunludur.',
-            'name.string' => 'Ürün adı metin olmalıdır.',
-            'name.max' => 'Ürün adı en fazla 160 karakter olabilir.',
-            'description.string' => 'Açıklama metin olmalıdır.',
-            'description.max' => 'Açıklama en fazla 2000 karakter olabilir.',
-            'ingredients.string' => 'İçindekiler metin olmalıdır.',
-            'ingredients.max' => 'İçindekiler en fazla 2000 karakter olabilir.',
-            'allergens.array' => 'Alerjen bilgisi geçersiz.',
-            'allergens.max' => 'En fazla 14 alerjen seçilebilir.',
-            'allergens.*.required' => 'Alerjen seçimi geçersiz.',
-            'allergens.*.string' => 'Alerjen seçimi geçersiz.',
-            'allergens.*.in' => 'Seçilen alerjen geçersiz.',
-            'price.required' => 'Fiyat zorunludur.',
-            'sort_order.integer' => 'Sıralama sayı olmalıdır.',
-            'sort_order.min' => 'Sıralama 0 veya daha büyük olmalıdır.',
-            'sort_order.max' => 'Sıralama çok büyük.',
-            'is_visible.boolean' => 'Geçersiz görünürlük seçimi.',
-            'is_available.boolean' => 'Geçersiz stok seçimi.',
-            'image.file' => 'Görsel geçerli bir dosya olmalıdır.',
-            'image.image' => 'Görsel geçerli bir görsel dosyası olmalıdır.',
-            'image.mimes' => 'Görsel yalnızca JPG, PNG veya WebP olabilir.',
-            'image.extensions' => 'Görsel dosya uzantısı jpg, jpeg, png veya webp olmalıdır.',
-            'image.dimensions' => 'Görsel en fazla 4096x4096 piksel olabilir.',
-            'image.max' => 'Görsel dosyası en fazla 2 MB olabilir.',
-            'remove_image.boolean' => 'Geçersiz seçim.',
+            'category_id.required' => __('validation.product.category_required'),
+            'category_id.integer' => __('validation.product.category_integer'),
+            'category_id.exists' => __('validation.product.category_exists'),
+            'name.required' => __('validation.product.name_required'),
+            'name.string' => __('validation.product.name_string'),
+            'name.max' => __('validation.product.name_max'),
+            'description.string' => __('validation.product.description_string'),
+            'description.max' => __('validation.product.description_max'),
+            'ingredients.string' => __('validation.product.ingredients_string'),
+            'ingredients.max' => __('validation.product.ingredients_max'),
+            'allergens.array' => __('validation.product.allergens_array'),
+            'allergens.max' => __('validation.product.allergens_max'),
+            'allergens.*.required' => __('validation.product.allergen_required'),
+            'allergens.*.string' => __('validation.product.allergen_string'),
+            'allergens.*.in' => __('validation.product.allergen_in'),
+            'price.required' => __('validation.product.price_required'),
+            'sort_order.integer' => __('validation.product.sort_integer'),
+            'sort_order.min' => __('validation.product.sort_min'),
+            'sort_order.max' => __('validation.product.sort_max'),
+            'is_visible.boolean' => __('validation.product.visibility_invalid'),
+            'is_available.boolean' => __('validation.product.availability_invalid'),
+            'image.file' => __('validation.product.image_file'),
+            'image.image' => __('validation.product.image_image'),
+            'image.mimes' => __('validation.product.image_mimes'),
+            'image.extensions' => __('validation.product.image_extensions'),
+            'image.dimensions' => __('validation.product.image_dimensions'),
+            'image.max' => __('validation.product.image_max'),
+            'remove_image.boolean' => __('validation.product.remove_boolean'),
         ];
     }
 
@@ -174,7 +178,7 @@ class MenuProductController
 
         foreach (self::PROHIBITED as $field) {
             if ($request->has($field)) {
-                $forbidden[$field] = 'Bu alan değiştirilemez.';
+                $forbidden[$field] = __('validation.forbidden');
             }
         }
 
@@ -183,7 +187,7 @@ class MenuProductController
         }
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, QuotaService $quotas): RedirectResponse
     {
         $this->rejectProhibited($request);
 
@@ -195,7 +199,7 @@ class MenuProductController
 
         if ($request->hasFile('image') && $request->boolean('remove_image')) {
             throw ValidationException::withMessages([
-                'image' => 'Yeni görsel yüklerken kaldırma işaretini kaldırın.',
+                'image' => __('validation.product.image_conflict'),
             ]);
         }
 
@@ -203,9 +207,26 @@ class MenuProductController
             ? $this->stageOrFail($request, $tenantId)
             : null;
 
+        // Server-side size of the staged file (never client-reported).
+        $newBytes = $staged !== null ? TenantMediaLedger::sizeOf($staged) : 0;
+
         try {
-            DB::transaction(function () use ($validated, $tenantId, $staged): void {
-                Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+            DB::transaction(function () use ($validated, $tenantId, $staged, $quotas, $newBytes): void {
+                /** @var Tenant $locked */
+                $locked = Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+
+                // Quota check runs inside the tenant row lock: concurrent
+                // creates serialize here, so the count can never go stale
+                // and two racers cannot both slip under the limit.
+                $quotas->assertCanCreate($locked, ResourceKey::Products);
+
+                // Storage gate on the same lock: the ledger reserve below
+                // makes check+reserve atomic across concurrent uploads.
+                TenantStorageQuota::assertDelta($quotas, $locked, $newBytes);
+
+                if ($staged !== null) {
+                    TenantMediaLedger::record($tenantId, $staged, $newBytes);
+                }
 
                 // Re-check inside the lock: the category may have moved or a
                 // forged ID may have slipped past earlier validation.
@@ -247,7 +268,7 @@ class MenuProductController
 
             if (in_array($e->getCode(), ['23503', '23000'], true)) {
                 throw ValidationException::withMessages([
-                    'category_id' => 'Seçilen kategori geçersiz.',
+                    'category_id' => __('validation.product.category_invalid'),
                 ]);
             }
 
@@ -258,7 +279,7 @@ class MenuProductController
             throw $e;
         }
 
-        return redirect()->to('/yonetim/menu', 303)->with('status', 'Ürün eklendi.');
+        return redirect()->to('/yonetim/menu', 303)->with('status', __('notifications.product_created'));
     }
 
     // NOTE: {product} is read from the route explicitly because the {slug}
@@ -280,7 +301,7 @@ class MenuProductController
         return response()->json($this->row($product->fresh() ?? $product, $tenantId));
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, QuotaService $quotas): RedirectResponse
     {
         $this->rejectProhibited($request);
 
@@ -299,7 +320,7 @@ class MenuProductController
 
         if ($request->hasFile('image') && $request->boolean('remove_image')) {
             throw ValidationException::withMessages([
-                'image' => 'Yeni görsel yüklerken kaldırma işaretini kaldırın.',
+                'image' => __('validation.product.image_conflict'),
             ]);
         }
 
@@ -309,10 +330,14 @@ class MenuProductController
 
         $removeImage = $request->boolean('remove_image');
 
+        // Server-side size of the staged file (never client-reported).
+        $newBytes = $staged !== null ? TenantMediaLedger::sizeOf($staged) : 0;
+
         try {
             /** @var string|null $replaced */
-            $replaced = DB::transaction(function () use ($validated, $productId, $tenantId, $staged, $removeImage): ?string {
-                Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
+            $replaced = DB::transaction(function () use ($validated, $productId, $tenantId, $staged, $removeImage, $quotas, $newBytes): ?string {
+                /** @var Tenant $locked */
+                $locked = Tenant::query()->whereKey($tenantId)->lockForUpdate()->firstOrFail();
 
                 $fresh = Product::query()->whereKey($productId)->firstOrFail();
 
@@ -321,6 +346,15 @@ class MenuProductController
                 $oldImage = is_string($fresh->getAttribute('image_path'))
                     ? (string) $fresh->getAttribute('image_path')
                     : null;
+
+                // Net-delta gate on the tenant lock: a replace frees its
+                // old bytes for the new file; a pure removal needs no
+                // gate. Reserve the staged file in the same transaction.
+                $freedBytes = ($staged !== null || $removeImage) && $oldImage !== null
+                    ? TenantMediaLedger::sizeOf($oldImage)
+                    : 0;
+
+                TenantStorageQuota::assertDelta($quotas, $locked, $newBytes, $freedBytes);
 
                 $fresh->setAttribute('category_id', (int) $validated['category_id']);
                 $fresh->setAttribute('name', trim((string) $validated['name']));
@@ -361,6 +395,10 @@ class MenuProductController
                     $fresh->setAttribute('image_path', null);
                 }
 
+                if ($staged !== null) {
+                    TenantMediaLedger::record($tenantId, $staged, $newBytes);
+                }
+
                 $fresh->save();
 
                 return $oldImage;
@@ -370,7 +408,7 @@ class MenuProductController
 
             if (in_array($e->getCode(), ['23503', '23000'], true)) {
                 throw ValidationException::withMessages([
-                    'category_id' => 'Seçilen kategori geçersiz.',
+                    'category_id' => __('validation.product.category_invalid'),
                 ]);
             }
 
@@ -385,7 +423,7 @@ class MenuProductController
         // references it anymore. Deletion failure keeps the success.
         $this->deleteIfUnreferenced($replaced, $staged, $tenantId);
 
-        return redirect()->to('/yonetim/menu', 303)->with('status', 'Ürün güncellendi.');
+        return redirect()->to('/yonetim/menu', 303)->with('status', __('notifications.product_updated'));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -417,7 +455,7 @@ class MenuProductController
 
         $this->deleteIfUnreferenced($removed, null, $tenantId);
 
-        return redirect()->to('/yonetim/menu', 303)->with('status', 'Ürün silindi.');
+        return redirect()->to('/yonetim/menu', 303)->with('status', __('notifications.product_deleted'));
     }
 
     public function reorder(Request $request): RedirectResponse
@@ -435,14 +473,14 @@ class MenuProductController
             'ids' => ['required', 'array'],
             'ids.*' => ['required', 'integer', 'min:1'],
         ], [
-            'category_id.required' => 'Kategori seçimi zorunludur.',
-            'category_id.integer' => 'Kategori seçimi geçersiz.',
-            'category_id.exists' => 'Seçilen kategori geçersiz.',
-            'ids.required' => 'Sıralama için ürün listesi zorunludur.',
-            'ids.array' => 'Sıralama listesi geçersiz.',
-            'ids.*.required' => 'Sıralama listesi geçersiz.',
-            'ids.*.integer' => 'Sıralama listesi geçersiz.',
-            'ids.*.min' => 'Sıralama listesi geçersiz.',
+            'category_id.required' => __('validation.product.category_required'),
+            'category_id.integer' => __('validation.product.category_integer'),
+            'category_id.exists' => __('validation.product.category_exists'),
+            'ids.required' => __('validation.product.reorder_required'),
+            'ids.array' => __('validation.product.reorder_invalid'),
+            'ids.*.required' => __('validation.product.reorder_invalid'),
+            'ids.*.integer' => __('validation.product.reorder_invalid'),
+            'ids.*.min' => __('validation.product.reorder_invalid'),
         ]);
 
         $categoryId = (int) $validated['category_id'];
@@ -463,7 +501,7 @@ class MenuProductController
 
         if ($sortedIds !== $sortedCurrent || count($ids) !== count(array_unique($ids))) {
             throw ValidationException::withMessages([
-                'ids' => 'Sıralama, bu kategorideki ürünlerin tamamını ve yalnızca birer kez içermelidir.',
+                'ids' => __('validation.product.reorder_complete'),
             ]);
         }
 
@@ -475,7 +513,7 @@ class MenuProductController
             }
         });
 
-        return redirect()->to('/yonetim/menu', 303)->with('status', 'Ürün sıralaması kaydedildi.');
+        return redirect()->to('/yonetim/menu', 303)->with('status', __('notifications.product_reordered'));
     }
 
     /**
@@ -561,7 +599,7 @@ class MenuProductController
 
         if ($staged === null) {
             throw ValidationException::withMessages([
-                'image' => 'Görsel yüklenemedi, lütfen tekrar deneyin.',
+                'image' => __('validation.product.upload_failed'),
             ]);
         }
 
@@ -599,5 +637,11 @@ class MenuProductController
         if (! TenantMediaStorage::deleteProductOwned($oldPath, $tenantId)) {
             Log::warning('menu.product-image.delete_failed', ['tenant_id' => $tenantId]);
         }
+
+        // Reconcile the ledger to disk reality: gone frees the bytes, a
+        // still-present file (delete failure) keeps its row and frees
+        // nothing. Shared paths never reach here (early return above), so
+        // a double-referenced file is never double-freed.
+        TenantMediaLedger::sync($oldPath, $tenantId);
     }
 }

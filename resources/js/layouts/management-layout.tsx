@@ -1,5 +1,6 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import {
+    CreditCard,
     FileText,
     LayoutDashboard,
     Palette,
@@ -11,6 +12,8 @@ import type { FormEventHandler, ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import LanguageSwitcher from '@/components/language-switcher';
+import { useTranslation } from '@/lib/i18n/use-translation';
 import { cn } from '@/lib/utils';
 
 type ManagementLayoutProps = {
@@ -22,43 +25,57 @@ type ManagementLayoutProps = {
 const NAV = [
     {
         href: '/yonetim',
-        label: 'Genel Bakış',
+        key: 'overview',
+        fallback: 'Genel Bakış',
         icon: LayoutDashboard,
         match: (url: string) => url === '/yonetim',
     },
     {
         href: '/yonetim/menu',
-        label: 'Menü Yönetimi',
+        key: 'menu',
+        fallback: 'Menü Yönetimi',
         icon: UtensilsCrossed,
         match: (url: string) => url.startsWith('/yonetim/menu'),
     },
     {
         href: '/yonetim/sayfalar',
-        label: 'Sayfalar',
+        key: 'pages',
+        fallback: 'Sayfalar',
         icon: FileText,
         match: (url: string) => url.startsWith('/yonetim/sayfalar'),
     },
     {
         href: '/yonetim/gorunum',
-        label: 'Görünüm',
+        key: 'appearance',
+        fallback: 'Görünüm',
         icon: Palette,
         match: (url: string) => url.startsWith('/yonetim/gorunum'),
     },
     {
         href: '/yonetim/qr-kod',
-        label: 'QR Kod',
+        key: 'qr',
+        fallback: 'QR Kod',
         icon: QrCode,
         match: (url: string) => url.startsWith('/yonetim/qr-kod'),
     },
     {
+        href: '/yonetim/abonelik',
+        key: 'subscription',
+        fallback: 'Abonelik ve Paket',
+        icon: CreditCard,
+        match: (url: string) => url.startsWith('/yonetim/abonelik'),
+    },
+    {
         href: '/yonetim/isletme-ayarlari',
-        label: 'İşletme Ayarları',
+        key: 'settings',
+        fallback: 'İşletme Ayarları',
         icon: Settings,
         match: (url: string) => url.startsWith('/yonetim/isletme-ayarlari'),
     },
 ] as const;
 
 function Brand() {
+    const { t } = useTranslation('ui');
     return (
         <span className="flex min-w-0 items-center gap-2.5">
             <img
@@ -70,7 +87,9 @@ function Brand() {
             />
             <span className="min-w-0 leading-tight">
                 <span className="block truncate text-xs text-brand-inverse-muted">
-                    Yeni nesil menü
+                    {t('nav.brand_tagline', {
+                        defaultValue: 'Yeni nesil menü',
+                    })}
                 </span>
             </span>
         </span>
@@ -84,8 +103,12 @@ function NavLinks({
     url: string;
     onNavigate?: () => void;
 }) {
+    const { t } = useTranslation('ui');
     return (
-        <nav aria-label="Yönetim" className="flex flex-col gap-1">
+        <nav
+            aria-label={t('nav.menu_label', { defaultValue: 'Yönetim' })}
+            className="flex flex-col gap-1"
+        >
             {NAV.map((item) => {
                 const active = item.match(url);
                 const Icon = item.icon;
@@ -107,7 +130,9 @@ function NavLinks({
                             strokeWidth={2}
                             aria-hidden="true"
                         />
-                        {item.label}
+                        {t(`nav.${item.key}`, {
+                            defaultValue: item.fallback,
+                        })}
                     </Link>
                 );
             })}
@@ -120,6 +145,7 @@ export default function ManagementLayout({
     owner,
     children,
 }: ManagementLayoutProps) {
+    const { t } = useTranslation('ui');
     const { post, processing } = useForm({});
     const { url } = usePage();
 
@@ -148,7 +174,9 @@ export default function ManagementLayout({
                         href="/"
                         className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-brand-lime underline-offset-4 hover:underline"
                     >
-                        Yayınlanan menüyü gör
+                        {t('view_published_menu', {
+                            defaultValue: 'Yayınlanan menüyü gör',
+                        })}
                         <span aria-hidden="true">↗</span>
                     </a>
                 </div>
@@ -163,7 +191,9 @@ export default function ManagementLayout({
                                     variant="outline"
                                     size="icon"
                                     className="lg:hidden"
-                                    aria-label="Yönetim menüsünü aç"
+                                    aria-label={t('nav.open_menu', {
+                                        defaultValue: 'Yönetim menüsünü aç',
+                                    })}
                                 >
                                     <svg
                                         viewBox="0 0 20 20"
@@ -213,6 +243,7 @@ export default function ManagementLayout({
                         <span className="hidden max-w-[220px] truncate text-sm text-muted-foreground md:inline">
                             {owner.email}
                         </span>
+                        <LanguageSwitcher className="hidden sm:inline-flex" />
                         <form onSubmit={logout}>
                             <Button
                                 type="submit"
@@ -220,7 +251,13 @@ export default function ManagementLayout({
                                 disabled={processing}
                                 className="min-h-[40px]"
                             >
-                                {processing ? 'Çıkış yapılıyor' : 'Çıkış yap'}
+                                {processing
+                                    ? t('logging_out', {
+                                          defaultValue: 'Çıkış yapılıyor',
+                                      })
+                                    : t('logout', {
+                                          defaultValue: 'Çıkış yap',
+                                      })}
                             </Button>
                         </form>
                     </div>
@@ -234,13 +271,19 @@ export default function ManagementLayout({
                             <span className="font-brand-display font-bold text-foreground">
                                 menuvilla
                             </span>{' '}
-                            · Yeni nesil menü
+                            ·{' '}
+                            {t('nav.brand_tagline', {
+                                defaultValue: 'Yeni nesil menü',
+                            })}
                         </span>
                         <a
                             href="/"
                             className="underline-offset-4 hover:underline"
                         >
-                            Yayınlanan menüyü gör ↗
+                            {t('view_published_menu', {
+                                defaultValue: 'Yayınlanan menüyü gör',
+                            })}{' '}
+                            ↗
                         </a>
                     </div>
                 </footer>

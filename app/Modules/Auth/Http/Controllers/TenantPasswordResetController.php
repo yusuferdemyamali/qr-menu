@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -47,8 +48,8 @@ class TenantPasswordResetController
         $validated = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
         ], [
-            'email.required' => 'E-posta zorunludur.',
-            'email.email' => 'Geçerli bir e-posta adresi girin.',
+            'email.required' => __('validation.auth.email_required'),
+            'email.email' => __('validation.auth.email_invalid'),
         ]);
 
         $email = mb_strtolower(trim($validated['email']));
@@ -70,7 +71,7 @@ class TenantPasswordResetController
         // Generic acknowledgement: never reveal whether the address exists.
         return back()->with(
             'status',
-            'Bu adres kayıtlıysa şifre sıfırlama bağlantısı gönderildi.'
+            __('passwords.sent')
         );
     }
 
@@ -100,10 +101,10 @@ class TenantPasswordResetController
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => ['required', 'string', Password::defaults(), 'confirmed'],
         ], [
-            'email.required' => 'E-posta zorunludur.',
-            'email.email' => 'Geçerli bir e-posta adresi girin.',
-            'password.required' => 'Şifre zorunludur.',
-            'password.confirmed' => 'Şifre onayı eşleşmiyor.',
+            'email.required' => __('validation.auth.email_required'),
+            'email.email' => __('validation.auth.email_invalid'),
+            'password.required' => __('validation.auth.password_required'),
+            'password.confirmed' => __('validation.auth.password_confirmed'),
         ]);
 
         $status = PasswordBroker::reset(
@@ -121,6 +122,8 @@ class TenantPasswordResetController
                     'remember_token' => Str::random(60),
                 ])->save();
 
+                $this->revokePersistedSessions($user);
+
                 event(new PasswordReset($user));
             }
         );
@@ -128,11 +131,34 @@ class TenantPasswordResetController
         if ($status === PasswordBroker::PASSWORD_RESET) {
             return redirect()
                 ->to('/yonetim/giris')
-                ->with('status', 'Şifreniz güncellendi. Yeni şifrenizle giriş yapabilirsiniz.');
+                ->with('status', __('passwords.reset'));
         }
 
         return back()->withErrors([
-            'email' => 'Bu sıfırlama bağlantısı geçersiz veya süresi dolmuş.',
+            'email' => __('passwords.token'),
         ])->withInput($request->only('email'));
+    }
+
+    /**
+     * Drop every persisted session of the user after a password reset.
+     *
+     * AuthenticateSession revokes sessions whose stored password
+     * fingerprint no longer matches, but a session created before the
+     * fingerprint existed (an older deploy, or any unbound legacy row)
+     * would otherwise be adopted by seeding the fingerprint from the NEW
+     * password on its first management request. Deleting the rows closes
+     * that gap for the production (database) session driver; remember-me
+     * cookies already die with the rotated remember token.
+     */
+    private function revokePersistedSessions(User $user): void
+    {
+        if (config('session.driver') !== 'database') {
+            return;
+        }
+
+        DB::connection(config('session.connection'))
+            ->table((string) config('session.table', 'sessions'))
+            ->where('user_id', $user->getKey())
+            ->delete();
     }
 }

@@ -162,5 +162,57 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(5)->by($key);
         });
+
+        // SEC-002: gentle public throttles. Restaurant visitors share
+        // egress IPs (one NAT per venue, dozens of phones), so the
+        // ceilings are deliberately far above any plausible legitimate
+        // per-IP rate — they exist to cap unbounded scraping and the
+        // full-render/rendition CPU surface per client, never to shape
+        // real visitor traffic. Buckets are keyed per tenant + IP where
+        // a tenant context exists, so one tenant's abuse neither locks
+        // out another tenant's menu nor shares a bucket with it.
+        // Failure-mode contract (with WS-E reliability): limiters run on
+        // the configured cache store; if that store is unreachable the
+        // request fails closed (error response) rather than silently
+        // bypassing the limit. Any Redis-outage fallback is WS-E's
+        // decision to make centrally — never a catch-and-allow here.
+        RateLimiter::for('public-menu', function (Request $request): Limit {
+            $key = implode('|', [
+                (string) (TenantContext::id() ?? $request->getHost()),
+                (string) $request->ip(),
+            ]);
+
+            return Limit::perMinute(300)->by($key);
+        });
+
+        RateLimiter::for('public-media', function (Request $request): Limit {
+            // A menu page load fetches many images at once and a shared
+            // venue NAT multiplies that (a full house scanning menus at
+            // once is ~100 clients x ~30 images inside one minute), hence
+            // the much higher ceiling: it only bites sustained scraping /
+            // rendition-miss loops. If a ceiling is ever hit legitimately,
+            // browsers do not retry <img> requests, so the worst case is
+            // broken images on that first load that heal on reload —
+            // fail-safe, never a wrong image. Raise with traffic evidence.
+            $key = implode('|', [
+                (string) (TenantContext::id() ?? $request->getHost()),
+                (string) $request->ip(),
+            ]);
+
+            return Limit::perMinute(3000)->by($key);
+        });
+
+        RateLimiter::for('public-demo', function (Request $request): Limit {
+            return Limit::perMinute(120)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('subscription-mutations', function (Request $request): Limit {
+            $key = implode('|', [
+                (string) (TenantContext::id() ?? $request->getHost()),
+                (string) $request->ip(),
+            ]);
+
+            return Limit::perMinute(20)->by($key);
+        });
     }
 }

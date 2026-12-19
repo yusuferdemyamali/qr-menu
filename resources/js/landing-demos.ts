@@ -1,15 +1,51 @@
 import '../css/landing-demos.css';
 
+import { formatNumber } from '@/lib/i18n/format';
+import type { AppLocale } from '@/types/i18n';
+
 const maxPriceInKurus = 9_999_999;
-const guestPriceFormat = new Intl.NumberFormat('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-});
-const inputPriceFormat = new Intl.NumberFormat('tr-TR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-    useGrouping: false,
-});
+
+/**
+ * Demo dili: backend her yanıtta `<html lang>` yazar; JS tarafı Blade'e
+ * dokunmadan oradan okur. Bilinmeyende en (backend varsayılanıyla aynı).
+ */
+function demoLocale(): AppLocale {
+    const raw = (document.documentElement.lang || '').toLowerCase();
+    return raw.startsWith('tr') ? 'tr' : 'en';
+}
+
+type DemoStrings = {
+    priceHelp: (max: string) => string;
+    priceSuffix: (help: string) => string;
+    summary: (price: string, available: boolean) => string;
+    lastValid: string;
+    resetPrefix: (summary: string) => string;
+    themeAlt: (label: string, desc: string) => string;
+};
+
+/** Konuk-etiketleri sunucudan gelir (çevrilmez); buradaki şablonlar arayüz dilindedir. */
+const DEMO_STRINGS: Record<AppLocale, DemoStrings> = {
+    tr: {
+        priceHelp: (max) =>
+            `0 ile ${max} ₺ arasında, en fazla iki ondalık basamaklı bir fiyat girin.`,
+        priceSuffix: (help) => ` Fiyat: ${help}`,
+        summary: (price, available) =>
+            `Misafir menüsü: Flat White, ${price}. ${available ? 'Stokta var.' : 'Tükendi.'}`,
+        lastValid: 'Menüde son geçerli fiyat gösteriliyor.',
+        resetPrefix: (summary) => `Demo sıfırlandı. ${summary}`,
+        themeAlt: (label, desc) => `Örnek ${label} teması: ${desc}`,
+    },
+    en: {
+        priceHelp: (max) =>
+            `Enter a price between 0 and ${max} ₺ with at most two decimal places.`,
+        priceSuffix: (help) => ` Price: ${help}`,
+        summary: (price, available) =>
+            `Guest menu: Flat White, ${price}. ${available ? 'In stock.' : 'Sold out.'}`,
+        lastValid: 'Showing the last valid price on the menu.',
+        resetPrefix: (summary) => `Demo reset. ${summary}`,
+        themeAlt: (label, desc) => `Example ${label} theme: ${desc}`,
+    },
+};
 
 function priceInKurus(input: string): number | null {
     const value = input.trim();
@@ -54,7 +90,21 @@ function initLiveDemo(root: HTMLElement): void {
 
     const defaultDescription = input.getAttribute('aria-describedby') ?? '';
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    const priceHelp = `0 ile ${guestPriceFormat.format(maxPriceInKurus / 100)} ₺ arasında, en fazla iki ondalık basamaklı bir fiyat girin.`;
+    const locale = demoLocale();
+    const copy = DEMO_STRINGS[locale];
+    const formatGuest = (kurus: number): string =>
+        `${formatNumber(locale, kurus / 100, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺`;
+    const formatInput = (kurus: number): string =>
+        formatNumber(locale, kurus / 100, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+            useGrouping: false,
+        });
+    const priceMax = formatNumber(locale, maxPriceInKurus / 100, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+    const priceHelp = copy.priceHelp(priceMax);
     let price = initialPrice;
     let announcement: number | undefined;
     let pulse: Animation | undefined;
@@ -65,7 +115,7 @@ function initLiveDemo(root: HTMLElement): void {
         announcement = window.setTimeout(() => {
             status.textContent = error.hidden
                 ? message
-                : `${message} Fiyat: ${priceHelp}`;
+                : `${message}${copy.priceSuffix(priceHelp)}`;
         }, 240);
     };
 
@@ -114,11 +164,11 @@ function initLiveDemo(root: HTMLElement): void {
     };
 
     const renderPrice = (): void => {
-        guestPrice.textContent = `${guestPriceFormat.format(price / 100)} ₺`;
+        guestPrice.textContent = formatGuest(price);
     };
 
     const summary = (): string =>
-        `Misafir menüsü: Flat White, ${guestPrice.textContent}. ${available.checked ? 'Stokta var.' : 'Tükendi.'}`;
+        copy.summary(guestPrice.textContent ?? '', available.checked);
 
     const updatePrice = (finished: boolean): void => {
         const next = priceInKurus(input.value);
@@ -126,7 +176,7 @@ function initLiveDemo(root: HTMLElement): void {
             // Do not replace the last valid price with a partial or invalid edit.
             if (finished && error.hidden) {
                 setError(true);
-                announce('Menüde son geçerli fiyat gösteriliyor.');
+                announce(copy.lastValid);
             }
             return;
         }
@@ -136,7 +186,7 @@ function initLiveDemo(root: HTMLElement): void {
             setError(false);
         }
         if (finished) {
-            input.value = inputPriceFormat.format(next / 100);
+            input.value = formatInput(next);
         }
         if (next !== price) {
             price = next;
@@ -173,7 +223,7 @@ function initLiveDemo(root: HTMLElement): void {
     reset.addEventListener('click', () => {
         restore();
         highlight(guestPrice);
-        announce(`Demo sıfırlandı. ${summary()}`);
+        announce(copy.resetPrefix(summary()));
     });
 
     restore();
@@ -238,6 +288,7 @@ function initThemeDemo(root: HTMLElement): void {
 
     const total = items.length;
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const copy = DEMO_STRINGS[demoLocale()];
     let current = 0;
     // Yalnızca en yeni seçim sahneye yansır; hızlı gezinmede bayat
     // decode sahneyi geri sarmaz.
@@ -283,7 +334,7 @@ function initThemeDemo(root: HTMLElement): void {
         const seen = ++request;
         // Metin ve alt anında doğru; yüksek çözünürlük yalnızca decode
         // olursa sahneye çıkar, bozuk tam kare asla yükseltilmez.
-        stageImg.alt = `Örnek ${label} teması: ${desc}`;
+        stageImg.alt = copy.themeAlt(label, desc);
         stageLabel.textContent = label;
         stageDesc.textContent = desc;
         stageCount.textContent = countText(index);

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Themes\MakesThemeFixtures;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 /* Phase 08 inactive-tenant gate lane (TEST-ONLY).
@@ -22,6 +23,7 @@ use Tests\TestCase;
  * No new migrations, cache or packages. */
 class InactiveTenantGateTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         MakesTenantRequests::setUp as private setUpTenantRequests;
     }
@@ -79,7 +81,9 @@ class InactiveTenantGateTest extends TestCase
     {
         $this->requireThemeBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $seed = $this->seedRichMenu($madeA['tenant']);
         $this->uploadBranding($madeA['tenant'], $madeA['owner']);
 
@@ -126,6 +130,7 @@ class InactiveTenantGateTest extends TestCase
         $this->requireThemeBackend();
         $this->requirePageBackend();
         $made = $this->businessWithPassword('acme');
+        $this->activateTenant('acme');
 
         // Real preauthenticated owner session, proven while ACTIVE before
         // any actingAs call: the login redirects and the raw cookie alone
@@ -188,7 +193,8 @@ class InactiveTenantGateTest extends TestCase
         $pageImageUrl = $this->tenantHost('acme', '/medya/sayfa/'.$blockId.'/0');
 
         // Sanity while active: every surface is reachable, and all three
-        // media types serve private,no-store (never public/immutable).
+        // media types serve private, ETag-revalidated media (max-age=0):
+        // never public/immutable, and the browser must revalidate.
         $this->get($this->tenantHost('acme', '/'))->assertOk();
         $this->get($this->tenantHost('acme', '/hakkimizda'))->assertOk();
         $this->get($pageImageUrl)->assertOk();
@@ -196,9 +202,12 @@ class InactiveTenantGateTest extends TestCase
         foreach ([$this->tenantHost('acme', '/medya/logo'), $productImageUrl, $pageImageUrl] as $mediaUrl) {
             $media = $this->get($mediaUrl)->assertOk();
             $mediaCache = (string) $media->headers->get('Cache-Control');
-            $this->assertStringContainsString('no-store', $mediaCache, $mediaUrl.' must be no-store.');
             $this->assertStringContainsString('private', $mediaCache, $mediaUrl.' must be private.');
+            $this->assertStringContainsString('max-age=0', $mediaCache, $mediaUrl.' must revalidate.');
+            $this->assertStringContainsString('must-revalidate', $mediaCache, $mediaUrl.' must revalidate.');
+            $this->assertStringNotContainsString('no-store', $mediaCache, $mediaUrl.' should be revalidation-cacheable.');
             $this->assertStringNotContainsString('immutable', $mediaCache, $mediaUrl.' must not be immutable.');
+            $this->assertNotEmpty($media->headers->get('ETag'), $mediaUrl.' must carry an ETag.');
         }
 
         // THEN deactivate: the exact same cookie is replayed with no fallback.
@@ -256,6 +265,7 @@ class InactiveTenantGateTest extends TestCase
         $this->requireThemeBackend();
         $this->requirePageBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant'], ['name' => 'Kahvaltı']);
         $product = $this->makeProduct($made['tenant'], $category, ['name' => 'Menemen']);
         $this->seedSimplePage($made['tenant'], $made['owner']);
@@ -305,7 +315,9 @@ class InactiveTenantGateTest extends TestCase
         $this->requireThemeBackend();
         $this->requirePageBackend();
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
         $this->seedRichMenu($madeA['tenant']);
         $this->seedSimplePage($madeA['tenant'], $madeA['owner']);
         $this->uploadBranding($madeA['tenant'], $madeA['owner']);
@@ -442,6 +454,7 @@ class InactiveTenantGateTest extends TestCase
     {
         $this->requireThemeBackend();
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->makeCategory($made['tenant'], ['name' => 'Kahvaltı']);
         $this->makeProduct($made['tenant'], $category, ['name' => 'Menemen']);
         $admin = $this->makeAdmin('gate@test.invalid');

@@ -100,4 +100,109 @@ if (body !== null && body.classList.contains('mv-landing')) {
             el.classList.add('is-in');
         });
     }
+
+    // Pricing: billing toggle + compare expand. Progressive enhancement:
+    // no-JS shows yearly prices + hidden panel stays hidden.
+    const pricing: HTMLElement | null = body.querySelector('[data-mv-pricing]');
+    if (pricing !== null) {
+        const inputs: NodeListOf<HTMLInputElement> = pricing.querySelectorAll(
+            '[data-mv-billing] input[name="mv-billing"]',
+        );
+        const ctas: NodeListOf<HTMLAnchorElement> =
+            pricing.querySelectorAll<HTMLAnchorElement>(
+                'a.mv-plan-cta[data-plan-key]',
+            );
+        const setBilling = (mode: string): void => {
+            const cycle: string = mode === 'monthly' ? 'monthly' : 'yearly';
+            pricing.dataset.billing = cycle;
+            ctas.forEach((a: HTMLAnchorElement): void => {
+                const key: string | null = a.dataset.planKey ?? null;
+                if (key === null || key === '') {
+                    return;
+                }
+                const base: string | null =
+                    a.getAttribute('data-cta-base') ?? null;
+                const root: string = base ?? a.getAttribute('href') ?? '';
+                if (base === null) {
+                    a.setAttribute('data-cta-base', root);
+                }
+                const clean: string =
+                    (base ?? root).split('?')[0] ?? base ?? root;
+                a.setAttribute(
+                    'href',
+                    `${clean}?plan=${encodeURIComponent(`${key}-${cycle}`)}`,
+                );
+            });
+            pricing
+                .querySelectorAll<HTMLElement>('[data-mv-price]')
+                .forEach((el: HTMLElement): void => {
+                    const next: string | null =
+                        mode === 'monthly'
+                            ? (el.dataset.monthly ?? null)
+                            : (el.dataset.yearly ?? null);
+                    if (next === null) {
+                        return;
+                    }
+                    const reduce: boolean = window.matchMedia(
+                        '(prefers-reduced-motion: reduce)',
+                    ).matches;
+                    if (reduce) {
+                        el.textContent = `${next} ₺`;
+                        return;
+                    }
+                    el.classList.add('mv-swapping');
+                    window.setTimeout((): void => {
+                        el.textContent = `${next} ₺`;
+                        el.classList.remove('mv-swapping');
+                    }, 140);
+                });
+            pricing
+                .querySelectorAll<HTMLElement>('[data-mv-per]')
+                .forEach((el: HTMLElement): void => {
+                    el.textContent =
+                        mode === 'monthly'
+                            ? (el.dataset.monthly ?? '/ay')
+                            : (el.dataset.yearly ?? '/yıl');
+                });
+            pricing
+                .querySelectorAll<HTMLElement>('[data-mv-sub]')
+                .forEach((el: HTMLElement): void => {
+                    el.textContent =
+                        mode === 'monthly'
+                            ? (el.dataset.monthly ?? '')
+                            : (el.dataset.yearly ?? '');
+                });
+        };
+        inputs.forEach((input: HTMLInputElement): void => {
+            input.addEventListener('change', (): void => {
+                if (input.checked) {
+                    setBilling(input.value);
+                }
+            });
+        });
+        const checked: HTMLInputElement | null =
+            pricing.querySelector<HTMLInputElement>(
+                '[data-mv-billing] input[name="mv-billing"]:checked',
+            );
+        setBilling(checked?.value ?? 'yearly');
+
+        const btn: HTMLButtonElement | null = pricing.querySelector(
+            '[data-mv-compare-btn]',
+        );
+        const panel: HTMLElement | null = pricing.querySelector(
+            '[data-mv-compare-panel]',
+        );
+        if (btn !== null && panel !== null) {
+            btn.addEventListener('click', (): void => {
+                const open: boolean = panel.hasAttribute('hidden');
+                if (open) {
+                    panel.removeAttribute('hidden');
+                    btn.setAttribute('aria-expanded', 'true');
+                } else {
+                    panel.setAttribute('hidden', '');
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+    }
 }

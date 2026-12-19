@@ -12,10 +12,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\Feature\Tenancy\MakesTenantRequests;
+use Tests\Support\ActivatesSubscriptions;
 use Tests\TestCase;
 
 class MenuMediaTest extends TestCase
 {
+    use ActivatesSubscriptions;
     use MakesTenantRequests {
         setUp as protected traitSetUp;
     }
@@ -106,6 +108,7 @@ class MenuMediaTest extends TestCase
     public function test_owner_uploads_product_image_and_both_routes_serve_it(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made);
 
         $this->actingAs($made['owner'])
@@ -116,7 +119,7 @@ class MenuMediaTest extends TestCase
                 'image' => $this->png(),
             ])
             ->assertStatus(303)
-            ->assertSessionHas('status', 'Ürün eklendi.');
+            ->assertSessionHas('status', 'Product added.');
 
         $made['tenant']->makeCurrent();
 
@@ -151,18 +154,23 @@ class MenuMediaTest extends TestCase
             ->assertHeader('Content-Type', 'image/png')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
 
-        // Phase 08: public product media is private,no-store (never the
-        // prior year-long public/immutable cache).
-        $publicCache = (string) $this->get($this->publicImageUrl($product))
-            ->headers->get('Cache-Control');
-        $this->assertStringContainsString('no-store', $publicCache, 'Public product media must be no-store.');
+        // WS-C: public product media must revalidate on every reuse
+        // (private, max-age=0, must-revalidate) — never no-store and never
+        // a long-lived public/immutable cache.
+        $publicResponse = $this->get($this->publicImageUrl($product))->assertOk();
+        $publicCache = (string) $publicResponse->headers->get('Cache-Control');
         $this->assertStringContainsString('private', $publicCache, 'Public product media must be private.');
+        $this->assertStringContainsString('max-age=0', $publicCache, 'Public product media must revalidate.');
+        $this->assertStringContainsString('must-revalidate', $publicCache, 'Public product media must revalidate.');
+        $this->assertStringNotContainsString('no-store', $publicCache, 'Public product media should be revalidation-cacheable.');
         $this->assertStringNotContainsString('immutable', $publicCache, 'Public product media must not be immutable.');
+        $this->assertNotEmpty($publicResponse->headers->get('ETag'), 'Public product media must carry an ETag.');
     }
 
     public function test_hidden_product_image_serves_to_owner_but_404s_publicly(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made);
         $product = $this->createProduct($made, $category, ['is_visible' => false]);
 
@@ -192,6 +200,7 @@ class MenuMediaTest extends TestCase
     public function test_invalid_uploads_are_rejected_and_leave_no_file(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made);
 
         $svg = UploadedFile::fake()->create('urun.svg', 10, 'image/svg+xml');
@@ -237,6 +246,7 @@ class MenuMediaTest extends TestCase
     public function test_simultaneous_remove_and_upload_is_rejected(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made);
         $product = $this->createProduct($made, $category);
 
@@ -257,6 +267,7 @@ class MenuMediaTest extends TestCase
     public function test_replacing_image_deletes_old_file_only_after_commit(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made);
 
         $this->actingAs($made['owner'])
@@ -297,6 +308,7 @@ class MenuMediaTest extends TestCase
     public function test_remove_image_clears_path_and_deletes_file(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made);
 
         $this->actingAs($made['owner'])
@@ -334,6 +346,7 @@ class MenuMediaTest extends TestCase
     public function test_delete_keeps_file_still_referenced_by_another_product(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made);
 
         $path = 'tenants/'.$made['tenant']->getKey().'/products/'.Str::uuid()->toString().'.png';
@@ -361,7 +374,9 @@ class MenuMediaTest extends TestCase
     public function test_cross_tenant_and_guest_image_access_is_closed(): void
     {
         $madeA = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $madeB = $this->makeBusiness('bcafe');
+        $this->activateTenant('bcafe');
 
         $category = $this->ownedCategory($madeA);
         $product = $this->createProduct($madeA, $category);
@@ -389,6 +404,7 @@ class MenuMediaTest extends TestCase
     public function test_missing_file_serves_404_and_null_index_url(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made);
 
         $ghost = 'tenants/'.$made['tenant']->getKey().'/products/'.Str::uuid()->toString().'.png';
@@ -408,6 +424,7 @@ class MenuMediaTest extends TestCase
     public function test_public_menu_root_renders_once_blade_lands(): void
     {
         $made = $this->makeBusiness('acme');
+        $this->activateTenant('acme');
         $category = $this->ownedCategory($made, 'Kahvaltı');
         $this->createProduct($made, $category, ['name' => 'Menemen', 'price' => '85.50']);
         $this->createProduct($made, $category, ['name' => 'Gizli Menemen', 'price' => '90.00', 'is_visible' => false]);

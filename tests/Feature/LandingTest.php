@@ -15,13 +15,28 @@ class LandingTest extends TestCase
 
         $response->assertOk()
             ->assertViewIs('platform.landing')
-            ->assertSee('lang="tr"', false)
-            ->assertSeeTextInOrder(['Masadan', 'ekrana.', 'Menünüzü oluşturun'])
-            ->assertSee('Yeni nesil menü')
+            // i18n Phase 01: default interface locale is 'en' (dynamic
+            // <html lang>); the Blade copy lane ships per-language copy.
+            ->assertSee('lang="en"', false)
+            ->assertSeeTextInOrder(['From table', 'to screen.', 'Create your menu'])
+            ->assertSee('Next-generation menus')
             ->assertSee('href="'.route('register').'"', false)
             ->assertSee('href="'.route('find-business').'"', false)
             ->assertSee('/logo/favicon.svg')
             ->assertDontSee('<script', false);
+    }
+
+    public function test_platform_home_renders_turkish_copy_with_tr_cookie(): void
+    {
+        $this->withoutVite();
+
+        $response = $this->withCookie('menuvilla_locale', 'tr')->get(route('home'));
+
+        $response->assertOk()
+            ->assertSee('lang="tr"', false)
+            ->assertSeeTextInOrder(['Masadan', 'ekrana.', 'Menünüzü oluşturun'])
+            ->assertSee('Yeni nesil menü')
+            ->assertSee('Menünüzü bugün dijitale taşıyın.');
     }
 
     public function test_platform_showcase_links_resolve_to_rendered_sections(): void
@@ -36,15 +51,15 @@ class LandingTest extends TestCase
         }
 
         $response->assertSeeTextInOrder([
-            'İşletmenizi kaydedin.',
-            'Menünüzü oluşturun.',
-            'QR kodunuzu paylaşın.',
-            'Menünüz sizin kontrolünüzde.',
+            'Register your business.',
+            'Build your menu.',
+            'Share your QR code.',
+            'Your menu is under your control.',
             'Canvas',
             'Espresso',
             'Noir',
             'Bistro',
-            'Menünüzü bugün dijitale taşıyın.',
+            'Take your menu digital today.',
         ]);
     }
 
@@ -53,8 +68,8 @@ class LandingTest extends TestCase
         $this->withoutVite();
 
         $response = $this->get(route('home'))->assertOk()
-            ->assertSee('Örnek')
-            ->assertSee('canlı menüye yönlendirmez');
+            ->assertSee('Sample layout')
+            ->assertSee('does not link to a live menu');
 
         foreach ([
             'approved/hero.webp',
@@ -85,7 +100,7 @@ class LandingTest extends TestCase
         $themes = ThemeRegistry::themes();
 
         $response->assertSeeTextInOrder(array_column($themes, 'label'))
-            ->assertSeeText(count($themes).' farklı')
+            ->assertSeeText('Choose from '.count($themes))
             ->assertDontSeeText('üç ayrı görünüm')
             ->assertDontSee('/landing/real/theme-')
             ->assertDontSee('<iframe', false);
@@ -107,16 +122,16 @@ class LandingTest extends TestCase
         $response = $this->get(route('home'))->assertOk()
             ->assertSee('aria-labelledby="mv-h2-seffaf"', false)
             ->assertSeeTextInOrder([
-                'İçinde ne varsa menüde o görünsün.',
-                'içerik bilgisi',
-                'alerjen bilgisi',
-                'kalori bilgisi',
-                'dijital menünüze anında yansır',
-                'Fırın Tostu',
+                'What is inside is visible on the menu.',
+                'ingredient info',
+                'allergen info',
+                'calorie info',
+                'appears on your digital menu instantly',
+                'Oven Toast',
                 '420 kcal',
-                'Menünüzü bugün dijitale taşıyın.',
+                'Take your menu digital today.',
             ])
-            ->assertSeeText('mevzuata uyum')
+            ->assertSeeText('regulatory compliance')
             ->assertDontSee('<script', false);
 
         $this->assertSame(3, substr_count((string) $response->getContent(), 'type="radio" name="mv-clarity"'));
@@ -130,11 +145,12 @@ class LandingTest extends TestCase
             ->assertSee('data-mv-live', false)
             ->assertSee('data-mv-themes', false)
             ->assertSeeText('Flat White')
-            ->assertDontSee('<form', false)
+            // The only form on the page is the Blade locale switcher.
+            ->assertSee('action="'.route('locale.update').'"', false)
             ->assertDontSee('avlu-demo.qr-menu.test')
             ->assertDontSee('<script', false);
 
         $text = html_entity_decode(strip_tags((string) $response->getContent()), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $this->assertStringContainsString('140,00 ₺', str_replace("\u{00A0}", ' ', $text));
+        $this->assertStringContainsString('140.00 ₺', str_replace("\u{00A0}", ' ', $text));
     }
 }

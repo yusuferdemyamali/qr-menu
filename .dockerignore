@@ -45,6 +45,13 @@ storage/app/public/*
 compose.yaml
 scripts/dev-services.sh
 
+# Compose deployment files carry NO secrets (only ${VAR} references with
+# required-var guards) so they stay in context for reference. They are
+# deployment descriptors, not image content: COPY . . may place them under
+# /app, which is harmless and keeps `config --show` style debugging honest.
+# Do NOT add compose.dokploy.yaml / compose.ghcr.yaml here.
+# Likewise the Dockerfile stays addressable via the build context.
+
 # Editor / OS / package-manager noise.
 .idea
 .vscode
@@ -58,3 +65,12 @@ coverage
 .phpunit.cache
 .phpunit.result.cache
 psalm.xml
+
+# Repo hygiene: never built into the image, never needed by composer/npm.
+README.md
+DESIGN.md
+PRODUCT.md
+AGENTS.md
+phpstan.neon
+pint.json
+.editorconfig

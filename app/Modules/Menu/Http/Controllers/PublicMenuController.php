@@ -2,6 +2,7 @@
 
 namespace App\Modules\Menu\Http\Controllers;
 
+use App\Modules\Subscriptions\Services\PublicSubscriptionGate;
 use App\Modules\Themes\MenuThemeRenderer;
 use Illuminate\Contracts\View\View;
 
@@ -16,8 +17,10 @@ use Illuminate\Contracts\View\View;
  */
 class PublicMenuController
 {
-    public function show(): View
+    public function show(PublicSubscriptionGate $gate): View
     {
+        $gate->ensureAvailable();
+
         // Public path: demo content never reaches visitors — the untouched
         // reader array with an explicit non-demo flag.
         return MenuThemeRenderer::render(null, false, null, false);
