@@ -36,7 +36,7 @@ composer ci:check
 
 The browser script targets a disposable **HTTP** app on a `.localhost` hostname. It selects Turkish through the UI, creates synthetic businesses, and activates a simulated Premium plan before testing theme controls. The CI job provisions a separate `qrmenu_browser` database and runs the browser suite with the Chromium build matched to the locked Playwright version.
 
-For local use, prepare an empty disposable PostgreSQL database and a separate checkout. Set the checkout's `DB_DATABASE` to that database, `APP_URL` to the loopback server's base-domain URL including its port, and `SUBSCRIPTION_ACTIVATION_MODE=simulated`. Generate a local app key and build assets using the [source setup](../../README.md#getting-started). Then run these commands and leave the server running.
+For local use, prepare an empty disposable PostgreSQL database and a separate checkout. Set the checkout's `DB_DATABASE` to that database, `APP_URL` to the loopback server's base-domain URL including its port, and `SUBSCRIPTION_ACTIVATION_MODE=simulated`. Generate a local app key and build assets using the [local development guide](../README.md#local-development). Then run these commands and leave the server running.
 
 ```sh
 php artisan migrate

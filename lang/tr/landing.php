@@ -252,6 +252,9 @@ return [
     'footer' => [
         'brand_aria' => 'menuvilla — Yeni nesil menü, başa dön',
         'desc' => 'Kafe ve restoranlar için QR menü.',
+        'repository' => 'GitHub deposu (erişim gerekli)',
+        'documentation' => 'Dokümantasyon (erişim gerekli)',
+        'maintainer' => 'Geliştiricinin GitHub profili',
         'tagline' => '© :year menuvilla — Yeni nesil menü',
     ],
 
