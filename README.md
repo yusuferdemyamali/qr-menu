@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://yusuferdemyamali.github.io/qr-menu/en/">Project site</a> ·
+  <a href="https://yusuferdemyamali.github.io/qr-menuvilla/en/">Project site</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="README.tr.md">Türkçe</a> ·

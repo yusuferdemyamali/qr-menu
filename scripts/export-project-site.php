@@ -16,9 +16,11 @@ if (count($argv) !== 2 || $destination === '' || $parent === false || file_exist
 
 $destination = $parent.'/'.basename($destination);
 $repositoryRoot = dirname(__DIR__);
-$repository = 'https://github.com/yusuferdemyamali/qr-menu';
-$origin = 'https://yusuferdemyamali.github.io';
-$basePath = '/qr-menu';
+$owner = 'yusuferdemyamali';
+$repositoryName = 'qr-menuvilla';
+$repository = "https://github.com/{$owner}/{$repositoryName}";
+$origin = "https://{$owner}.github.io";
+$basePath = '/'.$repositoryName;
 
 require $repositoryRoot.'/vendor/autoload.php';
 $app = require $repositoryRoot.'/bootstrap/app.php';

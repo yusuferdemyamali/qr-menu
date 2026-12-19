@@ -45,16 +45,16 @@ class LandingTest extends TestCase
         $this->withoutVite();
 
         $view = $this->view('platform.landing', ['projectSite' => [
-            'home' => '/qr-menu/en/',
-            'localeLinks' => ['tr' => '/qr-menu/', 'en' => '/qr-menu/en/'],
-            'repository' => 'https://github.com/yusuferdemyamali/qr-menu',
-            'documentation' => 'https://github.com/yusuferdemyamali/qr-menu/blob/main/docs/README.md',
-            'quickStart' => 'https://github.com/yusuferdemyamali/qr-menu/blob/main/README.md#quick-start',
+            'home' => '/qr-menuvilla/en/',
+            'localeLinks' => ['tr' => '/qr-menuvilla/', 'en' => '/qr-menuvilla/en/'],
+            'repository' => 'https://github.com/yusuferdemyamali/qr-menuvilla',
+            'documentation' => 'https://github.com/yusuferdemyamali/qr-menuvilla/blob/main/docs/README.md',
+            'quickStart' => 'https://github.com/yusuferdemyamali/qr-menuvilla/blob/main/README.md#quick-start',
         ]]);
 
-        $view->assertSee('href="/qr-menu/" lang="tr" hreflang="tr"', false)
+        $view->assertSee('href="/qr-menuvilla/" lang="tr" hreflang="tr"', false)
             ->assertSee('aria-current="page"', false)
-            ->assertSee('href="https://github.com/yusuferdemyamali/qr-menu/blob/main/README.md#quick-start"', false)
+            ->assertSee('href="https://github.com/yusuferdemyamali/qr-menuvilla/blob/main/README.md#quick-start"', false)
             ->assertDontSee(route('register'))
             ->assertDontSee(route('find-business'))
             ->assertDontSee(__('landing.gallery.cta_demo'))
