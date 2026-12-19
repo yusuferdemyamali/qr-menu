@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="https://yusuferdemyamali.github.io/qr-menu/en/">Project site</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#documentation">Documentation</a> ·
   <a href="README.tr.md">Türkçe</a> ·
@@ -80,7 +81,7 @@ Compose exposes the app on all host interfaces by default. Limit local access wi
 <a name="architecture-at-a-glance"></a>
 <a name="testing"></a>
 
-[Documentation index](docs/README.md) · [Local development](docs/README.md#local-development) · [Technology stack](docs/README.md#technology-stack) · [Architecture](docs/architecture/overview.md) · [Testing](docs/engineering/testing.md)
+[Documentation index](docs/README.md) · [Local development](docs/README.md#local-development) · [Technology stack](docs/README.md#technology-stack) · [Architecture](docs/architecture/overview.md) · [Testing](docs/engineering/testing.md) · [Project site maintenance](docs/deployment/github-pages.md)
 
 ## Author
 

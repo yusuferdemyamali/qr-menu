@@ -68,6 +68,9 @@
 </div>
 </div>
 @include('partials.locale-switcher', ['variant' => 'menu'])
+@if (isset($projectSite['home']))
+<div class="mv-wrap"><a href="{{ $projectSite['home'] }}">{{ __('project-site.back_home') }}</a></div>
+@endif
 @yield('shell-nav')
 </header>
 <main id="icerik" tabindex="-1" class="mv-main">

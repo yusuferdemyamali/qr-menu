@@ -1,3 +1,9 @@
+@php
+  $projectSite = $projectSite ?? null;
+  $homeUrl = $projectSite['home'] ?? route('home');
+  $canonical = $projectSite['canonical'] ?? route('home');
+  $startUrl = $projectSite['quickStart'] ?? route('register');
+@endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" data-type="software">
 <head>
@@ -5,21 +11,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<title>{{ __('landing.meta.title') }}</title>
-<meta name="description" content="{{ __('landing.meta.description') }}">
+<title>{{ __($projectSite ? 'project-site.title' : 'landing.meta.title') }}</title>
+<meta name="description" content="{{ __($projectSite ? 'project-site.description' : 'landing.meta.description') }}">
 <meta name="theme-color" content="#18251C">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="{{ \App\Modules\I18n\Locales::ogLocale() }}">
 <meta property="og:locale:alternate" content="{{ app()->getLocale() === 'tr' ? 'en_US' : 'tr_TR' }}">
-<meta property="og:title" content="{{ __('landing.meta.og_title') }}">
-<meta property="og:description" content="{{ __('landing.meta.og_description') }}">
-<meta property="og:url" content="{{ route('home') }}">
-<meta property="og:image" content="{{ url('landing/approved/hero.webp') }}">
+<meta property="og:title" content="{{ __($projectSite ? 'project-site.title' : 'landing.meta.og_title') }}">
+<meta property="og:description" content="{{ __($projectSite ? 'project-site.description' : 'landing.meta.og_description') }}">
+<meta property="og:url" content="{{ $canonical }}">
+<meta property="og:image" content="{{ $projectSite['heroImage'] ?? url('landing/approved/hero.webp') }}">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="923">
 <meta property="og:image:alt" content="{{ __('landing.meta.og_image_alt') }}">
-<link rel="canonical" href="{{ route('home') }}">
-<link rel="alternate" hreflang="x-default" href="{{ route('home') }}">
+<link rel="canonical" href="{{ $canonical }}">
+@foreach ($projectSite['alternates'] ?? [] as $locale => $alternate)
+<link rel="alternate" hreflang="{{ $locale }}" href="{{ $alternate }}">
+@endforeach
+<link rel="alternate" hreflang="x-default" href="{{ $projectSite['alternates']['tr'] ?? $canonical }}">
 <link rel="icon" href="{{ asset('logo/favicon.ico') }}" sizes="any">
 <link rel="icon" href="{{ asset('logo/favicon.svg') }}" type="image/svg+xml">
 <link rel="icon" href="{{ asset('logo/favicon-16x16.png') }}" type="image/png" sizes="16x16">
@@ -40,7 +49,7 @@
 
 <header class="mv-header" data-hero="header">
   <div class="mv-head">
-    <a class="mv-logo" href="{{ route('home') }}" aria-label="{{ __('landing.header.logo_aria') }}">
+    <a class="mv-logo" href="{{ $homeUrl }}" aria-label="{{ __('landing.header.logo_aria') }}">
       <img src="{{ asset('logo/logo-wordmark.svg') }}" alt="" width="148" height="34">
     </a>
     <nav class="mv-sections" aria-label="{{ __('landing.header.nav_aria') }}">
@@ -48,13 +57,19 @@
         <li><a class="mv-bar-link" href="#nasil-calisir">{{ __('landing.header.nav_how') }}</a></li>
         <li><a class="mv-bar-link" href="#temalar">{{ __('landing.header.nav_themes') }}</a></li>
         <li><a class="mv-bar-link" href="#ozellikler">{{ __('landing.header.nav_features') }}</a></li>
-        <li><a class="mv-bar-link" href="#fiyatlandirma">{{ __('landing.header.nav_pricing') }}</a>
+        @unless ($projectSite)
+          <li><a class="mv-bar-link" href="#fiyatlandirma">{{ __('landing.header.nav_pricing') }}</a></li>
+        @endunless
       </ul>
     </nav>
-    <nav class="mv-actions" aria-label="{{ __('landing.header.account_aria') }}">
+    <nav class="mv-actions" aria-label="{{ __($projectSite ? 'project-site.project_nav' : 'landing.header.account_aria') }}">
       <ul>
-        <li><a class="mv-btn mv-btn-login mv-btn-compact" href="{{ route('find-business') }}">{{ __('landing.header.login') }}</a></li>
-        <li><a class="mv-btn mv-btn-primary mv-btn-compact" href="{{ route('register') }}">{{ __('landing.header.register') }}</a></li>
+        @if ($projectSite)
+          <li><a class="mv-btn mv-btn-primary mv-btn-compact" href="{{ $projectSite['repository'] }}">GitHub</a></li>
+        @else
+          <li><a class="mv-btn mv-btn-login mv-btn-compact" href="{{ route('find-business') }}">{{ __('landing.header.login') }}</a></li>
+          <li><a class="mv-btn mv-btn-primary mv-btn-compact" href="{{ route('register') }}">{{ __('landing.header.register') }}</a></li>
+        @endif
       </ul>
     </nav>
     @include('partials.locale-switcher', ['variant' => 'landing'])
@@ -68,9 +83,9 @@
       <svg class="mv-underline" data-hero="underline" viewBox="0 0 320 24" aria-hidden="true" focusable="false">
         <path d="M6 15 C 90 7, 230 7, 314 13" fill="none" stroke="#C5F36B" stroke-width="9" stroke-linecap="round"/>
       </svg>
-      <p class="mv-lead" data-hero="lead">{{ __('landing.hero.lead') }}</p>
+      <p class="mv-lead" data-hero="lead">{{ __($projectSite ? 'project-site.lead' : 'landing.hero.lead') }}</p>
       <div class="mv-hero-cta" data-hero="cta">
-        <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">{{ __('landing.hero.cta_primary') }}
+        <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ $startUrl }}">{{ __($projectSite ? 'project-site.quick_start' : 'landing.hero.cta_primary') }}
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a class="mv-btn mv-btn-outline mv-btn-lg" href="#nasil-calisir">{{ __('landing.hero.cta_secondary') }}</a>
@@ -95,18 +110,22 @@
       <div class="mv-steps-intro" data-mv-reveal="block">
         <p class="mv-eyebrow">{{ __('landing.steps.eyebrow') }}</p>
         <h2 id="mv-h2-nasil">{{ __('landing.steps.title') }}</h2>
-        <p>{{ __('landing.steps.lead') }}</p>
+        <p>{{ __($projectSite ? 'project-site.steps_lead' : 'landing.steps.lead') }}</p>
       </div>
       <ol class="mv-step-cards" data-mv-reveal="steps">
         <li class="mv-step">
           <span class="mv-step-arrow" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="mv-step-media">
-            <img class="mv-step-photo" src="{{ asset('landing/real/step-kayit.webp') }}" srcset="{{ asset('landing/real/step-kayit-small.webp') }} 480w, {{ asset('landing/real/step-kayit.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="{{ __('landing.steps.step1_img_alt') }}" width="680" height="340" loading="lazy" decoding="async">
+            @if ($projectSite)
+              <img class="mv-step-photo" src="{{ asset('landing/real/step-install.webp') }}" alt="{{ __('project-site.step_image') }}" width="1440" height="900" loading="lazy" decoding="async">
+            @else
+              <img class="mv-step-photo" src="{{ asset('landing/real/step-kayit.webp') }}" srcset="{{ asset('landing/real/step-kayit-small.webp') }} 480w, {{ asset('landing/real/step-kayit.webp') }} 680w" sizes="(min-width: 700px) 292px, 348px" alt="{{ __('landing.steps.step1_img_alt') }}" width="680" height="340" loading="lazy" decoding="async">
+            @endif
             <span class="mv-num" aria-hidden="true">1</span>
           </div>
           <div class="mv-step-body">
-            <h3>{{ __('landing.steps.step1_title') }}</h3>
-            <p>{{ __('landing.steps.step1_text') }}</p>
+            <h3>{{ __($projectSite ? 'project-site.step_title' : 'landing.steps.step1_title') }}</h3>
+            <p>{{ __($projectSite ? 'project-site.step_text' : 'landing.steps.step1_text') }}</p>
           </div>
         </li>
         <li class="mv-step">
@@ -203,7 +222,7 @@
 
   @include('platform.landing._clarity')
 
-  @include('platform.landing._pricing')
+@includeUnless($projectSite, 'platform.landing._pricing')
 
   <section class="mv-cta" aria-labelledby="mv-h2-cta">
     <div class="mv-cta-band" data-mv-reveal="cta">
@@ -211,15 +230,15 @@
         <img src="{{ asset('landing/approved/food.webp') }}" alt="" width="600" height="600" loading="lazy" decoding="async">
       </div>
       <div class="mv-cta-copy">
-        <h2 id="mv-h2-cta">{{ __('landing.cta.title') }}</h2>
-        <p>{{ __('landing.cta.text') }}</p>
+        <h2 id="mv-h2-cta">{{ __($projectSite ? 'project-site.cta_title' : 'landing.cta.title') }}</h2>
+        <p>{{ __($projectSite ? 'project-site.cta_text' : 'landing.cta.text') }}</p>
       </div>
       <div class="mv-scan">
         <span class="mv-scan-corner mv-sc-tl" aria-hidden="true"></span>
         <span class="mv-scan-corner mv-sc-tr" aria-hidden="true"></span>
         <span class="mv-scan-corner mv-sc-bl" aria-hidden="true"></span>
         <span class="mv-scan-corner mv-sc-br" aria-hidden="true"></span>
-        <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ route('register') }}">{{ __('landing.cta.button') }}
+        <a class="mv-btn mv-btn-primary mv-btn-lg" href="{{ $startUrl }}">{{ __($projectSite ? 'project-site.quick_start' : 'landing.cta.button') }}
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
       </div>
@@ -237,9 +256,14 @@
       <li><a href="#nasil-calisir">{{ __('landing.header.nav_how') }}</a></li>
       <li><a href="#temalar">{{ __('landing.header.nav_themes') }}</a></li>
       <li><a href="#ozellikler">{{ __('landing.header.nav_features') }}</a></li>
-      <li><a href="#fiyatlandirma">{{ __('landing.header.nav_pricing') }}</a></li>
-      <li><a href="https://github.com/yusuferdemyamali/qr-menu">{{ __('landing.footer.repository') }}</a></li>
-      <li><a href="https://github.com/yusuferdemyamali/qr-menu/blob/main/README.md">{{ __('landing.footer.documentation') }}</a></li>
+      @if ($projectSite)
+        <li><a href="{{ $projectSite['repository'] }}">GitHub</a></li>
+        <li><a href="{{ $projectSite['documentation'] }}">{{ __('project-site.documentation') }}</a></li>
+      @else
+        <li><a href="#fiyatlandirma">{{ __('landing.header.nav_pricing') }}</a></li>
+        <li><a href="https://github.com/yusuferdemyamali/qr-menu">{{ __('landing.footer.repository') }}</a></li>
+        <li><a href="https://github.com/yusuferdemyamali/qr-menu/blob/main/README.md">{{ __('landing.footer.documentation') }}</a></li>
+      @endif
       <li><a href="https://github.com/yusuferdemyamali">{{ __('landing.footer.maintainer') }}</a></li>
     </ul>
     <p class="mv-footer-year">{{ __('landing.footer.tagline', ['year' => now()->year]) }}</p>

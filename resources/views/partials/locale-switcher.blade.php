@@ -17,6 +17,13 @@
   $switcherCurrent = \App\Modules\I18n\Locales::normalize(app()->getLocale()) ?? 'en';
   $switcherLabel = $switcherVariant === 'menu' ? __('themes.switcher.label') : __('landing.switcher.label');
 @endphp
+@if (isset($projectSite['localeLinks']))
+<nav class="mv-locale mv-locale--{{ $switcherVariant }}" aria-label="{{ $switcherLabel }}">
+  @foreach (['en' => 'English', 'tr' => 'Türkçe'] as $code => $endonym)
+    <a class="{{ $code === $switcherCurrent ? 'mv-locale-current' : 'mv-locale-opt' }}" href="{{ $projectSite['localeLinks'][$code] }}" lang="{{ $code }}" hreflang="{{ $code }}" aria-label="{{ $endonym }}" @if ($code === $switcherCurrent) aria-current="page" @endif>{{ strtoupper($code) }}</a>
+  @endforeach
+</nav>
+@else
 <form method="POST" action="{{ route('locale.update') }}" class="mv-locale mv-locale--{{ $switcherVariant }}" role="group" aria-label="{{ $switcherLabel }}">
   @php
     $switcherPublicToken = request()->attributes->get('public_form_token');
@@ -34,6 +41,7 @@
     @endif
   @endforeach
 </form>
+@endif
 <style>
   .mv-locale { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; }
   .mv-locale--landing { margin-left: 8px; }

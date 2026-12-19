@@ -16,7 +16,7 @@
     <p>{{ __('landing.gallery.count', ['count' => count($galleryThemes)]) }}</p>
     <p class="mv-demo-note">{{ __('landing.gallery.demo_note') }}</p>
     <a class="mv-btn mv-btn-outline" href="#tema-ornekleri">{{ __('landing.gallery.cta') }}</a>
-    <a class="mv-btn mv-btn-outline" href="{{ route('demo') }}">{{ __('landing.gallery.cta_demo') }}</a>
+    <a class="mv-btn mv-btn-outline" href="{{ $projectSite['demo'] ?? route('demo') }}">{{ __('landing.gallery.cta_demo') }}</a>
   </div>
   <div class="mv-themes-body" id="tema-ornekleri" tabindex="-1">
     <figure class="mv-stage" aria-labelledby="mv-stage-label">

@@ -39,6 +39,29 @@ class LandingTest extends TestCase
             ->assertSee('Menünüzü bugün dijitale taşıyın.');
     }
 
+    public function test_project_site_landing_replaces_hosted_actions_with_static_and_project_links(): void
+    {
+        $this->withoutVite();
+
+        $view = $this->view('platform.landing', ['projectSite' => [
+            'home' => '/qr-menu/en/',
+            'demo' => '/qr-menu/en/demo/',
+            'localeLinks' => ['tr' => '/qr-menu/', 'en' => '/qr-menu/en/'],
+            'repository' => 'https://github.com/yusuferdemyamali/qr-menu',
+            'documentation' => 'https://github.com/yusuferdemyamali/qr-menu/blob/main/docs/README.md',
+            'quickStart' => 'https://github.com/yusuferdemyamali/qr-menu/blob/main/README.md#quick-start',
+        ]]);
+
+        $view->assertSee('href="/qr-menu/en/demo/"', false)
+            ->assertSee('href="/qr-menu/" lang="tr" hreflang="tr"', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('href="https://github.com/yusuferdemyamali/qr-menu/blob/main/README.md#quick-start"', false)
+            ->assertDontSee(route('register'))
+            ->assertDontSee(route('find-business'))
+            ->assertDontSee('<form', false)
+            ->assertDontSee('fiyatlandirma');
+    }
+
     public function test_platform_footer_links_to_the_repository_documentation_and_maintainer_in_both_locales(): void
     {
         $this->withoutVite();
