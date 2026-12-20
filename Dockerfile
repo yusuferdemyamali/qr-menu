@@ -12,7 +12,7 @@ ARG REVISION=unknown
 ARG VERSION=dev
 
 # ---------------------------------------------------------------- builder
-FROM docker.io/dunglas/frankenphp:1.14.0-php8.5.13-trixie AS builder
+FROM docker.io/dunglas/frankenphp:1.14.1-php8.5.13-trixie AS builder
 
 COPY --from=docker.io/library/node:26-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 COPY --from=docker.io/library/node:26-bookworm-slim /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
@@ -84,7 +84,7 @@ RUN mkdir -p storage/app/private storage/app/public storage/logs \
     && php artisan package:discover --ansi --no-interaction
 
 # ---------------------------------------------------------------- runtime
-FROM docker.io/dunglas/frankenphp:1.14.0-php8.5.13-trixie
+FROM docker.io/dunglas/frankenphp:1.14.1-php8.5.13-trixie
 
 ARG REVISION=unknown
 ARG VERSION=dev
